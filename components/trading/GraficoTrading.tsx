@@ -14,6 +14,11 @@ import {
 } from "@/lib/trading/indicatori";
 import { SCENARI, candeleScenario, scenarioCasuale, type Scenario } from "@/lib/trading/scenari";
 
+// Server e browser calcolano esponenziali e logaritmi con differenze
+// all'ultima cifra: senza arrotondare le coordinate l'SVG non coincideva e
+// React segnalava un errore di idratazione.
+const alCentesimo = (v: number) => Math.round(v * 100) / 100;
+
 export type Strumento =
   | "sma20"
   | "sma50"
@@ -152,7 +157,7 @@ export function GraficoTrading({
   minimo -= margine;
   massimo += margine;
   const altoVolumi = on("volumi") ? 44 : 0;
-  const y = (p: number) => 6 + ((massimo - p) / (massimo - minimo)) * (ALTEZZA_PREZZO - 12 - altoVolumi);
+  const y = (p: number) => alCentesimo(6 + ((massimo - p) / (massimo - minimo)) * (ALTEZZA_PREZZO - 12 - altoVolumi));
   const prezzoDaY = (py: number) => massimo - ((py - 6) / (ALTEZZA_PREZZO - 12 - altoVolumi)) * (massimo - minimo);
 
   const tacche = Array.from({ length: 5 }, (_, k) => minimo + ((massimo - minimo) * (k + 0.5)) / 5);
@@ -382,7 +387,7 @@ export function GraficoTrading({
               <rect x={MARGINE_SX} y={top} width={larghezzaUtile} height={ALTEZZA_PANNELLO} fill="none" stroke="var(--border)" strokeWidth={0.5} />
             );
             if (p === "rsi") {
-              const yr = (v: number) => top + ((100 - v) / 100) * ALTEZZA_PANNELLO;
+              const yr = (v: number) => alCentesimo(top + ((100 - v) / 100) * ALTEZZA_PANNELLO);
               return (
                 <g key="rsi">
                   {bordo}
@@ -402,7 +407,7 @@ export function GraficoTrading({
             }
             const valori = [...ind.macd.macd, ...ind.macd.segnale, ...ind.macd.istogramma].filter((v): v is number => v !== null);
             const amp = Math.max(...valori.map(Math.abs), 0.01);
-            const ym = (v: number) => top + ALTEZZA_PANNELLO / 2 - (v / amp) * (ALTEZZA_PANNELLO / 2 - 6);
+            const ym = (v: number) => alCentesimo(top + ALTEZZA_PANNELLO / 2 - (v / amp) * (ALTEZZA_PANNELLO / 2 - 6));
             return (
               <g key="macd">
                 {bordo}
