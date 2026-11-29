@@ -280,7 +280,7 @@ export function SchedaEditor({
                     <ul className="flex flex-col gap-1.5">
                       {blocco.esercizi.map((r, esIndex) => (
                         <SortableEsercizioRow key={r.id} id={r.id}>
-                          <div className="flex min-w-0 items-center gap-2 max-md:contents">
+                          <div className="flex min-w-0 items-center gap-2 max-md:contents md:flex-1">
                             <div className="flex flex-col max-md:col-start-2 max-md:row-start-2 max-md:flex-row">
                               <button
                                 type="button"
