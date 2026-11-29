@@ -59,6 +59,7 @@ export function ElencoLezioni() {
               const fatta = completate.includes(l.slug);
               return (
                 <ListRowLink
+                  prefetch={false}
                   key={l.slug}
                   href={`/trading/${l.slug}`}
                   icon={

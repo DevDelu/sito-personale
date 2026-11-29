@@ -35,6 +35,7 @@ export function CaseStudyLayout({
       <RevealGroup className="flex flex-col">
         <RevealItem>
           <Link
+            prefetch={false}
             href="/"
             className="inline-flex min-h-11 items-center font-mono text-sm text-muted transition-colors hover:text-foreground"
           >

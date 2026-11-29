@@ -32,6 +32,7 @@ export default async function DiarioPage({ params }: { params: Promise<{ locale:
       <RevealGroup>
         <RevealItem>
           <Link
+            prefetch={false}
             href="/progetti"
             className="inline-flex min-h-11 items-center font-mono text-sm text-muted transition-colors hover:text-foreground"
           >
