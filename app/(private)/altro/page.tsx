@@ -35,7 +35,7 @@ export default async function AltroPage() {
         </ListGroup>
 
         <ListGroup>
-          <ListRowLink prefetch={false} href="/carte" icon={<Layers className="h-5 w-5" strokeWidth={1.75} />} title="Carte" chevron />
+          <ListRowLink href="/carte" icon={<Layers className="h-5 w-5" strokeWidth={1.75} />} title="Carte" chevron />
           <ListRowLink
             prefetch={false}
             href="/allenamenti"
