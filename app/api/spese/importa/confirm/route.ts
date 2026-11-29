@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { getUser } from "@/lib/supabase/dal";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { ImportRow } from "@/lib/parsers/import-excel";
+import { flagDuplicates } from "@/lib/spese/dedup";
+import { saltaGiaImportate } from "@/lib/spese/salta-gia-importate";
 
 export async function POST(request: Request) {
   const user = await getUser();
@@ -10,10 +12,10 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json().catch(() => null);
-  const righe: (ImportRow & { categoriaSuggerita?: string | null })[] = Array.isArray(body?.righe)
+  const richieste: (ImportRow & { categoriaSuggerita?: string | null; duplicato?: boolean })[] = Array.isArray(body?.righe)
     ? body.righe
     : [];
-  if (righe.length === 0) {
+  if (richieste.length === 0) {
     return NextResponse.json({ error: "Nessuna riga da importare." }, { status: 400 });
   }
 
@@ -28,6 +30,18 @@ export async function POST(request: Request) {
 
   const categoriaMap = new Map<string, string>(
     (categorie ?? []).map((c) => [`${c.tipo}|${c.nome.toLowerCase()}`, c.id])
+  );
+
+  let controllo;
+  try {
+    controllo = await flagDuplicates(richieste);
+  } catch (e) {
+    return NextResponse.json({ error: (e as Error).message }, { status: 500 });
+  }
+  // flagDuplicates restituisce le righe nello stesso ordine.
+  const { daInserire: righe, saltate } = saltaGiaImportate(
+    richieste,
+    controllo.map((r) => r.duplicato)
   );
 
   const speseInsert = [];
@@ -70,5 +84,6 @@ export async function POST(request: Request) {
   return NextResponse.json({
     insertedSpese: speseInsert.length,
     insertedDepositi: depositiInsert.length,
+    saltateGiaPresenti: saltate,
   });
 }

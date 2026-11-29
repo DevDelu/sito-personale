@@ -28,7 +28,11 @@ export function ImportForm({ categorie }: { categorie: Categoria[] }) {
   const [escluse, setEscluse] = useState<ExclusedRow[]>([]);
   const [mostraEscluse, setMostraEscluse] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [risultato, setRisultato] = useState<{ insertedSpese: number; insertedDepositi: number } | null>(null);
+  const [risultato, setRisultato] = useState<{
+    insertedSpese: number;
+    insertedDepositi: number;
+    saltateGiaPresenti?: number;
+  } | null>(null);
 
   const [cryptoFile, setCryptoFile] = useState<File | null>(null);
   const [intesaFile, setIntesaFile] = useState<File | null>(null);
@@ -487,6 +491,11 @@ export function ImportForm({ categorie }: { categorie: Categoria[] }) {
           <p className="font-medium text-entrata">
             Importate {risultato.insertedSpese} spese e {risultato.insertedDepositi} entrate.
           </p>
+          {Boolean(risultato.saltateGiaPresenti) && (
+            <p className="mt-1 text-muted">
+              Saltate perché nel frattempo risultavano già presenti: {risultato.saltateGiaPresenti}.
+            </p>
+          )}
           {nonImportate > 0 && (
             <p className="mt-1 text-muted">
               {nonImportate} {nonImportate === 1 ? "riga lasciata fuori" : "righe lasciate fuori"}
