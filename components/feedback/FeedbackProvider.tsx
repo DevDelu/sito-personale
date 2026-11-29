@@ -15,7 +15,8 @@ import {
   leggiLocale,
   leggiSessione,
   leggiUltimaPagina,
-  prendiCodaFeedback,
+  prendiDaCodaFeedback,
+  quantiInCoda,
   prendiEvidenziazione,
   registraAperturaFeedback,
   registraDaVerificareCambiati,
@@ -295,7 +296,11 @@ export function FeedbackProvider({ owner }: { owner: boolean }) {
       if (!navigator.onLine || svuotando.current) return;
       svuotando.current = true;
       try {
-        for (const payload of prendiCodaFeedback()) await inviaFeedback(payload);
+        // Un giro solo: quello che fallisce torna in fondo e aspetta il prossimo.
+        for (let i = quantiInCoda(); i > 0; i--) {
+          const payload = prendiDaCodaFeedback();
+          if (payload) await inviaFeedback(payload);
+        }
       } finally {
         svuotando.current = false;
       }
