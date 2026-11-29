@@ -85,7 +85,11 @@ export function PesoHistory({ righe }: { righe: PesoCorporeo[] }) {
           titolo={`${deleting.peso_kg} kg (${formatData(deleting.data)})`}
           pending={pending}
           onConfirm={handleDelete}
-          onCancel={() => setDeleting(null)}
+          error={error}
+          onCancel={() => {
+            setDeleting(null);
+            setError(null);
+          }}
           title="Eliminare questo peso?"
         />
       )}
