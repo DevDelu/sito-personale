@@ -1,5 +1,6 @@
 "use client";
 
+import { riduciImmagine } from "@/lib/carte/riduci-immagine";
 import { useMemo, useState } from "react";
 import { CardPlaceholder } from "./CardPlaceholder";
 import { aggiornaImmagineCarta } from "@/app/(private)/carte/actions";
@@ -78,9 +79,14 @@ export function CardEditModal({
     if (imageFile) {
       setImagePending(true);
       const fd = new FormData();
-      fd.set("image", imageFile);
       let res;
       try {
+        const ridotta = await riduciImmagine(imageFile);
+        if ("error" in ridotta) {
+          setErroreForm(ridotta.error);
+          return;
+        }
+        fd.set("image", ridotta);
         res = await aggiornaImmagineCarta(carta.card_id, fd);
       } catch {
         // Rete assente: senza questo il foglio restava bloccato sul salvataggio.
