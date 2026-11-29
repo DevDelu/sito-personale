@@ -185,6 +185,7 @@ export function SessionRunner({
   );
   const [nonSalvate, setNonSalvate] = useState(0);
   const [erroreTermina, setErroreTermina] = useState<string | null>(null);
+  const [avvisatoSerie, setAvvisatoSerie] = useState(false);
 
   const countdownSeconds: CountdownSeconds = useSyncExternalStore(
     subscribeCountdownSeconds,
@@ -206,27 +207,39 @@ export function SessionRunner({
   }, [sessioneInCorso, mostraFine]);
 
   const inviaSerie = useCallback(
-    async (serie: SerieInSospeso) => {
+    async (serie: SerieInSospeso): Promise<"salvata" | "rifiutata" | "senza-rete"> => {
       try {
         const res = await salvaLogSerie(sessione.id, serie);
-        if (res?.error) return false;
+        if (res?.error) return "rifiutata";
         coda.togli(serie.id);
-        return true;
+        return "salvata";
       } catch {
-        return false;
+        return "senza-rete";
       }
     },
     [coda, sessione.id]
   );
 
-  // Reinvia in ordine tutto quello che aspetta e dice quante serie restano.
-  const sincronizza = useCallback(async () => {
-    for (const serie of [...coda.leggi()]) {
-      if (!(await inviaSerie(serie))) break;
-    }
-    const restano = coda.leggi().length;
-    setNonSalvate(restano);
-    return restano;
+  // Reinvia in ordine tutto quello che aspetta e dice quante serie restano. Un
+  // solo giro alla volta, così le serie arrivano nell'ordine in cui sono state
+  // fatte. Una serie rifiutata dal server non ferma le altre; senza rete sì.
+  const giroInCorso = useRef<Promise<number> | null>(null);
+  const sincronizza = useCallback((): Promise<number> => {
+    giroInCorso.current ??= (async () => {
+      await null; // il ref va assegnato prima che il giro possa liberarlo
+      const provate = new Set<string>();
+      let serie: SerieInSospeso | undefined;
+      while ((serie = coda.leggi().find((s) => !provate.has(s.id)))) {
+        provate.add(serie.id);
+        if ((await inviaSerie(serie)) === "senza-rete") break;
+      }
+      // Nello stesso passo: una serie aggiunta dopo apre un giro nuovo.
+      giroInCorso.current = null;
+      const restano = coda.leggi().length;
+      setNonSalvate(restano);
+      return restano;
+    })();
+    return giroInCorso.current;
   }, [coda, inviaSerie]);
 
   // Dopo un ricaricamento le serie ancora in coda valgono come fatte (il server
@@ -262,8 +275,9 @@ export function SessionRunner({
     setTerminandoENavigando(true);
     // Un secondo tocco dopo l'avviso termina anche se qualche serie non passa:
     // un errore permanente non deve chiudere dentro la sessione.
-    if ((await sincronizza()) > 0 && !erroreTermina) {
-      setErroreTermina("Alcune serie non sono ancora salvate. Tocca di nuovo per uscire comunque: potrebbero mancare dallo storico.");
+    if ((await sincronizza()) > 0 && !avvisatoSerie) {
+      setAvvisatoSerie(true);
+      setErroreTermina("Alcune serie non sono ancora salvate. Se tocchi di nuovo esci senza: non finiranno nello storico.");
       setTerminandoENavigando(false);
       return;
     }
@@ -326,10 +340,8 @@ export function SessionRunner({
   async function persistiSerie(schedaEsercizioId: string, log: Omit<LogSeriePatch, "scheda_esercizio_id">) {
     // In coda prima dell'invio: se iOS chiude la pagina a metà, non si perde.
     // L'allenamento prosegue comunque, l'avviso dice cosa manca.
-    const serie = { id: crypto.randomUUID(), scheda_esercizio_id: schedaEsercizioId, ...log };
-    coda.aggiungi(serie);
-    if (!(await inviaSerie(serie))) setNonSalvate(coda.leggi().length);
-    else if (coda.leggi().length === 0) setNonSalvate(0);
+    coda.aggiungi({ id: crypto.randomUUID(), scheda_esercizio_id: schedaEsercizioId, ...log });
+    await sincronizza();
   }
 
   // Ricaricata a serie finite: si va alla schermata finale, "Inizia" non
@@ -486,7 +498,10 @@ export function SessionRunner({
           annullaLabel="No, resta qui"
           confermaDisabled={terminandoENavigando}
           onConferma={terminaENaviga}
+          annullaDisabled={terminandoENavigando}
           onAnnulla={() => {
+            if (terminandoENavigando) return;
+            setAvvisatoSerie(false);
             setErroreTermina(null);
             setNavigazionePendente(null);
           }}
@@ -502,6 +517,7 @@ function ConfermaDialog({
   confermaLabel,
   annullaLabel,
   confermaDisabled,
+  annullaDisabled,
   onConferma,
   onAnnulla,
 }: {
@@ -510,6 +526,7 @@ function ConfermaDialog({
   confermaLabel: string;
   annullaLabel: string;
   confermaDisabled?: boolean;
+  annullaDisabled?: boolean;
   onConferma: () => void;
   onAnnulla: () => void;
 }) {
@@ -519,7 +536,7 @@ function ConfermaDialog({
         <h2 className="font-display text-base font-semibold">{titolo}</h2>
         <p className="text-sm text-muted">{messaggio}</p>
         <div className="flex justify-center gap-3">
-          <button type="button" onClick={onAnnulla} className="btn-secondary">
+          <button type="button" onClick={onAnnulla} disabled={annullaDisabled} className="btn-secondary">
             {annullaLabel}
           </button>
           <button type="button" onClick={onConferma} disabled={confermaDisabled} className="btn-danger">
@@ -670,7 +687,7 @@ function FineSessioneForm({
     if ((await sincronizza()) > 0 && !avvisato) {
       setAvvisato(true);
       setPending(false);
-      setErrore("Alcune serie non sono ancora salvate. Riprova con la rete, o tocca di nuovo per terminare: potrebbero mancare dallo storico.");
+      setErrore("Alcune serie non sono ancora salvate. Riprova con la rete: se tocchi di nuovo termini senza, e non finiranno nello storico.");
       return;
     }
     // Letto qui (in un handler, non durante il render): react-hooks/refs

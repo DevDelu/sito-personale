@@ -134,8 +134,23 @@ export async function terminaSessione(
   sessioneId: string,
   patch: FineSessionePatch
 ): Promise<AllenamentoActionResult> {
-  const res = await aggiornaSessione(sessioneId, patch);
-  if (res.error) return res;
+  await requireWriter();
+
+  // La schermata finale può ricomparire (Indietro, ricaricamento) con i campi
+  // vuoti: a fine sessione si scrive solo ciò che c'è, senza cancellare quello
+  // già salvato. Per svuotare un campo c'è la modifica dallo storico.
+  const pieni = Object.fromEntries(
+    Object.entries({
+      durata_min: patch.durata_min,
+      sensazione: patch.sensazione,
+      note: patch.note?.trim() || null,
+    }).filter(([, v]) => v !== null)
+  );
+  if (Object.keys(pieni).length > 0) {
+    const { error } = await createAdminClient().from("sessioni").update(pieni).eq("id", sessioneId);
+    if (error) return { error: error.message };
+    revalidatePath("/allenamenti/storico");
+  }
 
   revalidatePath("/allenamenti");
   return {};

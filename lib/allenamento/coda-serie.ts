@@ -47,6 +47,5 @@ export function creaCodaSerie(sessioneId: string, magazzino: () => Magazzino | n
     leggi,
     aggiungi: (serie: SerieInSospeso) => scrivi([...leggi().filter((s) => s.id !== serie.id), serie]),
     togli: (id: string) => scrivi(leggi().filter((s) => s.id !== id)),
-    svuota: () => scrivi([]),
   };
 }
