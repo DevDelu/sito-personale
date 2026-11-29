@@ -38,7 +38,7 @@ export async function POST(request: Request) {
   const timeMs = normalizzaTempo(body.timeMs, answersInput.length);
 
   const questionIds = answersInput
-    .map((a) => a.questionId)
+    .map((a) => a?.questionId) // un elemento null deve dare 400, non 500
     .filter((id): id is number => Number.isInteger(id));
   if (questionIds.length !== answersInput.length) {
     return NextResponse.json({ error: "Domande non valide." }, { status: 400 });
