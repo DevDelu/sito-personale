@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { messaggioErrore } from "@/lib/messaggio-errore";
 import type { TipoCategoria } from "@/lib/types";
 
 export type BulkMovimentoItem = { id: string; tipo: TipoCategoria };
@@ -36,7 +37,7 @@ export function useBulkMovimentoMutations() {
     try {
       await request({ method: "PATCH", body: JSON.stringify({ items, patch }) });
     } catch (e) {
-      setError((e as Error).message);
+      setError(messaggioErrore(e));
       throw e;
     } finally {
       setPending(false);
@@ -49,7 +50,7 @@ export function useBulkMovimentoMutations() {
     try {
       await request({ method: "DELETE", body: JSON.stringify({ items }) });
     } catch (e) {
-      setError((e as Error).message);
+      setError(messaggioErrore(e));
       throw e;
     } finally {
       setPending(false);

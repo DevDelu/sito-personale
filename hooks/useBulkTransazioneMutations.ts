@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { messaggioErrore } from "@/lib/messaggio-errore";
 import type { CostoTipo } from "@/lib/investimenti/types";
 
 async function request(path: string, init: RequestInit) {
@@ -26,7 +27,7 @@ export function useBulkTransazioneMutations() {
         body: JSON.stringify({ ids, costo_tipo }),
       });
     } catch (e) {
-      setError((e as Error).message);
+      setError(messaggioErrore(e));
       throw e;
     } finally {
       setPending(false);
@@ -42,7 +43,7 @@ export function useBulkTransazioneMutations() {
         body: JSON.stringify({ ids }),
       });
     } catch (e) {
-      setError((e as Error).message);
+      setError(messaggioErrore(e));
       throw e;
     } finally {
       setPending(false);
