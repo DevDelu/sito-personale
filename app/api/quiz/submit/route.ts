@@ -3,9 +3,12 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { normalizzaTempo } from "@/lib/quiz/tempo";
-import type { QuizAnswerInput, QuizAnswerResult, QuizSubmitResponse } from "@/lib/quiz/types";
-
-const MAX_DOMANDE = 20;
+import {
+  DOMANDE_PER_PARTITA,
+  type QuizAnswerInput,
+  type QuizAnswerResult,
+  type QuizSubmitResponse,
+} from "@/lib/quiz/types";
 
 // Ricalcola il punteggio server-side confrontando le risposte inviate con
 // quelle vere lette da quiz_questions (service role key): non ci si fida mai
@@ -27,14 +30,15 @@ export async function POST(request: Request) {
 
   const answersInput = Array.isArray(body.answers) ? body.answers : [];
 
-  if (answersInput.length === 0 || answersInput.length > MAX_DOMANDE) {
+  // Esattamente una partita: con più risposte si entrerebbe in classifica con punteggi impossibili.
+  if (answersInput.length !== DOMANDE_PER_PARTITA) {
     return NextResponse.json({ error: "Risposte mancanti o non valide." }, { status: 400 });
   }
 
   const timeMs = normalizzaTempo(body.timeMs, answersInput.length);
 
   const questionIds = answersInput
-    .map((a) => a.questionId)
+    .map((a) => a?.questionId) // un elemento null deve dare 400, non 500
     .filter((id): id is number => Number.isInteger(id));
   if (questionIds.length !== answersInput.length) {
     return NextResponse.json({ error: "Domande non valide." }, { status: 400 });
