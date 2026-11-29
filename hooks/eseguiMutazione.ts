@@ -1,6 +1,6 @@
 import { unstable_rethrow } from "next/navigation";
 
-export const ERRORE_RETE = "Non riuscito: controlla la connessione e riprova.";
+export const ERRORE_RETE = "Connessione persa. Controlla se è stato salvato prima di riprovare.";
 
 // Esegue una Server Action da un hook. Se la rete cade l'azione lancia invece
 // di restituire `{ error }`: senza try/finally `pending` restava true e i
