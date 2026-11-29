@@ -1,0 +1,52 @@
+// Serie completate ma non ancora salvate (rete assente in palestra). Vivono in
+// localStorage finché il server non conferma: sopravvivono anche a un
+// ricaricamento deciso da iOS. L'`id` nasce sul telefono ed è la chiave della
+// riga in `sessioni_log`: reinviare la stessa serie non crea doppioni.
+export type SerieInSospeso = {
+  id: string;
+  scheda_esercizio_id: string;
+  serie_effettive?: number | null;
+  rip_effettive?: number | null;
+  peso_effettivo?: number | null;
+  tempo_effettivo_sec?: number | null;
+};
+
+type Magazzino = Pick<Storage, "getItem" | "setItem" | "removeItem">;
+
+const chiave = (sessioneId: string) => `radar:serie-in-sospeso:${sessioneId}`;
+
+export function creaCodaSerie(sessioneId: string, magazzino: () => Magazzino | null) {
+  // Copia in memoria: se localStorage è pieno o negato la coda vale comunque
+  // finché la pagina resta aperta.
+  let memoria: SerieInSospeso[] | null = null;
+
+  function leggi(): SerieInSospeso[] {
+    if (memoria) return memoria;
+    try {
+      const dati: unknown = JSON.parse(magazzino()?.getItem(chiave(sessioneId)) ?? "[]");
+      memoria = Array.isArray(dati)
+        ? dati.filter((s): s is SerieInSospeso => typeof s?.id === "string" && typeof s?.scheda_esercizio_id === "string")
+        : [];
+    } catch {
+      memoria = [];
+    }
+    return memoria;
+  }
+
+  function scrivi(voci: SerieInSospeso[]) {
+    memoria = voci;
+    try {
+      if (voci.length) magazzino()?.setItem(chiave(sessioneId), JSON.stringify(voci));
+      else magazzino()?.removeItem(chiave(sessioneId));
+    } catch {
+      // resta la copia in memoria
+    }
+  }
+
+  return {
+    leggi,
+    aggiungi: (serie: SerieInSospeso) => scrivi([...leggi().filter((s) => s.id !== serie.id), serie]),
+    togli: (id: string) => scrivi(leggi().filter((s) => s.id !== id)),
+    svuota: () => scrivi([]),
+  };
+}

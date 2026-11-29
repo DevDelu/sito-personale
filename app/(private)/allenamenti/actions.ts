@@ -70,6 +70,8 @@ export async function creaSessione(schedaId: string): Promise<{ id: string } | {
 }
 
 export type LogSeriePatch = {
+  // Generato dal telefono: rende ripetibile il salvataggio senza doppioni.
+  id?: string;
   scheda_esercizio_id: string;
   serie_effettive?: number | null;
   rip_effettive?: number | null;
@@ -85,6 +87,7 @@ export async function salvaLogSerie(
 
   const admin = createAdminClient();
   const { error } = await admin.from("sessioni_log").insert({
+    ...(patch.id ? { id: patch.id } : {}),
     sessione_id: sessioneId,
     scheda_esercizio_id: patch.scheda_esercizio_id,
     serie_effettive: patch.serie_effettive ?? null,
@@ -92,7 +95,8 @@ export async function salvaLogSerie(
     peso_effettivo: patch.peso_effettivo ?? null,
     tempo_effettivo_sec: patch.tempo_effettivo_sec ?? null,
   });
-  if (error) return { error: error.message };
+  // 23505 = chiave già presente: la serie era arrivata e si è persa la risposta.
+  if (error && !(patch.id && error.code === "23505")) return { error: error.message };
 
   return {};
 }
