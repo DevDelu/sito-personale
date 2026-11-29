@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { messaggioErrore } from "@/lib/messaggio-errore";
 import { useAssetMutations } from "@/hooks/useAssetMutations";
 import type { Asset, TipoAsset } from "@/lib/investimenti/types";
 
@@ -57,7 +58,7 @@ export function AssetSelector({
       setIsin("");
       setErroreForm(null);
     } catch (e) {
-      setErroreForm((e as Error).message);
+      setErroreForm(messaggioErrore(e));
     }
   }
 

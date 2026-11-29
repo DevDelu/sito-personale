@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { messaggioErrore } from "@/lib/messaggio-errore";
 import type { Alimento } from "@/lib/alimentazione/types";
 import { useAlimentoMutations } from "@/hooks/useAlimentoMutations";
 import { BarcodeScanner } from "./BarcodeScanner";
@@ -127,7 +128,7 @@ export function AlimentoSelector({
       setCarboidrati("");
       setGrassi("");
     } catch (e) {
-      setFormError((e as Error).message);
+      setFormError(messaggioErrore(e));
     }
   }
 

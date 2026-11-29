@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { messaggioErrore } from "@/lib/messaggio-errore";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { DeleteConfirmDialog } from "@/components/ui/DeleteConfirmDialog";
@@ -37,7 +38,7 @@ export function PesoHistory({ righe }: { righe: PesoCorporeo[] }) {
       router.refresh();
       mostraToast({ testo: "Peso eliminato" });
     } catch (e) {
-      setError((e as Error).message);
+      setError(messaggioErrore(e));
     } finally {
       setPending(false);
     }
