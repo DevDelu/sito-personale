@@ -12,7 +12,8 @@ export function misureRidotte(larghezza: number, altezza: number, latoMax = LATO
 export async function riduciImmagine(file: File): Promise<File | { error: string }> {
   if (file.size <= MAX_BYTE_IMMAGINE) return file;
   try {
-    const bitmap = await createImageBitmap(file);
+    // Le foto verticali del telefono sono ruotate solo nei metadati EXIF.
+    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
     for (const [lato, qualita] of [[LATO_MAX, 0.85], [1200, 0.75], [900, 0.65]] as const) {
       const { larghezza, altezza } = misureRidotte(bitmap.width, bitmap.height, lato);
       const tela = document.createElement("canvas");
