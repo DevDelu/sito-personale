@@ -1,7 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
 import { useRouter } from "next/navigation";
+import { useModulo } from "@/hooks/useModulo";
 import { aggiungiCarta, type AggiungiCartaState } from "../actions";
 
 const PRODUCT_TYPES = [
@@ -20,10 +20,10 @@ const LANGUAGES = [
 
 export function AddCardForm() {
   const router = useRouter();
-  const [state, formAction, pending] = useActionState<AggiungiCartaState, FormData>(aggiungiCarta, undefined);
+  const { state, pending, formProps } = useModulo<AggiungiCartaState>(aggiungiCarta);
 
   return (
-    <form action={formAction} encType="multipart/form-data" className="flex w-full max-w-lg animate-slide-up flex-col gap-4">
+    <form {...formProps} encType="multipart/form-data" className="flex w-full max-w-lg animate-slide-up flex-col gap-4">
       <Field label="Nome carta">
         <input name="name" type="text" required className="field-input bg-surface" />
       </Field>

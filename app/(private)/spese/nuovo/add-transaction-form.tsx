@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useModulo } from "@/hooks/useModulo";
 import { aggiungiMovimento, type AggiungiMovimentoState } from "../actions";
 import { CategoriaPickerSheet } from "@/components/spese/CategoriaPickerSheet";
 import type { Categoria } from "@/lib/types";
@@ -16,10 +17,7 @@ export function AddTransactionForm({
   formId?: string;
 }) {
   const router = useRouter();
-  const [state, formAction, pending] = useActionState<AggiungiMovimentoState, FormData>(
-    aggiungiMovimento,
-    undefined
-  );
+  const { state, pending, formProps } = useModulo<AggiungiMovimentoState>(aggiungiMovimento);
   const [tipo, setTipo] = useState<"spesa" | "entrata">("spesa");
   const [categoriaId, setCategoriaId] = useState("");
   const [categorieList, setCategorieList] = useState(categorie);
@@ -37,7 +35,7 @@ export function AddTransactionForm({
   const mostraDettaglio = categoriaSelezionata?.nome === "PayPal";
 
   return (
-    <form id={formId} action={formAction} className="flex w-full max-w-lg animate-slide-up flex-col gap-4">
+    <form id={formId} {...formProps} className="flex w-full max-w-lg animate-slide-up flex-col gap-4">
       <div className="flex gap-2">
         {(["spesa", "entrata"] as const).map((t) => (
           <button
