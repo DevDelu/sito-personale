@@ -36,6 +36,7 @@ export default async function ProgettiPage({
       <RevealGroup>
         <RevealItem>
           <Link
+            prefetch={false}
             href="/"
             className="inline-flex min-h-11 items-center font-mono text-sm text-muted transition-colors hover:text-foreground"
           >
@@ -48,6 +49,7 @@ export default async function ProgettiPage({
         </RevealItem>
         <RevealItem className="mt-8">
           <Link
+            prefetch={false}
             href="/progetti/diario"
             className="inline-flex min-h-11 items-center font-mono text-sm text-accent transition-colors hover:text-foreground"
           >
