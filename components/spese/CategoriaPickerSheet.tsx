@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { messaggioErrore } from "@/lib/messaggio-errore";
 import { Check, ChevronRight, Plus } from "lucide-react";
 import { Sheet } from "@/components/ui/Sheet";
 import { useColoriCategorie } from "@/hooks/useColoriCategorie";
@@ -57,7 +58,7 @@ export function CategoriaPickerSheet({
       onChange(nuova.id);
       chiudi();
     } catch (e) {
-      setNuovaErrore((e as Error).message);
+      setNuovaErrore(messaggioErrore(e));
     }
   }
 

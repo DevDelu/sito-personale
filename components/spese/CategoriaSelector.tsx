@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { messaggioErrore } from "@/lib/messaggio-errore";
 import type { Categoria, TipoCategoria } from "@/lib/types";
 import { useCategoriaMutations } from "@/hooks/useCategoriaMutations";
 
@@ -62,7 +63,7 @@ export function CategoriaSelector({
       setNuovaCategoriaNome("");
       setNuovaCategoriaError(null);
     } catch (e) {
-      setNuovaCategoriaError((e as Error).message);
+      setNuovaCategoriaError(messaggioErrore(e));
     }
   }
 
