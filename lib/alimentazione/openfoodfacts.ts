@@ -11,15 +11,17 @@
 
 export type ProdottoOpenFoodFacts = {
   nome: string;
-  kcal100g: number;
-  proteine100g: number;
-  carboidrati100g: number;
-  grassi100g: number;
+  // null = Open Food Facts non lo dice: il campo resta vuoto, non diventa 0.
+  kcal100g: number | null;
+  proteine100g: number | null;
+  carboidrati100g: number | null;
+  grassi100g: number | null;
 };
 
-function numeroOrZero(v: unknown): number {
+export function numeroOVuoto(v: unknown): number | null {
+  if (v === null || v === undefined || v === "") return null;
   const n = Number(v);
-  return Number.isFinite(n) && n >= 0 ? n : 0;
+  return Number.isFinite(n) && n >= 0 ? n : null;
 }
 
 export async function cercaProdottoDaBarcode(barcode: string): Promise<ProdottoOpenFoodFacts | null> {
@@ -42,10 +44,10 @@ export async function cercaProdottoDaBarcode(barcode: string): Promise<ProdottoO
     // disponibile (kcal già convertita da kJ se necessario dal loro lato).
     return {
       nome,
-      kcal100g: numeroOrZero(nutrienti["energy-kcal_100g"]),
-      proteine100g: numeroOrZero(nutrienti["proteins_100g"]),
-      carboidrati100g: numeroOrZero(nutrienti["carbohydrates_100g"]),
-      grassi100g: numeroOrZero(nutrienti["fat_100g"]),
+      kcal100g: numeroOVuoto(nutrienti["energy-kcal_100g"]),
+      proteine100g: numeroOVuoto(nutrienti["proteins_100g"]),
+      carboidrati100g: numeroOVuoto(nutrienti["carbohydrates_100g"]),
+      grassi100g: numeroOVuoto(nutrienti["fat_100g"]),
     };
   } catch {
     // Nessun errore bloccante: OFF è un aiuto opzionale, non una dipendenza

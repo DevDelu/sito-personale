@@ -88,10 +88,13 @@ export function AlimentoSelector({
       // Prodotto non trovato o richiesta fallita: fallback trasparente al
       // form manuale, nessun errore bloccante (OFF è un aiuto opzionale).
       setNome(prodotto?.nome ?? query.trim());
-      setKcal(prodotto ? String(prodotto.kcal100g) : "");
-      setProteine(prodotto ? String(prodotto.proteine100g) : "");
-      setCarboidrati(prodotto ? String(prodotto.carboidrati100g) : "");
-      setGrassi(prodotto ? String(prodotto.grassi100g) : "");
+      setKcal(String(prodotto?.kcal100g ?? ""));
+      setProteine(String(prodotto?.proteine100g ?? ""));
+      setCarboidrati(String(prodotto?.carboidrati100g ?? ""));
+      setGrassi(String(prodotto?.grassi100g ?? ""));
+      if (prodotto && prodotto.kcal100g === null) {
+        setFormError("Open Food Facts non riporta le kcal: copiale dall'etichetta.");
+      }
       if (!prodotto) {
         setFormError("Prodotto non trovato su Open Food Facts: verifica/completa i valori a mano.");
       }
@@ -105,7 +108,7 @@ export function AlimentoSelector({
     const nomeTrim = nome.trim();
     const kcalNum = Number(kcal.replace(",", "."));
     if (!nomeTrim) return setFormError("Inserisci un nome per l'alimento.");
-    if (!Number.isFinite(kcalNum) || kcalNum < 0) return setFormError("Le kcal per 100g non sono valide.");
+    if (!kcal.trim() || !Number.isFinite(kcalNum) || kcalNum < 0) return setFormError("Le kcal per 100g non sono valide.");
 
     try {
       const nuovo = await creaAlimento({
