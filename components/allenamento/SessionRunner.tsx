@@ -8,6 +8,7 @@ import { useSessionAudio } from "@/hooks/useSessionAudio";
 import { useWakeLock } from "@/hooks/useWakeLock";
 import { salvaLogSerie, terminaSessione, type LogSeriePatch } from "@/app/(private)/allenamenti/actions";
 import { creaCodaSerie, type SerieInSospeso } from "@/lib/allenamento/coda-serie";
+import { leggiInizio, segnaInizio } from "@/lib/allenamento/inizio-sessione";
 import { setSessionNavGuard } from "@/lib/allenamento/session-guard";
 import {
   COUNTDOWN_SECONDS_OPTIONS,
@@ -248,6 +249,7 @@ export function SessionRunner({
   useEffect(() => {
     if (!ripristinata.current) {
       ripristinata.current = true;
+      startedAtRef.current ??= leggiInizio(sessione.id, () => window.localStorage);
       const salvate = new Set(logEsistenti.map((l) => l.id));
       const mancanti = coda.leggi().filter((s) => !salvate.has(s.id));
       if (mancanti.length > 0) {
@@ -269,7 +271,7 @@ export function SessionRunner({
       window.removeEventListener("online", riprova);
       document.removeEventListener("visibilitychange", riprova);
     };
-  }, [coda, logEsistenti, steps, sincronizza]);
+  }, [coda, logEsistenti, steps, sincronizza, sessione.id]);
 
   async function terminaENaviga() {
     setTerminandoENavigando(true);
@@ -319,7 +321,7 @@ export function SessionRunner({
     audio.unlock();
     wakeLock.requestNow();
     if (steps.length === 0) {
-      startedAtRef.current = Date.now();
+      startedAtRef.current = segnaInizio(sessione.id, () => window.localStorage);
       setAvviato(true);
       return;
     }
@@ -327,7 +329,7 @@ export function SessionRunner({
   }
 
   function confermaAvvio() {
-    startedAtRef.current = Date.now();
+    startedAtRef.current = segnaInizio(sessione.id, () => window.localStorage);
     setInPreparazione(false);
     setAvviato(true);
   }
@@ -694,7 +696,7 @@ function FineSessioneForm({
     // vieta la lettura di ref.current nel corpo di render del componente.
     const startedAt = startedAtRef.current;
     const durataMin = startedAt ? Math.max(1, Math.round((Date.now() - startedAt) / 60000)) : null;
-    // A pagina ricaricata l'ora di inizio non c'è: la durata resta vuota.
+    // Senza un'ora di inizio la durata resta vuota e non sovrascrive nulla.
     let res;
     try {
       res = await terminaSessione(sessioneId, { durata_min: durataMin, sensazione, note: note || null });
