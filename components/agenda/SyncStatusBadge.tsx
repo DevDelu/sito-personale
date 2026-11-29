@@ -104,6 +104,7 @@ export function SyncStatusBadge({ integrazione }: { integrazione: IntegrazioneGo
         )}
       </div>
       <Link
+        prefetch={false} // è una route API: senza, Next la richiede da solo in anticipo
         href="/api/agenda/auth/google"
         aria-label={stato === "scaduto" ? "Riconnetti Google: collegamento scaduto" : "Connetti Google"}
         className="btn-secondary flex min-h-11 items-center gap-1.5 !px-2.5 !py-1 text-xs md:min-h-0"
