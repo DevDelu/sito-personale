@@ -61,6 +61,8 @@ export function DayPanel({
   const [formAperto, setFormAperto] = useState(false);
   const [eventoInModifica, setEventoInModifica] = useState<Evento | null>(null);
   const [eventoDaEliminare, setEventoDaEliminare] = useState<Evento | null>(null);
+  // L'errore dell'hook è condiviso: il dialog lo mostra solo se è fallita l'eliminazione.
+  const [eliminazioneFallita, setEliminazioneFallita] = useState(false);
 
   const [nota, setNota] = useState(notaIniziale?.contenuto ?? "");
   // Il contenuto è HTML (editor rich-text): "vuoto" può comunque contenere
@@ -125,7 +127,13 @@ export function DayPanel({
 
   async function handleEliminaEvento() {
     if (!eventoDaEliminare) return;
-    await elimina(eventoDaEliminare.id);
+    setEliminazioneFallita(false);
+    try {
+      await elimina(eventoDaEliminare.id);
+    } catch {
+      setEliminazioneFallita(true);
+      return;
+    }
     setEventoDaEliminare(null);
     router.refresh();
   }
@@ -291,8 +299,12 @@ export function DayPanel({
             </>
           }
           pending={pending}
+          error={eliminazioneFallita ? error : null}
           onConfirm={handleEliminaEvento}
-          onCancel={() => setEventoDaEliminare(null)}
+          onCancel={() => {
+            setEventoDaEliminare(null);
+            setEliminazioneFallita(false);
+          }}
         />
       )}
     </div>
