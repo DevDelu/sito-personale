@@ -6,6 +6,10 @@ aggiorna il documentarista la domenica. Mai testi di Lorenzo né dati personali 
 
 ## Lezioni
 
+- Moduli da telefono: con `<form action>` React 19 svuota i campi anche quando l'azione torna un errore, e senza
+  rete l'azione lancia. Per un modulo nuovo usa `hooks/useModulo.ts`; nelle mutazioni degli hook,
+  `hooks/eseguiMutazione.ts`. Le Server Action accettano al massimo 1 MB: le foto vanno ridotte prima.
+  Questi problemi si vedono solo provando con le scritture che falliscono e con l'invio interrotto.
 - Quando le PR aperte si accumulano e ogni merge costa un deploy, conviene un pacchetto: un ramo da `main` con un
   commit (squash) per ogni PR a rischio basso, provato insieme e rivisto per le interazioni (29/11). La prova d'insieme
   ha trovato difetti che le revisioni singole non avevano visto (nome del blocco troncato, avviso sopra la barra di
