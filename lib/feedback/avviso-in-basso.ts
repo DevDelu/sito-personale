@@ -4,6 +4,8 @@
 //   mostra il suggerimento di scoperta, che ha la priorità più bassa.
 // - toastAperto: la conferma di un'azione (ToastHost), che può avere "Annulla" e
 //   va lasciata libera. Gli avvisi di feedback salgono sopra.
+// - barraAzioni: la barra della selezione multipla (ActionBar), con "Elimina". Gli
+//   avvisi di feedback salgono sopra anche a lei.
 export function creaSegnale() {
   let attivo = false;
   const ascoltatori = new Set<() => void>();
@@ -25,3 +27,4 @@ export function creaSegnale() {
 
 export const avvisoFeedback = creaSegnale();
 export const toastAperto = creaSegnale();
+export const barraAzioni = creaSegnale();

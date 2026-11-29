@@ -7,7 +7,7 @@ import { CheckCircle2, MessageCircle } from "lucide-react";
 import { Toast } from "@/components/toast";
 import { FeedbackSheet, type BozzaFeedback } from "@/components/feedback/FeedbackSheet";
 import { apriAssistente } from "@/lib/assistente/bus";
-import { avvisoFeedback, toastAperto } from "@/lib/feedback/avviso-in-basso";
+import { avvisoFeedback, barraAzioni, toastAperto } from "@/lib/feedback/avviso-in-basso";
 import { segnaNonRisolto, segnaVerificato } from "@/app/(private)/feedback/actions";
 import {
   accodaFeedback,
@@ -112,6 +112,7 @@ export function FeedbackProvider({ owner }: { owner: boolean }) {
   const pathname = usePathname();
   const pathnameRef = useRef(pathname);
   const conToast = useSyncExternalStore(toastAperto.ascolta, toastAperto.leggi, () => false);
+  const conBarraAzioni = useSyncExternalStore(barraAzioni.ascolta, barraAzioni.leggi, () => false);
   const [apertura, setApertura] = useState<AperturaFeedback | null>(null);
   const aperturaRef = useRef<AperturaFeedback | null>(null);
   const [contesto, setContesto] = useState<ContestoCatturato | null>(null);
@@ -480,9 +481,10 @@ export function FeedbackProvider({ owner }: { owner: boolean }) {
     if (!esito.ok) setRicevuto((r) => ({ n: r.n + 1, messaggio: esito.errore }));
   }
 
-  // Con una conferma aperta (ToastHost, stessa posizione) l'avviso sale sopra.
+  // Con una conferma (ToastHost) o la barra della selezione nella stessa
+  // posizione, l'avviso sale sopra.
   const inBasso = `pointer-events-none fixed inset-x-0 z-40 flex justify-center px-4 ${
-    conToast
+    conToast || conBarraAzioni
       ? "bottom-[calc(var(--app-tabbar-height)+max(env(safe-area-inset-bottom),20px)+5.25rem)] md:bottom-24"
       : "bottom-[calc(var(--app-tabbar-height)+max(env(safe-area-inset-bottom),20px)+0.75rem)] md:bottom-6"
   }`;
