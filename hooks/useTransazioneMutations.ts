@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { messaggioErrore } from "@/lib/messaggio-errore";
 import type { CostoTipo, TipoTransazione } from "@/lib/investimenti/types";
 
 export type TransazionePatch = {
@@ -36,7 +37,7 @@ export function useTransazioneMutations() {
         body: JSON.stringify(patch),
       });
     } catch (e) {
-      setError((e as Error).message);
+      setError(messaggioErrore(e));
       throw e;
     } finally {
       setPending(false);
@@ -52,7 +53,7 @@ export function useTransazioneMutations() {
         body: JSON.stringify(patch),
       });
     } catch (e) {
-      setError((e as Error).message);
+      setError(messaggioErrore(e));
       throw e;
     } finally {
       setPending(false);
@@ -65,7 +66,7 @@ export function useTransazioneMutations() {
     try {
       return await request(`/api/investimenti/transazioni/${id}`, { method: "DELETE" });
     } catch (e) {
-      setError((e as Error).message);
+      setError(messaggioErrore(e));
       throw e;
     } finally {
       setPending(false);
