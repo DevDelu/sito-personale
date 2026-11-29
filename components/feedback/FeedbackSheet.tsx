@@ -93,7 +93,9 @@ export function FeedbackSheet({
       : PLACEHOLDER[bozza.tipo];
 
   return (
-    <Sheet onClose={onClose} posizione="alto" area="feedback.sheet">
+    // Con del testo scritto o dettato un tocco fuori dal pannello non chiude:
+    // si perderebbe tutto. Restano Annulla, Esc e il trascinamento.
+    <Sheet onClose={onClose} posizione="alto" area="feedback.sheet" chiudiSuSfondo={vuoto}>
       <div className="flex flex-col">
         <div className="app-static grid h-12 grid-cols-[1fr_auto_1fr] items-center border-b border-[var(--app-hairline)] px-2">
           <button
