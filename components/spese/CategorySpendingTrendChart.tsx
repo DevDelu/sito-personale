@@ -14,7 +14,6 @@ import type { TooltipContentProps } from "recharts";
 import { resolveCategoryColor } from "@/lib/category-style";
 import { mappaColoriCategorie } from "@/lib/category-palette";
 import {
-  adaptiveTickInterval,
   categorieOrdinatePerTotale,
   formatCurrency,
   type CategoriaTotale,
@@ -108,7 +107,6 @@ export function CategorySpendingTrendChart({
   // Stessi colori (tutti diversi) del grafico a torta, vedi mappaColoriCategorie.
   const colori = useMemo(() => mappaColoriCategorie(tutteLeCategorie), [tutteLeCategorie]);
   const coloreDi = (c: CategoriaTotale) => colori.get(c.nome) ?? resolveCategoryColor(c.nome, c.colore);
-  const tickInterval = adaptiveTickInterval(data.length);
 
   const [nascoste, setNascoste] = useState<Set<string>>(() => defaultNascoste(categorie));
   const [prevSpese, setPrevSpese] = useState(spese);
@@ -173,7 +171,8 @@ export function CategorySpendingTrendChart({
                 tick={axisTick}
                 axisLine={{ stroke: "var(--border)" }}
                 tickLine={false}
-                interval={tickInterval}
+                interval="preserveStartEnd"
+                minTickGap={24}
               />
               <YAxis tick={axisTick} axisLine={false} tickLine={false} width={56} />
               <Tooltip content={<CategoryTrendTooltip />} />
