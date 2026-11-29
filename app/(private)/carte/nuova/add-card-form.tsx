@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useModulo } from "@/hooks/useModulo";
 import { aggiungiCarta, type AggiungiCartaState } from "../actions";
+import { riduciImmagine } from "@/lib/carte/riduci-immagine";
 
 const PRODUCT_TYPES = [
   { value: "carta", label: "Carta" },
@@ -18,9 +19,19 @@ const LANGUAGES = [
   { value: "JP", label: "Giapponese" },
 ] as const;
 
+async function aggiungiConImmagineRidotta(precedente: AggiungiCartaState, dati: FormData) {
+  const immagine = dati.get("image");
+  if (immagine instanceof File && immagine.size > 0) {
+    const ridotta = await riduciImmagine(immagine);
+    if ("error" in ridotta) return ridotta;
+    dati.set("image", ridotta);
+  }
+  return aggiungiCarta(precedente, dati);
+}
+
 export function AddCardForm() {
   const router = useRouter();
-  const { state, pending, formProps } = useModulo<AggiungiCartaState>(aggiungiCarta);
+  const { state, pending, formProps } = useModulo<AggiungiCartaState>(aggiungiConImmagineRidotta);
 
   return (
     <form {...formProps} encType="multipart/form-data" className="flex w-full max-w-lg animate-slide-up flex-col gap-4">
