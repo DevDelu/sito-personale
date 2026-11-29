@@ -40,7 +40,10 @@ export function ImportForm({ categorie }: { categorie: Categoria[] }) {
 
   const duplicati = righe.filter((r) => r.duplicato).length;
   const doppioniFuori = righe.filter((r, i) => r.duplicato && !selezionate[i]).length;
-  const nonImportate = risultato ? Math.max(0, righe.length - risultato.insertedSpese - risultato.insertedDepositi) : 0;
+  const nonImportate = risultato ? Math.max(
+        0,
+        righe.length - risultato.insertedSpese - risultato.insertedDepositi - (risultato.saltateGiaPresenti ?? 0)
+      ) : 0;
   const daRivedereImportate = righe.filter((r, i) => selezionate[i] && r.daVerificare).length;
   const daVerificareCount = righe.filter((r) => r.daVerificare).length;
   const numeroSelezionate = selezionate.filter(Boolean).length;

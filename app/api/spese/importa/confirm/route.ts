@@ -12,7 +12,7 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json().catch(() => null);
-  const richieste: (ImportRow & { categoriaSuggerita?: string | null; duplicato?: boolean })[] = Array.isArray(body?.righe)
+  const richieste: (ImportRow & { categoriaSuggerita?: string | null; presenti?: number })[] = Array.isArray(body?.righe)
     ? body.righe
     : [];
   if (richieste.length === 0) {
@@ -39,10 +39,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }
   // flagDuplicates restituisce le righe nello stesso ordine.
-  const { daInserire: righe, saltate } = saltaGiaImportate(
-    richieste,
-    controllo.map((r) => r.duplicato)
-  );
+  const { daInserire: righe, saltate } = saltaGiaImportate(richieste, controllo);
 
   const speseInsert = [];
   const depositiInsert = [];
