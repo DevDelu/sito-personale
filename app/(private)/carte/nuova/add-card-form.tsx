@@ -34,7 +34,7 @@ export function AddCardForm() {
   const { state, pending, formProps } = useModulo<AggiungiCartaState>(aggiungiConImmagineRidotta);
 
   return (
-    <form {...formProps} encType="multipart/form-data" className="flex w-full max-w-lg animate-slide-up flex-col gap-4">
+    <form {...formProps} className="flex w-full max-w-lg animate-slide-up flex-col gap-4">
       <Field label="Nome carta">
         <input name="name" type="text" required className="field-input bg-surface" />
       </Field>
