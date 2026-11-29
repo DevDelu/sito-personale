@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { eseguiMutazione } from "@/hooks/eseguiMutazione";
 import { modificaCarta, eliminaCarta, type ModificaCartaPatch } from "@/app/(private)/carte/actions";
 
 export function useCarteMutations() {
@@ -8,25 +9,11 @@ export function useCarteMutations() {
   const [error, setError] = useState<string | null>(null);
 
   async function updateCarta(id: number, cardId: number, patch: ModificaCartaPatch) {
-    setPending(true);
-    setError(null);
-    const res = await modificaCarta(id, cardId, patch);
-    setPending(false);
-    if (res?.error) {
-      setError(res.error);
-      throw new Error(res.error);
-    }
+    await eseguiMutazione(() => modificaCarta(id, cardId, patch), setPending, setError);
   }
 
   async function deleteCarta(id: number) {
-    setPending(true);
-    setError(null);
-    const res = await eliminaCarta(id);
-    setPending(false);
-    if (res?.error) {
-      setError(res.error);
-      throw new Error(res.error);
-    }
+    await eseguiMutazione(() => eliminaCarta(id), setPending, setError);
   }
 
   return { updateCarta, deleteCarta, pending, error };
