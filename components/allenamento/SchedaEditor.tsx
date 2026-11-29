@@ -226,7 +226,7 @@ export function SchedaEditor({
           <div className="flex flex-col gap-4">
             {blocchi.map((blocco, bloccoIndex) => (
               <SortableBlocco key={blocco.nome} id={blocco.nome}>
-                <div className="flex min-w-0 items-center gap-1">
+                <div className="flex min-w-0 items-center gap-1 max-md:flex-wrap">
                   <div className="flex shrink-0 flex-col max-md:flex-row">
                     <button
                       type="button"
@@ -247,7 +247,10 @@ export function SchedaEditor({
                       <ChevronDown className="h-4 w-4" />
                     </button>
                   </div>
-                  <span className="min-w-0 flex-1 truncate font-display text-sm font-semibold">{blocco.nome}</span>
+                  {/* Su telefono il nome ha una riga tutta sua: tra frecce e pulsanti ne restavano pochi pixel. */}
+                  <span className="min-w-0 flex-1 truncate font-display text-sm font-semibold max-md:order-first max-md:line-clamp-2 max-md:basis-full max-md:whitespace-normal max-md:break-words">
+                    {blocco.nome}
+                  </span>
                   <button
                     type="button"
                     onClick={() => {
