@@ -6,6 +6,16 @@ aggiorna il documentarista la domenica. Mai testi di Lorenzo né dati personali 
 
 ## Lezioni
 
+- Quando le PR aperte si accumulano e ogni merge costa un deploy, conviene un pacchetto: un ramo da `main` con un
+  commit (squash) per ogni PR a rischio basso, provato insieme e rivisto per le interazioni (29/11). La prova d'insieme
+  ha trovato difetti che le revisioni singole non avevano visto (nome del blocco troncato, avviso sopra la barra di
+  selezione).
+- Un `<Link>` di Next verso una route `/api/*` parte da solo in anticipo: usa `prefetch={false}` (un `<a>` è
+  rifiutato dal lint).
+- Per un nuovo elemento fisso sopra la tab bar, registralo in `lib/feedback/avviso-in-basso.ts` così gli avvisi si
+  spostano invece di coprirlo.
+- Build locale senza Google Fonts: sostituisci solo in locale l'import `next/font/google` in `app/layout.tsx` con una
+  funzione finta e ripristina il file prima di ogni commit.
 - Le variabili mancanti nell'ambiente cloud non devono fermare tutta la notte: si salta solo
   la fase che le richiede e lo si dice in cima al resoconto (dal 30/09 al 24/10 lo sviluppatore
   si è fermato ogni notte dopo pochi secondi senza che nessuno se ne accorgesse).
