@@ -47,7 +47,11 @@ export function SchedeList({ schede }: { schede: SchedaConMeta[] }) {
 
   async function handleElimina() {
     if (!eliminando) return;
-    await eliminaScheda(eliminando.id);
+    try {
+      await eliminaScheda(eliminando.id);
+    } catch {
+      return; // il dialogo resta aperto con il messaggio
+    }
     setEliminando(null);
     router.refresh();
   }
