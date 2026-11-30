@@ -126,3 +126,6 @@ aggiorna il documentarista la domenica. Mai testi di Lorenzo né dati personali 
 - Prove in sandbox con il sito spento: build di produzione + un finto Supabase locale bastano per provare nel
   browser i percorsi che scrivono (si controllano le richieste arrivate al finto database). Controlla che il
   finto server di prima sia davvero chiuso, altrimenti si provano le risposte vecchie.
+- Il finto Supabase non controlla le colonne: una query su una colonna che non esiste lì passa. Prima di usare una
+  colonna cercala nelle migration, tabella per tabella (il 30/11 una correzione leggeva una colonna di un'altra
+  tabella e, con il ripiego silenzioso, non avrebbe fatto nulla).
