@@ -1,6 +1,6 @@
 import type { Alimento, ComposizioneItem, TipoPasto } from "./types";
 
-const round1 = (n: number): number => Math.round(n * 10) / 10;
+export const round1 = (n: number): number => Math.round(n * 10) / 10;
 
 // La riga di `pasti` con la fotografia di kcal e macro al momento
 // dell'inserimento: stessa regola per il pasto singolo e per il template.
@@ -28,12 +28,18 @@ export function rigaPasto(
 export function righeDaTemplate(
   composizione: ComposizioneItem[],
   alimenti: Alimento[],
-  input: { data: string; tipoPasto: TipoPasto }
+  input: { data: string; tipoPasto: TipoPasto },
+  adesso = Date.now()
 ) {
   const perId = new Map(alimenti.map((a) => [a.id, a]));
-  return composizione.map((voce) => {
+  // In un insert unico il database darebbe a tutte la stessa ora: un
+  // millisecondo a testa tiene l'ordine del template negli elenchi.
+  return composizione.map((voce, i) => {
     const alimento = perId.get(voce.alimento_id);
     if (!alimento) throw new Error("Alimento non trovato.");
-    return rigaPasto(alimento, { ...input, quantitaG: voce.quantita_g });
+    return {
+      ...rigaPasto(alimento, { ...input, quantitaG: voce.quantita_g }),
+      created_at: new Date(adesso + i).toISOString(),
+    };
   });
 }

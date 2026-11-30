@@ -34,3 +34,9 @@ test("se manca un alimento non esce nessuna riga", () => {
     )
   );
 });
+
+test("l'ordine del template resta quello anche con un insert unico", () => {
+  const voce = { alimento_id: "riso", quantita_g: 10 };
+  const righe = righeDaTemplate([voce, voce], [riso], quando, 0);
+  assert.deepEqual(righe.map((r) => r.created_at), ["1970-01-01T00:00:00.000Z", "1970-01-01T00:00:00.001Z"]);
+});

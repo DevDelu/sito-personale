@@ -1,6 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { rigaPasto } from "./righe-pasto";
+import { rigaPasto, round1 } from "./righe-pasto";
 import type {
   Alimento,
   FaseObiettivo,
@@ -151,10 +151,6 @@ export async function creaPasto(input: {
     .single();
   if (error) throw new Error(error.message);
   return mapPastoRow(data);
-}
-
-function round1(n: number): number {
-  return Math.round(n * 10) / 10;
 }
 
 export async function eliminaPasto(id: string): Promise<void> {
