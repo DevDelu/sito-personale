@@ -190,7 +190,12 @@ async function gestisciBozze(args: Args, ctx: Contesto) {
   // Valgono anche le bozze nate in questo stesso messaggio ("segna e conferma").
   const viste = [...(ctx.bozzeViste ?? []), ...ctx.bozze.map((b) => b.id)];
   const scelte = bozzeDaChiudere(data ?? [], azione, ctx.canale, viste);
-  if (!scelte.length) return { nessuna_bozza_in_attesa: true };
+  if (!scelte.length) {
+    return {
+      nessun_movimento_salvato: true,
+      nota: "Non è stato salvato niente: la proposta non è sullo schermo di Lorenzo. Diglielo chiaramente e chiedigli di ripetere il movimento.",
+    };
+  }
   const fatte: string[] = [];
   for (const b of scelte) {
     const esito = await chiudiBozza(b.id, azione);
