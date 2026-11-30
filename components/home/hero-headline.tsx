@@ -14,7 +14,10 @@ import {
 // e una seconda copia colorata accent, sovrapposta e "ritagliata" da uno
 // spotlight radiale che segue il cursore — l'effetto luce-che-scopre-colore
 // resta la reazione principale, il tilt è solo un accento in più. Con
-// prefers-reduced-motion niente listener, resta il solo testo statico.
+// prefers-reduced-motion il puntatore non fa nulla e la copia colorata è
+// nascosta via CSS: la struttura del DOM deve restare identica a quella del
+// server (che non conosce la preferenza), altrimenti l'idratazione fallisce e
+// React ridisegna la pagina perdendo il tema scuro impostato su <html>.
 export function HeroHeadline({ text }: { text: string }) {
   const reduceMotion = useReducedMotion();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -32,11 +35,8 @@ export function HeroHeadline({ text }: { text: string }) {
 
   const maskImage = useMotionTemplate`radial-gradient(220px circle at ${spotX}% ${spotY}%, black, transparent 75%)`;
 
-  if (reduceMotion) {
-    return <h1 className="font-sans max-w-xl text-5xl font-bold leading-[1.1] tracking-tight sm:text-6xl">{text}</h1>;
-  }
-
   function handlePointerMove(e: PointerEvent<HTMLDivElement>) {
+    if (reduceMotion) return;
     const rect = containerRef.current?.getBoundingClientRect();
     if (!rect) return;
 
@@ -71,7 +71,7 @@ export function HeroHeadline({ text }: { text: string }) {
       </m.h1>
       <m.h1
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 font-sans text-5xl font-bold leading-[1.1] tracking-tight text-accent sm:text-6xl"
+        className="pointer-events-none absolute inset-0 motion-reduce:hidden font-sans text-5xl font-bold leading-[1.1] tracking-tight text-accent sm:text-6xl"
         style={{ rotateX: tiltX, rotateY: tiltY, WebkitMaskImage: maskImage, maskImage }}
       >
         {text}
