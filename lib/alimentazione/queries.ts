@@ -1,6 +1,5 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { rigaPasto, round1 } from "./righe-pasto";
 import type {
   Alimento,
   FaseObiettivo,
@@ -12,6 +11,7 @@ import type {
   RiepilogoTdee,
   TipoPasto,
 } from "./types";
+import { rigaPasto, round1 } from "./righe-pasto";
 
 function toNumber(v: unknown): number {
   return v === null || v === undefined ? 0 : Number(v);
