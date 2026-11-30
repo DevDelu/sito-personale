@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getUser } from "@/lib/supabase/dal";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { categoriaDelTipo, categoriaPerNuovoTipo } from "@/lib/spese/categoria-per-tipo";
 
 type Tipo = "spesa" | "entrata";
 type BulkItem = { id: string; tipo: Tipo };
@@ -128,6 +129,14 @@ export async function PATCH(request: Request) {
   // tabella (update in place); quelle dell'altro tipo vanno spostate da una
   // tabella all'altra (select + insert batch, poi delete batch) perché
   // spesa/entrata sono due tabelle distinte, non una colonna `tipo`.
+  // Le categorie sono per tipo: quella scelta deve essere del tipo nuovo, e
+  // le righe spostate non possono tenere quella del tipo vecchio.
+  const { data: categorie, error: categorieError } = await admin.from("categorie").select("id, nome, tipo");
+  if (categorieError) return NextResponse.json({ error: categorieError.message }, { status: 500 });
+  if (patch.categoria_id && !categoriaDelTipo(patch.categoria_id, categorie ?? [], nuovoTipo)) {
+    return NextResponse.json({ error: "La categoria scelta non è del tipo nuovo." }, { status: 400 });
+  }
+
   const targetTable = tabellaPer(nuovoTipo);
   const sourceTable = targetTable === "spese" ? "depositi" : "spese";
 
@@ -150,6 +159,7 @@ export async function PATCH(request: Request) {
       const row = riga as unknown as Record<string, unknown>;
       const nuovaRiga: Record<string, unknown> = {};
       for (const col of COMMON_COLUMNS) nuovaRiga[col] = row[col];
+      nuovaRiga.categoria_id = categoriaPerNuovoTipo(row.categoria_id as string | null, categorie ?? [], nuovoTipo);
       if (targetTable === "spese") nuovaRiga.settimana_riferimento = null;
       return { ...nuovaRiga, ...columnPatch };
     });
