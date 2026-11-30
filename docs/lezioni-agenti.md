@@ -119,3 +119,10 @@ aggiorna il documentarista la domenica. Mai testi di Lorenzo né dati personali 
 - Prima di lavorare su una proposta guarda il codice: #181 (lista "Altre carte") e #273 (riepilogo dopo l'import spese)
   risultano già fatte in gran parte (riga-bottone con ruolo, "Importate N spese… righe lasciate fuori"); #192 (html lang)
   era risolta ed è stata chiusa il 13/11.
+- Prima di aprire una PR nuova, controlla che le PR **aperte** non tocchino già quei file
+  (`pull_request_read` → `get_files`, oppure `git fetch origin refs/pull/N/head`): il 30/11 due PR sulle date si
+  sono rivelate doppioni di una già aperta e sono state chiuse. I nomi dei rami remoti non bastano. Leggi anche
+  i commenti di quella PR: dicono cosa manca e perché.
+- Prove in sandbox con il sito spento: build di produzione + un finto Supabase locale bastano per provare nel
+  browser i percorsi che scrivono (si controllano le richieste arrivate al finto database). Controlla che il
+  finto server di prima sia davvero chiuso, altrimenti si provano le risposte vecchie.
