@@ -182,7 +182,7 @@ function FeedbackDettaglio({ f, owner, onClose }: { f: FeedbackRow; owner: boole
   const testoObbligatorio = modo === "nota" || modo === "rispondi" || modo === "correggi";
 
   return (
-    <Sheet onClose={onClose} area="feedback.dettaglio" className="max-w-lg">
+    <Sheet onClose={onClose} chiudiSuSfondo={!modo} area="feedback.dettaglio" className="max-w-lg">
       <div className="flex flex-col gap-4 p-5">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[13px] font-medium text-muted">
