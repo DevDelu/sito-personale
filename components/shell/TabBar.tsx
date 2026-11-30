@@ -10,6 +10,7 @@ import { apriFeedback, focusCampoFeedback, leggiLocale, scriviLocale } from "@/l
 import { inSessioneAllenamento } from "@/lib/feedback/regole-suggerimento";
 import { usePressioneLunga } from "@/hooks/usePressioneLunga";
 import { ParlaButton } from "./ParlaButton";
+import { useLinkStatus } from "next/link";
 
 // Sezioni con slot dedicato (vedi lib/sidebar-config.ts), più "Altro" come
 // ultimo slot fisso per tutto il resto (Carte, Allenamento, Impostazioni...).
@@ -26,6 +27,21 @@ function isActive(href: string, pathname: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+// Senza prefetch il cambio pagina parte al tocco: finché la risposta non
+// arriva l'icona della tab toccata pulsa, così il tap non sembra perso.
+function ContenutoTab({ label, icon: Icon, attivo }: { label: string; icon: LucideIcon; attivo: boolean }) {
+  const { pending } = useLinkStatus();
+  return (
+    <>
+      <Icon
+        className={`h-6 w-6 ${pending ? "animate-pulse text-accent motion-reduce:animate-none" : ""}`}
+        strokeWidth={attivo || pending ? 2.25 : 1.75}
+      />
+      <span className={`app-static text-[11px] leading-none font-medium ${pending ? "text-accent" : ""}`}>{label}</span>
+    </>
+  );
+}
+
 // Pressione lunga sulla tab GIÀ attiva = feedback (vedi POTENZIAMENTO 1 in
 // CLAUDE.md). Su una tab non attiva resta un tap normale, per non aprire il
 // feedback per sbaglio mentre si cambia sezione. Il tap e il guard della
@@ -33,7 +49,7 @@ function isActive(href: string, pathname: string): boolean {
 function TabLink({
   href,
   label,
-  icon: Icon,
+  icon,
   attivo,
   onPressioneLunga,
 }: {
@@ -51,6 +67,7 @@ function TabLink({
 
   return (
     <Link
+      prefetch={false}
       href={href}
       aria-current={attivo ? "page" : undefined}
       {...handlers}
@@ -61,8 +78,7 @@ function TabLink({
         attivo ? "text-accent" : "text-muted"
       } ${premuto ? "scale-90 opacity-60" : ""}`}
     >
-      <Icon className="h-6 w-6" strokeWidth={attivo ? 2.25 : 1.75} />
-      <span className="app-static text-[11px] leading-none font-medium">{label}</span>
+      <ContenutoTab label={label} icon={icon} attivo={attivo} />
     </Link>
   );
 }

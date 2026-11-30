@@ -76,6 +76,7 @@ export function Overview({
         {giorniDaCaricamento !== null ? (
           caricamentoInRitardo(giorniDaCaricamento) ? (
             <Link
+              prefetch={false}
               href="/spese/importa"
               className="-mt-5 flex min-h-11 items-center text-[13px] font-medium text-accent"
             >

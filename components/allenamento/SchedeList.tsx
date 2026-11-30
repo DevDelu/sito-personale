@@ -118,6 +118,7 @@ export function SchedeList({ schede }: { schede: SchedaConMeta[] }) {
 
               <div className="mt-auto flex items-center gap-1.5 border-t border-border pt-3">
                 <Link
+                  prefetch={false}
                   href={`/allenamenti/scheda/${scheda.id}`}
                   className="btn-secondary flex items-center gap-1.5 !px-3 !py-1 text-sm"
                 >

@@ -23,7 +23,7 @@ export default async function PrivateLayout({
   const user = await requireUser();
 
   const areaPubblicaLink = (
-    <Link href="/" aria-label="Area pubblica" className="btn-secondary flex items-center gap-1.5 !px-3 !py-1.5">
+    <Link prefetch={false} href="/" aria-label="Area pubblica" className="btn-secondary flex items-center gap-1.5 !px-3 !py-1.5">
       <ExternalLink className="h-3.5 w-3.5" />
       <span>Area pubblica</span>
     </Link>
