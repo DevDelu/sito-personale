@@ -70,3 +70,15 @@ test("colonne mancanti e file illeggibile fermano l'importazione", async () => {
   const rotto = await parseImportExcel(new TextEncoder().encode("non è un file Excel").buffer as ArrayBuffer);
   assert.equal(rotto.ok, false);
 });
+
+test("una formula con testo in una cella data scarta la riga (file scritto e riletto)", async () => {
+  const wb = new ExcelJS.Workbook();
+  const foglio = wb.addWorksheet("dati");
+  foglio.addRow(INTESTAZIONE);
+  foglio.addRow(riga({ 1: { formula: '"2020-01-15"', result: "2020-01-15" } }));
+  foglio.getCell("B2").numFmt = "yyyy-mm-dd";
+  const esito = await parseImportExcel((await wb.xlsx.writeBuffer()) as ArrayBuffer);
+  assert.ok(esito.ok);
+  assert.equal(esito.righeValide.length, 0);
+  assert.equal(esito.errori.length, 1);
+});

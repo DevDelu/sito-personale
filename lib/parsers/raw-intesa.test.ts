@@ -39,3 +39,16 @@ test("senza la riga di intestazione c'è un errore e nessun movimento", () => {
   assert.equal(righe.length, 0);
   assert.equal(errori.length, 1);
 });
+
+test("un importo numerico con collegamento non diventa dieci volte più grande", () => {
+  const cella = { text: -12.5, hyperlink: "https://example.com" } as unknown as ExcelJS.CellValue;
+  const { righe } = parseIntesaRawXlsxWorkbook(foglio(riga(cella)));
+  assert.equal(righe[0].importo, 12.5);
+});
+
+test("una data non valida da formula scarta solo quella riga", () => {
+  const rotta = { formula: "A1", result: new Date(Number.NaN) };
+  const { righe, errori } = parseIntesaRawXlsxWorkbook(foglio(riga(-1, rotta), riga(-2)));
+  assert.equal(righe.length, 1);
+  assert.equal(errori.length, 1);
+});

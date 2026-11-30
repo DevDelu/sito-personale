@@ -4,8 +4,16 @@ import type { CellValue } from "exceljs";
 // risultato in `result`, i testi con formattazione mista arrivano a pezzi in
 // `richText`, i collegamenti tengono il testo in `text`.
 export function valoreCella(value: CellValue): CellValue {
-  if (value && typeof value === "object" && "result" in value) return value.result as CellValue;
-  return value;
+  let v: unknown = value;
+  if (v && typeof v === "object" && "result" in v) v = v.result;
+  // Un numero o una data con collegamento restano tali: come testo
+  // perderebbero il tipo (e in Intesa il punto dei decimali).
+  if (v && typeof v === "object" && "text" in v && (typeof v.text === "number" || v.text instanceof Date)) {
+    v = v.text;
+  }
+  // ExcelJS trasforma in data non valida il testo di una formula in una cella data.
+  if (v instanceof Date && Number.isNaN(v.getTime())) return null;
+  return v as CellValue;
 }
 
 export function testoCella(value: CellValue): string {
