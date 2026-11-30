@@ -52,5 +52,5 @@ export function usePastoMutations() {
     }
   }
 
-  return { updatePasto, deletePasto, pending, error };
+  return { updatePasto, deletePasto, pending, error, azzeraErrore: () => setError(null) };
 }

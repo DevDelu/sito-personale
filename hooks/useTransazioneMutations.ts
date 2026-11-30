@@ -73,5 +73,5 @@ export function useTransazioneMutations() {
     }
   }
 
-  return { createTransazione, updateTransazione, deleteTransazione, pending, error };
+  return { createTransazione, updateTransazione, deleteTransazione, pending, error, azzeraErrore: () => setError(null) };
 }

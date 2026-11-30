@@ -70,7 +70,7 @@ export function ExpenseTable({
       vaiOra();
     };
   }, [differite]);
-  const { updateExpense, deleteExpense, pending, error } = useExpenseMutations();
+  const { updateExpense, deleteExpense, pending, error, azzeraErrore } = useExpenseMutations();
   const bulk = useBulkMovimentoMutations();
   const [editing, setEditing] = useState<Movimento | null>(null);
   const [deleting, setDeleting] = useState<Movimento | null>(null);
@@ -443,7 +443,10 @@ export function ExpenseTable({
           pending={pending}
           error={error}
           onSave={handleSave}
-          onCancel={() => setEditing(null)}
+          onCancel={() => {
+            azzeraErrore();
+            setEditing(null);
+          }}
           onCategoriaCreata={handleCategoriaCreata}
         />
       )}
@@ -464,7 +467,10 @@ export function ExpenseTable({
           pending={bulk.pending}
           error={bulk.error}
           onApply={handleBulkApply}
-          onCancel={() => setModificaBulk(false)}
+          onCancel={() => {
+            bulk.azzeraErrore();
+            setModificaBulk(false);
+          }}
           onCategoriaCreata={handleCategoriaCreata}
         />
       )}
@@ -476,7 +482,10 @@ export function ExpenseTable({
           pending={bulk.pending}
           error={bulk.error}
           onConfirm={handleBulkDelete}
-          onCancel={() => setEliminaBulk(false)}
+          onCancel={() => {
+            bulk.azzeraErrore();
+            setEliminaBulk(false);
+          }}
         />
       )}
     </>

@@ -50,5 +50,5 @@ export function useBulkTransazioneMutations() {
     }
   }
 
-  return { bulkUpdateCostoTipo, bulkDelete, pending, error };
+  return { bulkUpdateCostoTipo, bulkDelete, pending, error, azzeraErrore: () => setError(null) };
 }

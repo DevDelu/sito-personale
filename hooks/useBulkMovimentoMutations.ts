@@ -57,5 +57,5 @@ export function useBulkMovimentoMutations() {
     }
   }
 
-  return { bulkUpdate, bulkDelete, pending, error };
+  return { bulkUpdate, bulkDelete, pending, error, azzeraErrore: () => setError(null) };
 }

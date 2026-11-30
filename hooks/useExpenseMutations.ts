@@ -53,5 +53,5 @@ export function useExpenseMutations() {
     }
   }
 
-  return { updateExpense, deleteExpense, pending, error };
+  return { updateExpense, deleteExpense, pending, error, azzeraErrore: () => setError(null) };
 }
