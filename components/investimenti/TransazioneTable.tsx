@@ -26,7 +26,7 @@ const COSTO_TIPO_COLOR: Record<CostoTipo, string> = {
 
 export function TransazioneTable({ rows, assets }: { rows: TransazioneConAsset[]; assets: Asset[] }) {
   const router = useRouter();
-  const { createTransazione, updateTransazione, deleteTransazione, pending, error } = useTransazioneMutations();
+  const { createTransazione, updateTransazione, deleteTransazione, pending, error, azzeraErrore } = useTransazioneMutations();
   const bulk = useBulkTransazioneMutations();
 
   const [aggiungendo, setAggiungendo] = useState(false);
@@ -308,7 +308,10 @@ export function TransazioneTable({ rows, assets }: { rows: TransazioneConAsset[]
           pending={pending}
           error={error}
           onSave={handleCreate}
-          onCancel={() => setAggiungendo(false)}
+          onCancel={() => {
+            azzeraErrore();
+            setAggiungendo(false);
+          }}
         />
       )}
 
@@ -320,7 +323,10 @@ export function TransazioneTable({ rows, assets }: { rows: TransazioneConAsset[]
           pending={pending}
           error={error}
           onSave={handleSave}
-          onCancel={() => setEditing(null)}
+          onCancel={() => {
+            azzeraErrore();
+            setEditing(null);
+          }}
         />
       )}
 
@@ -330,7 +336,10 @@ export function TransazioneTable({ rows, assets }: { rows: TransazioneConAsset[]
           pending={pending}
           error={error}
           onConfirm={handleDelete}
-          onCancel={() => setDeleting(null)}
+          onCancel={() => {
+            azzeraErrore();
+            setDeleting(null);
+          }}
         />
       )}
 
@@ -340,7 +349,10 @@ export function TransazioneTable({ rows, assets }: { rows: TransazioneConAsset[]
           pending={bulk.pending}
           error={bulk.error}
           onApply={handleBulkApply}
-          onCancel={() => setModificaBulk(false)}
+          onCancel={() => {
+            bulk.azzeraErrore();
+            setModificaBulk(false);
+          }}
         />
       )}
 
@@ -351,7 +363,10 @@ export function TransazioneTable({ rows, assets }: { rows: TransazioneConAsset[]
           pending={bulk.pending}
           error={bulk.error}
           onConfirm={handleBulkDelete}
-          onCancel={() => setEliminaBulk(false)}
+          onCancel={() => {
+            bulk.azzeraErrore();
+            setEliminaBulk(false);
+          }}
         />
       )}
     </>
