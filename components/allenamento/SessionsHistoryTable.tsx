@@ -112,10 +112,14 @@ export function SessionsHistoryTable({ sessioni }: { sessioni: SessioneElenco[] 
             {idsSelezionati.length} {idsSelezionati.length === 1 ? "selezionata" : "selezionate"}
           </span>
           <div className="ml-auto flex items-center gap-2">
-            <button type="button" onClick={() => {
+            <button
+              type="button"
+              onClick={() => {
                 azzeraErrore();
                 setModificaBulk(true);
-              }} className="btn-primary !px-3 !py-1.5">
+              }}
+              className="btn-primary !px-3 !py-1.5"
+            >
               Modifica in blocco
             </button>
             <button
