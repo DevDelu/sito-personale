@@ -25,3 +25,25 @@ export function bozzeDaChiudere<T extends { id: string }>(
   const ammesse = new Set(viste);
   return inAttesa.filter((b) => ammesse.has(b.id));
 }
+
+// Cosa dire al modello quando non c'è niente da chiudere. "Ripeti il
+// movimento" vale solo se resta una proposta mai vista: se invece è già stata
+// chiusa (risposta persa dopo il salvataggio, bottone) ripeterlo lo duplica.
+export function esitoSenzaBozze(giaGestite: string[], restanoNonViste: boolean) {
+  if (giaGestite.length) {
+    return {
+      gia_gestite: giaGestite,
+      nota: "Queste proposte erano già state chiuse prima: di' a Lorenzo il loro stato e non fargli ripetere quei movimenti.",
+    };
+  }
+  if (restanoNonViste) {
+    return {
+      nessun_movimento_salvato: true,
+      nota: "Non è stato salvato niente: la proposta non è sullo schermo di Lorenzo. Diglielo chiaramente e chiedigli di ripetere il movimento.",
+    };
+  }
+  return {
+    nessuna_bozza_in_attesa: true,
+    nota: "Non ci sono proposte recenti in attesa, ma il movimento potrebbe essere già registrato: non dire che non è salvato e non proporlo di nuovo senza aver prima controllato con cerca_movimenti. Se la proposta è ancora sullo schermo, Lorenzo può usare i suoi bottoni.",
+  };
+}

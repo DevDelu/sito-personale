@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bozzeDaChiudere, idBozzeValidi } from "./bozze-visibili.ts";
+import { bozzeDaChiudere, esitoSenzaBozze, idBozzeValidi } from "./bozze-visibili.ts";
 
 const inAttesa = [{ id: "persa" }, { id: "vista" }];
 
@@ -19,4 +19,13 @@ test("dal browser passano solo id ben formati", () => {
   assert.deepEqual(idBozzeValidi(JSON.stringify([id, "x", 4])), [id]);
   assert.deepEqual(idBozzeValidi("{no"), []);
   assert.deepEqual(idBozzeValidi('{"a":1}'), []);
+});
+
+test("fa ripetere il movimento solo se resta una proposta mai vista", () => {
+  const ripeti = /chiedigli di ripetere/;
+  assert.match(esitoSenzaBozze([], true).nota, ripeti);
+  // Già salvata (risposta persa, bottone) o niente in attesa: ripetere duplica.
+  assert.doesNotMatch(esitoSenzaBozze(["prova: confermata"], true).nota, ripeti);
+  assert.doesNotMatch(esitoSenzaBozze([], false).nota, ripeti);
+  assert.equal("nessun_movimento_salvato" in esitoSenzaBozze([], false), false);
 });
