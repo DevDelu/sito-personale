@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
+import { useModulo } from "@/hooks/useModulo";
 import { aggiornaProfilo, type SalvaProfiloState } from "../actions";
 import type { FaseObiettivo, LivelloAttivita, ProfiloNutrizionale } from "@/lib/alimentazione/types";
 
@@ -19,11 +20,13 @@ const FASI: { value: FaseObiettivo; label: string }[] = [
 ];
 
 export function ProfiloForm({ profilo }: { profilo: ProfiloNutrizionale | null }) {
-  const [state, formAction, pending] = useActionState<SalvaProfiloState, FormData>(aggiornaProfilo, undefined);
+  // Con `<form action>` React 19 riportava le tendine ai valori di prima dopo il
+  // salvataggio, e il salvataggio successivo li riscriveva.
+  const { state, pending, formProps } = useModulo<SalvaProfiloState>(aggiornaProfilo);
   const [fase, setFase] = useState<FaseObiettivo>(profilo?.fase_obiettivo ?? "mantenimento");
 
   return (
-    <form action={formAction} className="card flex flex-col gap-4 p-4">
+    <form {...formProps} className="card flex flex-col gap-4 p-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Altezza (cm)">
           <input
