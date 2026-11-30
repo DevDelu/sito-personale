@@ -49,5 +49,7 @@ export function useSchedaMutations() {
     eliminaBlocco: (schedaId: string, nome: string) => run(() => eliminaBlocco(schedaId, nome)),
     pending,
     error,
+    // Aprendo o chiudendo un dialogo non deve restare l'errore di prima.
+    azzeraErrore: () => setError(null),
   };
 }
