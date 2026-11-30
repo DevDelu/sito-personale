@@ -8,7 +8,7 @@ import { useSessionAudio } from "@/hooks/useSessionAudio";
 import { useWakeLock } from "@/hooks/useWakeLock";
 import { salvaLogSerie, terminaSessione, type LogSeriePatch } from "@/app/(private)/allenamenti/actions";
 import { creaCodaSerie, type SerieInSospeso } from "@/lib/allenamento/coda-serie";
-import { leggiInizio, segnaInizio } from "@/lib/allenamento/inizio-sessione";
+import { dimenticaInizio, leggiInizio, segnaInizio } from "@/lib/allenamento/inizio-sessione";
 import { setSessionNavGuard } from "@/lib/allenamento/session-guard";
 import {
   COUNTDOWN_SECONDS_OPTIONS,
@@ -296,6 +296,8 @@ export function SessionRunner({
       setErroreTermina("Allenamento non salvato: controlla la connessione e riprova.");
       return;
     }
+    dimenticaInizio(sessione.id, () => window.localStorage);
+    startedAtRef.current = null;
     setErroreTermina(null);
     const href = navigazionePendente;
     setNavigazionePendente(null);
@@ -708,6 +710,8 @@ function FineSessioneForm({
       setErrore(res.error);
       return;
     }
+    dimenticaInizio(sessioneId, () => window.localStorage);
+    startedAtRef.current = null;
     onDone();
   }
 

@@ -16,30 +16,44 @@ type Magazzino = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 const chiave = (sessioneId: string) => `radar:serie-in-sospeso:${sessioneId}`;
 
 export function creaCodaSerie(sessioneId: string, magazzino: () => Magazzino | null) {
-  // Copia in memoria: se localStorage è pieno o negato la coda vale comunque
-  // finché la pagina resta aperta.
-  let memoria: SerieInSospeso[] | null = null;
+  // Si rilegge sempre dal disco (un'altra scheda, o la pagina di prima con una
+  // richiesta ancora aperta, può aver scritto). La copia in memoria vale se
+  // localStorage è pieno o negato: la coda dura finché la pagina resta aperta.
+  let memoria: SerieInSospeso[] = [];
+  let scritturaFallita = false;
 
   function leggi(): SerieInSospeso[] {
-    if (memoria) return memoria;
+    const disco = magazzinoSicuro();
+    if (!disco || scritturaFallita) return memoria;
     try {
-      const dati: unknown = JSON.parse(magazzino()?.getItem(chiave(sessioneId)) ?? "[]");
+      const dati: unknown = JSON.parse(disco.getItem(chiave(sessioneId)) ?? "[]");
       memoria = Array.isArray(dati)
         ? dati.filter((s): s is SerieInSospeso => typeof s?.id === "string" && typeof s?.scheda_esercizio_id === "string")
         : [];
     } catch {
-      memoria = [];
+      // illeggibile: resta l'ultima copia buona
     }
     return memoria;
   }
 
+  function magazzinoSicuro(): Magazzino | null {
+    try {
+      return magazzino();
+    } catch {
+      return null;
+    }
+  }
+
   function scrivi(voci: SerieInSospeso[]) {
     memoria = voci;
+    const disco = magazzinoSicuro();
+    if (!disco) return;
     try {
-      if (voci.length) magazzino()?.setItem(chiave(sessioneId), JSON.stringify(voci));
-      else magazzino()?.removeItem(chiave(sessioneId));
+      if (voci.length) disco.setItem(chiave(sessioneId), JSON.stringify(voci));
+      else disco.removeItem(chiave(sessioneId));
+      scritturaFallita = false;
     } catch {
-      // resta la copia in memoria
+      scritturaFallita = true;
     }
   }
 

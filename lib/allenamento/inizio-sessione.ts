@@ -3,7 +3,7 @@
 // una sessione ripresa un'altra volta, e l'ora vecchia non vale più.
 export const ETA_MASSIMA_MS = 6 * 60 * 60 * 1000;
 
-type Magazzino = Pick<Storage, "getItem" | "setItem">;
+type Magazzino = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 const chiave = (sessioneId: string) => `radar:inizio-sessione:${sessioneId}`;
 
@@ -26,4 +26,14 @@ export function segnaInizio(sessioneId: string, magazzino: () => Magazzino, ades
     // senza memoria la durata vale finché la pagina resta aperta
   }
   return adesso;
+}
+
+// Dopo un salvataggio riuscito: tornando sulla pagina, il vecchio inizio
+// riscriverebbe la durata con anche il tempo passato nel frattempo.
+export function dimenticaInizio(sessioneId: string, magazzino: () => Magazzino): void {
+  try {
+    magazzino().removeItem(chiave(sessioneId));
+  } catch {
+    // niente da cancellare
+  }
 }
