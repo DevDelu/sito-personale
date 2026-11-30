@@ -164,14 +164,22 @@ export function SchedaEditor({
 
   async function handleEliminaRiga() {
     if (!eliminandoRiga) return;
-    await eliminaEsercizio(eliminandoRiga.id);
+    try {
+      await eliminaEsercizio(eliminandoRiga.id);
+    } catch {
+      return; // il dialogo resta aperto con il messaggio
+    }
     setEliminandoRiga(null);
     router.refresh();
   }
 
   async function handleEliminaBlocco() {
     if (!eliminandoBlocco) return;
-    await eliminaBlocco(scheda.id, eliminandoBlocco);
+    try {
+      await eliminaBlocco(scheda.id, eliminandoBlocco);
+    } catch {
+      return; // il dialogo resta aperto con il messaggio
+    }
     setEliminandoBlocco(null);
     router.refresh();
   }
@@ -222,7 +230,7 @@ export function SchedaEditor({
         </button>
       </div>
 
-      {error && (
+      {error && !eliminandoRiga && !eliminandoBlocco && (
         <p className="text-sm text-spesa" role="alert">
           {error}
         </p>

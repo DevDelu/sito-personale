@@ -96,7 +96,7 @@ export function SchedeList({ schede }: { schede: SchedaConMeta[] }) {
         </label>
       )}
 
-      {error && (
+      {error && !eliminando && (
         <p className="text-sm text-spesa" role="alert">
           {error}
         </p>
