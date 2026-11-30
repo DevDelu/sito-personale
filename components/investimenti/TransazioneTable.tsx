@@ -58,7 +58,11 @@ export function TransazioneTable({ rows, assets }: { rows: TransazioneConAsset[]
 
   async function handleDelete() {
     if (!deleting) return;
-    await deleteTransazione(deleting.id);
+    try {
+      await deleteTransazione(deleting.id);
+    } catch {
+      return; // il dialogo resta aperto e mostra il motivo
+    }
     setDeleting(null);
     router.refresh();
     mostraToast({ testo: "Transazione eliminata" });
@@ -88,7 +92,11 @@ export function TransazioneTable({ rows, assets }: { rows: TransazioneConAsset[]
   }
 
   async function handleBulkDelete() {
-    await bulk.bulkDelete(idsSelezionati);
+    try {
+      await bulk.bulkDelete(idsSelezionati);
+    } catch {
+      return; // il dialogo resta aperto e mostra il motivo
+    }
     setEliminaBulk(false);
     setSelezionati(new Set());
     router.refresh();
