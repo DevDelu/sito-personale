@@ -2,7 +2,7 @@ import Image from "next/image";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import type { CSSProperties } from "react";
 import type { Project } from "@/types/project";
-import { getAccentColors } from "@/lib/progetti-theme";
+import { coloreTesto, getAccentColors } from "@/lib/progetti-theme";
 import { RevealGroup, RevealItem } from "@/components/progetti/reveal";
 import { StatNumber } from "@/components/progetti/stat-number";
 import { MdxH2, MdxImg, MdxP, MdxUl } from "@/components/progetti/mdx-elements";
@@ -35,7 +35,7 @@ export function CaseStudyLayout({
         </RevealItem>
 
         <RevealItem className="mt-8">
-          <span className="font-mono text-xs uppercase tracking-wide" style={{ color: accent.primary }}>
+          <span className="font-mono text-xs uppercase tracking-wide" style={{ color: coloreTesto(accent.primary) }}>
             {categoryLabel} · {project.year}
           </span>
         </RevealItem>
@@ -68,7 +68,7 @@ export function CaseStudyLayout({
                 <div key={stat.label} className="flex flex-col gap-1">
                   <span
                     className="font-display text-3xl font-medium"
-                    style={{ color: colors[index % colors.length] }}
+                    style={{ color: coloreTesto(colors[index % colors.length]) }}
                   >
                     <StatNumber value={stat.value} suffix={stat.suffix} />
                   </span>
@@ -101,7 +101,7 @@ export function CaseStudyLayout({
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1.5 rounded-full border px-4 py-2 font-mono text-sm transition-transform duration-150 ease-out hover:-translate-y-0.5"
-              style={{ borderColor: accent.primary, color: accent.primary }}
+              style={{ borderColor: accent.primary, color: coloreTesto(accent.primary) }}
             >
               {link.label} →
             </a>
