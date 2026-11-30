@@ -9,9 +9,10 @@ const variants: Variants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
 };
 
+// "hidden" uguale a quello sopra: è nello style dell'HTML del server (vedi reveal.tsx).
 const variantsReduced: Variants = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { duration: 0 } },
+  hidden: variants.hidden,
+  visible: { opacity: 1, y: 0, transition: { duration: 0 } },
 };
 
 function useSectionVariants() {
