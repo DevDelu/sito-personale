@@ -66,7 +66,10 @@ export function PesoHistory({ righe }: { righe: PesoCorporeo[] }) {
             </div>
             <button
               type="button"
-              onClick={() => setDeleting(p)}
+              onClick={() => {
+                setError(null);
+                setDeleting(p);
+              }}
               aria-label="Elimina peso"
               className="btn-icon"
             >
