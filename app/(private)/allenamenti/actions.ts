@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireWriter } from "@/lib/supabase/dal";
 import { getSchedaEsercizi } from "@/lib/allenamento/queries";
+import { messaggioEliminazione } from "@/lib/allenamento/messaggio-eliminazione";
 import type { TipoMetrica, TipoRiga } from "@/lib/allenamento/types";
 
 export type AllenamentoActionResult = { error?: string };
@@ -302,12 +303,25 @@ export async function aggiornaSchedaEsercizio(
   return {};
 }
 
+// Da chiamare prima di sostituire un esercizio: se la riga vecchia non si può
+// togliere, aggiungere quella nuova le lascerebbe entrambe nella scheda.
+export async function verificaRigaEliminabile(id: string): Promise<AllenamentoActionResult> {
+  await requireWriter();
+  const admin = createAdminClient();
+  const { count, error } = await admin
+    .from("sessioni_log")
+    .select("id", { count: "exact", head: true })
+    .eq("scheda_esercizio_id", id);
+  if (error) return { error: error.message };
+  return count ? { error: messaggioEliminazione({ code: "23503", message: "" }) } : {};
+}
+
 export async function eliminaSchedaEsercizio(id: string): Promise<AllenamentoActionResult> {
   await requireWriter();
 
   const admin = createAdminClient();
   const { error } = await admin.from("scheda_esercizi").delete().eq("id", id);
-  if (error) return { error: error.message };
+  if (error) return { error: messaggioEliminazione(error) };
 
   revalidatePath("/allenamenti/scheda/[id]", "page");
   revalidatePath("/allenamenti/schede");
@@ -414,7 +428,7 @@ export async function eliminaBlocco(schedaId: string, nome: string): Promise<All
 
   const admin = createAdminClient();
   const { error } = await admin.from("scheda_esercizi").delete().eq("scheda_id", schedaId).eq("blocco", nome);
-  if (error) return { error: error.message };
+  if (error) return { error: messaggioEliminazione(error) };
 
   revalidatePath("/allenamenti/scheda/[id]", "page");
   revalidatePath("/allenamenti/schede");
@@ -484,7 +498,7 @@ export async function eliminaScheda(id: string): Promise<AllenamentoActionResult
   // (migration 016); le sessioni collegate restano (scheda_id passa a null,
   // vedi 019_allenamento_schede.sql) perché già autosufficienti via snapshot.
   const { error } = await admin.from("schede").delete().eq("id", id);
-  if (error) return { error: error.message };
+  if (error) return { error: messaggioEliminazione(error) };
 
   revalidatePath("/allenamenti/schede");
   revalidatePath("/allenamenti");
