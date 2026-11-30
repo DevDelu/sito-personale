@@ -82,7 +82,11 @@ export function SessionsHistoryTable({ sessioni }: { sessioni: SessioneElenco[] 
   const idsSelezionati = [...selezionati];
 
   async function handleBulkApply(patch: BulkSessionePatch) {
-    await bulkAggiorna(idsSelezionati, patch);
+    try {
+      await bulkAggiorna(idsSelezionati, patch);
+    } catch {
+      return; // il foglio resta aperto e mostra il motivo
+    }
     setModificaBulk(false);
     setSelezionati(new Set());
     router.refresh();
