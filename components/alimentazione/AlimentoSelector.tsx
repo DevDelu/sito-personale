@@ -145,6 +145,10 @@ export function AlimentoSelector({
             if (value) onChange("");
           }}
           onFocus={() => setMostraLista(true)}
+          // "Cerca" sulla tastiera non deve salvare il modulo che contiene il campo.
+          onKeyDown={(e) => {
+            if (e.key === "Enter") e.preventDefault();
+          }}
           placeholder="Cerca un alimento..."
           aria-label="Alimento"
           role="combobox"
@@ -192,7 +196,15 @@ export function AlimentoSelector({
       {mostraScanner && <BarcodeScanner onDetected={handleBarcodeRilevato} onClose={() => setMostraScanner(false)} />}
 
       {mostraForm && (
-        <div className="animate-slide-down flex flex-col gap-2 rounded-xl border border-dashed border-border p-3">
+        <div
+          className="animate-slide-down flex flex-col gap-2 rounded-xl border border-dashed border-border p-3"
+          // Invio in un campo del nuovo alimento salva l'alimento, non il modulo esterno.
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" || !(e.target instanceof HTMLInputElement)) return;
+            e.preventDefault();
+            if (!pending) void handleCrea();
+          }}
+        >
           {cercaOff && <p className="text-xs text-muted">Ricerca prodotto su Open Food Facts...</p>}
           <input
             autoFocus
