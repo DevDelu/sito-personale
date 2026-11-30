@@ -49,6 +49,11 @@ export function ParlaConRadar({ pagina, attrito, avvioAutomatico = false, inShee
   const [errore, setErrore] = useState<string | null>(null);
   const [bozza, setBozza] = useState("");
   const storiaRef = useRef<Turno[]>([]);
+  // Le bozze in attesa sullo schermo: "conferma" a voce vale solo per queste.
+  const bozzeVisteRef = useRef<string[]>([]);
+  useEffect(() => {
+    bozzeVisteRef.current = messaggi.flatMap((m) => m.bozze?.filter((b) => b.stato === "in_attesa").map((b) => b.id) ?? []);
+  }, [messaggi]);
   const fondoRef = useRef<HTMLDivElement>(null);
 
   const aggiungi = useCallback((m: Omit<Messaggio, "id">) => {
@@ -75,6 +80,7 @@ export function ParlaConRadar({ pagina, attrito, avvioAutomatico = false, inShee
         aggiungi({ ruolo: "user", testo: dati.testo });
       }
       form.append("storia", JSON.stringify(storiaRef.current));
+      form.append("bozzeViste", JSON.stringify(bozzeVisteRef.current));
       if (pagina) form.append("pagina", pagina);
       if (attrito) form.append("attrito", JSON.stringify(attrito));
 

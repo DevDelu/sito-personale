@@ -8,6 +8,7 @@ import { FEEDBACK_TIPI, type AttritoEvento, type FeedbackTipo } from "@/lib/feed
 import { categoriaPerNome } from "./categorie";
 import { routeModello } from "./pagina";
 import { chiudiBozza } from "./bozze";
+import { bozzeDaChiudere } from "./bozze-visibili";
 import { dataValida, formattaEuro } from "./date";
 import type { DefinizioneStrumento } from "./groq";
 import { opzionaliNullabili } from "./schema-strumenti";
@@ -26,6 +27,8 @@ export type Contesto = {
   // Bozze chiuse a voce in questo messaggio: la UI aggiorna le card.
   bozzeChiuse: { id: string; stato: "confermata" | "annullata" }[];
   canale?: "telegram" | "voce";
+  // Solo voce: bozze in attesa che Lorenzo ha sullo schermo.
+  bozzeViste?: string[];
   // Pagina da cui Lorenzo ha aperto l'assistente (solo voce): i feedback
   // senza un "dove" esplicito si riferiscono a quella.
   pagina?: string;
@@ -184,9 +187,12 @@ async function gestisciBozze(args: Args, ctx: Contesto) {
     .gte("created_at", da)
     .order("created_at");
   if (error) throw new Error(error.message);
-  if (!data?.length) return { nessuna_bozza_in_attesa: true };
+  // Valgono anche le bozze nate in questo stesso messaggio ("segna e conferma").
+  const viste = [...(ctx.bozzeViste ?? []), ...ctx.bozze.map((b) => b.id)];
+  const scelte = bozzeDaChiudere(data ?? [], azione, ctx.canale, viste);
+  if (!scelte.length) return { nessuna_bozza_in_attesa: true };
   const fatte: string[] = [];
-  for (const b of data) {
+  for (const b of scelte) {
     const esito = await chiudiBozza(b.id, azione);
     if (esito.ok) {
       fatte.push(`${b.titolo} ${formattaEuro(Number(b.importo))}`);
