@@ -1,6 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { migliorSerie } from "./record";
+import { leggiAPagine } from "./a-pagine";
 import type {
   Esercizio,
   ImpegnoFisso,
@@ -229,7 +230,7 @@ export async function getUltimeSessioniConLog(
 
   const ids = sessioni.map((s) => s.id);
   const [logRes, schedaEsRes, eserciziRes] = await Promise.all([
-    admin.from("sessioni_log").select("*").in("sessione_id", ids),
+    leggiAPagine((da, a) => admin.from("sessioni_log").select("*").in("sessione_id", ids).order("id").range(da, a)),
     admin.from("scheda_esercizi").select("id, esercizio_id"),
     admin.from("esercizi").select("id, nome, tipo_metrica"),
   ]);

@@ -123,6 +123,8 @@ export async function getMovimenti(
     .from("movimenti_con_categoria")
     .select("*", { count: "exact" })
     .order("data", { ascending: false })
+    // Spareggio: con date uguali, senza, le pagine ripetono e saltano righe.
+    .order("id", { ascending: false })
     .range(offset, offset + filtri.pageSize - 1);
 
   if (filtri.search) {
