@@ -1,4 +1,5 @@
 import ExcelJS from "exceljs";
+import { testoCella as cellText, valoreCella } from "./cella.ts";
 import type { FonteGrezza } from "@/lib/parsers/raw-crypto";
 
 export type ImportRow = {
@@ -43,17 +44,8 @@ const CATEGORIE_SPESA = new Set([
 const CATEGORIE_ENTRATA = new Set(["Stipendio", "Rimborso", "Vinted", "Bonifici", "Altro"]);
 const FONTI_AMMESSE = new Set<string>(["crypto", "intesa", "traderepublic"]);
 
-function cellText(value: ExcelJS.CellValue): string {
-  if (value === null || value === undefined) return "";
-  if (value instanceof Date) return value.toISOString();
-  if (typeof value === "object") {
-    if ("text" in value && typeof value.text === "string") return value.text;
-    if ("result" in value) return String(value.result ?? "");
-  }
-  return String(value).trim();
-}
-
-function cellDate(value: ExcelJS.CellValue): string | null {
+function cellDate(cella: ExcelJS.CellValue): string | null {
+  const value = valoreCella(cella);
   if (value instanceof Date) {
     const y = value.getFullYear();
     const m = String(value.getMonth() + 1).padStart(2, "0");
@@ -64,7 +56,8 @@ function cellDate(value: ExcelJS.CellValue): string | null {
   return /^\d{4}-\d{2}-\d{2}$/.test(text) ? text : null;
 }
 
-function cellAmount(value: ExcelJS.CellValue): number | null {
+function cellAmount(cella: ExcelJS.CellValue): number | null {
+  const value = valoreCella(cella);
   if (typeof value === "number") return value;
   const text = cellText(value).trim().replace(",", ".");
   const n = Number(text);
