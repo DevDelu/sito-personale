@@ -63,7 +63,10 @@ function cellDateDMY(value: ExcelJS.CellValue): string | null {
   const match = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
   if (!match) return null;
   const [, d, m, y] = match;
-  return `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
+  const iso = `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
+  // "31/02" farebbe fallire in blocco la ricerca dei doppioni: è un errore di riga.
+  const t = new Date(`${iso}T00:00:00Z`);
+  return !Number.isNaN(t.getTime()) && t.toISOString().startsWith(iso) ? iso : null;
 }
 
 function cellNumber(value: ExcelJS.CellValue): number | null {

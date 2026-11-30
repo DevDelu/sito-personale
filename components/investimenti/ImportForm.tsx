@@ -5,7 +5,12 @@ import { useState } from "react";
 import { formatCurrency, formatQuantita } from "@/lib/investimenti/format";
 import type { ImportRowError, ImportRowInvestimenti } from "@/lib/investimenti/import-excel";
 
-type PreviewRow = ImportRowInvestimenti & { asset_id: string; asset_nome: string };
+type PreviewRow = ImportRowInvestimenti & {
+  asset_id: string;
+  asset_nome: string;
+  doppione: boolean;
+  uguali_salvate: number;
+};
 type Stato = "idle" | "parsing" | "preview" | "importing" | "done";
 
 export function ImportForm() {
@@ -15,7 +20,7 @@ export function ImportForm() {
   const [selezionate, setSelezionate] = useState<boolean[]>([]);
   const [errori, setErrori] = useState<ImportRowError[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [risultato, setRisultato] = useState<{ inserted: number } | null>(null);
+  const [risultato, setRisultato] = useState<{ inserted: number; saltate?: number } | null>(null);
 
   const numeroSelezionate = selezionate.filter(Boolean).length;
 
@@ -43,7 +48,7 @@ export function ImportForm() {
 
       const nuoveRighe: PreviewRow[] = json.righe;
       setRighe(nuoveRighe);
-      setSelezionate(nuoveRighe.map(() => true));
+      setSelezionate(nuoveRighe.map((r) => !r.doppione));
       setErrori(json.errori);
       setStato("preview");
     } catch {
@@ -134,6 +139,8 @@ export function ImportForm() {
           <div className="flex flex-col gap-3">
             <p className="text-sm text-muted">
               {righe.length} riga/e valide. {numeroSelezionate} selezionate per l&apos;import.
+              {righe.some((r) => r.doppione) &&
+                " Quelle già presenti sono deselezionate: spuntale solo se sono operazioni diverse."}
             </p>
             <div className="overflow-x-auto rounded-xl border border-border">
               <table className="w-full text-left text-sm">
@@ -173,7 +180,10 @@ export function ImportForm() {
                       <td className="px-3 py-2 whitespace-nowrap text-muted">
                         {new Date(`${r.data}T00:00:00Z`).toLocaleDateString("it-IT")}
                       </td>
-                      <td className="px-3 py-2">{r.asset_nome}</td>
+                      <td className="px-3 py-2">
+                        {r.asset_nome}
+                        {r.doppione && <span className="block text-xs text-accent">Già presente</span>}
+                      </td>
                       <td className="px-3 py-2 text-muted">{r.tipo === "buy" ? "Acquisto" : "Vendita"}</td>
                       <td className="px-3 py-2 text-right font-figures">{formatQuantita(r.quantita)}</td>
                       <td className="px-3 py-2 text-right font-figures">
@@ -211,6 +221,9 @@ export function ImportForm() {
       {stato === "done" && risultato && (
         <div className="animate-pop-in rounded-xl border border-entrata/30 bg-entrata/10 px-4 py-3 text-sm">
           <p className="font-medium text-entrata">Importate {risultato.inserted} transazioni.</p>
+          {!!risultato.saltate && (
+            <p className="text-muted">{risultato.saltate} risultavano già salvate e non sono state ripetute.</p>
+          )}
         </div>
       )}
     </div>
