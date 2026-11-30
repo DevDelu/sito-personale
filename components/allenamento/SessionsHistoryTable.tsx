@@ -57,7 +57,11 @@ export function SessionsHistoryTable({ sessioni }: { sessioni: SessioneElenco[] 
 
   async function handleElimina() {
     if (!eliminando) return;
-    await eliminaSessione(eliminando.id);
+    try {
+      await eliminaSessione(eliminando.id);
+    } catch {
+      return; // il dialogo resta aperto e mostra il motivo
+    }
     setEliminando(null);
     router.refresh();
   }
@@ -85,7 +89,11 @@ export function SessionsHistoryTable({ sessioni }: { sessioni: SessioneElenco[] 
   }
 
   async function handleBulkDelete() {
-    await bulkElimina(idsSelezionati);
+    try {
+      await bulkElimina(idsSelezionati);
+    } catch {
+      return; // il dialogo resta aperto e mostra il motivo
+    }
     setEliminaBulk(false);
     setSelezionati(new Set());
     router.refresh();
@@ -124,7 +132,10 @@ export function SessionsHistoryTable({ sessioni }: { sessioni: SessioneElenco[] 
             </button>
             <button
               type="button"
-              onClick={() => setEliminaBulk(true)}
+              onClick={() => {
+                azzeraErrore();
+                setEliminaBulk(true);
+              }}
               className="btn-secondary !px-3 !py-1.5 hover:!text-spesa"
             >
               Elimina selezionate
@@ -213,7 +224,10 @@ export function SessionsHistoryTable({ sessioni }: { sessioni: SessioneElenco[] 
                     <td className="px-2 py-2 md:px-4">
                       <button
                         type="button"
-                        onClick={() => setEliminando(s)}
+                        onClick={() => {
+                          azzeraErrore();
+                          setEliminando(s);
+                        }}
                         aria-label="Elimina sessione"
                         className="btn-icon hover:!text-spesa"
                       >
@@ -235,6 +249,7 @@ export function SessionsHistoryTable({ sessioni }: { sessioni: SessioneElenco[] 
           description="Tutte le serie registrate in questa sessione verranno rimosse definitivamente. L'operazione non è reversibile."
           pending={pending}
           onConfirm={handleElimina}
+          error={error}
           onCancel={() => setEliminando(null)}
         />
       )}
@@ -255,6 +270,7 @@ export function SessionsHistoryTable({ sessioni }: { sessioni: SessioneElenco[] 
           count={idsSelezionati.length}
           pending={pending}
           onConfirm={handleBulkDelete}
+          error={error}
           onCancel={() => setEliminaBulk(false)}
         />
       )}
