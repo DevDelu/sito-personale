@@ -1,32 +1,34 @@
+import { isDeepStrictEqual } from "node:util";
+
 // La sessione nasce aprendo la pagina, prima di "Inizia": tornando indietro o
-// ricaricando se ne creava ogni volta un'altra, vuota. Se ce n'è già una vuota
-// e recente per la stessa scheda, si riprende quella.
-export const ETA_MASSIMA_RIUSO_MS = 6 * 60 * 60 * 1000;
+// ricaricando se ne creava ogni volta un'altra, vuota. Se per la stessa scheda
+// ce n'è già una vuota di oggi, si riprende quella.
+// `sessioni` non ha un'ora di creazione: il limite è il giorno (`data`).
+export const COLONNE_CANDIDATA = ["id", "durata_min", "sensazione", "note", "scheda_snapshot"] as const;
 
 export type SessioneCandidata = {
   id: string;
-  created_at: string;
   durata_min: number | null;
   sensazione: number | null;
   note: string | null;
+  scheda_snapshot: unknown;
 };
 
-// `conSerie`: le candidate che hanno almeno una serie salvata.
+// `conSerie`: le candidate che hanno almeno una serie salvata. Lo snapshot deve
+// coincidere con la scheda di adesso e non si riscrive: serie ancora in coda sul
+// telefono, o un'altra scheda del browser, possono riferirsi a quello vecchio.
 export function sessioneDaRiusare(
   candidate: SessioneCandidata[],
   conSerie: Set<string>,
-  adesso = Date.now()
+  righe: unknown[]
 ): string | null {
-  const adatte = candidate.filter((s) => {
-    const eta = adesso - new Date(s.created_at).getTime();
-    return (
-      eta <= ETA_MASSIMA_RIUSO_MS &&
+  const adatta = candidate.find(
+    (s) =>
       s.durata_min === null &&
       s.sensazione === null &&
       !s.note &&
-      !conSerie.has(s.id)
-    );
-  });
-  adatte.sort((a, b) => b.created_at.localeCompare(a.created_at));
-  return adatte[0]?.id ?? null;
+      !conSerie.has(s.id) &&
+      isDeepStrictEqual(s.scheda_snapshot, righe)
+  );
+  return adatta?.id ?? null;
 }

@@ -1,32 +1,43 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { sessioneDaRiusare, type SessioneCandidata } from "./sessione-vuota.ts";
+import { readFileSync } from "node:fs";
+import { COLONNE_CANDIDATA, sessioneDaRiusare, type SessioneCandidata } from "./sessione-vuota.ts";
 
-const adesso = Date.parse("2026-11-30T10:00:00Z");
-const vuota = (id: string, created_at = "2026-11-30T09:00:00Z", extra: Partial<SessioneCandidata> = {}) => ({
+const righe = [{ id: "r", esercizio_nome: "Esercizio A", target_serie: 3 }];
+const vuota = (id: string, extra: Partial<SessioneCandidata> = {}): SessioneCandidata => ({
   id,
-  created_at,
   durata_min: null,
   sensazione: null,
   note: null,
+  // jsonb non conserva l'ordine delle chiavi
+  scheda_snapshot: [{ target_serie: 3, esercizio_nome: "Esercizio A", id: "r" }],
   ...extra,
 });
 
-test("riprende la più recente tra le vuote", () => {
-  const candidate = [vuota("a", "2026-11-30T08:00:00Z"), vuota("b")];
-  assert.equal(sessioneDaRiusare(candidate, new Set(), adesso), "b");
+test("riprende una sessione vuota con la stessa struttura", () => {
+  assert.equal(sessioneDaRiusare([vuota("a")], new Set(), righe), "a");
 });
 
 test("non riprende una sessione con serie, durata, voto o note", () => {
   const candidate = [
     vuota("serie"),
-    vuota("durata", undefined, { durata_min: 40 }),
-    vuota("voto", undefined, { sensazione: 3 }),
-    vuota("note", undefined, { note: "prova" }),
+    vuota("durata", { durata_min: 40 }),
+    vuota("voto", { sensazione: 3 }),
+    vuota("note", { note: "prova" }),
   ];
-  assert.equal(sessioneDaRiusare(candidate, new Set(["serie"]), adesso), null);
+  assert.equal(sessioneDaRiusare(candidate, new Set(["serie"]), righe), null);
 });
 
-test("dopo sei ore ne parte una nuova", () => {
-  assert.equal(sessioneDaRiusare([vuota("vecchia", "2026-11-30T03:59:00Z")], new Set(), adesso), null);
+test("se la scheda è cambiata ne parte una nuova, lo snapshot non si tocca", () => {
+  const cambiate = [{ ...righe[0], esercizio_nome: "Esercizio B" }];
+  assert.equal(sessioneDaRiusare([vuota("a")], new Set(), cambiate), null);
+});
+
+test("le colonne lette esistono nelle migration di `sessioni`", () => {
+  const sql = (f: string) => readFileSync(new URL(`../../supabase/${f}`, import.meta.url), "utf8");
+  const tabella = /create table sessioni \(([\s\S]*?)\n\);/.exec(sql("016_allenamento.sql"))![1];
+  const aggiunte = /alter table sessioni\s+add column [^;]+;/.exec(sql("019_allenamento_schede.sql"))![0];
+  for (const colonna of [...COLONNE_CANDIDATA, "scheda_id", "data"]) {
+    assert.match(tabella + aggiunte, new RegExp(`\\b${colonna}\\b`), colonna);
+  }
 });
