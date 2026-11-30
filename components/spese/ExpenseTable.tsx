@@ -466,6 +466,7 @@ export function ExpenseTable({
           titolo={righeSelezionate[0]?.titolo ?? righeSelezionate[0]?.descrizione ?? "questo movimento"}
           count={righeSelezionate.length}
           pending={bulk.pending}
+          error={bulk.error}
           onConfirm={handleBulkDelete}
           onCancel={() => setEliminaBulk(false)}
         />
