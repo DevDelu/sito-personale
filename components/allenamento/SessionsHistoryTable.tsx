@@ -49,7 +49,7 @@ function esportaCsv(sessioni: SessioneElenco[]) {
 
 export function SessionsHistoryTable({ sessioni }: { sessioni: SessioneElenco[] }) {
   const router = useRouter();
-  const { eliminaSessione, bulkAggiorna, bulkElimina, pending } = useStoricoMutations();
+  const { eliminaSessione, bulkAggiorna, bulkElimina, pending, error, azzeraErrore } = useStoricoMutations();
   const [eliminando, setEliminando] = useState<SessioneElenco | null>(null);
   const [selezionati, setSelezionati] = useState<Set<string>>(new Set());
   const [modificaBulk, setModificaBulk] = useState(false);
@@ -57,7 +57,11 @@ export function SessionsHistoryTable({ sessioni }: { sessioni: SessioneElenco[] 
 
   async function handleElimina() {
     if (!eliminando) return;
-    await eliminaSessione(eliminando.id);
+    try {
+      await eliminaSessione(eliminando.id);
+    } catch {
+      return; // il dialogo resta aperto e mostra il motivo
+    }
     setEliminando(null);
     router.refresh();
   }
@@ -78,14 +82,22 @@ export function SessionsHistoryTable({ sessioni }: { sessioni: SessioneElenco[] 
   const idsSelezionati = [...selezionati];
 
   async function handleBulkApply(patch: BulkSessionePatch) {
-    await bulkAggiorna(idsSelezionati, patch);
+    try {
+      await bulkAggiorna(idsSelezionati, patch);
+    } catch {
+      return; // il foglio resta aperto e mostra il motivo
+    }
     setModificaBulk(false);
     setSelezionati(new Set());
     router.refresh();
   }
 
   async function handleBulkDelete() {
-    await bulkElimina(idsSelezionati);
+    try {
+      await bulkElimina(idsSelezionati);
+    } catch {
+      return; // il dialogo resta aperto e mostra il motivo
+    }
     setEliminaBulk(false);
     setSelezionati(new Set());
     router.refresh();
@@ -112,12 +124,22 @@ export function SessionsHistoryTable({ sessioni }: { sessioni: SessioneElenco[] 
             {idsSelezionati.length} {idsSelezionati.length === 1 ? "selezionata" : "selezionate"}
           </span>
           <div className="ml-auto flex items-center gap-2">
-            <button type="button" onClick={() => setModificaBulk(true)} className="btn-primary !px-3 !py-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                azzeraErrore();
+                setModificaBulk(true);
+              }}
+              className="btn-primary !px-3 !py-1.5"
+            >
               Modifica in blocco
             </button>
             <button
               type="button"
-              onClick={() => setEliminaBulk(true)}
+              onClick={() => {
+                azzeraErrore();
+                setEliminaBulk(true);
+              }}
               className="btn-secondary !px-3 !py-1.5 hover:!text-spesa"
             >
               Elimina selezionate
@@ -206,7 +228,10 @@ export function SessionsHistoryTable({ sessioni }: { sessioni: SessioneElenco[] 
                     <td className="px-2 py-2 md:px-4">
                       <button
                         type="button"
-                        onClick={() => setEliminando(s)}
+                        onClick={() => {
+                          azzeraErrore();
+                          setEliminando(s);
+                        }}
                         aria-label="Elimina sessione"
                         className="btn-icon hover:!text-spesa"
                       >
@@ -228,6 +253,7 @@ export function SessionsHistoryTable({ sessioni }: { sessioni: SessioneElenco[] 
           description="Tutte le serie registrate in questa sessione verranno rimosse definitivamente. L'operazione non è reversibile."
           pending={pending}
           onConfirm={handleElimina}
+          error={error}
           onCancel={() => setEliminando(null)}
         />
       )}
@@ -236,7 +262,7 @@ export function SessionsHistoryTable({ sessioni }: { sessioni: SessioneElenco[] 
         <BulkEditSessioniModal
           count={idsSelezionati.length}
           pending={pending}
-          error={null}
+          error={error}
           onApply={handleBulkApply}
           onCancel={() => setModificaBulk(false)}
         />
@@ -248,6 +274,7 @@ export function SessionsHistoryTable({ sessioni }: { sessioni: SessioneElenco[] 
           count={idsSelezionati.length}
           pending={pending}
           onConfirm={handleBulkDelete}
+          error={error}
           onCancel={() => setEliminaBulk(false)}
         />
       )}
