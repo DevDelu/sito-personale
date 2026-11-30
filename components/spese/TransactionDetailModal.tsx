@@ -102,7 +102,7 @@ export function TransactionDetailModal({
               {transazione.dettaglio && <Row label="Dettaglio" value={transazione.dettaglio} />}
             </dl>
 
-            {error && (
+            {error && !confermaEliminazione && (
               <p className="text-sm text-spesa" role="alert">
                 {error}
               </p>
