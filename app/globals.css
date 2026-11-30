@@ -147,6 +147,12 @@
   --stamp: #b24630;
 }
 
+/* Contorno dei campi del sito pubblico: il token --border è un filo decorativo
+   (circa 1,3:1) e il campo sembrava spazio vuoto. Serve almeno 3:1 (WCAG 1.4.11). */
+.site-public :is(input, textarea, select):not(:focus) {
+  border-color: color-mix(in srgb, var(--muted) 75%, var(--background));
+}
+
 [data-theme="dark"] .site-public {
   --background: #0c1210;
   --surface: #131b18;

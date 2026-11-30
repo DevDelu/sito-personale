@@ -3,7 +3,13 @@
 import { useIsDark } from "@/lib/use-is-dark";
 import { syncThemeColorMeta } from "@/lib/theme-color";
 
-export function ThemeToggle() {
+// Le etichette arrivano da fuori perché il pulsante serve anche all'area
+// privata, che non è tradotta: lì vale l'italiano.
+export function ThemeToggle({
+  etichette = { chiaro: "Attiva tema chiaro", scuro: "Attiva tema scuro" },
+}: {
+  etichette?: { chiaro: string; scuro: string };
+}) {
   const isDark = useIsDark();
 
   return (
@@ -20,7 +26,7 @@ export function ThemeToggle() {
         // app/globals.css) per non leggere un colore a metà interpolazione.
         setTimeout(syncThemeColorMeta, 160);
       }}
-      aria-label={isDark ? "Attiva tema chiaro" : "Attiva tema scuro"}
+      aria-label={isDark ? etichette.chiaro : etichette.scuro}
       className="group flex h-[44px] w-[44px] items-center justify-center rounded-full border border-border text-foreground transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-accent/40 hover:bg-surface-hover hover:shadow-sm active:scale-90 sm:h-9 sm:w-9"
     >
       {isDark ? (
