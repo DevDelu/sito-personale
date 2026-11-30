@@ -49,7 +49,7 @@ function esportaCsv(sessioni: SessioneElenco[]) {
 
 export function SessionsHistoryTable({ sessioni }: { sessioni: SessioneElenco[] }) {
   const router = useRouter();
-  const { eliminaSessione, bulkAggiorna, bulkElimina, pending } = useStoricoMutations();
+  const { eliminaSessione, bulkAggiorna, bulkElimina, pending, error, azzeraErrore } = useStoricoMutations();
   const [eliminando, setEliminando] = useState<SessioneElenco | null>(null);
   const [selezionati, setSelezionati] = useState<Set<string>>(new Set());
   const [modificaBulk, setModificaBulk] = useState(false);
@@ -112,7 +112,10 @@ export function SessionsHistoryTable({ sessioni }: { sessioni: SessioneElenco[] 
             {idsSelezionati.length} {idsSelezionati.length === 1 ? "selezionata" : "selezionate"}
           </span>
           <div className="ml-auto flex items-center gap-2">
-            <button type="button" onClick={() => setModificaBulk(true)} className="btn-primary !px-3 !py-1.5">
+            <button type="button" onClick={() => {
+                azzeraErrore();
+                setModificaBulk(true);
+              }} className="btn-primary !px-3 !py-1.5">
               Modifica in blocco
             </button>
             <button
@@ -236,7 +239,7 @@ export function SessionsHistoryTable({ sessioni }: { sessioni: SessioneElenco[] 
         <BulkEditSessioniModal
           count={idsSelezionati.length}
           pending={pending}
-          error={null}
+          error={error}
           onApply={handleBulkApply}
           onCancel={() => setModificaBulk(false)}
         />
