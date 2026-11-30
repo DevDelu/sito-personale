@@ -75,7 +75,7 @@ export function SchedaEditor({
   catalogo: Esercizio[];
 }) {
   const router = useRouter();
-  const { aggiornaEsercizio, eliminaEsercizio, verificaEliminabile, aggiungiEsercizio, riordina, rinominaBlocco, eliminaBlocco, pending, error } =
+  const { aggiornaEsercizio, eliminaEsercizio, verificaEliminabile, aggiungiEsercizio, riordina, rinominaBlocco, eliminaBlocco, pending, error, azzeraErrore } =
     useSchedaMutations();
 
   const blocchi = useMemo(() => raggruppaPerBlocco(righe), [righe]);
@@ -192,7 +192,10 @@ export function SchedaEditor({
         action={
           <button
             type="button"
-            onClick={() => setModaleAperto({ modo: "nuovo" })}
+            onClick={() => {
+              azzeraErrore();
+              setModaleAperto({ modo: "nuovo" });
+            }}
             className="flex h-11 w-11 items-center justify-center text-accent active:opacity-60"
             aria-label="Nuovo blocco"
           >
@@ -208,7 +211,10 @@ export function SchedaEditor({
         </div>
         <button
           type="button"
-          onClick={() => setModaleAperto({ modo: "nuovo" })}
+          onClick={() => {
+            azzeraErrore();
+            setModaleAperto({ modo: "nuovo" });
+          }}
           className="btn-secondary flex shrink-0 items-center gap-1.5"
         >
           <Plus className="h-3.5 w-3.5" />
@@ -255,6 +261,7 @@ export function SchedaEditor({
                   <button
                     type="button"
                     onClick={() => {
+                      azzeraErrore();
                       setRinominandoBlocco(blocco.nome);
                       setNuovoNomeBlocco(blocco.nome);
                     }}
@@ -265,7 +272,10 @@ export function SchedaEditor({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setEliminandoBlocco(blocco.nome)}
+                    onClick={() => {
+                      azzeraErrore();
+                      setEliminandoBlocco(blocco.nome);
+                    }}
                     aria-label="Elimina blocco"
                     className="btn-icon !h-7 !w-7 shrink-0 hover:!text-spesa"
                   >
@@ -310,7 +320,10 @@ export function SchedaEditor({
                           <div className="flex shrink-0 items-center gap-1 max-md:col-start-3 max-md:row-start-2">
                             <button
                               type="button"
-                              onClick={() => setModaleAperto({ modo: "modifica", riga: r })}
+                              onClick={() => {
+                                azzeraErrore();
+                                setModaleAperto({ modo: "modifica", riga: r });
+                              }}
                               aria-label="Modifica esercizio"
                               className="btn-icon"
                             >
@@ -318,7 +331,10 @@ export function SchedaEditor({
                             </button>
                             <button
                               type="button"
-                              onClick={() => setEliminandoRiga(r)}
+                              onClick={() => {
+                                azzeraErrore();
+                                setEliminandoRiga(r);
+                              }}
                               aria-label="Elimina esercizio"
                               className="btn-icon hover:!text-spesa"
                             >
@@ -333,7 +349,10 @@ export function SchedaEditor({
 
                 <button
                   type="button"
-                  onClick={() => setModaleAperto({ modo: "nuovo", blocco: blocco.nome })}
+                  onClick={() => {
+                    azzeraErrore();
+                    setModaleAperto({ modo: "nuovo", blocco: blocco.nome });
+                  }}
                   className="btn-secondary flex items-center justify-center gap-1.5 border-dashed !py-2 text-xs"
                 >
                   <Plus className="h-3.5 w-3.5" />
@@ -354,7 +373,10 @@ export function SchedaEditor({
           pending={pending}
           error={error}
           onSave={handleSalvaModale}
-          onCancel={() => setModaleAperto(null)}
+          onCancel={() => {
+            azzeraErrore();
+            setModaleAperto(null);
+          }}
         />
       )}
 
@@ -371,7 +393,10 @@ export function SchedaEditor({
           pending={pending}
           error={error}
           onConfirm={handleEliminaRiga}
-          onCancel={() => setEliminandoRiga(null)}
+          onCancel={() => {
+            azzeraErrore();
+            setEliminandoRiga(null);
+          }}
         />
       )}
 
@@ -389,7 +414,10 @@ export function SchedaEditor({
           pending={pending}
           error={error}
           onConfirm={handleEliminaBlocco}
-          onCancel={() => setEliminandoBlocco(null)}
+          onCancel={() => {
+            azzeraErrore();
+            setEliminandoBlocco(null);
+          }}
         />
       )}
 

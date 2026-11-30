@@ -312,7 +312,8 @@ export async function verificaRigaEliminabile(id: string): Promise<AllenamentoAc
     .from("sessioni_log")
     .select("id", { count: "exact", head: true })
     .eq("scheda_esercizio_id", id);
-  if (error) return { error: error.message };
+  // Con `head: true` il messaggio può essere vuoto: non deve sembrare un via libera.
+  if (error) return { error: error.message || "Verifica non riuscita. Riprova." };
   return count ? { error: messaggioEliminazione({ code: "23503", message: "" }) } : {};
 }
 
