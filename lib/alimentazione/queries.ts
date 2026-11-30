@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { rigaPasto } from "./righe-pasto";
 import type {
   Alimento,
   FaseObiettivo,
@@ -142,22 +143,10 @@ export async function creaPasto(input: {
   const alimento = await getAlimento(input.alimentoId);
   if (!alimento) throw new Error("Alimento non trovato.");
 
-  const fattore = input.quantitaG / 100;
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("pasti")
-    .insert({
-      data: input.data,
-      tipo_pasto: input.tipoPasto,
-      alimento_id: alimento.id,
-      alimento_nome: alimento.nome,
-      quantita_g: input.quantitaG,
-      kcal: round1(alimento.kcal_100g * fattore),
-      proteine_g: round1(alimento.proteine_100g * fattore),
-      carboidrati_g: round1(alimento.carboidrati_100g * fattore),
-      grassi_g: round1(alimento.grassi_100g * fattore),
-      note: input.note || null,
-    })
+    .insert(rigaPasto(alimento, input))
     .select("*")
     .single();
   if (error) throw new Error(error.message);
