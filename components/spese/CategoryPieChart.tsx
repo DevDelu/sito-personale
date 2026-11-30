@@ -17,7 +17,6 @@ import { TransactionDetailModal } from "./TransactionDetailModal";
 import { CategoryMultiSelect } from "./CategoryMultiSelect";
 import type { Categoria, Deposito, Spesa } from "@/lib/types";
 import type { Range } from "./FilterBar";
-import { oggiItaliaISO } from "@/lib/cron/data-italia";
 
 type TipoFiltro = "spesa" | "entrata" | "entrambi";
 
@@ -59,7 +58,7 @@ function weekRangeLabel(weekStartIso: string, todayWeekStartIso: string): string
 }
 
 function groupByWeek(items: TransactionListItem[]): { label: string; items: TransactionListItem[] }[] {
-  const todayWeekStart = startOfWeekIso(oggiItaliaISO());
+  const todayWeekStart = startOfWeekIso(new Date().toISOString().slice(0, 10));
   const groups = new Map<string, TransactionListItem[]>();
   for (const item of items) {
     const weekStart = startOfWeekIso(item.data);
