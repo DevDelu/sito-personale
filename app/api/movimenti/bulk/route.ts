@@ -26,6 +26,7 @@ const COMMON_COLUMNS = [
   "created_at",
   "titolo",
   "categoria_banca",
+  "categoria_suggerita",
   "categoria_id",
   "nominativo",
   "dettaglio",
