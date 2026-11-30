@@ -42,7 +42,11 @@ export function TransactionDetailModal({
   }
 
   async function handleDelete() {
-    await deleteExpense(transazione.tipo, transazione.id);
+    try {
+      await deleteExpense(transazione.tipo, transazione.id);
+    } catch {
+      return; // il dialogo resta aperto e mostra il motivo
+    }
     onChanged();
     onClose();
   }

@@ -194,7 +194,11 @@ export function ExpenseTable({
   }
 
   async function handleBulkDelete() {
-    await bulk.bulkDelete(itemsSelezionati);
+    try {
+      await bulk.bulkDelete(itemsSelezionati);
+    } catch {
+      return; // il dialogo resta aperto e mostra il motivo
+    }
     setEliminaBulk(false);
     setSelezionati(new Set());
     router.refresh();
