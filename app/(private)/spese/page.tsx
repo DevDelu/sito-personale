@@ -3,7 +3,8 @@ import { getOverviewData, getSpesePerRicorrenti, getTotaliPeriodo, getUltimoInse
 import { giorniDalCaricamento } from "@/lib/spese/ultimo-import";
 import { trovaRicorrenti } from "@/lib/spese/ricorrenti";
 import { periodoPrecedente } from "@/lib/spese/confronto";
-import { meseScorso } from "@/lib/spese/mese-scorso";
+import { intervalloPreset } from "@/lib/spese/intervallo-preset";
+import { oggiItaliaISO } from "@/lib/cron/data-italia";
 import { Overview } from "./overview";
 import { Toast } from "@/components/toast";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -23,25 +24,6 @@ export const metadata: Metadata = { title: "Spese" };
 
 const DEFAULT_PRESET = "mese";
 
-function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
-}
-
-function daysAgoIso(days: number): string {
-  return new Date(Date.now() - (days - 1) * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-}
-
-function firstOfMonthIso(): string {
-  const d = new Date();
-  return new Date(Date.UTC(d.getFullYear(), d.getMonth(), 1)).toISOString().slice(0, 10);
-}
-
-function presetRange(preset: string): { from: string; to: string } {
-  if (preset === "7") return { from: daysAgoIso(7), to: todayIso() };
-  if (preset === "scorso") return meseScorso(todayIso());
-  return { from: firstOfMonthIso(), to: todayIso() };
-}
-
 export default async function SpesePage({
   searchParams,
 }: {
@@ -49,22 +31,23 @@ export default async function SpesePage({
 }) {
   const { added, preset, from, to } = await searchParams;
 
+  const oggi = oggiItaliaISO();
   const range =
     from && to
       ? { from, to, preset: null }
-      : { ...presetRange(preset ?? DEFAULT_PRESET), preset: preset ?? DEFAULT_PRESET };
+      : { ...intervalloPreset(preset ?? DEFAULT_PRESET, oggi), preset: preset ?? DEFAULT_PRESET };
 
   const prec = periodoPrecedente(range.from, range.to);
   const [{ spese, categorie, depositi }, spesePerRicorrenti, totaliPrec, ultimoImport] = await Promise.all([
     getOverviewData(range.from, range.to),
-    getSpesePerRicorrenti(todayIso()),
+    getSpesePerRicorrenti(oggi),
     // Un errore nel confronto non deve rompere la pagina: la riga semplicemente non compare.
     prec ? getTotaliPeriodo(prec.from, prec.to).catch(() => null) : Promise.resolve(null),
     // Idem: senza la data la riga "Ultimo caricamento" non compare.
     getUltimoInserimentoImport().catch(() => null),
   ]);
   const giorniDaCaricamento = ultimoImport ? giorniDalCaricamento(ultimoImport) : null;
-  const ricorrenti = trovaRicorrenti(spesePerRicorrenti, todayIso());
+  const ricorrenti = trovaRicorrenti(spesePerRicorrenti, oggi);
 
   return (
     <div className="flex flex-col gap-6">
