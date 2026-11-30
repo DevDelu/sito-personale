@@ -48,6 +48,13 @@ export async function GET(request: Request) {
 
   try {
     const result = await runGoogleSync();
+    // Solo i conteggi: i messaggi d'errore possono contenere dati degli eventi.
+    const { pull, push } = result;
+    if (pull.errori.length || push.errori.length) {
+      console.error(
+        `Agenda cron-sync: eventi non sincronizzati, in arrivo ${pull.errori.length}, in uscita ${push.errori.length}.`
+      );
+    }
     return NextResponse.json({ ok: true, ...result });
   } catch (e) {
     if (e instanceof GoogleReauthRequiredError) {
