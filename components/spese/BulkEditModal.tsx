@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { formatCurrency } from "@/lib/spese-utils";
+import { categoriaDelTipo } from "@/lib/spese/categoria-per-tipo";
 import { CategoriaSelector } from "./CategoriaSelector";
 import { Sheet } from "@/components/ui/Sheet";
 import type { BulkMovimentoPatch } from "@/hooks/useBulkMovimentoMutations";
@@ -75,7 +76,7 @@ export function BulkEditModal({
       setErroreCampi("Seleziona almeno un campo da modificare.");
       return;
     }
-    if (campiAttivi.categoria && !categoriaId) {
+    if (campiAttivi.categoria && (!categoriaId || !categoriaDelTipo(categoriaId, categorie, categoriaTipoFiltro ?? "spesa"))) {
       setErroreCampi("Seleziona una categoria.");
       return;
     }
@@ -149,7 +150,8 @@ export function BulkEditModal({
               <CategoriaSelector
                 categorie={categorie}
                 tipo={categoriaTipoFiltro ?? "spesa"}
-                value={categoriaId}
+                // Dopo un cambio di tipo la scelta di prima non vale più: si torna al segnaposto.
+                value={categoriaDelTipo(categoriaId, categorie, categoriaTipoFiltro ?? "spesa") ? categoriaId : ""}
                 onChange={setCategoriaId}
                 onCategoriaCreata={onCategoriaCreata}
               />
