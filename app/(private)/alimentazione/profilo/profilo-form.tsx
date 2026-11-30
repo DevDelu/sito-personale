@@ -97,7 +97,7 @@ export function ProfiloForm({ profilo }: { profilo: ProfiloNutrizionale | null }
               min="0"
               max="100"
               step="1"
-              defaultValue={profilo?.percentuale_fase ?? 10}
+              defaultValue={profilo?.percentuale_fase || 10}
               className="field-input bg-background animate-slide-down"
             />
           </Field>
