@@ -100,7 +100,11 @@ export function SessionDetailEditor({ sessione, log }: { sessione: Sessione; log
 
   async function handleEliminaLog() {
     if (!eliminandoLog) return;
-    await eliminaLog(eliminandoLog.id);
+    try {
+      await eliminaLog(eliminandoLog.id);
+    } catch {
+      return; // il dialogo resta aperto e mostra il motivo
+    }
     setEliminandoLog(null);
     router.refresh();
   }
@@ -115,7 +119,11 @@ export function SessionDetailEditor({ sessione, log }: { sessione: Sessione; log
   }
 
   async function handleEliminaSessione() {
-    await eliminaSessione(sessione.id);
+    try {
+      await eliminaSessione(sessione.id);
+    } catch {
+      return; // il dialogo resta aperto e mostra il motivo
+    }
     router.push("/allenamenti/storico");
   }
 
@@ -129,7 +137,7 @@ export function SessionDetailEditor({ sessione, log }: { sessione: Sessione; log
         <h1 className="font-display text-2xl font-semibold tracking-tight capitalize">{formatData(sessione.data)}</h1>
       </div>
 
-      {error && (
+      {error && !eliminandoLog && !eliminandoSessione && (
         <p className="text-sm text-spesa" role="alert">
           {error}
         </p>
@@ -301,6 +309,7 @@ export function SessionDetailEditor({ sessione, log }: { sessione: Sessione; log
           description={<>La serie registrata per &ldquo;{eliminandoLog.esercizio_nome}&rdquo; verrà rimossa definitivamente.</>}
           pending={pending}
           onConfirm={handleEliminaLog}
+          error={error}
           onCancel={() => setEliminandoLog(null)}
         />
       )}
@@ -312,6 +321,7 @@ export function SessionDetailEditor({ sessione, log }: { sessione: Sessione; log
           description="Tutte le serie registrate in questa sessione verranno rimosse definitivamente. L'operazione non è reversibile."
           pending={pending}
           onConfirm={handleEliminaSessione}
+          error={error}
           onCancel={() => setEliminandoSessione(false)}
         />
       )}
