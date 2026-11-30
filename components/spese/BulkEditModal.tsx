@@ -150,7 +150,8 @@ export function BulkEditModal({
               <CategoriaSelector
                 categorie={categorie}
                 tipo={categoriaTipoFiltro ?? "spesa"}
-                value={categoriaId}
+                // Dopo un cambio di tipo la scelta di prima non vale più: si torna al segnaposto.
+                value={categoriaDelTipo(categoriaId, categorie, categoriaTipoFiltro ?? "spesa") ? categoriaId : ""}
                 onChange={setCategoriaId}
                 onCategoriaCreata={onCategoriaCreata}
               />
