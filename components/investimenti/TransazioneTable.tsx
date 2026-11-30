@@ -85,7 +85,11 @@ export function TransazioneTable({ rows, assets }: { rows: TransazioneConAsset[]
   const idsSelezionati = righeSelezionate.map((r) => r.id);
 
   async function handleBulkApply(costoTipo: CostoTipo) {
-    await bulk.bulkUpdateCostoTipo(idsSelezionati, costoTipo);
+    try {
+      await bulk.bulkUpdateCostoTipo(idsSelezionati, costoTipo);
+    } catch {
+      return; // il foglio resta aperto e mostra il motivo
+    }
     setModificaBulk(false);
     setSelezionati(new Set());
     router.refresh();

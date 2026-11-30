@@ -187,7 +187,11 @@ export function ExpenseTable({
   const gruppiPerGiorno = useMemo(() => raggruppaPerGiorno(rows), [rows]);
 
   async function handleBulkApply(patch: BulkMovimentoPatch) {
-    await bulk.bulkUpdate(itemsSelezionati, patch);
+    try {
+      await bulk.bulkUpdate(itemsSelezionati, patch);
+    } catch {
+      return; // il foglio resta aperto e mostra il motivo
+    }
     setModificaBulk(false);
     setSelezionati(new Set());
     router.refresh();
