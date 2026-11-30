@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireWriter } from "@/lib/supabase/dal";
 import type { CardCondition, ProductType } from "@/lib/carte/types";
+import { oggiItaliaISO } from "@/lib/cron/data-italia";
 
 export type AggiungiCartaState = { error?: string } | undefined;
 
@@ -30,7 +31,7 @@ async function salvaPrezzoManualeOggi(
   collectionId: number,
   manualPrice: number | null
 ) {
-  const today = new Date().toISOString().slice(0, 10);
+  const today = oggiItaliaISO();
   if (manualPrice === null) {
     return admin
       .from("manual_price_snapshots")
