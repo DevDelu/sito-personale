@@ -46,3 +46,15 @@ export function dateDaCalendario(startStr: string, endStr: string): { data_inizi
   const ultimo = endStr && giorno(endStr) > inizio ? spostaGiorno(giorno(endStr), -1) : inizio;
   return { data_inizio: `${inizio}T00:00:00.000Z`, data_fine: fineCompresa(ultimo) };
 }
+
+// Per un giorno intero nato da due orari (barra rapida) conta il giorno del
+// telefono: dopo mezzanotte quello UTC è ancora il giorno prima.
+export function giorniInteriDaOrari(inizio: Date, fine: Date): { data_inizio: string; data_fine: string } {
+  const locale = (d: Date) =>
+    `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const primo = locale(inizio);
+  // "domani", senza fine detta, ha come fine un'ora dopo: non è un secondo giorno.
+  const durataBreve = fine.getTime() - inizio.getTime() <= 60 * 60 * 1000;
+  const ultimo = durataBreve || locale(fine) < primo ? primo : locale(fine);
+  return { data_inizio: `${primo}T00:00:00.000Z`, data_fine: fineCompresa(ultimo) };
+}

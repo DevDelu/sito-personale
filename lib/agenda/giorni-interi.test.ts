@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { dateDaCalendario, giornoDopoLaFine, normalizzaEvento, ultimoGiorno } from "./giorni-interi.ts";
+import { dateDaCalendario, giorniInteriDaOrari, giornoDopoLaFine, normalizzaEvento, ultimoGiorno } from "./giorni-interi.ts";
 
 const intero = (data_inizio: string, data_fine: string) => ({ data_inizio, data_fine, tutto_il_giorno: true });
 
@@ -38,4 +38,15 @@ test("trascinare un giorno intero salva il giorno scelto, non quello prima", () 
   });
   assert.equal(dateDaCalendario("2026-03-12", "").data_fine, "2026-03-12T23:59:59.999Z");
   assert.equal(dateDaCalendario("2026-03-12", "2026-03-17").data_fine, "2026-03-16T23:59:59.999Z");
+});
+
+test("barra rapida: vale il giorno del telefono, anche subito dopo mezzanotte", () => {
+  const inizio = new Date(2026, 2, 10, 0, 30);
+  const attesi = { data_inizio: "2026-03-10T00:00:00.000Z", data_fine: "2026-03-10T23:59:59.999Z" };
+  assert.deepEqual(giorniInteriDaOrari(inizio, new Date(inizio.getTime() + 3600_000)), attesi);
+  assert.deepEqual(giorniInteriDaOrari(new Date(2026, 2, 10, 23, 30), new Date(2026, 2, 11, 0, 30)), attesi);
+  assert.equal(
+    giorniInteriDaOrari(new Date(2026, 2, 10, 12), new Date(2026, 2, 12, 12)).data_fine,
+    "2026-03-12T23:59:59.999Z"
+  );
 });

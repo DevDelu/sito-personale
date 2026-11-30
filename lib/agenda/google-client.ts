@@ -105,12 +105,13 @@ function toGoogleEventBody(evento: EventoPushInput) {
     location: evento.luogo ?? undefined,
   };
   if (evento.tutto_il_giorno) {
-    body.start = { date: evento.data_inizio.slice(0, 10) };
+    // Il PATCH unisce i campi: cambiando tipo, quello vecchio va azzerato.
+    body.start = { date: evento.data_inizio.slice(0, 10), dateTime: null };
     // Per Google la fine di un giorno intero è il primo giorno escluso.
-    body.end = { date: giornoDopoLaFine(evento.data_inizio, evento.data_fine) };
+    body.end = { date: giornoDopoLaFine(evento.data_inizio, evento.data_fine), dateTime: null };
   } else {
-    body.start = { dateTime: evento.data_inizio };
-    body.end = { dateTime: evento.data_fine };
+    body.start = { dateTime: evento.data_inizio, date: null };
+    body.end = { dateTime: evento.data_fine, date: null };
   }
   return body;
 }

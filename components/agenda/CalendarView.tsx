@@ -35,14 +35,20 @@ function schermoStretto(): boolean {
 type SpostamentoUndo = {
   id: string;
   titolo: string;
-  precedente: { data_inizio: string; data_fine: string };
+  precedente: { data_inizio: string; data_fine: string; tutto_il_giorno: boolean };
 };
 
+// Trascinando tra la riga "tutto il giorno" e le fasce orarie cambia anche il
+// tipo di evento, quindi va salvato insieme alle date.
 function dateEvento(e: EventDropArg["event"]) {
-  if (e.allDay) return dateDaCalendario(e.startStr, e.endStr);
-  const data_inizio = e.start?.toISOString();
-  const data_fine = (e.end ?? e.start)?.toISOString();
-  return data_inizio && data_fine ? { data_inizio, data_fine } : null;
+  if (e.allDay) return { ...dateDaCalendario(e.startStr, e.endStr), tutto_il_giorno: true };
+  if (!e.start) return null;
+  return {
+    data_inizio: e.start.toISOString(),
+    // Appena tolto da "tutto il giorno" FullCalendar non ha una fine: un'ora.
+    data_fine: (e.end ?? new Date(e.start.getTime() + 60 * 60 * 1000)).toISOString(),
+    tutto_il_giorno: false,
+  };
 }
 
 export function CalendarView({
@@ -75,7 +81,7 @@ export function CalendarView({
     classNames: e.data_inizio.slice(0, 10) !== e.data_fine.slice(0, 10) ? ["agenda-evento-lungo"] : [],
   }));
 
-  function mostraUndo(id: string, titolo: string, precedente: { data_inizio: string; data_fine: string }) {
+  function mostraUndo(id: string, titolo: string, precedente: { data_inizio: string; data_fine: string; tutto_il_giorno: boolean }) {
     if (undoTimer.current) clearTimeout(undoTimer.current);
     setUndo({ id, titolo, precedente });
     undoTimer.current = setTimeout(() => setUndo(null), 6000);
