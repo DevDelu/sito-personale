@@ -12,6 +12,7 @@ import type { DateClickArg, EventResizeDoneArg } from "@fullcalendar/interaction
 import { Undo2 } from "lucide-react";
 import { useAgendaMutations } from "@/hooks/useAgendaMutations";
 import { coloreEvento } from "@/lib/agenda/colori";
+import { dateDaCalendario, giorno, giornoDopoLaFine } from "@/lib/agenda/giorni-interi";
 import type { Evento } from "@/lib/agenda/types";
 
 // Stesso formato di FullCalendar per dateStr/dateClick (data locale, non
@@ -37,6 +38,13 @@ type SpostamentoUndo = {
   precedente: { data_inizio: string; data_fine: string };
 };
 
+function dateEvento(e: EventDropArg["event"]) {
+  if (e.allDay) return dateDaCalendario(e.startStr, e.endStr);
+  const data_inizio = e.start?.toISOString();
+  const data_fine = (e.end ?? e.start)?.toISOString();
+  return data_inizio && data_fine ? { data_inizio, data_fine } : null;
+}
+
 export function CalendarView({
   eventi,
   selezionata,
@@ -57,8 +65,9 @@ export function CalendarView({
   const fcEvents = eventi.map((e) => ({
     id: e.id,
     title: e.titolo,
-    start: e.data_inizio,
-    end: e.data_fine,
+    // Giorni interi come date semplici (fine esclusa): niente fusi di mezzo.
+    start: e.tutto_il_giorno ? giorno(e.data_inizio) : e.data_inizio,
+    end: e.tutto_il_giorno ? giornoDopoLaFine(e.data_inizio, e.data_fine) : e.data_fine,
     allDay: e.tutto_il_giorno,
     backgroundColor: coloreEvento(e),
     borderColor: coloreEvento(e),
@@ -78,17 +87,12 @@ export function CalendarView({
   // usati per l'undo senza dover tenere uno stato separato lato client.
   async function handleSposta(arg: EventDropArg | EventResizeDoneArg) {
     const evento = arg.event;
-    const nuovaInizio = evento.start?.toISOString();
-    const nuovaFine = (evento.end ?? evento.start)?.toISOString();
-    if (!nuovaInizio || !nuovaFine) return;
-
-    const precedente = {
-      data_inizio: arg.oldEvent.start?.toISOString() ?? nuovaInizio,
-      data_fine: (arg.oldEvent.end ?? arg.oldEvent.start)?.toISOString() ?? nuovaFine,
-    };
+    const nuove = dateEvento(evento);
+    if (!nuove) return;
+    const precedente = dateEvento(arg.oldEvent) ?? nuove;
 
     try {
-      await aggiorna(evento.id, { data_inizio: nuovaInizio, data_fine: nuovaFine });
+      await aggiorna(evento.id, nuove);
       mostraUndo(evento.id, evento.title, precedente);
       router.refresh();
     } catch {

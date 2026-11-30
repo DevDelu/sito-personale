@@ -1,0 +1,41 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { dateDaCalendario, giornoDopoLaFine, normalizzaEvento, ultimoGiorno } from "./giorni-interi.ts";
+
+const intero = (data_inizio: string, data_fine: string) => ({ data_inizio, data_fine, tutto_il_giorno: true });
+
+test("un evento di un giorno arrivato da Google non occupa il giorno dopo", () => {
+  const e = normalizzaEvento(intero("2026-03-10T00:00:00+00:00", "2026-03-11T00:00:00+00:00"));
+  assert.equal(e.data_fine, "2026-03-10T23:59:59.999Z");
+});
+
+test("gli eventi creati nell'app restano uguali, e convertire due volte non toglie giorni", () => {
+  const app = intero("2026-03-10T00:00:00+00:00", "2026-03-14T23:59:59.999+00:00");
+  assert.equal(ultimoGiorno(app.data_inizio, app.data_fine), "2026-03-14");
+  const due = normalizzaEvento(normalizzaEvento(app));
+  assert.equal(due.data_fine, "2026-03-14T23:59:59.999Z");
+});
+
+test("a Google e al calendario va il giorno dopo l'ultimo, anche a cavallo di mese", () => {
+  assert.equal(giornoDopoLaFine("2026-03-10T00:00:00.000Z", "2026-03-14T23:59:59.999Z"), "2026-03-15");
+  assert.equal(giornoDopoLaFine("2026-02-28T00:00:00.000Z", "2026-02-28T23:59:59.999Z"), "2026-03-01");
+  assert.equal(giornoDopoLaFine("2026-03-10T00:00:00.000Z", "2026-03-11T00:00:00.000Z"), "2026-03-11");
+});
+
+test("una riga con inizio e fine a mezzanotte dello stesso giorno resta quel giorno", () => {
+  assert.equal(ultimoGiorno("2026-03-10T00:00:00Z", "2026-03-10T00:00:00Z"), "2026-03-10");
+});
+
+test("gli eventi con orario non si toccano", () => {
+  const e = { data_inizio: "2026-03-10T22:00:00Z", data_fine: "2026-03-11T00:00:00Z", tutto_il_giorno: false };
+  assert.equal(normalizzaEvento(e), e);
+});
+
+test("trascinare un giorno intero salva il giorno scelto, non quello prima", () => {
+  assert.deepEqual(dateDaCalendario("2026-03-12", "2026-03-13"), {
+    data_inizio: "2026-03-12T00:00:00.000Z",
+    data_fine: "2026-03-12T23:59:59.999Z",
+  });
+  assert.equal(dateDaCalendario("2026-03-12", "").data_fine, "2026-03-12T23:59:59.999Z");
+  assert.equal(dateDaCalendario("2026-03-12", "2026-03-17").data_fine, "2026-03-16T23:59:59.999Z");
+});

@@ -47,8 +47,11 @@ export function EventoFormModal({
   const [tuttoIlGiorno, setTuttoIlGiorno] = useState(evento?.tutto_il_giorno ?? false);
 
   const dataDefault = dataIniziale?.data ?? new Date().toISOString().slice(0, 10);
-  const [dataInizio, setDataInizio] = useState(evento ? toLocalInputValue(evento.data_inizio) : `${dataDefault}T09:00`);
-  const [dataFine, setDataFine] = useState(evento ? toLocalInputValue(evento.data_fine) : `${dataDefault}T10:00`);
+  // Un giorno intero si legge dalla data salvata: convertita nell'ora italiana,
+  // la fine (23:59 UTC) passerebbe al giorno dopo a ogni salvataggio.
+  const valoreIniziale = (iso: string) => (evento?.tutto_il_giorno ? `${iso.slice(0, 10)}T09:00` : toLocalInputValue(iso));
+  const [dataInizio, setDataInizio] = useState(evento ? valoreIniziale(evento.data_inizio) : `${dataDefault}T09:00`);
+  const [dataFine, setDataFine] = useState(evento ? valoreIniziale(evento.data_fine) : `${dataDefault}T10:00`);
   const [erroreForm, setErroreForm] = useState<string | null>(null);
 
   function handleSubmit(e: React.FormEvent) {
