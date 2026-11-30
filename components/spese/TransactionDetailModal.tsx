@@ -152,6 +152,7 @@ export function TransactionDetailModal({
         <DeleteConfirmDialog
           titolo={transazione.titolo ?? transazione.descrizione ?? "questo movimento"}
           pending={pending}
+          error={error}
           onConfirm={handleDelete}
           onCancel={() => setConfermaEliminazione(false)}
         />

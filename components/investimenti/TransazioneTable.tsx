@@ -316,6 +316,7 @@ export function TransazioneTable({ rows, assets }: { rows: TransazioneConAsset[]
         <DeleteConfirmDialog
           titolo={`${deleting.tipo === "buy" ? "Acquisto" : "Vendita"} ${deleting.asset_nome}`}
           pending={pending}
+          error={error}
           onConfirm={handleDelete}
           onCancel={() => setDeleting(null)}
         />
@@ -336,6 +337,7 @@ export function TransazioneTable({ rows, assets }: { rows: TransazioneConAsset[]
           titolo={`${righeSelezionate.length} transazioni`}
           count={righeSelezionate.length}
           pending={bulk.pending}
+          error={bulk.error}
           onConfirm={handleBulkDelete}
           onCancel={() => setEliminaBulk(false)}
         />
