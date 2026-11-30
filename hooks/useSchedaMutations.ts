@@ -8,6 +8,7 @@ import {
   eliminaSchedaEsercizio,
   rinominaBlocco,
   riordinaSchedaEsercizi,
+  verificaRigaEliminabile,
   type NuovoSchedaEsercizioInput,
   type SchedaEsercizioPatch,
 } from "@/app/(private)/allenamenti/actions";
@@ -39,6 +40,7 @@ export function useSchedaMutations() {
 
   return {
     aggiornaEsercizio: (id: string, patch: SchedaEsercizioPatch) => run(() => aggiornaSchedaEsercizio(id, patch)),
+    verificaEliminabile: (id: string) => run(() => verificaRigaEliminabile(id)),
     eliminaEsercizio: (id: string) => run(() => eliminaSchedaEsercizio(id)),
     aggiungiEsercizio: (input: NuovoSchedaEsercizioInput) => run(() => aggiungiSchedaEsercizio(input)),
     riordina: (idsInOrdine: string[]) => run(() => riordinaSchedaEsercizi(idsInOrdine)),

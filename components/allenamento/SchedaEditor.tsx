@@ -75,7 +75,7 @@ export function SchedaEditor({
   catalogo: Esercizio[];
 }) {
   const router = useRouter();
-  const { aggiornaEsercizio, eliminaEsercizio, aggiungiEsercizio, riordina, rinominaBlocco, eliminaBlocco, pending, error } =
+  const { aggiornaEsercizio, eliminaEsercizio, verificaEliminabile, aggiungiEsercizio, riordina, rinominaBlocco, eliminaBlocco, pending, error } =
     useSchedaMutations();
 
   const blocchi = useMemo(() => raggruppaPerBlocco(righe), [righe]);
@@ -149,6 +149,7 @@ export function SchedaEditor({
       if (!fields.esercizio_id) {
         // Il modale in modifica offre comunque l'opzione "nuovo esercizio":
         // se scelta, va creato prima dell'update come nel percorso di aggiunta.
+        await verificaEliminabile(modaleAperto.riga.id);
         await aggiungiEsercizio({ ...fields, scheda_id: scheda.id });
         await eliminaEsercizio(modaleAperto.riga.id);
       } else {
@@ -368,6 +369,7 @@ export function SchedaEditor({
             </>
           }
           pending={pending}
+          error={error}
           onConfirm={handleEliminaRiga}
           onCancel={() => setEliminandoRiga(null)}
         />
@@ -385,6 +387,7 @@ export function SchedaEditor({
             </>
           }
           pending={pending}
+          error={error}
           onConfirm={handleEliminaBlocco}
           onCancel={() => setEliminandoBlocco(null)}
         />

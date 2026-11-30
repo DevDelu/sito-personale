@@ -211,6 +211,7 @@ export function SchedeList({ schede }: { schede: SchedaConMeta[] }) {
             </>
           }
           pending={pending}
+          error={error}
           onConfirm={handleElimina}
           onCancel={() => setEliminando(null)}
         />
