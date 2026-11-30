@@ -17,6 +17,13 @@ const FILE = [
   "components/trading/Ripasso.tsx",
   "components/trading/Glossario.tsx",
   "components/trading/ElencoLezioni.tsx",
+  "app/(private)/spese/overview.tsx",
+  "app/(private)/spese/importa/import-form.tsx",
+  "app/(private)/allenamenti/page.tsx",
+  "components/ui/FAB.tsx",
+  "components/allenamento/SchedeList.tsx",
+  "components/allenamento/SessionDetailEditor.tsx",
+  "components/allenamento/SessionsHistoryTable.tsx",
 ];
 
 for (const file of FILE) {
