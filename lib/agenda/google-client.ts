@@ -1,5 +1,5 @@
 import "server-only";
-import { fineCompresa, giornoDopoLaFine, ultimoGiorno } from "./giorni-interi";
+import { fineCompresa, giornoDopoLaFine, normalizzaEvento, ultimoGiorno } from "./giorni-interi";
 
 // Wrapper minimale su fetch verso Google Calendar API v3 e Gmail API v1,
 // niente SDK pesanti — stesso approccio di lib/investimenti/price-providers.ts
@@ -98,7 +98,8 @@ export type EventoPushInput = {
   tutto_il_giorno: boolean;
 };
 
-function toGoogleEventBody(evento: EventoPushInput) {
+function toGoogleEventBody(originale: EventoPushInput) {
+  const evento = normalizzaEvento(originale);
   const body: Record<string, unknown> = {
     summary: evento.titolo,
     description: evento.descrizione ?? undefined,

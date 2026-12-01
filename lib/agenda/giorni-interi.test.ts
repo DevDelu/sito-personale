@@ -26,6 +26,16 @@ test("una riga con inizio e fine a mezzanotte dello stesso giorno resta quel gio
   assert.equal(ultimoGiorno("2026-03-10T00:00:00Z", "2026-03-10T00:00:00Z"), "2026-03-10");
 });
 
+test("le righe del vecchio trascinamento (mezzanotte italiana in UTC) restano nel giorno scelto", () => {
+  // Un giorno solo, con l'ora solare: inizio e fine alle 23:00 UTC del giorno prima.
+  const uno = normalizzaEvento(intero("2026-03-11T23:00:00+00:00", "2026-03-11T23:00:00+00:00"));
+  assert.deepEqual(uno, intero("2026-03-12T00:00:00.000Z", "2026-03-12T23:59:59.999Z"));
+  // Più giorni, con l'ora legale: la fine esclusa cade già sull'ultimo giorno.
+  const tre = normalizzaEvento(intero("2026-05-11T22:00:00+00:00", "2026-05-14T22:00:00+00:00"));
+  assert.deepEqual(tre, intero("2026-05-12T00:00:00.000Z", "2026-05-14T23:59:59.999Z"));
+  assert.deepEqual(normalizzaEvento(tre), tre);
+});
+
 test("gli eventi con orario non si toccano", () => {
   const e = { data_inizio: "2026-03-10T22:00:00Z", data_fine: "2026-03-11T00:00:00Z", tutto_il_giorno: false };
   assert.equal(normalizzaEvento(e), e);

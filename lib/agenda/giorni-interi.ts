@@ -6,7 +6,8 @@
 // riconoscono perché cadono a mezzanotte UTC esatta di un giorno successivo
 // all'inizio, cosa che l'app non scrive mai.
 
-const GIORNO_MS = 24 * 60 * 60 * 1000;
+const ORA_MS = 60 * 60 * 1000;
+const GIORNO_MS = 24 * ORA_MS;
 
 export const giorno = (iso: string): string => iso.slice(0, 10);
 
@@ -35,7 +36,23 @@ export function normalizzaEvento<T extends { data_inizio: string; data_fine: str
   evento: T
 ): T {
   if (!evento.tutto_il_giorno) return evento;
-  return { ...evento, data_fine: fineCompresa(ultimoGiorno(evento.data_inizio, evento.data_fine)) };
+  const primo = primoGiorno(evento.data_inizio);
+  const ultimo = ultimoGiorno(evento.data_inizio, evento.data_fine);
+  return {
+    ...evento,
+    data_inizio: primo === giorno(evento.data_inizio) ? evento.data_inizio : `${primo}T00:00:00.000Z`,
+    data_fine: fineCompresa(ultimo > primo ? ultimo : primo),
+  };
+}
+
+// Il vecchio trascinamento salvava la mezzanotte italiana, cioè le 22:00 o le
+// 23:00 UTC del giorno prima: per quelle righe vale il giorno dopo. La loro
+// fine (esclusa) cade invece già sull'ultimo giorno.
+function primoGiorno(inizio: string): string {
+  const t = Date.parse(inizio);
+  const resto = t % GIORNO_MS;
+  const mezzanotteItaliana = resto === GIORNO_MS - 2 * ORA_MS || resto === GIORNO_MS - ORA_MS;
+  return mezzanotteItaliana ? spostaGiorno(new Date(t).toISOString().slice(0, 10), 1) : giorno(inizio);
 }
 
 // Date da salvare dopo un trascinamento nel calendario, a partire dalle
