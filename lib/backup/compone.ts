@@ -10,6 +10,11 @@ export const TABELLE_BACKUP = [
   "portfolio_snapshot",
   "manual_price_snapshots",
   "my_collection",
+  // Nome, numero e immagine delle carte: senza, la collezione ripristinata è anonima.
+  "fusion_world_cards",
+  // Testi originali dei feedback: non esistono altrove.
+  "feedback",
+  "feedback_eventi",
   "prezzi_storico",
   "eventi",
   "note_giorno",
@@ -34,6 +39,13 @@ export const TABELLE_ESCLUSE = [
   "profiles",
   "quiz_attempts",
   "quiz_questions",
+  // Prezzi di mercato reimportabili e potenzialmente molto grandi (la risposta
+  // di una funzione Vercel ha un limite di peso).
+  "prices",
+  // Dati temporanei dell'assistente.
+  "assistente_bozze",
+  "assistente_storia",
+  "telegram_update_visti",
 ] as const;
 
 export type RigheTabella = { tabella: string; righe: unknown[] | null; errore?: string };

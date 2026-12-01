@@ -89,7 +89,7 @@ export function FeedbackElenco({ righe, owner }: { righe: FeedbackRow[]; owner: 
                     {fase(f).etichetta}
                   </span>
                 </span>
-                <span className="line-clamp-3 text-[17px]">{f.testo}</span>
+                <span className="line-clamp-3 text-[17px] [overflow-wrap:anywhere]">{f.testo}</span>
                 {scelto === "per-te" && <span className="text-[15px] text-amber-700 dark:text-amber-300">{fase(f).breve}</span>}
                 <span className="flex items-center justify-between gap-2 text-[13px] text-muted">
                   <span className="min-w-0 truncate">{dove(f)}</span>
