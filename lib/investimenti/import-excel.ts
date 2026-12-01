@@ -67,7 +67,7 @@ function cellNumber(cella: ExcelJS.CellValue): number | null {
   if (typeof value === "number") return value;
   const text = cellText(value).trim();
   if (text === "-" || (typeof value === "string" && !text)) return null;
-  if (!/^[+-]?(\d+|\d{1,3}(\.\d{3})+)(,\d+)?$/.test(text)) return NaN;
+  if (!/^[+-]?(\d+|[1-9]\d{0,2}(\.\d{3})+)(,\d+)?$/.test(text)) return NaN;
   return Number(text.replace(/\./g, "").replace(",", "."));
 }
 

@@ -66,10 +66,11 @@ test("un numero testuale ambiguo è un errore di riga, non un importo diverso", 
     { controvalore: "1,234.56", prezzo: 10 },
     { controvalore: -100, commissione: "2.95" },
     { prezzo: "12.50" },
-    { controvalore: { formula: "A1" }, prezzo: 10 }
+    { controvalore: { formula: "A1" }, prezzo: 10 },
+    { quantita: "0.500" }
   );
   assert.deepEqual(righeValide, []);
-  assert.equal(errori.length, 6);
+  assert.equal(errori.length, 7);
 });
 
 test("celle vuote: prezzo di riga come ripiego, commissione zero", async () => {
