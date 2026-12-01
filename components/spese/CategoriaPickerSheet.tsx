@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { Check, ChevronRight, Plus, X } from "lucide-react";
+import { Check, ChevronRight, Plus } from "lucide-react";
 import { Sheet } from "@/components/ui/Sheet";
 import { useColoriCategorie } from "@/hooks/useColoriCategorie";
 import { useCategoriaMutations } from "@/hooks/useCategoriaMutations";
 import type { Categoria, TipoCategoria } from "@/lib/types";
+import { X } from "lucide-react";
 
 // Picker per "Nuovo movimento": bottone che apre uno sheet con la griglia
 // delle categorie (pallino colorato + nome, come il resto dell'area
