@@ -45,6 +45,18 @@ export async function chiudiBozza(id: string, azione: "conferma" | "annulla"): P
   return { ok: true, stato: "confermata", titolo: bozza.titolo };
 }
 
+// Annulla le proposte mai arrivate a Lorenzo. Condizionato su in_attesa: quelle
+// già salvate (o già chiuse) non si toccano.
+export async function annullaBozzeInAttesa(ids: string[]): Promise<void> {
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from("assistente_bozze")
+    .update({ stato: "annullata" })
+    .in("id", ids)
+    .eq("stato", "in_attesa");
+  if (error) throw new Error(error.message);
+}
+
 // true se l'update è nuovo, false se Telegram lo sta ripetendo.
 export async function segnaUpdate(updateId: number): Promise<boolean> {
   const admin = createAdminClient();
