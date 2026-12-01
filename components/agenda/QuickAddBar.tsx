@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { giorniInteriDaOrari } from "@/lib/agenda/giorni-interi";
 import { useRouter } from "next/navigation";
 import * as chrono from "chrono-node";
 import { Plus } from "lucide-react";
@@ -52,8 +53,9 @@ export function QuickAddBar() {
         titolo,
         descrizione: null,
         luogo: null,
-        data_inizio: inizio.toISOString(),
-        data_fine: fine.toISOString(),
+        ...(tuttoIlGiorno
+          ? giorniInteriDaOrari(inizio, fine)
+          : { data_inizio: inizio.toISOString(), data_fine: fine.toISOString() }),
         tutto_il_giorno: tuttoIlGiorno,
         categoria: "personale",
         colore: null,

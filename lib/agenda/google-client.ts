@@ -1,4 +1,5 @@
 import "server-only";
+import { fineCompresa, giornoDopoLaFine, normalizzaEvento, ultimoGiorno } from "./giorni-interi";
 
 // Wrapper minimale su fetch verso Google Calendar API v3 e Gmail API v1,
 // niente SDK pesanti — stesso approccio di lib/investimenti/price-providers.ts
@@ -97,18 +98,21 @@ export type EventoPushInput = {
   tutto_il_giorno: boolean;
 };
 
-function toGoogleEventBody(evento: EventoPushInput) {
+function toGoogleEventBody(originale: EventoPushInput) {
+  const evento = normalizzaEvento(originale);
   const body: Record<string, unknown> = {
     summary: evento.titolo,
     description: evento.descrizione ?? undefined,
     location: evento.luogo ?? undefined,
   };
   if (evento.tutto_il_giorno) {
-    body.start = { date: evento.data_inizio.slice(0, 10) };
-    body.end = { date: evento.data_fine.slice(0, 10) };
+    // Il PATCH unisce i campi: cambiando tipo, quello vecchio va azzerato.
+    body.start = { date: evento.data_inizio.slice(0, 10), dateTime: null };
+    // Per Google la fine di un giorno intero è il primo giorno escluso.
+    body.end = { date: giornoDopoLaFine(evento.data_inizio, evento.data_fine), dateTime: null };
   } else {
-    body.start = { dateTime: evento.data_inizio };
-    body.end = { dateTime: evento.data_fine };
+    body.start = { dateTime: evento.data_inizio, date: null };
+    body.end = { dateTime: evento.data_fine, date: null };
   }
   return body;
 }
@@ -163,7 +167,9 @@ function fromGoogleEvent(ev: GoogleEvent): PulledGoogleEvent {
     descrizione: ev.description ?? null,
     luogo: ev.location ?? null,
     data_inizio: tuttoIlGiorno ? `${ev.start?.date}T00:00:00.000Z` : (ev.start?.dateTime ?? new Date().toISOString()),
-    data_fine: tuttoIlGiorno ? `${ev.end?.date}T00:00:00.000Z` : (ev.end?.dateTime ?? new Date().toISOString()),
+    data_fine: tuttoIlGiorno
+      ? fineCompresa(ultimoGiorno(`${ev.start?.date}T00:00:00.000Z`, `${ev.end?.date ?? ev.start?.date}T00:00:00.000Z`))
+      : (ev.end?.dateTime ?? new Date().toISOString()),
     tutto_il_giorno: tuttoIlGiorno,
   };
 }
