@@ -3,6 +3,7 @@ import { rifiutaSeNonCron } from "@/lib/cron/auth";
 import { Resend } from "resend";
 import { GoogleReauthRequiredError } from "@/lib/agenda/google-client";
 import { GoogleNotConnectedError, runGoogleSync } from "@/lib/agenda/sync";
+import { esitoInvio } from "@/lib/email/esito-invio";
 
 function siteUrl(): string {
   if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL;
@@ -27,15 +28,20 @@ async function inviaAvvisoRiconnessione(): Promise<void> {
 
   const resend = new Resend(apiKey);
   const reconnectUrl = `${siteUrl()}/agenda`;
-  await resend.emails.send({
-    from: process.env.RESEND_FROM_EMAIL || "Radar <onboarding@resend.dev>",
-    to: destinatario,
-    subject: "Radar: riconnessione Google richiesta",
-    html: `
+  const esito = await esitoInvio(() =>
+    resend.emails.send({
+      from: process.env.RESEND_FROM_EMAIL || "Radar <onboarding@resend.dev>",
+      to: destinatario,
+      subject: "Radar: riconnessione Google richiesta",
+      html: `
       <p>La sincronizzazione notturna dell'Agenda non è riuscita a rinnovare il collegamento con Google: il refresh token è scaduto (modalità Testing del consent screen, scadenza a 7 giorni).</p>
       <p><a href="${reconnectUrl}">Vai alla pagina Agenda per riconnettere Google</a></p>
     `,
-  });
+    })
+  );
+  if (!esito.ok) {
+    console.error("Agenda cron-sync: email di avviso non inviata.", esito.motivo);
+  }
 }
 
 // Cron notturno (vercel.json, 03:00): rinnova il token Google e risincronizza
