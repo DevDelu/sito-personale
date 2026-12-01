@@ -40,6 +40,20 @@ export function QuizGame({ onClose }: { onClose: () => void }) {
   const startedAtRef = useRef<number | null>(null);
   const answeringRef = useRef(false);
 
+  // Finestra aperta: la pagina dietro non scorre ed Esc chiude.
+  useEffect(() => {
+    const suTasto = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    const precedente = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", suTasto);
+    return () => {
+      document.body.style.overflow = precedente;
+      window.removeEventListener("keydown", suTasto);
+    };
+  }, [onClose]);
+
   // Carica le 5 domande quando si entra in fase "loading" (nickname pronto).
   useEffect(() => {
     if (phase !== "loading") return;
