@@ -67,7 +67,9 @@
   "CaseStudy": {
     "backLink": "Home",
     "share": "Condividi",
-    "shareCopied": "Link copiato"
+    "shareCopied": "Link copiato",
+    "contact": "Contattami",
+    "allProjects": "Tutti i progetti"
   },
   "PublicNav": {
     "skipToContent": "Vai al contenuto",
