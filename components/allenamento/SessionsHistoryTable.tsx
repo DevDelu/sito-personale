@@ -180,6 +180,7 @@ export function SessionsHistoryTable({ sessioni }: { sessioni: SessioneElenco[] 
                     </td>
                     <td className="px-2 py-2 whitespace-nowrap capitalize md:px-4">
                       <Link
+                        prefetch={false}
                         href={`/allenamenti/storico/${s.id}`}
                         className="inline-flex min-h-11 items-center hover:text-accent hover:underline md:min-h-0"
                       >

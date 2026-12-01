@@ -503,7 +503,7 @@ export function ImportForm({ categorie }: { categorie: Categoria[] }) {
               {daRivedereImportate === 1 ? "è entrata con una categoria da controllare" : "sono entrate con una categoria da controllare"}.
             </p>
           )}
-          <Link href="/spese/gestione" className="btn-secondary mt-3 inline-flex min-h-11 items-center">
+          <Link prefetch={false} href="/spese/gestione" className="btn-secondary mt-3 inline-flex min-h-11 items-center">
             Rivedi in Gestione
           </Link>
         </div>

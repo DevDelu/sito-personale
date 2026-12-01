@@ -28,7 +28,7 @@ export default async function LezionePage({ params }: { params: Promise<{ slug: 
       <PageHeader title={l.titolo} parent={{ href: "/trading", label: "Corso" }} />
 
       <header className="flex flex-col gap-1">
-        <Link href="/trading" className="hidden text-sm text-muted hover:text-foreground md:inline">
+        <Link prefetch={false} href="/trading" className="hidden text-sm text-muted hover:text-foreground md:inline">
           ← Scuola di mercati
         </Link>
         <span className="text-[13px] font-medium uppercase tracking-wide text-accent">
@@ -51,7 +51,7 @@ export default async function LezionePage({ params }: { params: Promise<{ slug: 
 
       <nav className="grid grid-cols-2 gap-3" aria-label="Lezioni">
         {precedente ? (
-          <Link href={`/trading/${precedente.slug}`} className="card flex min-h-14 items-center gap-2 p-3 text-[15px]">
+          <Link prefetch={false} href={`/trading/${precedente.slug}`} className="card flex min-h-14 items-center gap-2 p-3 text-[15px]">
             <ChevronLeft className="h-4 w-4 shrink-0 text-muted" />
             <span className="truncate">{precedente.titolo}</span>
           </Link>
@@ -59,12 +59,12 @@ export default async function LezionePage({ params }: { params: Promise<{ slug: 
           <span />
         )}
         {successiva ? (
-          <Link href={`/trading/${successiva.slug}`} className="card flex min-h-14 items-center justify-end gap-2 p-3 text-right text-[15px]">
+          <Link prefetch={false} href={`/trading/${successiva.slug}`} className="card flex min-h-14 items-center justify-end gap-2 p-3 text-right text-[15px]">
             <span className="truncate">{successiva.titolo}</span>
             <ChevronRight className="h-4 w-4 shrink-0 text-muted" />
           </Link>
         ) : (
-          <Link href="/trading/laboratorio" className="card flex min-h-14 items-center justify-end gap-2 p-3 text-right text-[15px]">
+          <Link prefetch={false} href="/trading/laboratorio" className="card flex min-h-14 items-center justify-end gap-2 p-3 text-right text-[15px]">
             <span className="truncate">Laboratorio</span>
             <ChevronRight className="h-4 w-4 shrink-0 text-muted" />
           </Link>
