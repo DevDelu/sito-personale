@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { createClient } from "@/lib/supabase/client";
 import { NicknameForm } from "./NicknameForm";
 import { Leaderboard } from "./Leaderboard";
@@ -24,6 +25,7 @@ function formatTempo(ms: number): string {
 // Login Google temporaneamente disattivato: si gioca solo come ospite,
 // punteggio non salvato in classifica (vedi QuizLauncher).
 export function QuizGame({ onClose }: { onClose: () => void }) {
+  const t = useTranslations("Quiz");
   const [phase, setPhase] = useState<Phase>("nickname");
   const [nickname, setNickname] = useState<string | null>(null);
   const [questions, setQuestions] = useState<QuizQuestionPublic[]>([]);
@@ -34,7 +36,7 @@ export function QuizGame({ onClose }: { onClose: () => void }) {
   const [remainingMs, setRemainingMs] = useState(DURATA_DOMANDA_MS);
   const [result, setResult] = useState<QuizSubmitResponse | null>(null);
   const [leaderboard, setLeaderboard] = useState<LeaderboardRow[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<"erroreDomande" | "errorePunteggio" | null>(null);
   const startedAtRef = useRef<number | null>(null);
   const answeringRef = useRef(false);
 
@@ -59,7 +61,7 @@ export function QuizGame({ onClose }: { onClose: () => void }) {
         answeringRef.current = false;
         setPhase("playing");
       } catch {
-        if (!cancelled) setError("Impossibile caricare le domande. Riprova tra poco.");
+        if (!cancelled) setError("erroreDomande");
       }
     }
 
@@ -103,7 +105,7 @@ export function QuizGame({ onClose }: { onClose: () => void }) {
         setTimeout(() => advance(nextAnswers), 900);
       }
     } catch {
-      setFeedback({ correct: false, correctIndex: -1, explain: "Impossibile verificare la risposta." });
+      setFeedback({ correct: false, correctIndex: -1, explain: t("erroreRisposta") });
     }
   }
 
@@ -132,7 +134,7 @@ export function QuizGame({ onClose }: { onClose: () => void }) {
       const data: QuizSubmitResponse = await res.json();
       setResult(data);
     } catch {
-      setError("Impossibile calcolare il punteggio finale.");
+      setError("errorePunteggio");
     }
     setPhase("result");
   }
@@ -165,29 +167,29 @@ export function QuizGame({ onClose }: { onClose: () => void }) {
   const question = questions[index];
 
   return (
-    <div className="modal-overlay" role="dialog" aria-modal="true" aria-label="Quiz AI">
+    <div className="modal-overlay" role="dialog" aria-modal="true" aria-label={t("finestra")}>
       <div className="modal-panel flex w-full max-w-md flex-col gap-5 p-6">
-        <button type="button" onClick={onClose} className="btn-icon self-end" aria-label="Chiudi">
+        <button type="button" onClick={onClose} className="btn-icon self-end" aria-label={t("chiudi")}>
           <X className="h-4 w-4" />
         </button>
 
         {error && (
           <p className="text-sm text-spesa" role="alert">
-            {error}
+            {t(error)}
           </p>
         )}
 
         {!error && (phase === "loading" || phase === "submitting") && (
           <div className="flex flex-col items-center gap-3 py-10 text-sm text-muted">
             <span className="h-8 w-8 animate-pulse rounded-full bg-accent/30" aria-hidden="true" />
-            {phase === "submitting" ? "Calcolo il punteggio..." : "Un attimo..."}
+            {phase === "submitting" ? t("calcolo") : t("attesa")}
           </div>
         )}
 
         {!error && phase === "nickname" && (
           <NicknameForm
-            title="Come ti chiami?"
-            helper="Vale solo per questa partita, non viene salvato."
+            title={t("comeTiChiami")}
+            helper={t("notaNickname")}
             onSubmit={handleGuestNickname}
           />
         )}
@@ -229,7 +231,7 @@ export function QuizGame({ onClose }: { onClose: () => void }) {
               <div className="flex flex-col gap-3 rounded-xl border border-border bg-surface-hover p-4">
                 <p className="text-sm text-muted">{feedback.explain}</p>
                 <button type="button" onClick={() => advance(answers)} className="btn-primary self-end">
-                  Avanti
+                  {t("avanti")}
                 </button>
               </div>
             )}
@@ -242,14 +244,14 @@ export function QuizGame({ onClose }: { onClose: () => void }) {
 
         {!error && phase === "leaderboard" && (
           <div className="flex flex-col gap-4">
-            <h3 className="font-display text-lg font-semibold">Classifica</h3>
+            <h3 className="font-display text-lg font-semibold">{t("classifica")}</h3>
             {leaderboard ? (
               <Leaderboard rows={leaderboard} ownNickname={nickname} />
             ) : (
-              <p className="text-sm text-muted">Caricamento...</p>
+              <p className="text-sm text-muted">{t("caricamento")}</p>
             )}
             <button type="button" onClick={onClose} className="text-sm text-muted underline-offset-4 hover:text-foreground hover:underline">
-              ← Torna al sito
+              ← {t("torna")}
             </button>
           </div>
         )}
@@ -262,6 +264,7 @@ export function QuizGame({ onClose }: { onClose: () => void }) {
 // partita, stesso linguaggio visivo dell'anello di risultato: dà un attimo
 // per prepararsi invece di sbattere subito la prima domanda in faccia.
 function ReadyCountdown({ onDone }: { onDone: () => void }) {
+  const t = useTranslations("Quiz");
   const [remainingMs, setRemainingMs] = useState(COUNTDOWN_MS);
 
   useEffect(() => {
@@ -282,7 +285,7 @@ function ReadyCountdown({ onDone }: { onDone: () => void }) {
 
   return (
     <div className="flex flex-col items-center gap-5 py-8 text-center">
-      <p className="font-display text-lg font-semibold">Sei pronto/a?</p>
+      <p className="font-display text-lg font-semibold">{t("pronto")}</p>
       <div className="relative h-24 w-24">
         <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
           <circle cx="50" cy="50" r={radius} fill="none" stroke="var(--border)" strokeWidth="8" />
@@ -346,6 +349,7 @@ function ResultView({
   onShowLeaderboard: () => void;
   onClose: () => void;
 }) {
+  const t = useTranslations("Quiz");
   const percent = result.total > 0 ? Math.round((result.score / result.total) * 100) : 0;
   const radius = 42;
   const circumference = 2 * Math.PI * radius;
@@ -353,10 +357,10 @@ function ResultView({
 
   const messaggio =
     percent === 100
-      ? "Perfetto! Conosci l'AI a menadito."
+      ? t("perfetto")
       : percent >= 60
-        ? "Bel risultato, ci sei quasi."
-        : "Non male per iniziare, riprova per migliorare.";
+        ? t("bene")
+        : t("riprova");
 
   return (
     <div className="flex flex-col items-center gap-5 text-center">
@@ -385,20 +389,20 @@ function ResultView({
       </div>
 
       <p className="font-display text-lg font-semibold">{messaggio}</p>
-      <p className="font-figures text-sm text-muted">Tempo: {formatTempo(result.timeMs)}</p>
+      <p className="font-figures text-sm text-muted">{t("tempo", { tempo: formatTempo(result.timeMs) })}</p>
 
-      <p className="text-sm text-muted">Partita come ospite: il punteggio non viene salvato in classifica.</p>
+      <p className="text-sm text-muted">{t("ospite")}</p>
 
       <div className="flex w-full gap-2">
         <button type="button" onClick={onReplay} className="btn-secondary flex-1">
-          Rigioca
+          {t("rigioca")}
         </button>
         <button type="button" onClick={onShowLeaderboard} className="btn-secondary flex-1">
-          Vedi classifica
+          {t("vediClassifica")}
         </button>
       </div>
       <button type="button" onClick={onClose} className="text-sm text-muted underline-offset-4 hover:text-foreground hover:underline">
-        ← Torna al sito
+        ← {t("torna")}
       </button>
     </div>
   );

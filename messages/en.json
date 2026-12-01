@@ -84,5 +84,36 @@
   "Sfere": {
     "contatore": "Balls {n}/{totale}",
     "completo": "You found all seven. Make a wish: maybe a chat together?"
+  },
+  "Quiz": {
+    "titolo": "How much <ai>AI</ai> do you know?",
+    "descrizione": "5 quick questions about AI, 15 seconds each. The questions are in Italian for now.",
+    "gioca": "Play",
+    "caricamentoGioco": "Loading the game...",
+    "classificaVuota": "No saved scores yet. Be the first to play.",
+    "finestra": "AI quiz",
+    "chiudi": "Close",
+    "erroreDomande": "Couldn't load the questions. Try again shortly.",
+    "erroreRisposta": "Couldn't check your answer.",
+    "errorePunteggio": "Couldn't calculate your final score.",
+    "calcolo": "Calculating your score...",
+    "attesa": "One moment...",
+    "comeTiChiami": "What's your name?",
+    "notaNickname": "Only used for this game, it isn't saved.",
+    "nickname": "Your nickname",
+    "nicknameCorto": "Your nickname needs at least 2 characters.",
+    "continua": "Continue",
+    "pronto": "Ready?",
+    "avanti": "Next",
+    "classifica": "Leaderboard",
+    "caricamento": "Loading...",
+    "torna": "Back to the site",
+    "perfetto": "Perfect! You know AI inside out.",
+    "bene": "Great result, you're almost there.",
+    "riprova": "Not bad for a start, try again to improve.",
+    "tempo": "Time: {tempo}",
+    "ospite": "Guest game: your score isn't saved to the leaderboard.",
+    "rigioca": "Play again",
+    "vediClassifica": "View leaderboard"
   }
 }
