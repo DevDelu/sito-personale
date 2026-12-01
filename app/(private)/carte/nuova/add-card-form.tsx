@@ -40,7 +40,16 @@ export function AddCardForm() {
       </Field>
 
       <Field label="Numero carta" hint="Es. FB10-070">
-        <input name="card_number" type="text" required className="field-input bg-surface" />
+        <input
+          name="card_number"
+          type="text"
+          required
+          autoCapitalize="characters"
+          autoCorrect="off"
+          autoComplete="off"
+          spellCheck={false}
+          className="field-input bg-surface"
+        />
       </Field>
 
       <Field label="Immagine" hint="Opzionale — foto della carta.">

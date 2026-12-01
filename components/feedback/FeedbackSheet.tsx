@@ -101,7 +101,7 @@ export function FeedbackSheet({
           <button
             type="button"
             onClick={onClose}
-            className="justify-self-start px-2 py-2 text-[17px] text-accent active:opacity-60"
+            className="min-h-11 justify-self-start px-2 py-2 text-[17px] text-accent active:opacity-60"
           >
             Annulla
           </button>
@@ -110,7 +110,7 @@ export function FeedbackSheet({
             type="button"
             onClick={invia}
             disabled={!puoInviare}
-            className="justify-self-end px-2 py-2 text-[17px] font-semibold text-accent active:opacity-60 disabled:text-muted disabled:opacity-60"
+            className="min-h-11 justify-self-end px-2 py-2 text-[17px] font-semibold text-accent active:opacity-60 disabled:text-muted disabled:opacity-60"
           >
             {riapertura && vuoto ? "Fatto" : "Invia"}
           </button>

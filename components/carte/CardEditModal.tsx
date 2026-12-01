@@ -151,6 +151,10 @@ export function CardEditModal({
               value={cardNumber}
               onChange={(e) => setCardNumber(e.target.value)}
               placeholder="es. E-111"
+              autoCapitalize="characters"
+              autoCorrect="off"
+              autoComplete="off"
+              spellCheck={false}
               required
               className="field-input"
             />

@@ -75,7 +75,9 @@
   --border: #262e3d;
   --foreground: #f4f1ea;
   --muted: #9c9a90;
-  --accent: #d4546d;
+  /* Un filo più chiaro del bordeaux pubblico: come testo deve arrivare a 4,5:1
+     anche sulle superfici in evidenza. */
+  --accent: #dd667d;
   --accent-foreground: #0c1210;
   --spesa: #d96666;
   /* Sfondo pieno con testo bianco (.btn-danger): resta il rosso più scuro. */
