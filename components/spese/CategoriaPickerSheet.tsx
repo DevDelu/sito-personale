@@ -6,6 +6,7 @@ import { Sheet } from "@/components/ui/Sheet";
 import { useColoriCategorie } from "@/hooks/useColoriCategorie";
 import { useCategoriaMutations } from "@/hooks/useCategoriaMutations";
 import type { Categoria, TipoCategoria } from "@/lib/types";
+import { X } from "lucide-react";
 
 // Picker per "Nuovo movimento": bottone che apre uno sheet con la griglia
 // delle categorie (pallino colorato + nome, come il resto dell'area
@@ -90,7 +91,12 @@ export function CategoriaPickerSheet({
       {aperto && (
         <Sheet onClose={chiudi} className="max-w-md p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]" area="spese.scegli-categoria">
           <div className="flex flex-col gap-4">
-            <h2 className="font-display text-base font-semibold">Categoria</h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-display text-base font-semibold">Categoria</h2>
+              <button type="button" onClick={chiudi} aria-label="Chiudi" className="btn-icon">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
 
             {categorieFiltrate.length === 0 ? (
               <p className="text-sm text-muted">Nessuna categoria per questo tipo.</p>

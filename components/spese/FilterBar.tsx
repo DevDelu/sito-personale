@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { X } from "lucide-react";
 import { Sheet } from "@/components/ui/Sheet";
 
 const PRESETS = [
@@ -67,7 +68,12 @@ export function FilterBar({ range }: { range: Range }) {
               setShowCustom(false);
             }}
           >
-            <h2 className="font-display text-base font-semibold">Periodo personalizzato</h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-display text-base font-semibold">Periodo personalizzato</h2>
+              <button type="button" onClick={() => setShowCustom(false)} aria-label="Chiudi" className="btn-icon">
+                <X className="h-4 w-4" />
+              </button>
+            </div>
             <label className="flex flex-col gap-1.5">
               <span className="text-sm font-medium text-muted">Da</span>
               <input

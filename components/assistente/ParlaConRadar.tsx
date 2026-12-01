@@ -40,11 +40,14 @@ type Props = {
   // l'ha aperto ha già sbloccato l'audio).
   avvioAutomatico?: boolean;
   inSheet?: boolean;
+  // Nello sheet: pulsante visibile per chiudere (col contenuto lungo il
+  // trascinamento è disattivato).
+  onChiudi?: () => void;
 };
 
 const DOMANDA_ATTRITO = "Ho visto che qualcosa non è andato. Cosa stavi facendo? Raccontamelo e lo passo al team.";
 
-export function ParlaConRadar({ pagina, attrito, avvioAutomatico = false, inSheet = false }: Props = {}) {
+export function ParlaConRadar({ pagina, attrito, avvioAutomatico = false, inSheet = false, onChiudi }: Props = {}) {
   const [messaggi, setMessaggi] = useState<Messaggio[]>([]);
   const [errore, setErrore] = useState<string | null>(null);
   const [bozza, setBozza] = useState("");
@@ -294,6 +297,11 @@ export function ParlaConRadar({ pagina, attrito, avvioAutomatico = false, inShee
         ) : null}
 
         <form onSubmit={inviaScritto} className="flex w-full items-center gap-2">
+          {onChiudi ? (
+            <button type="button" onClick={onChiudi} className="btn-icon min-h-11 min-w-11 shrink-0" aria-label="Chiudi">
+              <X className="h-5 w-5" />
+            </button>
+          ) : null}
           <input
             value={bozza}
             onChange={(e) => setBozza(e.target.value)}
@@ -304,7 +312,7 @@ export function ParlaConRadar({ pagina, attrito, avvioAutomatico = false, inShee
             }}
             placeholder="Scrivi a Radar…"
             enterKeyHint="send"
-            className="min-h-11 flex-1 rounded-full border border-border bg-surface px-4 text-[16px] outline-none focus:border-accent"
+            className="min-h-11 min-w-0 flex-1 rounded-full border border-border bg-surface px-4 text-[16px] outline-none focus:border-accent"
             aria-label="Messaggio"
           />
           <button type="submit" className="btn-primary min-w-11 !px-3" aria-label="Invia" disabled={!bozza.trim()}>
