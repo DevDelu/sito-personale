@@ -2,7 +2,8 @@ import { HEADER_SEGRETO, datiBottone, leggiBottone, segretoValido, utenteAutoriz
 import { inviaMessaggio, modificaMessaggio, rispondiBottone, scaricaFile, staScrivendo } from "@/lib/telegram/api";
 import { trascrivi, LimiteGroq } from "@/lib/assistente/groq";
 import { conversa } from "@/lib/assistente/conversa";
-import { chiudiBozza, segnaUpdate } from "@/lib/assistente/bozze";
+import { annullaBozzeInAttesa, chiudiBozza, segnaUpdate } from "@/lib/assistente/bozze";
+import { conBozzeVisibili } from "@/lib/assistente/bozze-orfane";
 import { leggiStoriaTelegram, salvaScambioTelegram, svuotaStoriaTelegram } from "@/lib/assistente/storia-db";
 import { oggiRoma } from "@/lib/assistente/date";
 import { getCategorie } from "@/lib/spese/queries";
@@ -123,17 +124,20 @@ async function gestisciMessaggio(msg: Messaggio) {
 
   const [categorie, storia] = await Promise.all([getCategorie(), leggiStoriaTelegram()]);
   const ctx: Contesto = { oggi: oggiRoma(), categorie, bozze: [], bozzeChiuse: [], canale: "telegram" };
-  const risposta = await conversa(richiesta, storia, ctx, "telegram");
-  await inviaMessaggio(chatId, risposta);
-  await salvaScambioTelegram(richiesta, risposta).catch((e) => console.error("[telegram] storia", e));
-  for (const b of ctx.bozze) {
-    await inviaMessaggio(chatId, b.riepilogo, [
-      [
-        { text: "✅ Conferma", callback_data: datiBottone("conferma", b.id) },
-        { text: "❌ Annulla", callback_data: datiBottone("annulla", b.id) },
-      ],
-    ]);
-  }
+  await conBozzeVisibili(ctx.bozze, annullaBozzeInAttesa, async (mostrata) => {
+    const risposta = await conversa(richiesta, storia, ctx, "telegram");
+    await inviaMessaggio(chatId, risposta);
+    await salvaScambioTelegram(richiesta, risposta).catch((e) => console.error("[telegram] storia", e));
+    for (const b of ctx.bozze) {
+      await inviaMessaggio(chatId, b.riepilogo, [
+        [
+          { text: "✅ Conferma", callback_data: datiBottone("conferma", b.id) },
+          { text: "❌ Annulla", callback_data: datiBottone("annulla", b.id) },
+        ],
+      ]);
+      mostrata(b.id);
+    }
+  });
 }
 
 async function gestisciBottone(cb: NonNullable<Update["callback_query"]>) {
