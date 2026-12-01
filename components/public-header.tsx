@@ -19,7 +19,7 @@ export async function PublicHeader() {
       </a>
       <div className="flex items-center gap-2">
         <LanguageSwitcher />
-        <ThemeToggle />
+        <ThemeToggle etichette={{ chiaro: t("lightTheme"), scuro: t("darkTheme") }} />
       </div>
     </header>
   );

@@ -72,7 +72,9 @@
   "PublicNav": {
     "skipToContent": "Skip to content",
     "switchToEnglish": "Switch to English",
-    "switchToItalian": "Switch to Italian"
+    "switchToItalian": "Switch to Italian",
+    "lightTheme": "Switch to light theme",
+    "darkTheme": "Switch to dark theme"
   },
   "Meta": {
     "title": "Lorenzo De Luca — PMO on the path to AI Product Engineering",
