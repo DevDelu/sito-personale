@@ -43,13 +43,16 @@ async function inviaAvvisoTentativiSospetti(ip: string): Promise<void> {
     }
   }
 
-  // Push in tempo reale, indipendente dall'email: sendPushToOwner degrada da sola
-  // (VAPID/tabella non configurati) senza far fallire il flusso di login.
+  // Push in tempo reale, indipendente dall'email. sendPushToOwner degrada da sola
+  // se VAPID o la tabella mancano, ma con chiavi VAPID malformate lancia: il
+  // catch evita che l'avviso faccia fallire il login.
   await sendPushToOwner({
     title: "Accesso sospetto rilevato",
     body: `Più tentativi di login falliti da ${ip}.`,
     url: "/impostazioni",
     tag: "sicurezza-login",
+  }).catch((e) => {
+    console.error("Login: invio push dell'alert fallito.", e instanceof Error ? e.name : "errore sconosciuto");
   });
 }
 
