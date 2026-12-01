@@ -11,7 +11,8 @@ export function leggiPrezziCoinGecko(json: unknown, ids: string[], vsCurrency: s
   const out = new Map<string, Prezzo>();
   for (const id of ids) {
     const prezzo = risposta?.[id]?.[vsCurrency];
-    if (typeof prezzo === "number") out.set(id, { prezzo, data });
+    // Zero, negativi e non finiti non sono prezzi: salvarli azzererebbe il valore in portafoglio.
+    if (typeof prezzo === "number" && Number.isFinite(prezzo) && prezzo > 0) out.set(id, { prezzo, data });
   }
   return out;
 }

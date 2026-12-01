@@ -21,3 +21,13 @@ test("ogni prezzo resta sul suo id; chi manca o non è un numero è escluso", ()
   ]);
   assert.equal(leggiPrezziCoinGecko(null, ["bitcoin"], "eur", "2026-01-02").size, 0);
 });
+
+test("prezzo zero, negativo o non finito è escluso", () => {
+  const prezzi = leggiPrezziCoinGecko(
+    { a: { eur: 0 }, b: { eur: -1 }, c: { eur: Infinity }, d: { eur: NaN } },
+    ["a", "b", "c", "d"],
+    "eur",
+    "2026-01-02"
+  );
+  assert.equal(prezzi.size, 0);
+});
