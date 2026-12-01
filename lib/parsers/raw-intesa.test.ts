@@ -52,3 +52,12 @@ test("una data non valida da formula scarta solo quella riga", () => {
   assert.equal(righe.length, 1);
   assert.equal(errori.length, 1);
 });
+
+test("un importo testuale non in formato italiano è un errore, non cento volte più grande", () => {
+  const spezzato = { richText: [{ text: "-12" }, { text: ".50" }] };
+  const { righe, errori } = parseIntesaRawXlsxWorkbook(
+    foglio(riga("-12.50"), riga(spezzato), riga("1,234.56"), riga("-1.234"), riga("+3,5"))
+  );
+  assert.deepEqual(righe.map((r) => r.importo), [1234, 3.5]);
+  assert.equal(errori.length, 3);
+});

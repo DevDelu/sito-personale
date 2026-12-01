@@ -28,7 +28,9 @@ function cellAmount(cella: ExcelJS.CellValue): number | null {
   const value = valoreCella(cella);
   if (typeof value === "number") return value;
   const text = cellText(value).trim();
-  if (!text) return null;
+  // Un punto fuori posto ("12.50") vale un errore: togliendolo l'importo
+  // diventerebbe cento volte più grande.
+  if (!/^[+-]?(\d+|\d{1,3}(\.\d{3})+)(,\d+)?$/.test(text)) return null;
   const normalizzato = text.replace(/\./g, "").replace(",", ".");
   const n = Number(normalizzato);
   return Number.isFinite(n) ? n : null;

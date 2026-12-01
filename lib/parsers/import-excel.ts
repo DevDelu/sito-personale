@@ -59,9 +59,9 @@ function cellDate(cella: ExcelJS.CellValue): string | null {
 function cellAmount(cella: ExcelJS.CellValue): number | null {
   const value = valoreCella(cella);
   if (typeof value === "number") return value;
-  const text = cellText(value).trim().replace(",", ".");
-  const n = Number(text);
-  return text && Number.isFinite(n) ? n : null;
+  const text = cellText(value).trim();
+  // Al massimo due decimali: "1.234" potrebbe voler dire milleduecento.
+  return /^-?\d+([.,]\d{1,2})?$/.test(text) ? Number(text.replace(",", ".")) : null;
 }
 
 export async function parseImportExcel(buffer: ArrayBuffer): Promise<ImportResult> {

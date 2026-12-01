@@ -82,3 +82,9 @@ test("una formula con testo in una cella data scarta la riga (file scritto e ril
   assert.equal(esito.righeValide.length, 0);
   assert.equal(esito.errori.length, 1);
 });
+
+test("un importo testuale con separatore delle migliaia non viene diviso per mille", async () => {
+  const { righeValide, errori } = await leggi(riga({ 2: "1.234" }), riga({ 2: "1,234" }), riga({ 2: "12,50" }), riga({ 2: "7.5" }));
+  assert.deepEqual(righeValide.map((r) => r.importo), [12.5, 7.5]);
+  assert.equal(errori.length, 2);
+});
