@@ -18,7 +18,12 @@ type Lotto = { quantita: number; prezzo: number; costoTipo: CostoTipo };
 // valore corrente del portafoglio li include) ma sono esclusi dal costo
 // totale, quindi anche dalla plusvalenza calcolata su quella quota.
 export function calcolaFifo(transazioni: Transazione[]): EsitoFifo {
-  const ordinate = [...transazioni].sort((a, b) => a.data.localeCompare(b.data));
+  // A parità di data gli acquisti vengono prima: manca l'ora e le righe arrivano
+  // senza ordine garantito; una vendita letta prima del suo acquisto non troverebbe
+  // lotti e la quantità resterebbe in portafoglio. I lotti più vecchi restano primi.
+  const ordinate = [...transazioni].sort(
+    (a, b) => a.data.localeCompare(b.data) || Number(a.tipo === "sell") - Number(b.tipo === "sell")
+  );
   const lotti: Lotto[] = [];
   let hasStimato = false;
   let hasSconosciuto = false;
