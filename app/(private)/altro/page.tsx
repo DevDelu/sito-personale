@@ -35,6 +35,7 @@ export default async function AltroPage() {
 
         <ListGroup>
           <ListRowLink
+            prefetch={false}
             href="/oggi"
             icon={<Sun className="h-5 w-5" strokeWidth={1.75} />}
             title="Oggi"

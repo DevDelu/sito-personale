@@ -91,6 +91,7 @@ export default async function OggiPage() {
             <ListRow icon={<CalendarDays className="h-5 w-5" strokeWidth={1.75} />} title="Agenda non disponibile" subtitle="Riprova tra poco" />
           ) : eventi.length === 0 ? (
             <ListRowLink
+              prefetch={false}
               href="/agenda"
               icon={<CalendarDays className="h-5 w-5" strokeWidth={1.75} />}
               title="Nessun evento oggi"
@@ -99,6 +100,7 @@ export default async function OggiPage() {
           ) : (
             eventi.slice(0, 5).map((e) => (
               <ListRowLink
+                prefetch={false}
                 key={e.id}
                 href="/agenda"
                 icon={<CalendarDays className="h-5 w-5" strokeWidth={1.75} />}
@@ -116,7 +118,7 @@ export default async function OggiPage() {
           )}
         </ListGroup>
         {eventi && eventi.length > 5 && (
-          <Link href="/agenda" className="inline-flex min-h-11 items-center self-start px-1 text-[15px] text-accent">
+          <Link prefetch={false} href="/agenda" className="inline-flex min-h-11 items-center self-start px-1 text-[15px] text-accent">
             {eventi.length === 6 ? "e un altro evento" : `e altri ${eventi.length - 5} eventi`}
           </Link>
         )}
@@ -125,6 +127,7 @@ export default async function OggiPage() {
       <section data-fb-area="oggi.pasti">
         <ListGroup title="Alimentazione">
           <ListRowLink
+            prefetch={false}
             href="/alimentazione"
             icon={<Apple className="h-5 w-5" strokeWidth={1.75} />}
             title={kcal === null ? "Pasti non disponibili" : `${kcal} kcal oggi`}
@@ -140,6 +143,7 @@ export default async function OggiPage() {
             <ListRow icon={<Dumbbell className="h-5 w-5" strokeWidth={1.75} />} title="Allenamento non disponibile" subtitle="Riprova tra poco" />
           ) : impegniOggi.length === 0 ? (
             <ListRowLink
+              prefetch={false}
               href="/allenamenti"
               icon={<Dumbbell className="h-5 w-5" strokeWidth={1.75} />}
               title={sessioneFatta ? "Sessione di oggi registrata" : "Nessun impegno fisso oggi"}
@@ -149,6 +153,7 @@ export default async function OggiPage() {
           ) : (
             impegniOggi.map((i) => (
               <ListRowLink
+                prefetch={false}
                 key={i.id}
                 href="/allenamenti"
                 icon={<Dumbbell className="h-5 w-5" strokeWidth={1.75} />}
@@ -170,6 +175,7 @@ export default async function OggiPage() {
       <section data-fb-area="oggi.spese">
         <ListGroup title="Spese">
           <ListRowLink
+            prefetch={false}
             href="/spese"
             icon={<Wallet className="h-5 w-5" strokeWidth={1.75} />}
             title={uscite === null ? "Spese non disponibili" : "Speso oggi"}
