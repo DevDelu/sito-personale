@@ -38,7 +38,9 @@ export function perVoce(testo: string): string {
 export function frasiPerVoce(testo: string): string[] {
   const pulito = perVoce(testo);
   if (!pulito) return [];
-  const pezzi = pulito.match(/[^.!?;]+[.!?;]*/g) ?? [pulito];
+  // Si divide solo dove dopo la punteggiatura c'è uno spazio: il punto di
+  // "12.500" o "2.5" non chiude la frase.
+  const pezzi = pulito.split(/(?<=[.!?;])\s+/);
   const frasi: string[] = [];
   for (const p of pezzi.map((x) => x.trim()).filter(Boolean)) {
     if (frasi.length && p.length < 25) frasi[frasi.length - 1] += ` ${p}`;
