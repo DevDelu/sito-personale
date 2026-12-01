@@ -169,7 +169,7 @@ export function QuizGame({ onClose }: { onClose: () => void }) {
   return (
     <div className="modal-overlay" role="dialog" aria-modal="true" aria-label={t("finestra")}>
       <div className="modal-panel flex w-full max-w-md flex-col gap-5 p-6">
-        <button type="button" onClick={onClose} className="btn-icon self-end" aria-label={t("chiudi")}>
+        <button type="button" onClick={onClose} className="btn-icon min-h-11 min-w-11 self-end" aria-label={t("chiudi")}>
           <X className="h-4 w-4" />
         </button>
 
