@@ -49,6 +49,8 @@ const ETICHETTE: Record<Strumento, { nome: string; colore: string }> = {
 };
 
 const LARGHEZZA = 360;
+// A 375px il viewBox è reso largo 341px: con 12 il testo sarebbe di 11,4px.
+const CORPO_TESTO = 13;
 const MARGINE_DX = 46;
 const MARGINE_SX = 4;
 const ALTEZZA_PREZZO = 210;
@@ -246,7 +248,7 @@ export function GraficoTrading({
           {tacche.map((t) => (
             <g key={t}>
               <line x1={MARGINE_SX} x2={LARGHEZZA - MARGINE_DX} y1={y(t)} y2={y(t)} stroke="var(--border)" strokeWidth={0.5} />
-              <text x={LARGHEZZA - MARGINE_DX + 4} y={y(t) + 4} fontSize={12} fill="var(--muted)" className="font-figures">
+              <text x={LARGHEZZA - MARGINE_DX + 4} y={y(t) + 4} fontSize={CORPO_TESTO} fill="var(--muted)" className="font-figures">
                 {t.toFixed(0)}
               </text>
             </g>
@@ -291,7 +293,7 @@ export function GraficoTrading({
                   strokeWidth={1.2}
                   strokeDasharray="5 3"
                 />
-                <text x={MARGINE_SX + 4} y={y(l.prezzo) - 4} fontSize={12} fill={coloreLivello(l.tipo)}>
+                <text x={MARGINE_SX + 4} y={y(l.prezzo) - 4} fontSize={CORPO_TESTO} fill={coloreLivello(l.tipo)}>
                   {l.etichetta}
                 </text>
               </g>
@@ -310,7 +312,7 @@ export function GraficoTrading({
                   strokeWidth={f.livello === 0.618 ? 1.4 : 0.8}
                   opacity={f.livello === 0.618 || f.livello === 0.5 || f.livello === 0.382 ? 1 : 0.55}
                 />
-                <text x={x(scenario.fibonacci!.massimo) + 4} y={y(f.prezzo) - 3} fontSize={12} fill={ETICHETTE.fibonacci.colore}>
+                <text x={x(scenario.fibonacci!.massimo) + 4} y={y(f.prezzo) - 3} fontSize={CORPO_TESTO} fill={ETICHETTE.fibonacci.colore}>
                   {(f.livello * 100).toFixed(1).replace(".0", "").replace(".", ",")}%
                 </text>
               </g>
@@ -359,7 +361,7 @@ export function GraficoTrading({
               const py = sopra ? y(k.high) - 8 : y(k.low) + 16;
               const ancora = x(a.indice) > LARGHEZZA - MARGINE_DX - 60 ? "end" : x(a.indice) < 50 ? "start" : "middle";
               return (
-                <text key={a.testo} x={x(a.indice)} y={py} fontSize={12} textAnchor={ancora} fill="var(--foreground)">
+                <text key={a.testo} x={x(a.indice)} y={py} fontSize={CORPO_TESTO} textAnchor={ancora} fill="var(--foreground)">
                   {a.testo}
                 </text>
               );
@@ -370,7 +372,7 @@ export function GraficoTrading({
             d.tipo === "orizzontale" ? (
               <g key={k}>
                 <line x1={MARGINE_SX} x2={LARGHEZZA - MARGINE_DX} y1={y(d.prezzo)} y2={y(d.prezzo)} stroke="var(--accent)" strokeWidth={1.4} />
-                <text x={LARGHEZZA - MARGINE_DX + 4} y={y(d.prezzo) + 4} fontSize={12} fill="var(--accent)" className="font-figures">
+                <text x={LARGHEZZA - MARGINE_DX + 4} y={y(d.prezzo) + 4} fontSize={CORPO_TESTO} fill="var(--accent)" className="font-figures">
                   {d.prezzo.toFixed(1)}
                 </text>
               </g>
@@ -395,13 +397,13 @@ export function GraficoTrading({
                   {[70, 30].map((l) => (
                     <g key={l}>
                       <line x1={MARGINE_SX} x2={LARGHEZZA - MARGINE_DX} y1={yr(l)} y2={yr(l)} stroke="var(--muted)" strokeDasharray="3 3" strokeWidth={0.6} />
-                      <text x={LARGHEZZA - MARGINE_DX + 4} y={yr(l) + 4} fontSize={12} fill="var(--muted)">
+                      <text x={LARGHEZZA - MARGINE_DX + 4} y={yr(l) + 4} fontSize={CORPO_TESTO} fill="var(--muted)">
                         {l}
                       </text>
                     </g>
                   ))}
                   <path d={percorso(ind.rsi, x, yr)} fill="none" stroke={ETICHETTE.rsi.colore} strokeWidth={1.4} />
-                  <text x={MARGINE_SX + 4} y={top + 14} fontSize={12} fill="var(--muted)">RSI 14</text>
+                  <text x={MARGINE_SX + 4} y={top + 14} fontSize={CORPO_TESTO} fill="var(--muted)">RSI 14</text>
                 </g>
               );
             }
@@ -427,7 +429,7 @@ export function GraficoTrading({
                 )}
                 <path d={percorso(ind.macd.macd, x, ym)} fill="none" stroke={ETICHETTE.macd.colore} strokeWidth={1.4} />
                 <path d={percorso(ind.macd.segnale, x, ym)} fill="none" stroke={ETICHETTE.ema20.colore} strokeWidth={1.2} />
-                <text x={MARGINE_SX + 4} y={top + 14} fontSize={12} fill="var(--muted)">MACD 12·26·9</text>
+                <text x={MARGINE_SX + 4} y={top + 14} fontSize={CORPO_TESTO} fill="var(--muted)">MACD 12·26·9</text>
               </g>
             );
           })}
