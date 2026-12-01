@@ -166,6 +166,9 @@ export function SessionRunner({
   const audio = useSessionAudio();
 
   const steps = useMemo(() => buildSteps(righe), [righe]);
+  // Ultima serie inserita per esercizio: il form della successiva riparte da lì.
+  // Vive solo in memoria: dopo un ricaricamento si torna al target.
+  const [serieInserite, setSerieInserite] = useState<Record<string, Omit<LogSeriePatch, "scheda_esercizio_id">>>({});
   const [completate, setCompletate] = useState<Record<string, number>>(() => contaCompletate(logEsistenti));
   const [stepIndex, setStepIndex] = useState(() => {
     const idx = steps.findIndex((s) => !stepCompletato(s, completate));
@@ -321,7 +324,11 @@ export function SessionRunner({
         pausaGlobale={pausaGlobale}
         tick={audio.tick}
         finish={audio.finish}
-        onSetComplete={(rowId, log) => persistiSerie(rowId, log)}
+        serieInserite={serieInserite}
+        onSetComplete={(rowId, log) => {
+          setSerieInserite((prima) => ({ ...prima, [rowId]: log }));
+          persistiSerie(rowId, log);
+        }}
         onSetAdvance={avanzaSerie}
       />
 
@@ -476,6 +483,7 @@ function StepView({
   completate,
   ultimiValori,
   massimi,
+  serieInserite,
   pausaGlobale,
   tick,
   finish,
@@ -486,6 +494,7 @@ function StepView({
   completate: Record<string, number>;
   ultimiValori: Record<string, SessioneLog | null>;
   massimi: Record<string, SessioneLog | null>;
+  serieInserite: Record<string, Omit<LogSeriePatch, "scheda_esercizio_id">>;
   pausaGlobale: boolean;
   tick: () => void;
   finish: () => void;
@@ -541,6 +550,7 @@ function StepView({
       numeroSerie={numeroSerie}
       ultimoValore={ultimiValori[row.id] ?? null}
       massimo={massimi[row.id] ?? null}
+      seriePrecedente={serieInserite[row.id]}
       tick={tick}
       finish={finish}
       pausaGlobale={pausaGlobale}
