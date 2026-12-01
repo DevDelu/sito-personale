@@ -750,6 +750,15 @@ p {
     position: absolute;
     inset: 0;
   }
+  /* Oggi su telefono: il link resta 44px, il cerchio è disegnato al centro
+     (con lo sfondo pieno risultava un ovale alto quanto l'area di tocco). */
+  .agenda-calendar .fc-day-today .fc-daygrid-day-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    background: radial-gradient(circle, var(--accent) 14px, transparent 14.5px);
+  }
   /* Celle del mese alte almeno 44px: l'area di tocco del giorno (::after) copre
      tutta la cella, che prima era alta ~27px (issue #321). */
   .agenda-calendar .fc-dayGridMonth-view .fc-daygrid-day-frame {
