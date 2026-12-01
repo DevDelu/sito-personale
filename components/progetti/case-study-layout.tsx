@@ -23,10 +23,14 @@ export function CaseStudyLayout({
   project,
   categoryLabel,
   backLinkLabel,
+  contactLabel,
+  allProjectsLabel,
 }: {
   project: Project;
   categoryLabel: string;
   backLinkLabel: string;
+  contactLabel: string;
+  allProjectsLabel: string;
 }) {
   const accent = getAccentColors(project.accentColors);
 
@@ -117,6 +121,24 @@ export function CaseStudyLayout({
           ))}
         </div>
       ) : null}
+
+      {/* Chi arriva in fondo deve poter proseguire senza risalire tutta la pagina. */}
+      <nav className="mt-12 flex flex-wrap gap-3 border-t border-border pt-8">
+        <Link
+          prefetch={false}
+          href="/#contatti"
+          className="inline-flex min-h-11 items-center rounded-md bg-accent px-5 py-2.5 text-sm font-medium text-accent-foreground transition-transform duration-150 ease-out hover:-translate-y-0.5 motion-reduce:transform-none"
+        >
+          {contactLabel}
+        </Link>
+        <Link
+          prefetch={false}
+          href="/progetti"
+          className="inline-flex min-h-11 items-center rounded-md border border-border px-5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-surface-hover"
+        >
+          {allProjectsLabel} →
+        </Link>
+      </nav>
     </article>
   );
 }
