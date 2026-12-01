@@ -93,3 +93,7 @@ test("generatore deterministico: stesso seme, stesse candele", () => {
     assert.ok(c.high >= Math.max(c.open, c.close) && c.low <= Math.min(c.open, c.close));
   }
 });
+
+test("dimensione posizione: i decimali non tolgono un'azione", () => {
+  assert.equal(dimensionePosizione(5_000, 1, 10.3, 10.2).azioni, 500);
+});
