@@ -2,6 +2,8 @@
 
 import { m, useReducedMotion, type Variants } from "motion/react";
 import Image from "next/image";
+import { Maximize2 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 
 const variants: Variants = {
@@ -80,6 +82,7 @@ export function MdxUl({ children }: { children?: ReactNode }) {
  * e nessuna width/height esplicita arriva dal markdown. */
 export function MdxImg({ src, alt, title }: { src?: string; alt?: string; title?: string }) {
   const variants = useSectionVariants();
+  const t = useTranslations("CaseStudy");
 
   if (!src) return null;
 
@@ -91,7 +94,14 @@ export function MdxImg({ src, alt, title }: { src?: string; alt?: string; title?
       viewport={{ once: true }}
       variants={variants}
     >
-      <div className="relative h-48 w-full overflow-hidden rounded-md border border-border bg-surface-hover sm:h-72 md:h-80">
+      {/* Grafici e flussi su telefono sono illeggibili in piccolo: un tocco apre il file originale. */}
+      <a
+        href={src}
+        target="_blank"
+        rel="noopener"
+        aria-label={t("openImage", { alt: alt || title || "" })}
+        className="relative block h-48 w-full overflow-hidden rounded-md border border-border bg-surface-hover sm:h-72 md:h-80"
+      >
         <Image
           src={src}
           alt={alt ?? ""}
@@ -99,7 +109,10 @@ export function MdxImg({ src, alt, title }: { src?: string; alt?: string; title?
           sizes="(min-width: 768px) 640px, 100vw"
           className="object-contain p-4"
         />
-      </div>
+        <span className="absolute right-2 bottom-2 rounded-md border border-border bg-surface p-1.5 text-foreground">
+          <Maximize2 className="h-4 w-4" aria-hidden="true" />
+        </span>
+      </a>
       {title ? <figcaption className="mt-2 text-center text-xs text-muted">{title}</figcaption> : null}
     </m.figure>
   );

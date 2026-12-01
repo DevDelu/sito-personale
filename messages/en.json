@@ -69,7 +69,8 @@
     "share": "Share",
     "shareCopied": "Link copied",
     "contact": "Contact me",
-    "allProjects": "All projects"
+    "allProjects": "All projects",
+    "openImage": "Open full size: {alt}"
   },
   "PublicNav": {
     "skipToContent": "Skip to content",
