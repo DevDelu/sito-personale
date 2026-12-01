@@ -45,7 +45,7 @@ On top of that foundation, I designed the architecture to grow one piece at a ti
 
 A couple of choices are worth explaining, because they're the ones I learned the most from.
 
-**AI only where it's needed.** With a zero budget I couldn't have a model inside the site analyze every single transaction: I categorize them beforehand, with AI *in chat*, and the site imports a ready-made file. Inside the app an external model appears in one place only, the assistant (voice and Telegram), on a free tier: it understands requests, but it never saves a transaction without my confirmation. I give up some automation and gain control, predictability and zero cost.
+**AI only where it's needed.** With a zero budget I couldn't have a model inside the site analyze every single transaction: when I import transactions, I upload either a file I've already categorized with AI *in chat*, or the raw bank files, which the site categorizes with simple rules I wrote myself. Inside the app an external model appears in one place only, the assistant (voice and Telegram), on a free tier: it understands requests, but it never saves a transaction without my confirmation. I give up some automation and gain control, predictability and zero cost.
 
 **Save everything, right away, not just at the end.** In modules like workout tracking or expenses, every meaningful step gets saved the moment it happens, not only when I'm done. If the app closes or the connection drops halfway through, I don't lose anything.
 
@@ -55,7 +55,7 @@ A couple of choices are worth explaining, because they're the ones I learned the
 
 ## Design system
 
-Visually, the site has two moods: a cream-colored light theme and an almost-black dark one, with burgundy as the only accent; the site follows the device preference and you can switch by hand. For the fonts: Fraunces for some headings, a bit bolder and more expressive; Space Grotesk for body text, clean and easy to read; JetBrains Mono for numbers and technical details.
+Visually, the site has two moods: a cream-colored light theme and an almost-black dark one, with burgundy as the main accent; the site follows the device preference and you can switch by hand. For the fonts: Fraunces for some headings, a bit bolder and more expressive; Space Grotesk for body text, clean and easy to read; JetBrains Mono for numbers and technical details.
 
 The animations, built with Framer Motion, follow one simple rule: they're there only where they add something, never at the expense of speed or the mobile experience.
 

@@ -45,7 +45,7 @@ Sopra questa base, ho pensato l'architettura per crescere un pezzo alla volta se
 
 Un paio di scelte meritano una spiegazione, perché sono quelle da cui ho imparato di più.
 
-**L'AI solo dove serve.** Con un budget a zero non potevo far analizzare ogni spesa da un modello dentro il sito: la categorizzazione la faccio prima, con l'AI *in chat*, e il sito importa un file già pronto. Dentro l'app un modello esterno c'è in un punto solo, l'assistente (a voce e su Telegram), su un piano gratuito: capisce le richieste, ma non salva nessun movimento senza la mia conferma. Perdo un po' di automazione, guadagno controllo, prevedibilità e costo zero.
+**L'AI solo dove serve.** Con un budget a zero non potevo far analizzare ogni spesa da un modello dentro il sito: quando importo i movimenti, o carico un file che ho già categorizzato con l'AI *in chat*, oppure i file grezzi delle banche, che il sito categorizza con semplici regole scritte da me. Dentro l'app un modello esterno c'è in un punto solo, l'assistente (a voce e su Telegram), su un piano gratuito: capisce le richieste, ma non salva nessun movimento senza la mia conferma. Perdo un po' di automazione, guadagno controllo, prevedibilità e costo zero.
 
 **Salvare tutto, subito, non solo alla fine.** In moduli come l'allenamento o le spese, ogni passaggio importante si salva appena succede, non solo quando finisco. Se si chiude l'app o cade la connessione a metà, non perdo niente.
 
@@ -55,7 +55,7 @@ Un paio di scelte meritano una spiegazione, perché sono quelle da cui ho impara
 
 ## Design system
 
-A livello visivo il sito ha due anime: un tema chiaro color crema e uno scuro quasi nero, con il bordeaux come unico accento; il sito segue la preferenza del dispositivo e si può cambiare a mano. Per i caratteri: Fraunces per alcuni titoli, un po' più deciso ed espressivo; Space Grotesk per il testo, pulito e facile da leggere; JetBrains Mono per numeri e dettagli tecnici.
+A livello visivo il sito ha due anime: un tema chiaro color crema e uno scuro quasi nero, con il bordeaux come accento principale; il sito segue la preferenza del dispositivo e si può cambiare a mano. Per i caratteri: Fraunces per alcuni titoli, un po' più deciso ed espressivo; Space Grotesk per il testo, pulito e facile da leggere; JetBrains Mono per numeri e dettagli tecnici.
 
 Le animazioni, fatte con Framer Motion, seguono una regola semplice: ci sono solo dove aggiungono qualcosa, mai a scapito della velocità o dell'esperienza da telefono.
 
