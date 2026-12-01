@@ -74,8 +74,9 @@ export function PastoEditModal({
           <label className="flex flex-col gap-1.5">
             <span className="text-sm font-medium text-muted">Quantità (g)</span>
             <input
-              type="number" inputMode="numeric"
-              min="1"
+              type="number" inputMode="decimal"
+              min="0.01"
+              step="any"
               value={quantita}
               onChange={(e) => setQuantita(e.target.value)}
               className="field-input"
