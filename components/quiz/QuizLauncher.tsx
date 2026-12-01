@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslations } from "next-intl";
 
 // Il motore di gioco vero e proprio (timer, stato delle domande) pesa e
@@ -36,7 +37,13 @@ export function QuizLauncher() {
           {t("gioca")}
         </button>
       </div>
-      {open && <QuizGame onClose={() => setOpen(false)} />}
+      {/* Fuori dalla sezione: la sua animazione allo scroll lascia una `transform`, che chiuderebbe
+          la finestra "fixed" dentro la sezione. Resta in .site-public per i colori pubblici. */}
+      {open &&
+        createPortal(
+          <QuizGame onClose={() => setOpen(false)} />,
+          document.querySelector(".site-public") ?? document.body
+        )}
     </>
   );
 }
