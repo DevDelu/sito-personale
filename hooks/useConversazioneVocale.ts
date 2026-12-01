@@ -152,7 +152,9 @@ export function useConversazioneVocale({ invia, onErrore }: Opzioni) {
     const stream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
     });
-    if (apertura !== aperturaRef.current) {
+    // Superata da una chiusura, oppure un'altra apertura è arrivata prima
+    // (doppio tap su "Interrompi"): un solo stream resta acceso.
+    if (apertura !== aperturaRef.current || streamRef.current) {
       stream.getTracks().forEach((t) => t.stop());
       return false;
     }
