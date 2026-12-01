@@ -1,4 +1,5 @@
 import ExcelJS from "exceljs";
+import { testoCella as cellText, valoreCella } from "../parsers/cella.ts";
 import type { TipoTransazione } from "./types";
 
 // Formato fisso dell'export Fineco "Movimenti Dossier Titoli": 6 righe di
@@ -42,17 +43,8 @@ export type ImportResultInvestimenti =
   | { ok: true; righeValide: ImportRowInvestimenti[]; errori: ImportRowError[] }
   | { ok: false; error: string };
 
-function cellText(value: ExcelJS.CellValue): string {
-  if (value === null || value === undefined) return "";
-  if (value instanceof Date) return value.toISOString();
-  if (typeof value === "object") {
-    if ("text" in value && typeof value.text === "string") return value.text;
-    if ("result" in value) return String(value.result ?? "");
-  }
-  return String(value).trim();
-}
-
-function cellDateDMY(value: ExcelJS.CellValue): string | null {
+function cellDateDMY(cella: ExcelJS.CellValue): string | null {
+  const value = valoreCella(cella);
   if (value instanceof Date) {
     const y = value.getFullYear();
     const m = String(value.getMonth() + 1).padStart(2, "0");
@@ -66,12 +58,17 @@ function cellDateDMY(value: ExcelJS.CellValue): string | null {
   return `${y}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
 }
 
-function cellNumber(value: ExcelJS.CellValue): number | null {
+// null = cella vuota (o "-"); NaN = c'è un valore che non si legge con certezza.
+// Il testo vale solo in formato italiano: togliendo il punto da "12.50"
+// l'importo diventerebbe cento volte più grande.
+function cellNumber(cella: ExcelJS.CellValue): number | null {
+  const value = valoreCella(cella);
+  if (value === null) return null;
   if (typeof value === "number") return value;
-  const text = cellText(value).trim().replace(/\./g, "").replace(",", ".");
-  if (!text) return null;
-  const n = Number(text);
-  return Number.isFinite(n) ? n : null;
+  const text = cellText(value).trim();
+  if (text === "-" || (typeof value === "string" && !text)) return null;
+  if (!/^[+-]?(\d+|\d{1,3}(\.\d{3})+)(,\d+)?$/.test(text)) return NaN;
+  return Number(text.replace(/\./g, "").replace(",", "."));
 }
 
 export async function parseImportExcelInvestimenti(buffer: ArrayBuffer): Promise<ImportResultInvestimenti> {
@@ -111,7 +108,7 @@ export async function parseImportExcelInvestimenti(buffer: ArrayBuffer): Promise
     const tipo: TipoTransazione = segnoRaw === "A" ? "buy" : "sell";
 
     const quantita = cellNumber(quantitaRaw);
-    if (quantita === null || quantita <= 0) {
+    if (quantita === null || !(quantita > 0)) {
       errori.push({ riga: r, messaggio: "Quantita non valida (atteso un numero positivo)." });
       continue;
     }
@@ -125,6 +122,18 @@ export async function parseImportExcelInvestimenti(buffer: ArrayBuffer): Promise
     const controvalore = cellNumber(get(COL.controvalore));
     const prezzo = cellNumber(get(COL.prezzo));
     const commissione = cellNumber(get(COL.commissioniAmministrato)) ?? 0;
+
+    // Un valore presente ma illeggibile non si sostituisce in silenzio: il
+    // Prezzo di riga è nella divisa del titolo e la commissione sparirebbe.
+    const illeggibile = [
+      Number.isNaN(controvalore) && "Controvalore",
+      Number.isNaN(commissione) && "Commissioni amministrato",
+      controvalore === null && Number.isNaN(prezzo) && "Prezzo",
+    ].find(Boolean);
+    if (illeggibile) {
+      errori.push({ riga: r, messaggio: `${illeggibile}: numero non leggibile (atteso ad esempio 1.234,56).` });
+      continue;
+    }
 
     // Prezzo effettivo = controvalore (+ commissione amministrato) / quantità,
     // per un costo di carico "tutto incluso"; fallback sul Prezzo di riga se
