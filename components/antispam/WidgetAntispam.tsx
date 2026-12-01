@@ -43,7 +43,12 @@ export function WidgetAntispam({
     if (!siteKey) return;
     const disegna = () => {
       if (!window.turnstile || !contenitore.current) return false;
-      widget.current ??= window.turnstile.render(contenitore.current, { sitekey: siteKey, theme: "auto" }) ?? null;
+      try {
+        widget.current ??= window.turnstile.render(contenitore.current, { sitekey: siteKey, theme: "auto" }) ?? null;
+      } catch (e) {
+        // Un errore di Cloudflare non deve far cadere tutta la pagina di accesso.
+        console.error("Turnstile: riquadro non disegnato", e);
+      }
       return true;
     };
     if (disegna()) return;
