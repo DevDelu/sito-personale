@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { Resend } from "resend";
 import { createClient } from "@/lib/supabase/server";
+import { esitoInvio } from "@/lib/email/esito-invio";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { verifyTurnstileToken } from "@/lib/turnstile";
 import { siteUrl } from "@/lib/site-url";
@@ -23,28 +24,35 @@ async function inviaAvvisoTentativiSospetti(ip: string): Promise<void> {
   const destinatario = process.env.LOGIN_ALERT_EMAIL || process.env.AGENDA_ALERT_EMAIL;
   if (!apiKey || !destinatario) {
     console.error("Login: impossibile inviare l'alert (RESEND_API_KEY o LOGIN_ALERT_EMAIL non impostate).");
-    return;
-  }
-
-  const resend = new Resend(apiKey);
-  await resend.emails.send({
-    from: process.env.RESEND_FROM_EMAIL || "Radar <onboarding@resend.dev>",
-    to: destinatario,
-    subject: "Radar: tentativi di login sospetti rilevati",
-    html: `
+  } else {
+    const resend = new Resend(apiKey);
+    const esito = await esitoInvio(() =>
+      resend.emails.send({
+        from: process.env.RESEND_FROM_EMAIL || "Radar <onboarding@resend.dev>",
+        to: destinatario,
+        subject: "Radar: tentativi di login sospetti rilevati",
+        html: `
       <p>Sono stati rilevati più tentativi di accesso falliti da un indirizzo IP nelle ultime ore.</p>
       <p>Se non sei stato tu, non serve nessuna azione immediata: il rate limit blocca già i tentativi automatici.</p>
       <p><a href="${siteUrl()}/login">Vai alla pagina di login</a></p>
     `,
-  });
+      })
+    );
+    if (!esito.ok) {
+      console.error("Login: invio email dell'alert fallito.", esito.motivo);
+    }
+  }
 
-  // Push in tempo reale accanto all'email: sendPushToOwner degrada da sola
-  // (VAPID/tabella non configurati) senza far fallire il flusso di login.
+  // Push in tempo reale, indipendente dall'email. sendPushToOwner degrada da sola
+  // se VAPID o la tabella mancano, ma con chiavi VAPID malformate lancia: il
+  // catch evita che l'avviso faccia fallire il login.
   await sendPushToOwner({
     title: "Accesso sospetto rilevato",
     body: `Più tentativi di login falliti da ${ip}.`,
     url: "/impostazioni",
     tag: "sicurezza-login",
+  }).catch((e) => {
+    console.error("Login: invio push dell'alert fallito.", e instanceof Error ? e.name : "errore sconosciuto");
   });
 }
 
