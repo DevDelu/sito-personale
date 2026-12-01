@@ -1,12 +1,14 @@
 "use client";
 
 import { tocca } from "@/lib/haptics";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { Pause, Play, SkipForward, Square, Wrench } from "lucide-react";
 import { useSessionAudio } from "@/hooks/useSessionAudio";
 import { useWakeLock } from "@/hooks/useWakeLock";
 import { salvaLogSerie, terminaSessione, type LogSeriePatch } from "@/app/(private)/allenamenti/actions";
+import { creaCodaSerie, type SerieInSospeso } from "@/lib/allenamento/coda-serie";
+import { dimenticaInizio, leggiInizio, segnaInizio } from "@/lib/allenamento/inizio-sessione";
 import { setSessionNavGuard } from "@/lib/allenamento/session-guard";
 import {
   COUNTDOWN_SECONDS_OPTIONS,
@@ -60,7 +62,7 @@ function buildSteps(righe: SchedaEsercizioConNome[]): Step[] {
   return steps;
 }
 
-function contaCompletate(logEsistenti: SessioneLog[]): Record<string, number> {
+function contaCompletate(logEsistenti: { scheda_esercizio_id: string }[]): Record<string, number> {
   const map: Record<string, number> = {};
   for (const log of logEsistenti) {
     map[log.scheda_esercizio_id] = (map[log.scheda_esercizio_id] ?? 0) + 1;
@@ -179,6 +181,12 @@ export function SessionRunner({
   const [navigazionePendente, setNavigazionePendente] = useState<string | null>(null);
   const [terminandoENavigando, setTerminandoENavigando] = useState(false);
   const startedAtRef = useRef<number | null>(null);
+  const [coda] = useState(() =>
+    creaCodaSerie(sessione.id, () => (typeof window === "undefined" ? null : window.localStorage))
+  );
+  const [nonSalvate, setNonSalvate] = useState(0);
+  const [erroreTermina, setErroreTermina] = useState<string | null>(null);
+  const [avvisatoSerie, setAvvisatoSerie] = useState(false);
 
   const countdownSeconds: CountdownSeconds = useSyncExternalStore(
     subscribeCountdownSeconds,
@@ -199,12 +207,98 @@ export function SessionRunner({
     return () => setSessionNavGuard(null);
   }, [sessioneInCorso, mostraFine]);
 
+  const inviaSerie = useCallback(
+    async (serie: SerieInSospeso): Promise<"salvata" | "rifiutata" | "senza-rete"> => {
+      try {
+        const res = await salvaLogSerie(sessione.id, serie);
+        if (res?.error) return "rifiutata";
+        coda.togli(serie.id);
+        return "salvata";
+      } catch {
+        return "senza-rete";
+      }
+    },
+    [coda, sessione.id]
+  );
+
+  // Reinvia in ordine tutto quello che aspetta e dice quante serie restano. Un
+  // solo giro alla volta, così le serie arrivano nell'ordine in cui sono state
+  // fatte. Una serie rifiutata dal server non ferma le altre; senza rete sì.
+  const giroInCorso = useRef<Promise<number> | null>(null);
+  const sincronizza = useCallback((): Promise<number> => {
+    giroInCorso.current ??= (async () => {
+      await null; // il ref va assegnato prima che il giro possa liberarlo
+      const provate = new Set<string>();
+      let serie: SerieInSospeso | undefined;
+      while ((serie = coda.leggi().find((s) => !provate.has(s.id)))) {
+        provate.add(serie.id);
+        if ((await inviaSerie(serie)) === "senza-rete") break;
+      }
+      // Nello stesso passo: una serie aggiunta dopo apre un giro nuovo.
+      giroInCorso.current = null;
+      const restano = coda.leggi().length;
+      setNonSalvate(restano);
+      return restano;
+    })();
+    return giroInCorso.current;
+  }, [coda, inviaSerie]);
+
+  // Dopo un ricaricamento le serie ancora in coda valgono come fatte (il server
+  // non le conosce), poi si ritenta quando torna la rete o l'app torna davanti.
+  const ripristinata = useRef(false);
+  useEffect(() => {
+    if (!ripristinata.current) {
+      ripristinata.current = true;
+      startedAtRef.current ??= leggiInizio(sessione.id, () => window.localStorage);
+      const salvate = new Set(logEsistenti.map((l) => l.id));
+      const mancanti = coda.leggi().filter((s) => !salvate.has(s.id));
+      if (mancanti.length > 0) {
+        void Promise.resolve().then(() => {
+          const tutte = contaCompletate([...logEsistenti, ...mancanti]);
+          setCompletate(tutte);
+          const idx = steps.findIndex((s) => !stepCompletato(s, tutte));
+          setStepIndex(idx === -1 ? steps.length : idx);
+        });
+      }
+      void sincronizza();
+    }
+    const riprova = () => {
+      if (document.visibilityState === "visible") void sincronizza();
+    };
+    window.addEventListener("online", riprova);
+    document.addEventListener("visibilitychange", riprova);
+    return () => {
+      window.removeEventListener("online", riprova);
+      document.removeEventListener("visibilitychange", riprova);
+    };
+  }, [coda, logEsistenti, steps, sincronizza, sessione.id]);
+
   async function terminaENaviga() {
     setTerminandoENavigando(true);
+    // Un secondo tocco dopo l'avviso termina anche se qualche serie non passa:
+    // un errore permanente non deve chiudere dentro la sessione.
+    if ((await sincronizza()) > 0 && !avvisatoSerie) {
+      setAvvisatoSerie(true);
+      setErroreTermina("Alcune serie non sono ancora salvate. Se tocchi di nuovo esci senza: non finiranno nello storico.");
+      setTerminandoENavigando(false);
+      return;
+    }
     const startedAt = startedAtRef.current;
     const durataMin = startedAt ? Math.max(1, Math.round((Date.now() - startedAt) / 60000)) : null;
-    await terminaSessione(sessione.id, { durata_min: durataMin, sensazione: null, note: null });
+    let res;
+    try {
+      res = await terminaSessione(sessione.id, { durata_min: durataMin, sensazione: null, note: null });
+    } catch {
+      res = { error: "rete" };
+    }
     setTerminandoENavigando(false);
+    if (res?.error) {
+      setErroreTermina("Allenamento non salvato: controlla la connessione e riprova.");
+      return;
+    }
+    dimenticaInizio(sessione.id, () => window.localStorage);
+    startedAtRef.current = null;
+    setErroreTermina(null);
     const href = navigazionePendente;
     setNavigazionePendente(null);
     if (href) router.push(href);
@@ -225,11 +319,16 @@ export function SessionRunner({
     }
   }
 
+  function avviaOrologio() {
+    const ripresa = Object.keys(completate).length > 0;
+    startedAtRef.current = segnaInizio(sessione.id, () => window.localStorage, ripresa);
+  }
+
   function avviaSessione() {
     audio.unlock();
     wakeLock.requestNow();
     if (steps.length === 0) {
-      startedAtRef.current = Date.now();
+      avviaOrologio();
       setAvviato(true);
       return;
     }
@@ -237,7 +336,7 @@ export function SessionRunner({
   }
 
   function confermaAvvio() {
-    startedAtRef.current = Date.now();
+    avviaOrologio();
     setInPreparazione(false);
     setAvviato(true);
   }
@@ -248,15 +347,17 @@ export function SessionRunner({
   }
 
   async function persistiSerie(schedaEsercizioId: string, log: Omit<LogSeriePatch, "scheda_esercizio_id">) {
-    try {
-      await salvaLogSerie(sessione.id, { scheda_esercizio_id: schedaEsercizioId, ...log });
-    } catch {
-      // Salvataggio fallito: la sessione prosegue comunque, si accetta un
-      // buco nello storico piuttosto che bloccare l'allenamento in corso.
-    }
+    // In coda prima dell'invio: se iOS chiude la pagina a metà, non si perde.
+    // L'allenamento prosegue comunque, l'avviso dice cosa manca.
+    coda.aggiungi({ id: crypto.randomUUID(), scheda_esercizio_id: schedaEsercizioId, ...log });
+    await sincronizza();
   }
 
-  if (!avviato) {
+  // Ricaricata a serie finite: si va alla schermata finale, "Inizia" non
+  // avrebbe più nessun passo da far partire.
+  const tutteFatte = steps.length > 0 && stepIndex >= steps.length && Object.keys(completate).length > 0;
+
+  if (!avviato && !tutteFatte) {
     if (inPreparazione && stepCorrente) {
       return (
         <>
@@ -296,6 +397,8 @@ export function SessionRunner({
       <FineSessioneForm
         sessioneId={sessione.id}
         startedAtRef={startedAtRef}
+        nonSalvate={nonSalvate}
+        sincronizza={sincronizza}
         onDone={() => router.push("/allenamenti/storico")}
       />
     );
@@ -312,6 +415,15 @@ export function SessionRunner({
           Passo {stepIndex + 1} di {steps.length}
         </span>
       </div>
+
+      {nonSalvate > 0 && (
+        <div role="status" className="flex items-center justify-between gap-3 rounded-xl border border-border bg-surface px-3 py-2">
+          <p className="text-sm text-spesa">Serie non ancora salvate: {nonSalvate}</p>
+          <button type="button" onClick={() => void sincronizza()} className="btn-secondary min-h-11 shrink-0">
+            Riprova
+          </button>
+        </div>
+      )}
 
       <StepView
         step={stepCorrente}
@@ -390,12 +502,18 @@ export function SessionRunner({
       {navigazionePendente && (
         <ConfermaDialog
           titolo="Terminare l'allenamento?"
-          messaggio="Stai uscendo da questa sezione mentre l'allenamento è in corso. Vuoi terminarlo?"
+          messaggio={erroreTermina ?? "Stai uscendo da questa sezione mentre l'allenamento è in corso. Vuoi terminarlo?"}
           confermaLabel={terminandoENavigando ? "Terminazione..." : "Termina allenamento"}
           annullaLabel="No, resta qui"
           confermaDisabled={terminandoENavigando}
           onConferma={terminaENaviga}
-          onAnnulla={() => setNavigazionePendente(null)}
+          annullaDisabled={terminandoENavigando}
+          onAnnulla={() => {
+            if (terminandoENavigando) return;
+            setAvvisatoSerie(false);
+            setErroreTermina(null);
+            setNavigazionePendente(null);
+          }}
         />
       )}
     </div>
@@ -408,6 +526,7 @@ function ConfermaDialog({
   confermaLabel,
   annullaLabel,
   confermaDisabled,
+  annullaDisabled,
   onConferma,
   onAnnulla,
 }: {
@@ -416,6 +535,7 @@ function ConfermaDialog({
   confermaLabel: string;
   annullaLabel: string;
   confermaDisabled?: boolean;
+  annullaDisabled?: boolean;
   onConferma: () => void;
   onAnnulla: () => void;
 }) {
@@ -425,7 +545,7 @@ function ConfermaDialog({
         <h2 className="font-display text-base font-semibold">{titolo}</h2>
         <p className="text-sm text-muted">{messaggio}</p>
         <div className="flex justify-center gap-3">
-          <button type="button" onClick={onAnnulla} className="btn-secondary">
+          <button type="button" onClick={onAnnulla} disabled={annullaDisabled} className="btn-secondary">
             {annullaLabel}
           </button>
           <button type="button" onClick={onConferma} disabled={confermaDisabled} className="btn-danger">
@@ -553,10 +673,14 @@ function StepView({
 function FineSessioneForm({
   sessioneId,
   startedAtRef,
+  nonSalvate,
+  sincronizza,
   onDone,
 }: {
   sessioneId: string;
   startedAtRef: React.RefObject<number | null>;
+  nonSalvate: number;
+  sincronizza: () => Promise<number>;
   onDone: () => void;
 }) {
   const [sensazione, setSensazione] = useState<number | null>(null);
@@ -564,19 +688,35 @@ function FineSessioneForm({
   const [pending, setPending] = useState(false);
   const [errore, setErrore] = useState<string | null>(null);
 
+  const [avvisato, setAvvisato] = useState(false);
+
   async function salva() {
     setPending(true);
     setErrore(null);
+    if ((await sincronizza()) > 0 && !avvisato) {
+      setAvvisato(true);
+      setPending(false);
+      setErrore("Alcune serie non sono ancora salvate. Riprova con la rete: se tocchi di nuovo termini senza, e non finiranno nello storico.");
+      return;
+    }
     // Letto qui (in un handler, non durante il render): react-hooks/refs
     // vieta la lettura di ref.current nel corpo di render del componente.
     const startedAt = startedAtRef.current;
     const durataMin = startedAt ? Math.max(1, Math.round((Date.now() - startedAt) / 60000)) : null;
-    const res = await terminaSessione(sessioneId, { durata_min: durataMin, sensazione, note: note || null });
+    // Senza un'ora di inizio la durata resta vuota e non sovrascrive nulla.
+    let res;
+    try {
+      res = await terminaSessione(sessioneId, { durata_min: durataMin, sensazione, note: note || null });
+    } catch {
+      res = { error: "Non salvato: controlla la connessione e riprova." };
+    }
     setPending(false);
     if (res?.error) {
       setErrore(res.error);
       return;
     }
+    dimenticaInizio(sessioneId, () => window.localStorage);
+    startedAtRef.current = null;
     onDone();
   }
 
@@ -592,7 +732,8 @@ function FineSessioneForm({
               key={v}
               type="button"
               onClick={() => setSensazione(v)}
-              className={`h-10 w-10 rounded-full border text-sm font-medium transition-all duration-200 ${
+              aria-pressed={sensazione === v}
+              className={`h-11 w-11 rounded-full border text-sm font-medium transition-all duration-200 ${
                 sensazione === v
                   ? "border-accent bg-accent text-accent-foreground"
                   : "border-border text-muted hover:text-foreground"
@@ -608,9 +749,16 @@ function FineSessioneForm({
         value={note}
         onChange={(e) => setNote(e.target.value)}
         placeholder="Note (opzionale)"
+        aria-label="Note"
         rows={3}
         className="field-input w-full max-w-sm"
       />
+
+      {nonSalvate > 0 && !errore && (
+        <p className="text-sm text-spesa" role="status">
+          Serie da salvare: {nonSalvate}
+        </p>
+      )}
 
       {errore && (
         <p className="text-sm text-spesa" role="alert">
