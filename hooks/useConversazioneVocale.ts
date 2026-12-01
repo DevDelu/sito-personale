@@ -203,10 +203,11 @@ export function useConversazioneVocale({ invia, onErrore }: Opzioni) {
       avviaRegistrazione();
       cambiaFase("ascolto");
     } catch {
+      chiudiMicrofono(); // niente stream a metà se l'errore arriva dopo il permesso
       onErroreRef.current("Non riesco a riaprire il microfono.");
       cambiaFase("spento");
     }
-  }, [apriMicrofono, avviaRegistrazione, cambiaFase]);
+  }, [apriMicrofono, avviaRegistrazione, cambiaFase, chiudiMicrofono]);
 
   // --- Voce in uscita ------------------------------------------------------
 
@@ -342,6 +343,7 @@ export function useConversazioneVocale({ invia, onErrore }: Opzioni) {
     try {
       if (!(await apriMicrofono())) return false;
     } catch {
+      chiudiMicrofono(); // niente stream a metà se l'errore arriva dopo il permesso
       cambiaFase("spento");
       onErroreRef.current("Serve il permesso del microfono: abilitalo nelle impostazioni del browser.");
       return false;
@@ -351,7 +353,7 @@ export function useConversazioneVocale({ invia, onErrore }: Opzioni) {
     avviaRegistrazione();
     cambiaFase("ascolto");
     return true;
-  }, [apriMicrofono, avviaRegistrazione, cambiaFase, tick]);
+  }, [apriMicrofono, avviaRegistrazione, cambiaFase, chiudiMicrofono, tick]);
 
   // Tap sul cerchio mentre Radar parla: basta così, tocca a me.
   const interrompi = useCallback(() => {
