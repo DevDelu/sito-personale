@@ -16,9 +16,16 @@ export function leggiInizio(sessioneId: string, magazzino: () => Magazzino, ades
   }
 }
 
-// Restituisce l'inizio da usare: quello già salvato se è ancora valido.
-export function segnaInizio(sessioneId: string, magazzino: () => Magazzino, adesso = Date.now()): number {
-  const gia = leggiInizio(sessioneId, magazzino, adesso);
+// Restituisce l'inizio da usare: quello già salvato se è ancora valido e se è
+// una ripresa (almeno una serie fatta). Senza serie l'orologio riparte: una
+// sessione avviata, lasciata e ripresa dopo non conta il tempo passato fuori.
+export function segnaInizio(
+  sessioneId: string,
+  magazzino: () => Magazzino,
+  ripresa: boolean,
+  adesso = Date.now()
+): number {
+  const gia = ripresa ? leggiInizio(sessioneId, magazzino, adesso) : null;
   if (gia) return gia;
   try {
     magazzino().setItem(chiave(sessioneId), String(adesso));

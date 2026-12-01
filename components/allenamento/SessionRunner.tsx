@@ -319,11 +319,16 @@ export function SessionRunner({
     }
   }
 
+  function avviaOrologio() {
+    const ripresa = Object.keys(completate).length > 0;
+    startedAtRef.current = segnaInizio(sessione.id, () => window.localStorage, ripresa);
+  }
+
   function avviaSessione() {
     audio.unlock();
     wakeLock.requestNow();
     if (steps.length === 0) {
-      startedAtRef.current = segnaInizio(sessione.id, () => window.localStorage);
+      avviaOrologio();
       setAvviato(true);
       return;
     }
@@ -331,7 +336,7 @@ export function SessionRunner({
   }
 
   function confermaAvvio() {
-    startedAtRef.current = segnaInizio(sessione.id, () => window.localStorage);
+    avviaOrologio();
     setInPreparazione(false);
     setAvviato(true);
   }
