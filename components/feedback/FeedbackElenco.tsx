@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, useTransition } from "react";
-import { unstable_rethrow, useRouter } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { Crosshair, ExternalLink } from "lucide-react";
 import { Sheet } from "@/components/ui/Sheet";
 import { SegmentedPicker } from "@/components/ui/SegmentedControl";
@@ -9,6 +9,7 @@ import { aggiungiNota, correggiTesto, rispondi, scarta, segnaNonRisolto, segnaVe
 import { notificaDaVerificareCambiati, preparaEvidenziazione } from "@/lib/feedback/bus";
 import { etichettaArea } from "@/lib/feedback/aree";
 import { etaInNotti } from "@/lib/feedback/riepilogo";
+import { unstable_rethrow } from "next/navigation";
 import { PASSI, fase, scheda, type Scheda } from "@/lib/feedback/fasi";
 import { ETICHETTA_STATO, isNonChiuso } from "@/lib/feedback/stati";
 import { EVENTO_TESTO_MAX, FEEDBACK_TESTO_MAX, type FeedbackEvento, type FeedbackRow, type FeedbackTipo } from "@/lib/feedback/types";
