@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { MoreHorizontal, type LucideIcon } from "lucide-react";
 import { SIDEBAR_SECTIONS } from "@/lib/sidebar-config";
 import { interceptSessionNav } from "@/lib/allenamento/session-guard";
-import { avvisoFeedback, toastAperto } from "@/lib/feedback/avviso-in-basso";
+import { avvisoFeedback, barraAzioni, toastAperto } from "@/lib/feedback/avviso-in-basso";
 import { apriFeedback, focusCampoFeedback, leggiLocale, scriviLocale } from "@/lib/feedback/bus";
 import { inSessioneAllenamento } from "@/lib/feedback/regole-suggerimento";
 import { usePressioneLunga } from "@/hooks/usePressioneLunga";
@@ -96,7 +96,8 @@ export function TabBar() {
   // Un avviso più importante nella stessa posizione ha la precedenza.
   const conFeedback = useSyncExternalStore(avvisoFeedback.ascolta, avvisoFeedback.leggi, () => false);
   const conToast = useSyncExternalStore(toastAperto.ascolta, toastAperto.leggi, () => false);
-  const scopertaVisibile = frecciaScoperta !== null && !conFeedback && !conToast;
+  const conBarraAzioni = useSyncExternalStore(barraAzioni.ascolta, barraAzioni.leggi, () => false);
+  const scopertaVisibile = frecciaScoperta !== null && !conFeedback && !conToast && !conBarraAzioni;
 
   useEffect(() => {
     if (inSessione || leggiLocale(CHIAVE_SCOPERTA, false)) return;
