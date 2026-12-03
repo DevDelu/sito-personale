@@ -91,7 +91,7 @@ function CategorySummaryTable({
       <thead>
         <tr className="text-left text-xs text-muted">
           <th className="pb-2 font-medium">Categoria</th>
-          <th className="pb-2 text-right font-medium">Totale</th>
+          <th className="px-3 pb-2 text-right font-medium">Totale</th>
           <th className="pb-2 text-right font-medium">%</th>
         </tr>
       </thead>
@@ -108,7 +108,7 @@ function CategorySummaryTable({
                 <span className="truncate">{c.nome}</span>
               </div>
             </td>
-            <td className="importo font-figures py-1.5 pl-3 text-right whitespace-nowrap">{formatCurrency(c.totale)}</td>
+            <td className="importo font-figures py-1.5 px-3 text-right whitespace-nowrap">{formatCurrency(c.totale)}</td>
             <td className="font-figures py-1.5 text-right text-muted">
               {totale > 0 ? `${((c.totale / totale) * 100).toFixed(1)}%` : "—"}
             </td>
