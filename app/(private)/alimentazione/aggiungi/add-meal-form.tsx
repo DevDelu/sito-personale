@@ -2,7 +2,8 @@
 
 import { oggiItaliaISO } from "@/lib/cron/data-italia";
 import { tocca } from "@/lib/haptics";
-import { useActionState, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useModulo } from "@/hooks/useModulo";
 import { useRouter } from "next/navigation";
 import { aggiungiPasto, registraPastoDaTemplate, type AggiungiPastoState } from "../actions";
 import { AlimentoSelector } from "@/components/alimentazione/AlimentoSelector";
@@ -40,7 +41,7 @@ export function AddMealForm({
   templates: TemplatePasto[];
 }) {
   const router = useRouter();
-  const [state, formAction, pending] = useActionState<AggiungiPastoState, FormData>(aggiungiPasto, undefined);
+  const { state, pending, formProps } = useModulo<AggiungiPastoState>(aggiungiPasto, tocca);
 
   const [alimentiList, setAlimentiList] = useState(alimenti);
   const [tipoPasto, setTipoPasto] = useState<TipoPasto>("colazione");
@@ -160,7 +161,7 @@ export function AddMealForm({
         />
       )}
 
-      <form action={formAction} onSubmit={() => tocca()} className="flex flex-col gap-4 animate-slide-up">
+      <form {...formProps} className="flex flex-col gap-4 animate-slide-up">
       <input type="hidden" name="tipo_pasto" value={tipoPasto} />
       <input type="hidden" name="alimento_id" value={alimentoId} />
 
@@ -292,7 +293,7 @@ function TemplatePanel({
   tipoPasto: TipoPasto;
   alimenti: Alimento[];
 }) {
-  const [state, formAction, pending] = useActionState(registraPastoDaTemplate, undefined);
+  const { state, pending, formProps } = useModulo(registraPastoDaTemplate, tocca);
   const [righe, setRighe] = useState(
     template.composizione.map((c) => ({ alimentoId: c.alimento_id, quantita: String(c.quantita_g) }))
   );
@@ -306,7 +307,7 @@ function TemplatePanel({
   );
 
   return (
-    <form action={formAction} onSubmit={() => tocca()} className="card flex animate-slide-up flex-col gap-3 p-4">
+    <form {...formProps} className="card flex animate-slide-up flex-col gap-3 p-4">
       <div className="flex flex-col gap-0.5">
         <span className="text-sm font-medium">Usa template: {template.nome}</span>
         <span className="text-xs text-muted">Registra tutte le voci qui sotto come un unico pasto.</span>

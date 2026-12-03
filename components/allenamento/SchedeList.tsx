@@ -20,7 +20,7 @@ function formatUltimoUtilizzo(iso: string | null): string {
 
 export function SchedeList({ schede }: { schede: SchedaConMeta[] }) {
   const router = useRouter();
-  const { creaScheda, duplicaScheda, eliminaScheda, archiviaScheda, pending, error } = useSchedeMutations();
+  const { creaScheda, duplicaScheda, eliminaScheda, archiviaScheda, pending, error, azzeraErrore } = useSchedeMutations();
 
   const [mostraArchiviate, setMostraArchiviate] = useState(false);
   const [nuovaAperta, setNuovaAperta] = useState(false);
@@ -47,7 +47,11 @@ export function SchedeList({ schede }: { schede: SchedaConMeta[] }) {
 
   async function handleElimina() {
     if (!eliminando) return;
-    await eliminaScheda(eliminando.id);
+    try {
+      await eliminaScheda(eliminando.id);
+    } catch {
+      return; // il dialogo resta aperto con il messaggio
+    }
     setEliminando(null);
     router.refresh();
   }
@@ -69,7 +73,10 @@ export function SchedeList({ schede }: { schede: SchedaConMeta[] }) {
         </div>
         <button
           type="button"
-          onClick={() => setNuovaAperta(true)}
+          onClick={() => {
+            azzeraErrore();
+            setNuovaAperta(true);
+          }}
           className="btn-primary flex items-center gap-1.5"
         >
           <Plus className="h-3.5 w-3.5" />
@@ -89,7 +96,7 @@ export function SchedeList({ schede }: { schede: SchedaConMeta[] }) {
         </label>
       )}
 
-      {error && (
+      {error && !eliminando && (
         <p className="text-sm text-spesa" role="alert">
           {error}
         </p>
@@ -118,6 +125,7 @@ export function SchedeList({ schede }: { schede: SchedaConMeta[] }) {
 
               <div className="mt-auto flex items-center gap-1.5 border-t border-border pt-3">
                 <Link
+                  prefetch={false}
                   href={`/allenamenti/scheda/${scheda.id}`}
                   className="btn-secondary flex items-center gap-1.5 !px-3 !py-1 text-sm"
                 >
@@ -148,7 +156,10 @@ export function SchedeList({ schede }: { schede: SchedaConMeta[] }) {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setEliminando(scheda)}
+                  onClick={() => {
+                    azzeraErrore();
+                    setEliminando(scheda);
+                  }}
                   aria-label="Elimina scheda"
                   className="btn-icon ml-auto hover:!text-spesa"
                 >
@@ -211,8 +222,12 @@ export function SchedeList({ schede }: { schede: SchedaConMeta[] }) {
             </>
           }
           pending={pending}
+          error={error}
           onConfirm={handleElimina}
-          onCancel={() => setEliminando(null)}
+          onCancel={() => {
+            azzeraErrore();
+            setEliminando(null);
+          }}
         />
       )}
     </div>

@@ -67,12 +67,17 @@
   "CaseStudy": {
     "backLink": "Home",
     "share": "Condividi",
-    "shareCopied": "Link copiato"
+    "shareCopied": "Link copiato",
+    "contact": "Contattami",
+    "allProjects": "Tutti i progetti",
+    "openImage": "Apri a grandezza intera: {alt}"
   },
   "PublicNav": {
     "skipToContent": "Vai al contenuto",
     "switchToEnglish": "Passa all'inglese",
-    "switchToItalian": "Passa all'italiano"
+    "switchToItalian": "Passa all'italiano",
+    "lightTheme": "Attiva tema chiaro",
+    "darkTheme": "Attiva tema scuro"
   },
   "Meta": {
     "title": "Lorenzo De Luca — PMO verso l'AI Product Engineering",
@@ -82,5 +87,36 @@
   "Sfere": {
     "contatore": "Sfere {n}/{totale}",
     "completo": "Le hai trovate tutte e sette. Esprimi un desiderio: magari un colloquio insieme?"
+  },
+  "Quiz": {
+    "titolo": "Quante ne s<ai>AI</ai>?",
+    "descrizione": "5 domande veloci sul mondo dell'AI, 15 secondi a domanda.",
+    "gioca": "Gioca",
+    "caricamentoGioco": "Caricamento del gioco...",
+    "classificaVuota": "Nessun punteggio salvato ancora. Sii il primo a giocare.",
+    "finestra": "Quiz AI",
+    "chiudi": "Chiudi",
+    "erroreDomande": "Impossibile caricare le domande. Riprova tra poco.",
+    "erroreRisposta": "Impossibile verificare la risposta.",
+    "errorePunteggio": "Impossibile calcolare il punteggio finale.",
+    "calcolo": "Calcolo il punteggio...",
+    "attesa": "Un attimo...",
+    "comeTiChiami": "Come ti chiami?",
+    "notaNickname": "Vale solo per questa partita, non viene salvato.",
+    "nickname": "Il tuo nickname",
+    "nicknameCorto": "Il nickname deve avere almeno 2 caratteri.",
+    "continua": "Continua",
+    "pronto": "Sei pronto/a?",
+    "avanti": "Avanti",
+    "classifica": "Classifica",
+    "caricamento": "Caricamento...",
+    "torna": "Torna al sito",
+    "perfetto": "Perfetto! Conosci l'AI a menadito.",
+    "bene": "Bel risultato, ci sei quasi.",
+    "riprova": "Non male per iniziare, riprova per migliorare.",
+    "tempo": "Tempo: {tempo}",
+    "ospite": "Partita come ospite: il punteggio non viene salvato in classifica.",
+    "rigioca": "Rigioca",
+    "vediClassifica": "Vedi classifica"
   }
 }

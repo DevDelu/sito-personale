@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { messaggioErrore } from "@/lib/messaggio-errore";
 import type { Alimento } from "@/lib/alimentazione/types";
 
 // Creazione inline di un alimento dal form "aggiungi pasto", stesso pattern
@@ -28,7 +29,7 @@ export function useAlimentoMutations() {
       if (!res.ok) throw new Error(json.error ?? "Errore durante la creazione dell'alimento.");
       return json.alimento as Alimento;
     } catch (e) {
-      setError((e as Error).message);
+      setError(messaggioErrore(e));
       throw e;
     } finally {
       setPending(false);

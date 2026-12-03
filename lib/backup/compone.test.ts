@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import { componiBackup, nomeFileBackup, TABELLE_BACKUP, TABELLE_ESCLUSE } from "./compone.ts";
 
 const ADESSO = new Date("2026-11-12T03:00:00Z");
@@ -35,4 +36,17 @@ test("una tabella in errore va in non_disponibili senza far fallire il resto", (
 
 test("nome file con la data", () => {
   assert.equal(nomeFileBackup(ADESSO), "radar-backup-2026-11-12.json");
+});
+
+test("ogni tabella creata dalle migration è inclusa o esclusa di proposito", () => {
+  const sql = readdirSync("supabase")
+    .filter((f) => f.endsWith(".sql"))
+    .map((f) => readFileSync(`supabase/${f}`, "utf8"))
+    .join("\n")
+    .replace(/--[^\n]*/g, "");
+  const note = new Set<string>([...TABELLE_BACKUP, ...TABELLE_ESCLUSE]);
+  const mancanti = [...sql.matchAll(/create table (?:if not exists )?(?:public\.)?(\w+)/gi)]
+    .map((m) => m[1])
+    .filter((t) => !note.has(t));
+  assert.deepEqual([...new Set(mancanti)], []);
 });

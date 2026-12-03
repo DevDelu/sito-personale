@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
 import { useRouter } from "next/navigation";
+import { useModulo } from "@/hooks/useModulo";
 import { aggiungiCarta, type AggiungiCartaState } from "../actions";
+import { riduciImmagine } from "@/lib/carte/riduci-immagine";
 
 const PRODUCT_TYPES = [
   { value: "carta", label: "Carta" },
@@ -18,18 +19,37 @@ const LANGUAGES = [
   { value: "JP", label: "Giapponese" },
 ] as const;
 
+async function aggiungiConImmagineRidotta(precedente: AggiungiCartaState, dati: FormData) {
+  const immagine = dati.get("image");
+  if (immagine instanceof File && immagine.size > 0) {
+    const ridotta = await riduciImmagine(immagine);
+    if ("error" in ridotta) return ridotta;
+    dati.set("image", ridotta);
+  }
+  return aggiungiCarta(precedente, dati);
+}
+
 export function AddCardForm() {
   const router = useRouter();
-  const [state, formAction, pending] = useActionState<AggiungiCartaState, FormData>(aggiungiCarta, undefined);
+  const { state, pending, formProps } = useModulo<AggiungiCartaState>(aggiungiConImmagineRidotta);
 
   return (
-    <form action={formAction} encType="multipart/form-data" className="flex w-full max-w-lg animate-slide-up flex-col gap-4">
+    <form {...formProps} className="flex w-full max-w-lg animate-slide-up flex-col gap-4">
       <Field label="Nome carta">
         <input name="name" type="text" required className="field-input bg-surface" />
       </Field>
 
       <Field label="Numero carta" hint="Es. FB10-070">
-        <input name="card_number" type="text" required className="field-input bg-surface" />
+        <input
+          name="card_number"
+          type="text"
+          required
+          autoCapitalize="characters"
+          autoCorrect="off"
+          autoComplete="off"
+          spellCheck={false}
+          className="field-input bg-surface"
+        />
       </Field>
 
       <Field label="Immagine" hint="Opzionale — foto della carta.">

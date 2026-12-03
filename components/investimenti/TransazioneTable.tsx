@@ -26,7 +26,7 @@ const COSTO_TIPO_COLOR: Record<CostoTipo, string> = {
 
 export function TransazioneTable({ rows, assets }: { rows: TransazioneConAsset[]; assets: Asset[] }) {
   const router = useRouter();
-  const { createTransazione, updateTransazione, deleteTransazione, pending, error } = useTransazioneMutations();
+  const { createTransazione, updateTransazione, deleteTransazione, pending, error, azzeraErrore } = useTransazioneMutations();
   const bulk = useBulkTransazioneMutations();
 
   const [aggiungendo, setAggiungendo] = useState(false);
@@ -58,7 +58,11 @@ export function TransazioneTable({ rows, assets }: { rows: TransazioneConAsset[]
 
   async function handleDelete() {
     if (!deleting) return;
-    await deleteTransazione(deleting.id);
+    try {
+      await deleteTransazione(deleting.id);
+    } catch {
+      return; // il dialogo resta aperto e mostra il motivo
+    }
     setDeleting(null);
     router.refresh();
     mostraToast({ testo: "Transazione eliminata" });
@@ -81,14 +85,22 @@ export function TransazioneTable({ rows, assets }: { rows: TransazioneConAsset[]
   const idsSelezionati = righeSelezionate.map((r) => r.id);
 
   async function handleBulkApply(costoTipo: CostoTipo) {
-    await bulk.bulkUpdateCostoTipo(idsSelezionati, costoTipo);
+    try {
+      await bulk.bulkUpdateCostoTipo(idsSelezionati, costoTipo);
+    } catch {
+      return; // il foglio resta aperto e mostra il motivo
+    }
     setModificaBulk(false);
     setSelezionati(new Set());
     router.refresh();
   }
 
   async function handleBulkDelete() {
-    await bulk.bulkDelete(idsSelezionati);
+    try {
+      await bulk.bulkDelete(idsSelezionati);
+    } catch {
+      return; // il dialogo resta aperto e mostra il motivo
+    }
     setEliminaBulk(false);
     setSelezionati(new Set());
     router.refresh();
@@ -296,7 +308,10 @@ export function TransazioneTable({ rows, assets }: { rows: TransazioneConAsset[]
           pending={pending}
           error={error}
           onSave={handleCreate}
-          onCancel={() => setAggiungendo(false)}
+          onCancel={() => {
+            azzeraErrore();
+            setAggiungendo(false);
+          }}
         />
       )}
 
@@ -308,7 +323,10 @@ export function TransazioneTable({ rows, assets }: { rows: TransazioneConAsset[]
           pending={pending}
           error={error}
           onSave={handleSave}
-          onCancel={() => setEditing(null)}
+          onCancel={() => {
+            azzeraErrore();
+            setEditing(null);
+          }}
         />
       )}
 
@@ -316,8 +334,12 @@ export function TransazioneTable({ rows, assets }: { rows: TransazioneConAsset[]
         <DeleteConfirmDialog
           titolo={`${deleting.tipo === "buy" ? "Acquisto" : "Vendita"} ${deleting.asset_nome}`}
           pending={pending}
+          error={error}
           onConfirm={handleDelete}
-          onCancel={() => setDeleting(null)}
+          onCancel={() => {
+            azzeraErrore();
+            setDeleting(null);
+          }}
         />
       )}
 
@@ -327,7 +349,10 @@ export function TransazioneTable({ rows, assets }: { rows: TransazioneConAsset[]
           pending={bulk.pending}
           error={bulk.error}
           onApply={handleBulkApply}
-          onCancel={() => setModificaBulk(false)}
+          onCancel={() => {
+            bulk.azzeraErrore();
+            setModificaBulk(false);
+          }}
         />
       )}
 
@@ -336,8 +361,12 @@ export function TransazioneTable({ rows, assets }: { rows: TransazioneConAsset[]
           titolo={`${righeSelezionate.length} transazioni`}
           count={righeSelezionate.length}
           pending={bulk.pending}
+          error={bulk.error}
           onConfirm={handleBulkDelete}
-          onCancel={() => setEliminaBulk(false)}
+          onCancel={() => {
+            bulk.azzeraErrore();
+            setEliminaBulk(false);
+          }}
         />
       )}
     </>

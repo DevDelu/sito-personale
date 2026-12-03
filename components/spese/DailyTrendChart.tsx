@@ -15,7 +15,7 @@ import {
 import type { MouseHandlerDataParam, TooltipContentProps } from "recharts";
 import { depositoToItem, spesaToItem, type TransactionListItem } from "./TransactionList";
 import { DayDetailModal } from "./DayDetailModal";
-import { adaptiveTickInterval, formatCurrency } from "@/lib/spese-utils";
+import { formatCurrency } from "@/lib/spese-utils";
 import type { Categoria, Deposito, Spesa } from "@/lib/types";
 
 const axisTick = { fill: "var(--muted)", fontSize: 12, fontFamily: "var(--font-mono)" };
@@ -104,7 +104,6 @@ export function DailyTrendChart({
 }) {
   const router = useRouter();
   const daily = dailyFlow(spese, depositi, from, to);
-  const tickInterval = adaptiveTickInterval(daily.length);
   const transactions = useMemo(() => transactionsByDay(spese, depositi), [spese, depositi]);
 
   const [giornoSelezionato, setGiornoSelezionato] = useState<string | null>(null);
@@ -124,7 +123,7 @@ export function DailyTrendChart({
   return (
     <div className="card card-hover h-72 w-full p-4">
       <div className="relative h-full w-full">
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveContainer width="100%" height="100%" className="grafico-importi">
           <AreaChart
             data={daily}
             margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
@@ -147,7 +146,8 @@ export function DailyTrendChart({
               tick={axisTick}
               axisLine={{ stroke: "var(--border)" }}
               tickLine={false}
-              interval={tickInterval}
+              interval="preserveStartEnd"
+              minTickGap={24}
             />
             <YAxis tick={axisTick} axisLine={false} tickLine={false} width={56} />
             <Tooltip trigger="hover" content={<DailyHoverTooltip />} />

@@ -34,17 +34,17 @@ export function ElencoLezioni() {
           </div>
           <div className="flex flex-wrap gap-2">
             {prossima ? (
-              <Link href={`/trading/${prossima.slug}`} className="btn-primary flex min-h-11 items-center">
+              <Link prefetch={false} href={`/trading/${prossima.slug}`} className="btn-primary flex min-h-11 items-center">
                 {fatte === 0 ? "Inizia" : "Continua"}: {prossima.titolo}
               </Link>
             ) : (
               <span className="text-[15px] text-entrata">Corso completato. Tieni il ripasso come allenamento.</span>
             )}
-            <Link href="/trading/ripasso" className="btn-secondary flex min-h-11 items-center gap-1.5">
+            <Link prefetch={false} href="/trading/ripasso" className="btn-secondary flex min-h-11 items-center gap-1.5">
               <Repeat className="h-4 w-4" />
               Ripasso
             </Link>
-            <Link href="/trading/glossario" className="btn-secondary flex min-h-11 items-center gap-1.5">
+            <Link prefetch={false} href="/trading/glossario" className="btn-secondary flex min-h-11 items-center gap-1.5">
               <BookOpen className="h-4 w-4" />
               Glossario
             </Link>
@@ -59,6 +59,7 @@ export function ElencoLezioni() {
               const fatta = completate.includes(l.slug);
               return (
                 <ListRowLink
+                  prefetch={false}
                   key={l.slug}
                   href={`/trading/${l.slug}`}
                   icon={

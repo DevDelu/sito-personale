@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Sheet } from "./Sheet";
 
 export function DeleteConfirmDialog({
@@ -26,6 +27,8 @@ export function DeleteConfirmDialog({
   error?: string | null;
 }) {
   const isBulk = typeof count === "number" && count > 1;
+  // Gli hook tengono l'ultimo errore: si mostra solo dopo un tentativo da questo dialogo.
+  const [tentato, setTentato] = useState(false);
 
   return (
     <Sheet onClose={onCancel} className="max-w-sm p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]" area="comune.conferma-eliminazione">
@@ -40,7 +43,7 @@ export function DeleteConfirmDialog({
             <>&ldquo;{titolo}&rdquo; verrà rimosso definitivamente. L&apos;operazione non è reversibile.</>
           ))}
       </p>
-      {error && (
+      {tentato && !pending && error && (
         <p className="mt-3 text-sm text-spesa" role="alert">
           {error}
         </p>
@@ -49,7 +52,15 @@ export function DeleteConfirmDialog({
         <button type="button" onClick={onCancel} className="btn-secondary">
           Annulla
         </button>
-        <button type="button" onClick={onConfirm} disabled={pending} className="btn-danger">
+        <button
+          type="button"
+          onClick={() => {
+            setTentato(true);
+            onConfirm();
+          }}
+          disabled={pending}
+          className="btn-danger"
+        >
           {pending ? "Eliminazione..." : "Elimina"}
         </button>
       </div>

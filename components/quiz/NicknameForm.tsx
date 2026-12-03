@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useTranslations } from "next-intl";
 
 // Riusato sia per l'ospite (nickname locale, richiesto a ogni partita, mai
 // salvato) sia per Google (nickname persistito la prima volta): la
@@ -14,6 +15,7 @@ export function NicknameForm({
   helper?: string;
   onSubmit: (nickname: string) => Promise<string | null>;
 }) {
+  const t = useTranslations("Quiz");
   const [nickname, setNickname] = useState("");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -22,7 +24,7 @@ export function NicknameForm({
     e.preventDefault();
     const trimmed = nickname.trim();
     if (trimmed.length < 2) {
-      setError("Il nickname deve avere almeno 2 caratteri.");
+      setError(t("nicknameCorto"));
       return;
     }
     setPending(true);
@@ -39,7 +41,8 @@ export function NicknameForm({
       <input
         value={nickname}
         onChange={(e) => setNickname(e.target.value)}
-        placeholder="Il tuo nickname"
+        placeholder={t("nickname")}
+        aria-label={t("nickname")}
         maxLength={24}
         autoFocus
         className="field-input w-full text-center"
@@ -50,7 +53,7 @@ export function NicknameForm({
         </p>
       )}
       <button type="submit" disabled={pending} className="btn-primary w-full">
-        {pending ? "Un attimo..." : "Continua"}
+        {pending ? t("attesa") : t("continua")}
       </button>
     </form>
   );

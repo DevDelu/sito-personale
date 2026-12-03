@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { messaggioErrore } from "@/lib/messaggio-errore";
 
 export type PastoPatch = {
   data?: string;
@@ -31,7 +32,7 @@ export function usePastoMutations() {
     try {
       await request(id, { method: "PATCH", body: JSON.stringify(patch) });
     } catch (e) {
-      setError((e as Error).message);
+      setError(messaggioErrore(e));
       throw e;
     } finally {
       setPending(false);
@@ -44,12 +45,12 @@ export function usePastoMutations() {
     try {
       await request(id, { method: "DELETE" });
     } catch (e) {
-      setError((e as Error).message);
+      setError(messaggioErrore(e));
       throw e;
     } finally {
       setPending(false);
     }
   }
 
-  return { updatePasto, deletePasto, pending, error };
+  return { updatePasto, deletePasto, pending, error, azzeraErrore: () => setError(null) };
 }

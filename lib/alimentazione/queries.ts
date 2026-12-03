@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { conStessoNome, modelloLetterale } from "./stesso-nome";
 import type {
   Alimento,
   FaseObiettivo,
@@ -223,11 +224,12 @@ export async function creaAlimento(input: {
 }): Promise<Alimento> {
   const admin = createAdminClient();
 
-  const { data: esistente } = await admin
+  const { data: simili, error: erroreRicerca } = await admin
     .from("alimenti")
     .select("*")
-    .ilike("nome", input.nome)
-    .maybeSingle();
+    .ilike("nome", modelloLetterale(input.nome));
+  if (erroreRicerca) throw new Error(erroreRicerca.message);
+  const esistente = conStessoNome(simili ?? [], input.nome);
   if (esistente) {
     return {
       ...esistente,

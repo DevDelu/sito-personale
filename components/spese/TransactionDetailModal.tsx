@@ -42,7 +42,11 @@ export function TransactionDetailModal({
   }
 
   async function handleDelete() {
-    await deleteExpense(transazione.tipo, transazione.id);
+    try {
+      await deleteExpense(transazione.tipo, transazione.id);
+    } catch {
+      return; // il dialogo resta aperto e mostra il motivo
+    }
     onChanged();
     onClose();
   }
@@ -98,7 +102,7 @@ export function TransactionDetailModal({
               {transazione.dettaglio && <Row label="Dettaglio" value={transazione.dettaglio} />}
             </dl>
 
-            {error && (
+            {error && !confermaEliminazione && (
               <p className="text-sm text-spesa" role="alert">
                 {error}
               </p>
@@ -152,6 +156,7 @@ export function TransactionDetailModal({
         <DeleteConfirmDialog
           titolo={transazione.titolo ?? transazione.descrizione ?? "questo movimento"}
           pending={pending}
+          error={error}
           onConfirm={handleDelete}
           onCancel={() => setConfermaEliminazione(false)}
         />

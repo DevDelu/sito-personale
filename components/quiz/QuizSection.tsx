@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { Sparkles } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { LeaderboardPreview } from "./LeaderboardPreview";
 import { QuizLauncher } from "./QuizLauncher";
 import { QuizSectionReveal } from "./QuizSectionReveal";
@@ -14,6 +15,7 @@ import { QuizStarsField } from "./quiz-stars-field";
 // come un invito a interrompere la lettura e giocare, non come un altro
 // paragrafo da scorrere.
 export function QuizSection() {
+  const t = useTranslations("Quiz");
   return (
     <section id="quiz" className="group relative mx-auto w-full max-w-5xl overflow-hidden px-6 py-16">
       <div
@@ -29,12 +31,10 @@ export function QuizSection() {
               {/* Un unico span di testo come figlio flex: senza, il gap del
                   flex container (per l'icona) finiva anche tra "s", "AI" e
                   "?", spezzando la parola. */}
-              <span>
-                Quante ne s<span className="text-accent">AI</span>?
-              </span>
+              <span>{t.rich("titolo", { ai: (testo) => <span className="text-accent">{testo}</span> })}</span>
             </h2>
             <p className="max-w-md text-base leading-relaxed text-muted">
-              5 domande veloci sul mondo dell&apos;AI, 15 secondi a domanda.
+              {t("descrizione")}
             </p>
             <QuizLauncher />
           </div>

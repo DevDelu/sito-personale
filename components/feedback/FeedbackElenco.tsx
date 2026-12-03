@@ -89,7 +89,7 @@ export function FeedbackElenco({ righe, owner }: { righe: FeedbackRow[]; owner: 
                     {fase(f).etichetta}
                   </span>
                 </span>
-                <span className="line-clamp-3 text-[17px]">{f.testo}</span>
+                <span className="line-clamp-3 text-[17px] [overflow-wrap:anywhere]">{f.testo}</span>
                 {scelto === "per-te" && <span className="text-[15px] text-amber-700 dark:text-amber-300">{fase(f).breve}</span>}
                 <span className="flex items-center justify-between gap-2 text-[13px] text-muted">
                   <span className="min-w-0 truncate">{dove(f)}</span>
@@ -182,7 +182,7 @@ function FeedbackDettaglio({ f, owner, onClose }: { f: FeedbackRow; owner: boole
   const testoObbligatorio = modo === "nota" || modo === "rispondi" || modo === "correggi";
 
   return (
-    <Sheet onClose={onClose} area="feedback.dettaglio" className="max-w-lg">
+    <Sheet onClose={onClose} chiudiSuSfondo={!modo} area="feedback.dettaglio" className="max-w-lg">
       <div className="flex flex-col gap-4 p-5">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[13px] font-medium text-muted">

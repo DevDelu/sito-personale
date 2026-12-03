@@ -1,5 +1,6 @@
 "use client";
 
+import { riduciImmagine } from "@/lib/carte/riduci-immagine";
 import { useMemo, useState } from "react";
 import { CardPlaceholder } from "./CardPlaceholder";
 import { aggiornaImmagineCarta } from "@/app/(private)/carte/actions";
@@ -78,9 +79,21 @@ export function CardEditModal({
     if (imageFile) {
       setImagePending(true);
       const fd = new FormData();
-      fd.set("image", imageFile);
-      const res = await aggiornaImmagineCarta(carta.card_id, fd);
-      setImagePending(false);
+      let res;
+      try {
+        const ridotta = await riduciImmagine(imageFile);
+        if ("error" in ridotta) {
+          setErroreForm(ridotta.error);
+          return;
+        }
+        fd.set("image", ridotta);
+        res = await aggiornaImmagineCarta(carta.card_id, fd);
+      } catch {
+        // Rete assente: senza questo il foglio restava bloccato sul salvataggio.
+        res = { error: "Immagine non caricata: controlla la connessione e riprova." };
+      } finally {
+        setImagePending(false);
+      }
       if (res?.error) {
         setErroreForm(res.error);
         return;
@@ -110,14 +123,16 @@ export function CardEditModal({
             imageUrl={imagePreviewUrl ?? carta.image_url}
             className="aspect-[5/7] w-16 shrink-0 rounded-lg"
           />
+          <div className="min-w-0 flex-1">
           <Field label="Immagine" hint="Opzionale — sostituisce quella attuale.">
             <input
               type="file"
               accept="image/*"
               onChange={(e) => setImageFile(e.target.files?.[0] ?? null)}
-              className="field-input file:mr-3 file:rounded-md file:border-0 file:bg-[var(--accent)]/15 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-accent"
+              className="field-input w-full min-w-0 max-md:min-h-11 file:mr-3 file:rounded-md file:border-0 file:bg-[var(--accent)]/15 file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-accent"
             />
           </Field>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -136,6 +151,10 @@ export function CardEditModal({
               value={cardNumber}
               onChange={(e) => setCardNumber(e.target.value)}
               placeholder="es. E-111"
+              autoCapitalize="characters"
+              autoCorrect="off"
+              autoComplete="off"
+              spellCheck={false}
               required
               className="field-input"
             />

@@ -25,6 +25,12 @@ function valoreComparabile(l: LogConNome): number {
   return l.rip_effettive ?? 0;
 }
 
+// A parità di ripetizioni o tempo vale il peso più alto, non l'ordine di lettura.
+function meglio(a: LogConNome, b: LogConNome): boolean {
+  const diff = valoreComparabile(a) - valoreComparabile(b);
+  return diff > 0 || (diff === 0 && (a.peso_effettivo ?? 0) > (b.peso_effettivo ?? 0));
+}
+
 function testoCella(l: LogConNome): string {
   if (l.tipo_metrica === "tempo") return l.tempo_effettivo_sec != null ? formatTempo(l.tempo_effettivo_sec) : "—";
   const rip = l.rip_effettive != null ? `${l.rip_effettive}` : "—";
@@ -39,7 +45,7 @@ function migliorLogPerSessione(log: LogConNome[]): Map<string, LogConNome> {
   for (const l of log) {
     const key = `${l.sessione_id}::${l.esercizio_nome}`;
     const attuale = map.get(key);
-    if (!attuale || valoreComparabile(l) > valoreComparabile(attuale)) map.set(key, l);
+    if (!attuale || meglio(l, attuale)) map.set(key, l);
   }
   return map;
 }
@@ -91,7 +97,7 @@ export function ProgressTable({ sessioni, log }: { sessioni: SessioneElenco[]; l
       let best: LogConNome | null = null;
       for (const s of sessioni) {
         const l = migliori.get(`${s.id}::${colonna}`);
-        if (l && (!best || valoreComparabile(l) > valoreComparabile(best))) best = l;
+        if (l && (!best || meglio(l, best))) best = l;
       }
       if (best) map.set(colonna, best);
     }

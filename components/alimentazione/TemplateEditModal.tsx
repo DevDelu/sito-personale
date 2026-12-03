@@ -98,6 +98,11 @@ export function TemplateEditModal({
     const nomeTrim = nome.trim();
     if (!nomeTrim) return setFormError("Inserisci un nome per il pasto.");
 
+    // Una riga con i grammi ma senza alimento scelto non va scartata in silenzio.
+    if (righe.some((r) => !r.alimentoId && r.quantita.trim())) {
+      return setFormError("Scegli l'alimento dall'elenco per ogni voce con una quantità, o togli la voce.");
+    }
+
     const righeValide = righe.filter((r) => r.alimentoId);
     const composizione: ComposizioneItem[] = [];
     for (const r of righeValide) {
