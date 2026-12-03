@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
+import { unstable_rethrow, useRouter } from "next/navigation";
 import { Crosshair, ExternalLink } from "lucide-react";
 import { Sheet } from "@/components/ui/Sheet";
 import { SegmentedPicker } from "@/components/ui/SegmentedControl";
@@ -146,7 +146,15 @@ function FeedbackDettaglio({ f, owner, onClose }: { f: FeedbackRow; owner: boole
   function esegui(azione: () => Promise<{ ok: true } | { ok: false; errore: string }>, chiudiDopo = false) {
     setErrore(null);
     startTransition(async () => {
-      const esito = await azione();
+      let esito: Awaited<ReturnType<typeof azione>>;
+      try {
+        esito = await azione();
+      } catch (e) {
+        unstable_rethrow(e);
+        // Rete assente: il campo resta aperto con il testo (spesso dettato).
+        setErrore("Non salvato: controlla la connessione e riprova.");
+        return;
+      }
       if (!esito.ok) {
         setErrore(esito.errore);
         return;
