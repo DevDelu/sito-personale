@@ -7,7 +7,7 @@ import { useWakeLock } from "@/hooks/useWakeLock";
 import { MAX_TURNI, type Turno } from "@/lib/assistente/storia";
 import type { AttritoEvento } from "@/lib/feedback/types";
 
-type StatoBozza = "in_attesa" | "confermata" | "annullata" | "invio";
+type StatoBozza = "in_attesa" | "confermata" | "annullata" | "invio" | "gestita";
 type Bozza = { id: string; riepilogo: string; stato: StatoBozza };
 type Messaggio = { id: number; ruolo: "user" | "assistant"; testo: string; bozze?: Bozza[] };
 
@@ -150,7 +150,8 @@ export function ParlaConRadar({ pagina, attrito, avvioAutomatico = false, inShee
     const json = (await res?.json().catch(() => ({}))) as { stato?: StatoBozza; error?: string } | undefined;
     if (res?.ok && json?.stato) aggiornaBozze(new Map([[id, json.stato]]));
     else {
-      aggiornaBozze(new Map([[id, res?.status === 409 ? "confermata" : "in_attesa"]]));
+      // 409: già chiusa, ma non si sa se confermata o annullata: mai dire "Salvata".
+      aggiornaBozze(new Map([[id, res?.status === 409 ? "gestita" : "in_attesa"]]));
       if (res?.status !== 409) setErrore(json?.error ?? "Non sono riuscito a salvarla, riprova.");
     }
   }
@@ -239,6 +240,8 @@ export function ParlaConRadar({ pagina, attrito, avvioAutomatico = false, inShee
                       </p>
                     ) : b.stato === "annullata" ? (
                       <p className="mt-2 text-muted">Annullata</p>
+                    ) : b.stato === "gestita" ? (
+                      <p className="mt-2 text-muted">Già gestita: controlla tra i movimenti</p>
                     ) : (
                       <div className="mt-2 flex gap-2">
                         <button
