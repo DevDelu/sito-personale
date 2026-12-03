@@ -142,7 +142,8 @@ export function dimensionePosizione(capitale: number, rischioPercento: number, i
     return { azioni: 0, rischioEuro: 0, controvalore: 0, rischioPerAzione };
   }
   const rischioEuro = (capitale * rischioPercento) / 100;
-  const azioni = Math.floor(rischioEuro / rischioPerAzione);
+  // Il margine assorbe l'errore dei decimali (10,3 − 10,2 = 0,1000000000000014).
+  const azioni = Math.floor(rischioEuro / rischioPerAzione + 1e-9);
   return { azioni, rischioEuro, controvalore: azioni * ingresso, rischioPerAzione };
 }
 

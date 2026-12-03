@@ -7,7 +7,7 @@ import { useWakeLock } from "@/hooks/useWakeLock";
 import { MAX_TURNI, type Turno } from "@/lib/assistente/storia";
 import type { AttritoEvento } from "@/lib/feedback/types";
 
-type StatoBozza = "in_attesa" | "confermata" | "annullata" | "invio";
+type StatoBozza = "in_attesa" | "confermata" | "annullata" | "invio" | "gestita";
 type Bozza = { id: string; riepilogo: string; stato: StatoBozza };
 type Messaggio = { id: number; ruolo: "user" | "assistant"; testo: string; bozze?: Bozza[] };
 
@@ -40,11 +40,14 @@ type Props = {
   // l'ha aperto ha già sbloccato l'audio).
   avvioAutomatico?: boolean;
   inSheet?: boolean;
+  // Nello sheet: pulsante visibile per chiudere (col contenuto lungo il
+  // trascinamento è disattivato).
+  onChiudi?: () => void;
 };
 
 const DOMANDA_ATTRITO = "Ho visto che qualcosa non è andato. Cosa stavi facendo? Raccontamelo e lo passo al team.";
 
-export function ParlaConRadar({ pagina, attrito, avvioAutomatico = false, inSheet = false }: Props = {}) {
+export function ParlaConRadar({ pagina, attrito, avvioAutomatico = false, inSheet = false, onChiudi }: Props = {}) {
   const [messaggi, setMessaggi] = useState<Messaggio[]>([]);
   const [errore, setErrore] = useState<string | null>(null);
   const [bozza, setBozza] = useState("");
@@ -147,7 +150,8 @@ export function ParlaConRadar({ pagina, attrito, avvioAutomatico = false, inShee
     const json = (await res?.json().catch(() => ({}))) as { stato?: StatoBozza; error?: string } | undefined;
     if (res?.ok && json?.stato) aggiornaBozze(new Map([[id, json.stato]]));
     else {
-      aggiornaBozze(new Map([[id, res?.status === 409 ? "confermata" : "in_attesa"]]));
+      // 409: già chiusa, ma non si sa se confermata o annullata: mai dire "Salvata".
+      aggiornaBozze(new Map([[id, res?.status === 409 ? "gestita" : "in_attesa"]]));
       if (res?.status !== 409) setErrore(json?.error ?? "Non sono riuscito a salvarla, riprova.");
     }
   }
@@ -236,6 +240,8 @@ export function ParlaConRadar({ pagina, attrito, avvioAutomatico = false, inShee
                       </p>
                     ) : b.stato === "annullata" ? (
                       <p className="mt-2 text-muted">Annullata</p>
+                    ) : b.stato === "gestita" ? (
+                      <p className="mt-2 text-muted">Già gestita: controlla tra i movimenti</p>
                     ) : (
                       <div className="mt-2 flex gap-2">
                         <button
@@ -294,6 +300,11 @@ export function ParlaConRadar({ pagina, attrito, avvioAutomatico = false, inShee
         ) : null}
 
         <form onSubmit={inviaScritto} className="flex w-full items-center gap-2">
+          {onChiudi ? (
+            <button type="button" onClick={onChiudi} className="btn-icon min-h-11 min-w-11 shrink-0" aria-label="Chiudi">
+              <X className="h-5 w-5" />
+            </button>
+          ) : null}
           <input
             value={bozza}
             onChange={(e) => setBozza(e.target.value)}
@@ -304,7 +315,7 @@ export function ParlaConRadar({ pagina, attrito, avvioAutomatico = false, inShee
             }}
             placeholder="Scrivi a Radar…"
             enterKeyHint="send"
-            className="min-h-11 flex-1 rounded-full border border-border bg-surface px-4 text-[16px] outline-none focus:border-accent"
+            className="min-h-11 min-w-0 flex-1 rounded-full border border-border bg-surface px-4 text-[16px] outline-none focus:border-accent"
             aria-label="Messaggio"
           />
           <button type="submit" className="btn-primary min-w-11 !px-3" aria-label="Invia" disabled={!bozza.trim()}>

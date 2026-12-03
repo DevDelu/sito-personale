@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarDays, ExternalLink, Mail, Pencil, Plus, StickyNote, Trash2, X } from "lucide-react";
 import { useAgendaMutations } from "@/hooks/useAgendaMutations";
@@ -81,22 +81,34 @@ export function DayPanel({
     setNota(notaIniziale?.contenuto ?? "");
     setMail(null);
     setMailCaricata(false);
+    setMailCaricamento(false);
     setMailErrore(null);
     setTab("eventi");
   }
 
+  // Salvataggio e posta sono asincroni: se nel frattempo si cambia giorno, la
+  // loro risposta non deve finire nel pannello del giorno nuovo.
+  const giornoMostrato = useRef(dataCorrente);
+  useEffect(() => {
+    giornoMostrato.current = dataCorrente;
+  }, [dataCorrente]);
+
   async function handleSalvaNota(contenutoHtml: string) {
-    await salvaNota(dataCorrente, contenutoHtml);
-    setNota(contenutoHtml);
+    const giorno = dataCorrente;
+    await salvaNota(giorno, contenutoHtml);
+    if (giornoMostrato.current === giorno) setNota(contenutoHtml);
   }
 
   async function caricaMail() {
     if (mailCaricata || mailCaricamento) return;
+    const giorno = dataCorrente;
+    const superata = () => giornoMostrato.current !== giorno;
     setMailCaricamento(true);
     setMailErrore(null);
     try {
-      const res = await fetch(`/api/agenda/mail?data=${dataCorrente}`);
+      const res = await fetch(`/api/agenda/mail?data=${giorno}`);
       const json = await res.json();
+      if (superata()) return;
       if (!res.ok) {
         setMailErrore(json.error ?? "Impossibile caricare la posta.");
         return;
@@ -104,9 +116,9 @@ export function DayPanel({
       setMail(json);
       setMailCaricata(true);
     } catch {
-      setMailErrore("Impossibile caricare la posta.");
+      if (!superata()) setMailErrore("Impossibile caricare la posta.");
     } finally {
-      setMailCaricamento(false);
+      if (!superata()) setMailCaricamento(false);
     }
   }
 

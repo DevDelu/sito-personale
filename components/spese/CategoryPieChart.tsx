@@ -91,21 +91,24 @@ function CategorySummaryTable({
       <thead>
         <tr className="text-left text-xs text-muted">
           <th className="pb-2 font-medium">Categoria</th>
-          <th className="pb-2 text-right font-medium">Totale</th>
+          <th className="px-3 pb-2 text-right font-medium">Totale</th>
           <th className="pb-2 text-right font-medium">%</th>
         </tr>
       </thead>
       <tbody>
         {data.map((c) => (
           <tr key={c.nome} className="border-t border-border/60">
-            <td className="flex items-center gap-2 py-1.5">
-              <span
-                className="h-2.5 w-2.5 shrink-0 rounded-full"
-                style={{ backgroundColor: coloreDi(c) }}
-              />
-              <span className="truncate">{c.nome}</span>
+            {/* w-full + max-w-0: la colonna prende lo spazio che resta e il nome lungo si tronca. */}
+            <td className="w-full max-w-0 py-1.5">
+              <div className="flex items-center gap-2">
+                <span
+                  className="h-2.5 w-2.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: coloreDi(c) }}
+                />
+                <span className="truncate">{c.nome}</span>
+              </div>
             </td>
-            <td className="importo font-figures py-1.5 text-right">{formatCurrency(c.totale)}</td>
+            <td className="importo font-figures py-1.5 px-3 text-right whitespace-nowrap">{formatCurrency(c.totale)}</td>
             <td className="font-figures py-1.5 text-right text-muted">
               {totale > 0 ? `${((c.totale / totale) * 100).toFixed(1)}%` : "—"}
             </td>
@@ -201,7 +204,13 @@ export function CategoryPieChart({
             <button
               key={t.id}
               type="button"
-              onClick={() => setTipoFiltro(t.id)}
+              onClick={() => {
+                if (t.id === tipoFiltro) return;
+                setTipoFiltro(t.id);
+                // Categorie di uscite e di entrate sono diverse: filtro e fetta scelta non valgono più.
+                setCategorieSelezionate([]);
+                setCategoriaSelezionata(null);
+              }}
               className={`rounded-full px-3 py-1 text-sm max-md:min-h-11 max-md:px-4 transition-all duration-200 ease-out active:scale-95 ${
                 tipoFiltro === t.id
                   ? "bg-accent text-accent-foreground shadow-sm"

@@ -25,7 +25,13 @@ export function migliorSerie<T extends Misura>(tipo: TipoMetrica, serie: T[]): T
 // strettamente (pari non conta; senza storico non c'è confronto).
 export function superaRecord(tipo: TipoMetrica, nuova: Misura, massimo: Misura | null): boolean {
   if (!massimo) return false;
-  const valore = tipo === "tempo" ? massimo.tempo_effettivo_sec : tipo === "serie_rip_peso" ? (massimo.peso_effettivo ?? massimo.rip_effettive) : massimo.rip_effettive;
-  if (valore == null || valore === 0) return false;
+  // Con peso basta uno dei due valori: a corpo libero il peso è 0 e contano le ripetizioni.
+  const valori =
+    tipo === "tempo"
+      ? [massimo.tempo_effettivo_sec]
+      : tipo === "serie_rip_peso"
+        ? [massimo.peso_effettivo, massimo.rip_effettive]
+        : [massimo.rip_effettive];
+  if (!valori.some(Boolean)) return false;
   return confrontaSerie(tipo, nuova, massimo) > 0;
 }

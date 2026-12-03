@@ -79,7 +79,7 @@ export function TransactionDetailModal({
                 label="Importo"
                 value={
                   <span
-                    className={`font-figures ${transazione.tipo === "entrata" ? "text-entrata" : "text-spesa"}`}
+                    className={`importo font-figures ${transazione.tipo === "entrata" ? "text-entrata" : "text-spesa"}`}
                   >
                     {transazione.tipo === "entrata" ? "+" : "-"}
                     {formatCurrency(transazione.importo)}

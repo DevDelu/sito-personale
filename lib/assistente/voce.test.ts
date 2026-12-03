@@ -36,3 +36,12 @@ test("frasiPerVoce: una frase alla volta, le brevissime accorpate", () => {
   ]);
   assert.deepEqual(frasiPerVoce("🙂"), []);
 });
+
+test("il punto dentro un numero non spezza la frase", () => {
+  assert.deepEqual(frasiPerVoce("Il portafoglio vale circa 12.500 euro, in salita del 2.5 per cento."), [
+    "Il portafoglio vale circa 12.500 euro, in salita del 2.5 per cento.",
+  ]);
+  assert.deepEqual(frasiPerVoce("Questo mese hai speso 1.234,56 € in totale."), [
+    "Questo mese hai speso 1.234,56 euro in totale.",
+  ]);
+});
