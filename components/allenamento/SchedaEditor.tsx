@@ -75,7 +75,7 @@ export function SchedaEditor({
   catalogo: Esercizio[];
 }) {
   const router = useRouter();
-  const { aggiornaEsercizio, eliminaEsercizio, aggiungiEsercizio, riordina, rinominaBlocco, eliminaBlocco, pending, error } =
+  const { aggiornaEsercizio, eliminaEsercizio, aggiungiEsercizio, riordina, rinominaBlocco, eliminaBlocco, pending, error, azzeraErrore: azzeraErroreScheda } =
     useSchedaMutations();
 
   const blocchi = useMemo(() => raggruppaPerBlocco(righe), [righe]);
@@ -172,6 +172,12 @@ export function SchedaEditor({
     await eliminaBlocco(scheda.id, eliminandoBlocco);
     setEliminandoBlocco(null);
     router.refresh();
+  }
+
+  // L'errore del dialogo non deve restare in pagina dopo la chiusura.
+  function chiudiRinomina() {
+    azzeraErroreScheda();
+    setRinominandoBlocco(null);
   }
 
   async function handleRinominaBlocco() {
@@ -387,7 +393,7 @@ export function SchedaEditor({
       )}
 
       {rinominandoBlocco && (
-        <ModalDialog onClose={() => setRinominandoBlocco(null)}>
+        <ModalDialog onClose={chiudiRinomina}>
           <div data-fb-area="allenamenti.rinomina-blocco" className="modal-panel flex w-full max-w-sm flex-col gap-4 p-5">
             <h2 className="font-display text-base font-semibold">Rinomina blocco</h2>
             <label className="flex flex-col gap-1.5">
@@ -405,7 +411,7 @@ export function SchedaEditor({
               </p>
             )}
             <div className="flex justify-end gap-3">
-              <button type="button" onClick={() => setRinominandoBlocco(null)} className="btn-secondary">
+              <button type="button" onClick={chiudiRinomina} className="btn-secondary">
                 Annulla
               </button>
               <button type="button" onClick={handleRinominaBlocco} disabled={pending} className="btn-primary">
