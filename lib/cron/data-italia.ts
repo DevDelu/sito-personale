@@ -31,3 +31,14 @@ export function settimanaCorrenteItalia(date: Date = new Date()): { inizio: stri
 
   return { inizio: lunedi.toISOString().slice(0, 10), fine: domenica.toISOString().slice(0, 10) };
 }
+
+// Secondi Unix della mezzanotte italiana di una "YYYY-MM-DD" (CET o CEST).
+// Il cambio d'ora avviene alle 2-3 di notte, quindi la mezzanotte è sempre una sola.
+export function mezzanotteItaliaEpoch(iso: string): number {
+  const utc = Date.parse(`${iso}T00:00:00Z`);
+  for (const ore of [2, 1]) {
+    const candidata = new Date(utc - ore * 3_600_000);
+    if (oggiItaliaISO(candidata) === iso) return candidata.getTime() / 1000;
+  }
+  return utc / 1000 - 3600;
+}
