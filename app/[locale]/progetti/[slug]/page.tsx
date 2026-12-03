@@ -20,7 +20,7 @@ export async function generateMetadata({
   return metadataPubblica({
     locale,
     percorso: `/progetti/${slug}`,
-    title: project.title,
+    title: `${project.title} — Lorenzo De Luca`,
     description: project.summary,
     immagineOg: `/progetti/${slug}/opengraph-image`,
   });
