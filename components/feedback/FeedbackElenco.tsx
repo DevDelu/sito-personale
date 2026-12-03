@@ -9,6 +9,7 @@ import { aggiungiNota, correggiTesto, rispondi, scarta, segnaNonRisolto, segnaVe
 import { notificaDaVerificareCambiati, preparaEvidenziazione } from "@/lib/feedback/bus";
 import { etichettaArea } from "@/lib/feedback/aree";
 import { etaInNotti } from "@/lib/feedback/riepilogo";
+import { unstable_rethrow } from "next/navigation";
 import { PASSI, fase, scheda, type Scheda } from "@/lib/feedback/fasi";
 import { ETICHETTA_STATO, isNonChiuso } from "@/lib/feedback/stati";
 import { EVENTO_TESTO_MAX, FEEDBACK_TESTO_MAX, type FeedbackEvento, type FeedbackRow, type FeedbackTipo } from "@/lib/feedback/types";
@@ -146,7 +147,15 @@ function FeedbackDettaglio({ f, owner, onClose }: { f: FeedbackRow; owner: boole
   function esegui(azione: () => Promise<{ ok: true } | { ok: false; errore: string }>, chiudiDopo = false) {
     setErrore(null);
     startTransition(async () => {
-      const esito = await azione();
+      let esito: Awaited<ReturnType<typeof azione>>;
+      try {
+        esito = await azione();
+      } catch (e) {
+        unstable_rethrow(e);
+        // Rete assente: il campo resta aperto con il testo (spesso dettato).
+        setErrore("Non salvato: controlla la connessione e riprova.");
+        return;
+      }
       if (!esito.ok) {
         setErrore(esito.errore);
         return;
