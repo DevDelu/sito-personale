@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { campoSvuotabile } from "@/lib/agenda/campo-svuotabile";
 import type { EventoPatch } from "@/app/(private)/agenda/actions";
 import { PALETTE_COLORI_EVENTO } from "@/lib/agenda/colori";
 import type { CategoriaEvento, Evento } from "@/lib/agenda/types";
@@ -73,8 +74,8 @@ export function EventoFormModal({
     setErroreForm(null);
     onSave({
       titolo: titolo.trim(),
-      descrizione: descrizione.trim() || null,
-      luogo: luogo.trim() || null,
+      descrizione: campoSvuotabile(descrizione, evento?.descrizione),
+      luogo: campoSvuotabile(luogo, evento?.luogo),
       data_inizio: inizio,
       data_fine: fine,
       tutto_il_giorno: tuttoIlGiorno,
