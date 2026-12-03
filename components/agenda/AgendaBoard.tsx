@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { CalendarDays } from "lucide-react";
 import { DayPanel } from "./DayPanel";
 import { QuickAddBar } from "./QuickAddBar";
+import { eventoNelGiorno, giornoInizio } from "@/lib/agenda/prossimi";
 import type { Evento, NotaGiorno } from "@/lib/agenda/types";
 
 // FullCalendar (core + plugin daygrid/timegrid/list/interaction) è una
@@ -53,13 +54,11 @@ export function AgendaBoard({ eventi, note }: { eventi: Evento[]; note: NotaGior
   }
 
   function apriEvento(evento: Evento) {
-    setGiornoSelezionato(evento.data_inizio.slice(0, 10));
+    setGiornoSelezionato(giornoInizio(evento));
   }
 
   const eventiDelGiorno = giornoSelezionato
-    ? eventi.filter(
-        (e) => e.data_inizio.slice(0, 10) <= giornoSelezionato && e.data_fine.slice(0, 10) >= giornoSelezionato
-      )
+    ? eventi.filter((e) => eventoNelGiorno(e, giornoSelezionato))
     : [];
   const notaDelGiorno = giornoSelezionato ? (note.find((n) => n.data === giornoSelezionato) ?? null) : null;
 
