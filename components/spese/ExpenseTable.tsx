@@ -64,9 +64,15 @@ export function ExpenseTable({
   const [differite] = useState(() => creaAzioniDifferite());
   useEffect(() => {
     const vaiOra = () => differite.eseguiTutte();
+    // Su iPhone la PWA in secondo piano può essere chiusa senza "pagehide".
+    const seNascosta = () => {
+      if (document.visibilityState === "hidden") vaiOra();
+    };
     window.addEventListener("pagehide", vaiOra);
+    document.addEventListener("visibilitychange", seNascosta);
     return () => {
       window.removeEventListener("pagehide", vaiOra);
+      document.removeEventListener("visibilitychange", seNascosta);
       vaiOra();
     };
   }, [differite]);
@@ -146,8 +152,9 @@ export function ExpenseTable({
       azione: {
         etichetta: "Annulla",
         onClick: () => {
-          differite.annulla(chiave);
-          mostraRiga(chiave);
+          // Già partita (app messa in secondo piano): non far ricomparire la riga.
+          if (differite.annulla(chiave)) mostraRiga(chiave);
+          else mostraToast({ testo: "Già eliminato" });
         },
       },
     });

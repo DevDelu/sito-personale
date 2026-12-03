@@ -38,8 +38,10 @@ export function ToastHost() {
             <button
               type="button"
               onClick={() => {
-                toast.azione?.onClick();
+                // Prima si chiude, poi l'azione: se apre un altro avviso ("Già
+                // eliminato"), la chiusura non lo deve cancellare.
                 setToast(null);
+                toast.azione?.onClick();
               }}
               className="pointer-events-auto -mr-2 ml-1 inline-flex min-h-11 items-center rounded-full px-3 text-[15px] font-semibold text-accent"
             >
