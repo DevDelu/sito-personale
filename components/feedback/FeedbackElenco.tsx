@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Crosshair, ExternalLink } from "lucide-react";
+import { Crosshair, ExternalLink, X } from "lucide-react";
 import { Sheet } from "@/components/ui/Sheet";
 import { SegmentedPicker } from "@/components/ui/SegmentedControl";
 import { aggiungiNota, correggiTesto, rispondi, scarta, segnaNonRisolto, segnaVerificato } from "@/app/(private)/feedback/actions";
@@ -188,9 +188,12 @@ function FeedbackDettaglio({ f, owner, onClose }: { f: FeedbackRow; owner: boole
           <span className="text-[13px] font-medium text-muted">
             {TIPO[f.tipo]} · {etaInNotti(f.created_at)}
           </span>
-          <span className={`rounded-full px-2 py-0.5 text-[12px] font-medium ${toneStato(f)}`}>
+          <span className={`ml-auto rounded-full px-2 py-0.5 text-[12px] font-medium ${toneStato(f)}`}>
             {passo.etichetta}
           </span>
+          <button type="button" onClick={onClose} aria-label="Chiudi" className="btn-icon">
+            <X className="h-4 w-4" />
+          </button>
         </div>
 
         <Percorso passo={passo.passo} chiuso={f.stato === "scartato" ? "Scartato" : null} />
