@@ -8,6 +8,7 @@ import { useSessionAudio } from "@/hooks/useSessionAudio";
 import { useWakeLock } from "@/hooks/useWakeLock";
 import { salvaLogSerie, terminaSessione, type LogSeriePatch } from "@/app/(private)/allenamenti/actions";
 import { setSessionNavGuard } from "@/lib/allenamento/session-guard";
+import { prossimoDaFare } from "@/lib/allenamento/avanzamento";
 import {
   COUNTDOWN_SECONDS_OPTIONS,
   getCountdownSecondsServerSnapshot,
@@ -211,7 +212,8 @@ export function SessionRunner({
   }
 
   const stepCorrente = stepIndex < steps.length ? steps[stepIndex] : null;
-  const prossimoStep = stepIndex + 1 < steps.length ? steps[stepIndex + 1] : null;
+  const successivo = (da: number) => prossimoDaFare(steps, da, (s) => stepCompletato(s, completate));
+  const prossimoStep = steps[successivo(stepIndex)] ?? null;
 
   // Unico punto che fa avanzare lo step: reagisce a `completate` cambiando
   // (pattern "adjust state during render", non un useEffect: qui la
@@ -221,7 +223,7 @@ export function SessionRunner({
   if (completate !== completatePrecedente) {
     setCompletatePrecedente(completate);
     if (avviato && !mostraFine && stepCorrente && stepCompletato(stepCorrente, completate)) {
-      setStepIndex((i) => i + 1);
+      setStepIndex(successivo);
     }
   }
 
@@ -342,7 +344,7 @@ export function SessionRunner({
       <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-center gap-2 border-t border-border bg-surface/95 px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] backdrop-blur-md">
         <button
           type="button"
-          onClick={() => setStepIndex((i) => i + 1)}
+          onClick={() => setStepIndex(successivo)}
           className="btn-secondary flex items-center gap-1.5"
         >
           <SkipForward className="h-3.5 w-3.5" />
