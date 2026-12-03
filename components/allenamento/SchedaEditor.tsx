@@ -176,7 +176,11 @@ export function SchedaEditor({
 
   async function handleRinominaBlocco() {
     if (!rinominandoBlocco || !nuovoNomeBlocco.trim()) return;
-    await rinominaBlocco(scheda.id, rinominandoBlocco, nuovoNomeBlocco.trim());
+    try {
+      await rinominaBlocco(scheda.id, rinominandoBlocco, nuovoNomeBlocco.trim());
+    } catch {
+      return; // il dialogo resta aperto con il motivo
+    }
     setRinominandoBlocco(null);
     setNuovoNomeBlocco("");
     router.refresh();
@@ -395,6 +399,11 @@ export function SchedaEditor({
                 className="field-input"
               />
             </label>
+            {error && (
+              <p className="text-sm text-spesa" role="alert">
+                {error}
+              </p>
+            )}
             <div className="flex justify-end gap-3">
               <button type="button" onClick={() => setRinominandoBlocco(null)} className="btn-secondary">
                 Annulla
