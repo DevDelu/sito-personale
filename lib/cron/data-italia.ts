@@ -15,6 +15,17 @@ export function oggiItaliaISO(date: Date = new Date()): string {
   }).format(date);
 }
 
+// Secondi Unix della mezzanotte italiana di una "YYYY-MM-DD" (CET o CEST).
+// Il cambio d'ora avviene alle 2-3 di notte, quindi la mezzanotte è sempre una sola.
+export function mezzanotteItaliaEpoch(iso: string): number {
+  const utc = Date.parse(`${iso}T00:00:00Z`);
+  for (const ore of [2, 1]) {
+    const candidata = new Date(utc - ore * 3_600_000);
+    if (oggiItaliaISO(candidata) === iso) return candidata.getTime() / 1000;
+  }
+  return utc / 1000 - 3600;
+}
+
 // Lunedì-domenica della settimana corrente (Europe/Rome), come coppia di
 // "YYYY-MM-DD". La data del giorno viene riletta come UTC-mezzanotte solo
 // per fare aritmetica di calendario (giorno della settimana, +/- giorni):
