@@ -323,7 +323,8 @@ aggiunte rispetto al disegno: `in-lavorazione → preso-in-carico` (PR chiusa se
   success): feedback `in-lavorazione` con PR mergiata **e contenuta nello SHA deployato** →
   `da-verificare` (`autore: "sistema"`). `.github/workflows/feedback-pr.yml`: PR aperta →
   `in-lavorazione`; mergiata → `nota-fix` dalla riga `Nota per Lorenzo: ...` del corpo PR;
-  chiusa senza merge → `preso-in-carico`.
+  chiusa senza merge → `preso-in-carico`
+(non se il feedback è già collegato a un'altra PR, `lib/feedback/pr-chiusa.ts`).
 
 #### Ciclo di verifica
 
