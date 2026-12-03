@@ -100,8 +100,10 @@ export type EventoPushInput = {
 function toGoogleEventBody(evento: EventoPushInput) {
   const body: Record<string, unknown> = {
     summary: evento.titolo,
-    description: evento.descrizione ?? undefined,
-    location: evento.luogo ?? undefined,
+    // Stringa vuota, non undefined: nel PATCH un campo assente resta com'era su
+    // Google e alla sincronizzazione successiva tornerebbe anche in Radar.
+    description: evento.descrizione ?? "",
+    location: evento.luogo ?? "",
   };
   if (evento.tutto_il_giorno) {
     body.start = { date: evento.data_inizio.slice(0, 10) };
