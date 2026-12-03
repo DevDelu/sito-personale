@@ -396,6 +396,17 @@ export async function rinominaBlocco(
   if (!nuovoNome.trim()) return { error: "Il nome del blocco è obbligatorio." };
 
   const admin = createAdminClient();
+  // Un nome già usato fonderebbe i due blocchi, senza modo di separarli.
+  if (nuovoNome.trim() !== vecchioNome) {
+    const { data: omonimi, error: omonimiError } = await admin
+      .from("scheda_esercizi")
+      .select("id")
+      .eq("scheda_id", schedaId)
+      .eq("blocco", nuovoNome.trim())
+      .limit(1);
+    if (omonimiError) return { error: omonimiError.message };
+    if (omonimi.length > 0) return { error: "C'è già un blocco con questo nome: scegline un altro." };
+  }
   const { error } = await admin
     .from("scheda_esercizi")
     .update({ blocco: nuovoNome.trim() })
