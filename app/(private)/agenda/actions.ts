@@ -7,7 +7,7 @@ import { decryptToken } from "@/lib/agenda/crypto";
 import { deleteEventFromGoogle, refreshAccessToken } from "@/lib/agenda/google-client";
 import type { CategoriaEvento } from "@/lib/agenda/types";
 
-export type AgendaActionResult = { error?: string };
+export type AgendaActionResult = { error?: string; avviso?: string };
 
 export type EventoPatch = {
   titolo: string;
@@ -84,6 +84,7 @@ export async function eliminaEvento(id: string): Promise<AgendaActionResult> {
   // cancellazione anche su Calendar, ma un suo fallimento non impedisce la
   // cancellazione della riga — l'app resta usabile offline-da-Google, come
   // creazione/modifica.
+  let rimastoSuGoogle = Boolean(evento?.google_event_id);
   if (evento?.google_event_id) {
     try {
       const { data: integrazione } = await admin
@@ -95,9 +96,10 @@ export async function eliminaEvento(id: string): Promise<AgendaActionResult> {
         const refreshToken = decryptToken(integrazione.refresh_token_enc);
         const tokens = await refreshAccessToken(refreshToken);
         await deleteEventFromGoogle(evento.google_event_id, tokens.access_token);
+        rimastoSuGoogle = false;
       }
     } catch {
-      // Ignorato di proposito: vedi commento sopra.
+      // Non blocca l'eliminazione: vedi commento sopra, si avvisa e basta.
     }
   }
 
@@ -105,7 +107,7 @@ export async function eliminaEvento(id: string): Promise<AgendaActionResult> {
   if (error) return { error: error.message };
 
   revalidatePath("/agenda");
-  return {};
+  return rimastoSuGoogle ? { avviso: "Tolto solo da Radar: cancellalo anche su Google" } : {};
 }
 
 export async function salvaNotaGiorno(data: string, contenuto: string): Promise<AgendaActionResult> {
