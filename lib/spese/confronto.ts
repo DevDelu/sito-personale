@@ -1,4 +1,6 @@
-// Confronto del periodo scelto con quello immediatamente precedente della stessa durata.
+// Confronto del periodo scelto con quello immediatamente precedente della stessa durata
+// (un mese di calendario intero si confronta con il mese di calendario precedente).
+import { meseScorso } from "./mese-scorso.ts";
 
 const GIORNO_MS = 24 * 60 * 60 * 1000;
 
@@ -10,10 +12,14 @@ function aggiungiGiorni(iso: string, giorni: number): string {
   return new Date(Date.parse(`${iso}T00:00:00Z`) + giorni * GIORNO_MS).toISOString().slice(0, 10);
 }
 
-/** Stessa durata, finisce il giorno prima di `from`. null se le date non sono valide. */
+/** Mese intero → mese precedente; altrimenti stessa durata. null se le date non sono valide. */
 export function periodoPrecedente(from: string, to: string): { from: string; to: string } | null {
   const durata = giorniTra(from, to);
   if (!Number.isFinite(durata) || durata < 1) return null;
+  // Con la stessa durata novembre veniva confrontato senza il 1° ottobre.
+  const meseIntero =
+    from.endsWith("-01") && from.slice(0, 7) === to.slice(0, 7) && aggiungiGiorni(to, 1).endsWith("-01");
+  if (meseIntero) return meseScorso(from);
   return { from: aggiungiGiorni(from, -durata), to: aggiungiGiorni(from, -1) };
 }
 
