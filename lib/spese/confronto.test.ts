@@ -7,6 +7,12 @@ test("periodo precedente: stessa durata, giorno prima", () => {
   assert.deepEqual(periodoPrecedente("2026-03-01", "2026-03-01"), { from: "2026-02-28", to: "2026-02-28" });
 });
 
+test("periodo precedente: un mese intero si confronta con il mese di calendario precedente", () => {
+  assert.deepEqual(periodoPrecedente("2026-11-01", "2026-11-30"), { from: "2026-10-01", to: "2026-10-31" });
+  assert.deepEqual(periodoPrecedente("2026-03-01", "2026-03-31"), { from: "2026-02-01", to: "2026-02-28" });
+  assert.deepEqual(periodoPrecedente("2027-01-01", "2027-01-31"), { from: "2026-12-01", to: "2026-12-31" });
+});
+
 test("periodo precedente: date non valide o invertite", () => {
   assert.equal(periodoPrecedente("boh", "2026-11-08"), null);
   assert.equal(periodoPrecedente("2026-11-08", "2026-11-01"), null);
