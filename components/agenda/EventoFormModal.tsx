@@ -1,11 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { campoSvuotabile } from "@/lib/agenda/campo-svuotabile";
 import type { EventoPatch } from "@/app/(private)/agenda/actions";
 import { PALETTE_COLORI_EVENTO } from "@/lib/agenda/colori";
 import type { CategoriaEvento, Evento } from "@/lib/agenda/types";
 import { ModalDialog } from "@/components/ui/ModalDialog";
-import { campoSvuotabile } from "@/lib/agenda/campo-svuotabile";
 
 const CATEGORIE: { value: CategoriaEvento; label: string }[] = [
   { value: "ferie", label: "Ferie" },
