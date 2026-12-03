@@ -204,7 +204,13 @@ export function CategoryPieChart({
             <button
               key={t.id}
               type="button"
-              onClick={() => setTipoFiltro(t.id)}
+              onClick={() => {
+                if (t.id === tipoFiltro) return;
+                setTipoFiltro(t.id);
+                // Categorie di uscite e di entrate sono diverse: filtro e fetta scelta non valgono più.
+                setCategorieSelezionate([]);
+                setCategoriaSelezionata(null);
+              }}
               className={`rounded-full px-3 py-1 text-sm max-md:min-h-11 max-md:px-4 transition-all duration-200 ease-out active:scale-95 ${
                 tipoFiltro === t.id
                   ? "bg-accent text-accent-foreground shadow-sm"
