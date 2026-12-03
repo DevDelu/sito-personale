@@ -41,7 +41,11 @@ export function PastoTable({ rows: righeServer }: { rows: Pasto[] }) {
 
   async function handleSave(patch: PastoPatch) {
     if (!editing) return;
-    await updatePasto(editing.id, patch);
+    try {
+      await updatePasto(editing.id, patch);
+    } catch {
+      return; // il foglio resta aperto e mostra il motivo
+    }
     setEditing(null);
     router.refresh();
     mostraToast({ testo: "Pasto aggiornato" });

@@ -111,7 +111,11 @@ export function ExpenseTable({
 
   async function handleSave(patch: MovimentoPatch) {
     if (!editing) return;
-    await updateExpense(editing.tipo, editing.id, patch);
+    try {
+      await updateExpense(editing.tipo, editing.id, patch);
+    } catch {
+      return; // il foglio resta aperto e mostra il motivo
+    }
     setEditing(null);
     router.refresh();
     mostraToast({ testo: "Modifiche salvate" });
