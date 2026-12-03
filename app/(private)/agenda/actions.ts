@@ -52,8 +52,8 @@ export async function aggiornaEvento(id: string, patch: Partial<EventoPatch>): P
 
   const columnPatch: Record<string, unknown> = { sync_status: "pending_push" };
   if (patch.titolo !== undefined) columnPatch.titolo = patch.titolo.trim();
-  if (patch.descrizione !== undefined) columnPatch.descrizione = patch.descrizione?.trim() || null;
-  if (patch.luogo !== undefined) columnPatch.luogo = patch.luogo?.trim() || null;
+  if (patch.descrizione !== undefined) columnPatch.descrizione = patch.descrizione?.trim() ?? null;
+  if (patch.luogo !== undefined) columnPatch.luogo = patch.luogo?.trim() ?? null;
   if (patch.data_inizio !== undefined) columnPatch.data_inizio = patch.data_inizio;
   if (patch.data_fine !== undefined) columnPatch.data_fine = patch.data_fine;
   if (patch.tutto_il_giorno !== undefined) columnPatch.tutto_il_giorno = patch.tutto_il_giorno;
