@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
-import { usePathname } from "next/navigation";
+import { usePathname, unstable_rethrow } from "next/navigation";
 import { CheckCircle2, MessageCircle } from "lucide-react";
 import { Toast } from "@/components/toast";
 import { FeedbackSheet, type BozzaFeedback } from "@/components/feedback/FeedbackSheet";
@@ -455,15 +455,25 @@ export function FeedbackProvider({ owner }: { owner: boolean }) {
     if (!f) return;
     setVerifica(null);
     setDaVerificare((lista) => (lista ?? []).filter((x) => x.id !== f.id));
+    // Senza rete l'azione lancia: va detto, e il feedback resta da verificare.
+    const salva = async (azione: () => ReturnType<typeof segnaVerificato>) => {
+      try {
+        return await azione();
+      } catch (e) {
+        unstable_rethrow(e);
+        setDaVerificare((lista) => [...(lista ?? []).filter((x) => x.id !== f.id), f]);
+        return { ok: false as const, errore: "Non salvato: controlla la connessione." };
+      }
+    };
     if (risolto) {
-      const esito = await segnaVerificato(f.id);
+      const esito = await salva(() => segnaVerificato(f.id));
       setRicevuto((r) => ({ n: r.n + 1, messaggio: esito.ok ? "Grazie, segnato come sistemato." : esito.errore }));
       return;
     }
     // "No": il feedback torna in coda con priorità massima; lo sheet chiede
     // (facoltativo) cosa non va ancora.
     apriFeedback({ origine: "suggerimento", tipo: f.tipo, pagina: f.route, riapertoId: f.id });
-    const esito = await segnaNonRisolto(f.id);
+    const esito = await salva(() => segnaNonRisolto(f.id));
     if (!esito.ok) setRicevuto((r) => ({ n: r.n + 1, messaggio: esito.errore }));
   }
 
