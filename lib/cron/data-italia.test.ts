@@ -9,6 +9,14 @@ test("oggi in Italia: dopo mezzanotte italiana UTC è ancora il giorno prima", (
   assert.equal(oggiItaliaISO(new Date("2026-10-28T23:30:00Z")), "2026-10-29");
 });
 
+test("mezzanotte italiana in secondi: CET, CEST e giorni del cambio d'ora", () => {
+  const iso = (d: string) => new Date(mezzanotteItaliaEpoch(d) * 1000).toISOString();
+  assert.equal(iso("2026-12-03"), "2026-12-02T23:00:00.000Z");
+  assert.equal(iso("2026-07-15"), "2026-07-14T22:00:00.000Z");
+  assert.equal(iso("2026-03-29"), "2026-03-28T23:00:00.000Z");
+  assert.equal(iso("2026-10-25"), "2026-10-24T22:00:00.000Z");
+});
+
 test("oggi in Italia: ora legale (CEST, UTC+2)", () => {
   assert.equal(oggiItaliaISO(new Date("2026-07-14T21:59:00Z")), "2026-07-14");
   assert.equal(oggiItaliaISO(new Date("2026-07-14T22:00:00Z")), "2026-07-15");
@@ -40,12 +48,4 @@ test("settimana: attraversa il cambio d'anno", () => {
     inizio: "2026-12-28",
     fine: "2027-01-03",
   });
-});
-
-test("mezzanotte italiana in secondi: CET, CEST e giorni del cambio d'ora", () => {
-  const iso = (d: string) => new Date(mezzanotteItaliaEpoch(d) * 1000).toISOString();
-  assert.equal(iso("2026-12-03"), "2026-12-02T23:00:00.000Z");
-  assert.equal(iso("2026-07-15"), "2026-07-14T22:00:00.000Z");
-  assert.equal(iso("2026-03-29"), "2026-03-28T23:00:00.000Z");
-  assert.equal(iso("2026-10-25"), "2026-10-24T22:00:00.000Z");
 });
