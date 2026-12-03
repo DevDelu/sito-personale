@@ -42,3 +42,9 @@ test("migliorSerie sceglie la più alta e null se vuoto", () => {
   assert.equal(best?.peso_effettivo, 50);
   assert.equal(confrontaSerie("serie_rip", s(3), s(5)) < 0, true);
 });
+
+test("a corpo libero (peso 0) più ripetizioni sono un record", () => {
+  assert.equal(superaRecord("serie_rip_peso", s(13, 0), s(12, 0)), true);
+  assert.equal(superaRecord("serie_rip_peso", s(12, 0), s(12, 0)), false);
+  assert.equal(superaRecord("serie_rip_peso", s(5, 0), s(0, 0)), false);
+});
