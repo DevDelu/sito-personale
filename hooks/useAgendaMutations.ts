@@ -9,6 +9,7 @@ import {
   salvaNotaGiorno,
   type EventoPatch,
 } from "@/app/(private)/agenda/actions";
+import { mostraToast } from "@/lib/toast/bus";
 
 export function useAgendaMutations() {
   const [pending, setPending] = useState(false);
@@ -45,6 +46,7 @@ export function useAgendaMutations() {
       setError(res.error);
       throw new Error(res.error);
     }
+    if (res?.avviso) mostraToast({ testo: res.avviso, durataMs: 8000 });
   }
 
   async function salvaNota(data: string, contenuto: string) {
