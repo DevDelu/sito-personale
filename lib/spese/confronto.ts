@@ -16,7 +16,7 @@ function aggiungiGiorni(iso: string, giorni: number): string {
 export function periodoPrecedente(from: string, to: string): { from: string; to: string } | null {
   const durata = giorniTra(from, to);
   if (!Number.isFinite(durata) || durata < 1) return null;
-  // Con la stessa durata novembre saltava il 1° ottobre, dove di solito c'è l'affitto.
+  // Con la stessa durata novembre veniva confrontato senza il 1° ottobre.
   const meseIntero =
     from.endsWith("-01") && from.slice(0, 7) === to.slice(0, 7) && aggiungiGiorni(to, 1).endsWith("-01");
   if (meseIntero) return meseScorso(from);
