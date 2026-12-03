@@ -98,14 +98,17 @@ function CategorySummaryTable({
       <tbody>
         {data.map((c) => (
           <tr key={c.nome} className="border-t border-border/60">
-            <td className="flex items-center gap-2 py-1.5">
-              <span
-                className="h-2.5 w-2.5 shrink-0 rounded-full"
-                style={{ backgroundColor: coloreDi(c) }}
-              />
-              <span className="truncate">{c.nome}</span>
+            {/* w-full + max-w-0: la colonna prende lo spazio che resta e il nome lungo si tronca. */}
+            <td className="w-full max-w-0 py-1.5">
+              <div className="flex items-center gap-2">
+                <span
+                  className="h-2.5 w-2.5 shrink-0 rounded-full"
+                  style={{ backgroundColor: coloreDi(c) }}
+                />
+                <span className="truncate">{c.nome}</span>
+              </div>
             </td>
-            <td className="importo font-figures py-1.5 text-right">{formatCurrency(c.totale)}</td>
+            <td className="importo font-figures py-1.5 pl-3 text-right whitespace-nowrap">{formatCurrency(c.totale)}</td>
             <td className="font-figures py-1.5 text-right text-muted">
               {totale > 0 ? `${((c.totale / totale) * 100).toFixed(1)}%` : "—"}
             </td>

@@ -98,22 +98,22 @@ export function GestioneFilters({ categorie }: { categorie: Categoria[] }) {
             </label>
 
             <div className="flex items-center gap-2">
-              <label className="flex flex-1 flex-col gap-1.5">
+              <label className="flex min-w-0 flex-1 flex-col gap-1.5">
                 <span className="text-sm font-medium text-muted">Da</span>
                 <input
                   type="date"
                   defaultValue={from}
                   onChange={(e) => setParam("from", e.target.value)}
-                  className="field-input"
+                  className="field-input w-full min-w-0"
                 />
               </label>
-              <label className="flex flex-1 flex-col gap-1.5">
+              <label className="flex min-w-0 flex-1 flex-col gap-1.5">
                 <span className="text-sm font-medium text-muted">A</span>
                 <input
                   type="date"
                   defaultValue={to}
                   onChange={(e) => setParam("to", e.target.value)}
-                  className="field-input"
+                  className="field-input w-full min-w-0"
                 />
               </label>
             </div>
