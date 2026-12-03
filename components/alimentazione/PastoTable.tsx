@@ -29,9 +29,15 @@ export function PastoTable({ rows: righeServer }: { rows: Pasto[] }) {
   const [differite] = useState(() => creaAzioniDifferite());
   useEffect(() => {
     const vaiOra = () => differite.eseguiTutte();
+    // Su iPhone la PWA in secondo piano può essere chiusa senza "pagehide".
+    const seNascosta = () => {
+      if (document.visibilityState === "hidden") vaiOra();
+    };
     window.addEventListener("pagehide", vaiOra);
+    document.addEventListener("visibilitychange", seNascosta);
     return () => {
       window.removeEventListener("pagehide", vaiOra);
+      document.removeEventListener("visibilitychange", seNascosta);
       vaiOra();
     };
   }, [differite]);
@@ -75,8 +81,9 @@ export function PastoTable({ rows: righeServer }: { rows: Pasto[] }) {
       azione: {
         etichetta: "Annulla",
         onClick: () => {
-          differite.annulla(id);
-          mostraRiga(id);
+          // Già partita (app messa in secondo piano): non far ricomparire la riga.
+          if (differite.annulla(id)) mostraRiga(id);
+          else mostraToast({ testo: "Già eliminato" });
         },
       },
     });
