@@ -23,8 +23,8 @@ npm run test:e2e    # collaudatore Playwright sul sito vero col tester in sola l
 ```
 
 Gli unit test importano con estensione `.ts` (serve a Node), da qui `allowImportingTsExtensions` in
-`tsconfig.json`. Il collaudatore (`tests/e2e/`, `.github/workflows/collaudo.yml`) gira a ogni deploy
-Vercel e ogni notte; entra come tester con `signInWithPassword` via `@supabase/ssr` (niente form di
+`tsconfig.json`. Il collaudatore (`tests/e2e/`, `.github/workflows/collaudo.yml`) gira una volta a
+settimana (domenica notte) e a mano, non più a ogni deploy per risparmiare CPU Vercel; entra come tester con `signInWithPassword` via `@supabase/ssr` (niente form di
 login, che ha Turnstile). Vede dati reali in un repo pubblico: **mai** screenshot/video/trace o
 report caricati come artifact, e asserzioni solo strutturali. Pagina privata nuova → aggiungila a
 `PAGINE` in `tests/e2e/pagine.spec.ts`; bug corretto → test che fallisce prima e passa dopo.
@@ -343,7 +343,7 @@ tempo medio fino a `verificato`, tasso di riapertura).
 
 #### Job notturno feedback → issue
 
-`.github/workflows/radar-feedback-notte.yml` (01:23 UTC, più avvio manuale da Actions): legge i
+`.github/workflows/radar-feedback-notte.yml` (domenica 01:23 UTC, più avvio manuale da Actions): legge i
 feedback `nuovo`, quelli `riaperto` e le note/risposte di Lorenzo non ancora riportate; Claude Code
 (`claude -p` col token dell'abbonamento, `CLAUDE_CODE_OAUTH_TOKEN`) scrive titoli e parafrasi in
 `.radar-tmp/proposte.json` seguendo `.github/scripts/prompt-feedback-notte.md`, poi
@@ -390,7 +390,7 @@ Priorità e convenzioni per gli agenti che sistemano i feedback: `docs/agenti-da
 **Mobile prima di tutto**: Lorenzo usa Radar soprattutto da iPhone; agenti e PR giudicano ogni
 schermata prima a 390/375px, poi a desktop.
 
-Tre Routine (principale 02:47 2h, qualità 07:47 1h30, manutenzione lun-ven 12:47 1h; Sonnet, ~30 h/settimana) seguono `.claude/skills/giro-notturno/SKILL.md`: manutenzione
+Una sola Routine a settimana (dic 2026, dopo il blocco Vercel per CPU: max 1 PR nuova per turno, non aprirne se ce ne sono già 3) segue `.claude/skills/giro-notturno/SKILL.md`: manutenzione
 delle PR aperte, feedback (`sviluppatore-feedback`), issue (`sviluppatore-issue`: `dal-collaudo` →
 `dal-tester` → `bug` → `proposta` + `pronta`), revisione e rischio, poi gli agenti in
 `.claude/agents/` (`revisore`, `designer-ux`, `tester-esploratore`, `ingegnere-prestazioni-sicurezza`,

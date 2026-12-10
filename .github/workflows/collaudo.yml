@@ -1,9 +1,12 @@
 # Collaudatore: suite Playwright deterministica (tests/e2e/) sul sito vero,
 # con l'utente tester in sola lettura su un iPhone simulato. Non usa Claude.
-# - a ogni deploy Vercel riuscito (anteprima di una PR o produzione): il
-#   risultato compare come check sul commit/PR;
-# - ogni notte sulla produzione, prima degli altri agenti: se qualcosa non
-#   va apre/aggiorna la issue `dal-collaudo`, e la chiude quando torna verde.
+# - una volta a settimana (notte tra sabato e domenica) sulla produzione: se
+#   qualcosa non va apre/aggiorna la issue `dal-collaudo`, e la chiude quando
+#   torna verde;
+# - a mano da Actions > collaudo > Run workflow.
+# Non gira più a ogni deploy né ogni notte (dic 2026): ogni giro apre le
+# pagine sul sito vero e consuma la CPU del piano Hobby di Vercel, che è
+# andato oltre il limite gratuito a nov 2026.
 #
 # Repo PUBBLICO e dati reali: niente screenshot, video, trace né report
 # caricati come artifact (vedi playwright.config.ts).
@@ -16,9 +19,8 @@
 name: collaudo
 
 on:
-  deployment_status:
   schedule:
-    - cron: "53 0 * * *" # ≈02:53 in Italia, prima del job feedback (01:23 UTC)
+    - cron: "53 0 * * 0" # domenica ≈01:53 in Italia, prima del job feedback (01:23 UTC)
   workflow_dispatch:
 
 concurrency:

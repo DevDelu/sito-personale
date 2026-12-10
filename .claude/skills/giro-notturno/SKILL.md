@@ -1,6 +1,6 @@
 ---
 name: giro-notturno
-description: Coordina il team di agenti di Radar per un turno di lavoro (manutenzione PR, feedback di Lorenzo, issue, revisione, merge a basso rischio con rollback, design, test, prestazioni e sicurezza, ricerca prodotto, documentazione, newsletter) e chiude con il resoconto per Lorenzo. Usala nelle routine del team (turno principale, qualità e manutenzione) o quando Lorenzo chiede "fai un giro completo".
+description: Coordina il team di agenti di Radar per un turno di lavoro (manutenzione PR, feedback di Lorenzo, issue, revisione, merge a basso rischio con rollback, design, test, prestazioni e sicurezza, ricerca prodotto, documentazione, newsletter) e chiude con il resoconto per Lorenzo. Usala nella routine settimanale del team o quando Lorenzo chiede "fai un giro completo".
 ---
 
 # Turno del team di Radar
@@ -44,16 +44,16 @@ li fai tu, in sequenza, un branch alla volta.
 
 ## Tipi di turno
 
-Il prompt della routine dice quale turno è. Budget calcolato su Sonnet: circa 30 ore a
-settimana per gli agenti, il resto della quota settimanale resta a Lorenzo.
+**Da dicembre 2026 c'è un solo turno a settimana** (decisione di Lorenzo dopo il blocco di Vercel
+per CPU oltre il limite gratuito, nov 2026). I turni quotidiani qualità e manutenzione non esistono
+più: se una routine li chiama così, fai solo le fasi 0 e 1 senza aprire PR e scrivi nel resoconto
+che la routine va spenta.
 
 | Turno | Quando | Durata | Fasi |
 |---|---|---|---|
-| **Principale** | ogni notte 02:47 | 2h | tutte (0-8); la domenica anche la 7 |
-| **Qualità** | ogni mattina 07:47 | 1h30 | 0, 1, 4, 5, 6 (tester sempre, più prestazioni/sicurezza o designer a rotazione), poi 3 sulle issue `dal-tester`/`dal-collaudo` appena aperte, 8 (al massimo una newsletter al giorno) |
-| **Manutenzione** | lun-ven 12:47 | 1h | 0, 1, 4, 5, poi 3 solo con issue `pronta` di effort S; niente fase 6, niente newsletter |
+| **Settimanale** | una volta a settimana (domenica notte) | 2h | tutte (0-8), più la 7 |
 
-Se il prompt non dice il tipo, è il turno principale.
+Se il prompt non dice il tipo, è il turno settimanale.
 Tutti e tre i turni hanno il blocco `VARIABILI` nel prompt (dal 24/10). Se manca, salta le fasi che
 ne hanno bisogno e scrivilo in cima al resoconto.
 
@@ -66,7 +66,7 @@ ne hanno bisogno e scrivilo in cima al resoconto.
 - Se compaiono avvisi di limite d'uso: fermati, sistema lo stato (nessun branch a metà, nessun
   merge in sospeso) e scrivi subito il resoconto.
 - Quando le fasi 1-6 sono finite e resta tempo, ricomincia dalla fase 1 con il lavoro nuovo
-  (proposte `pronta`, issue appena aperte dagli agenti). Massimo PR nuove per turno: 5 principale, 3 qualità, 2 manutenzione.
+  (proposte `pronta`, issue appena aperte dagli agenti). **Massimo 1 PR nuova per turno** (più quelle per i feedback di Lorenzo, al massimo 2 in tutto).
 - Le fasi sono in ordine di valore: se il tempo finisce si perdono le ultime.
 
 ## Fasi
@@ -94,8 +94,8 @@ ne hanno bisogno e scrivilo in cima al resoconto.
 CI rossa → sistemala; conflitti → rebase e push; commenti di Lorenzo → applicali.
 
 **Limite di PR aperte (spazio Vercel)**: ogni PR aperta ha una anteprima, e le anteprime riempiono
-il "Functions Storage" del piano Hobby (10 GB, superato a nov 2026). Conta le PR aperte dopo la
-manutenzione: se sono **8 o più**, non aprire PR nuove (né di iniziativa né da issue): lavora solo
+il "Functions Storage" del piano Hobby (10 GB, superato a nov 2026), e a nov 2026 il sito è stato
+bloccato anche per CPU. Conta le PR aperte dopo la manutenzione: se sono **3 o più**, non aprire PR nuove (né di iniziativa né da issue): lavora solo
 su quelle esistenti, chiudi le tue PR superate o doppie (con un commento che dice perché) e scrivi
 in cima al resoconto "Limite PR raggiunto". I feedback di Lorenzo (fase 2) hanno la precedenza e
 possono superare il limite. Per ogni PR mergiata o chiusa dal giro, il branch non va lasciato
