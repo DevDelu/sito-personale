@@ -21,9 +21,10 @@ name: radar-feedback-notte
 
 on:
   schedule:
-    # 01:23 UTC ≈ 03:23 in Italia (ora legale). Minuto non tondo: i cron
+    # Una volta a settimana (dic 2026, per risparmiare CPU Vercel e quota):
+    # domenica 01:23 UTC ≈ 02:23 in Italia. Minuto non tondo: i cron
     # di GitHub all'ora esatta partono spesso in ritardo.
-    - cron: "23 1 * * *"
+    - cron: "23 1 * * 0"
   workflow_dispatch:
 
 concurrency:
