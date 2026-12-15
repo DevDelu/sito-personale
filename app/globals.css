@@ -948,6 +948,25 @@ html[data-privacy="on"] .importo {
 .avvio-radar svg {
   animation: avvio-respiro 1.6s ease-in-out infinite;
 }
+/* La scritta sta sotto l'icona in posizione assoluta: l'icona resta al
+   centro esatto dello schermo come nelle schermate statiche di iOS (che
+   hanno anche la scritta: niente dissolvenza, altrimenti sparirebbe e
+   ricomparirebbe al passaggio dall'immagine statica all'animazione). */
+.avvio-radar__icona {
+  position: relative;
+  display: flex;
+}
+.avvio-radar__scritta {
+  position: absolute;
+  top: calc(100% + 20px);
+  left: 50%;
+  transform: translateX(-50%);
+  color: #7e2537;
+  font-family: -apple-system, "SF Pro Display", system-ui, sans-serif;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
 .avvio-radar__fascio {
   transform-box: view-box;
   transform-origin: 128px 128px;
