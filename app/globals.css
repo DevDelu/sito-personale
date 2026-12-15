@@ -926,8 +926,8 @@ html[data-privacy="on"] .importo {
 }
 
 /* Schermata di avvio animata dell'area privata (components/shell/AvvioRadar.tsx).
-   Sempre scura come le schermate di avvio statiche di iOS, a prescindere dal
-   tema. Il fascio fa un giro ogni 1,6 s e il punto si accende quando il fascio
+   Sempre panna e bordeaux (colori del tema chiaro), come le schermate di
+   avvio statiche di iOS, a prescindere dal tema. Il fascio fa un giro ogni 1,6 s e il punto si accende quando il fascio
    lo raggiunge (è a 45°, cioè al 12,5% del giro). "avvio-riserva" la nasconde
    da sola dopo 6 s se il JS non arrivasse mai. */
 .avvio-radar {
@@ -937,7 +937,7 @@ html[data-privacy="on"] .importo {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #0b0e14;
+  background: #faf6ee;
   animation: avvio-riserva 0.3s ease-out 6s forwards;
   transition: opacity 0.32s ease-out;
 }
