@@ -924,3 +924,111 @@ html[data-privacy="on"] .importo {
     transform: none;
   }
 }
+
+/* Schermata di avvio animata dell'area privata (components/shell/AvvioRadar.tsx).
+   Sempre panna e bordeaux (colori del tema chiaro), come le schermate di
+   avvio statiche di iOS, a prescindere dal tema. Il fascio fa un giro ogni 1,6 s e il punto si accende quando il fascio
+   lo raggiunge (è a 45°, cioè al 12,5% del giro). "avvio-riserva" la nasconde
+   da sola dopo 6 s se il JS non arrivasse mai. */
+.avvio-radar {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #faf6ee;
+  animation: avvio-riserva 0.3s ease-out 6s forwards;
+  transition: opacity 0.32s ease-out;
+}
+.avvio-radar--uscita {
+  opacity: 0;
+  pointer-events: none;
+}
+.avvio-radar svg {
+  animation: avvio-respiro 1.6s ease-in-out infinite;
+}
+/* La scritta sta sotto l'icona in posizione assoluta: l'icona resta al
+   centro esatto dello schermo come nelle schermate statiche di iOS (che
+   hanno anche la scritta: niente dissolvenza, altrimenti sparirebbe e
+   ricomparirebbe al passaggio dall'immagine statica all'animazione). */
+.avvio-radar__icona {
+  position: relative;
+  display: flex;
+}
+.avvio-radar__scritta {
+  position: absolute;
+  top: calc(100% + 20px);
+  left: 50%;
+  transform: translateX(-50%);
+  color: #7e2537;
+  /* Fraunces corsivo, il font dei titoli del portfolio (variabile da
+     next/font in app/layout.tsx, disponibile anche nell'area privata). */
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-style: italic;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.avvio-radar__scritta > span {
+  display: inline-block;
+  animation: avvio-lettera 1.6s ease-in-out infinite;
+}
+@keyframes avvio-lettera {
+  0%, 45%, 100% { transform: translateY(0); color: #7e2537; }
+  18% { transform: translateY(-4px); color: #b4475d; }
+}
+.avvio-radar__fascio {
+  transform-box: view-box;
+  transform-origin: 128px 128px;
+  animation: avvio-giro 1.6s linear infinite;
+}
+.avvio-radar__blip {
+  transform-box: view-box;
+  transform-origin: 168px 88px;
+  opacity: 0.35;
+  animation: avvio-blip 1.6s linear infinite;
+}
+.avvio-radar__onda {
+  transform-box: view-box;
+  transform-origin: 128px 128px;
+  opacity: 0;
+  animation: avvio-onda 1.6s ease-out infinite;
+}
+@keyframes avvio-giro {
+  to { transform: rotate(360deg); }
+}
+@keyframes avvio-blip {
+  0%, 10% { opacity: 0.35; transform: scale(1); }
+  13% { opacity: 1; transform: scale(1.35); }
+  60%, 100% { opacity: 0.35; transform: scale(1); }
+}
+@keyframes avvio-onda {
+  0% { opacity: 0.5; transform: scale(1); }
+  70%, 100% { opacity: 0; transform: scale(2.1); }
+}
+@keyframes avvio-respiro {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+@keyframes avvio-riserva {
+  to { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .avvio-radar svg,
+  .avvio-radar__fascio,
+  .avvio-radar__blip,
+  .avvio-radar__onda,
+  .avvio-radar__scritta > span {
+    animation: none;
+  }
+  .avvio-radar__fascio,
+  .avvio-radar__onda {
+    display: none;
+  }
+  .avvio-radar__blip {
+    opacity: 1;
+  }
+}
