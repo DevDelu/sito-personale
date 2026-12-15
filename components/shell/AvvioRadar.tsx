@@ -171,7 +171,14 @@ export function AvvioRadar() {
           />
         </svg>
         <span className="avvio-radar__scritta" aria-hidden="true">
-          Radar
+          {/* Lettere separate per l'onda: ognuna si solleva e si schiarisce
+              a turno; a riposo la scritta è identica a quella delle
+              schermate statiche di iOS. */}
+          {"Radar".split("").map((lettera, i) => (
+            <span key={i} style={{ animationDelay: `${i * 0.09}s` }}>
+              {lettera}
+            </span>
+          ))}
         </span>
       </div>
     </div>
