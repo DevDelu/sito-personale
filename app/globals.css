@@ -962,10 +962,14 @@ html[data-privacy="on"] .importo {
   left: 50%;
   transform: translateX(-50%);
   color: #7e2537;
-  font-family: -apple-system, "SF Pro Display", system-ui, sans-serif;
-  font-size: 24px;
+  /* Fraunces corsivo, il font dei titoli del portfolio (variabile da
+     next/font in app/layout.tsx, disponibile anche nell'area privata). */
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-style: italic;
+  font-size: 30px;
   font-weight: 600;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.01em;
+  line-height: 1;
 }
 .avvio-radar__fascio {
   transform-box: view-box;
