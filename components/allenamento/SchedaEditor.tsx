@@ -184,9 +184,19 @@ export function SchedaEditor({
     router.refresh();
   }
 
+  // L'errore del dialogo non deve restare in pagina dopo la chiusura.
+  function chiudiRinomina() {
+    azzeraErrore();
+    setRinominandoBlocco(null);
+  }
+
   async function handleRinominaBlocco() {
     if (!rinominandoBlocco || !nuovoNomeBlocco.trim()) return;
-    await rinominaBlocco(scheda.id, rinominandoBlocco, nuovoNomeBlocco.trim());
+    try {
+      await rinominaBlocco(scheda.id, rinominandoBlocco, nuovoNomeBlocco.trim());
+    } catch {
+      return; // il dialogo resta aperto con il motivo
+    }
     setRinominandoBlocco(null);
     setNuovoNomeBlocco("");
     router.refresh();
@@ -230,7 +240,7 @@ export function SchedaEditor({
         </button>
       </div>
 
-      {error && !eliminandoRiga && !eliminandoBlocco && (
+      {error && !eliminandoRiga && !eliminandoBlocco && !rinominandoBlocco && (
         <p className="text-sm text-spesa" role="alert">
           {error}
         </p>
@@ -430,7 +440,7 @@ export function SchedaEditor({
       )}
 
       {rinominandoBlocco && (
-        <ModalDialog onClose={() => setRinominandoBlocco(null)}>
+        <ModalDialog onClose={chiudiRinomina}>
           <div data-fb-area="allenamenti.rinomina-blocco" className="modal-panel flex w-full max-w-sm flex-col gap-4 p-5">
             <h2 className="font-display text-base font-semibold">Rinomina blocco</h2>
             <label className="flex flex-col gap-1.5">
@@ -442,8 +452,13 @@ export function SchedaEditor({
                 className="field-input"
               />
             </label>
+            {error && (
+              <p className="text-sm text-spesa" role="alert">
+                {error}
+              </p>
+            )}
             <div className="flex justify-end gap-3">
-              <button type="button" onClick={() => setRinominandoBlocco(null)} className="btn-secondary">
+              <button type="button" onClick={chiudiRinomina} className="btn-secondary">
                 Annulla
               </button>
               <button type="button" onClick={handleRinominaBlocco} disabled={pending} className="btn-primary">
