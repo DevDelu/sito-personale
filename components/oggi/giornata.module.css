@@ -2,23 +2,25 @@
    Colori vivaci su card bianche, numeri grandi in serif di sistema (nessun font da
    scaricare), cielo che cambia con l'ora. Tema chiaro e scuro dal data-theme del sito. */
 
+/* Nero glass con riflessi bordeaux: stesso aspetto in chiaro e in scuro. */
 .home,
 .tema {
-  --lp-bg: #f3f4fa;
-  --lp-card: #ffffff;
-  --lp-card2: #f3f5fb;
-  --lp-ink: #14162b;
-  --lp-mute: #62667d;
-  --lp-line: #e6e8f2;
-  --lp-blue: #3a6ff0;
-  --lp-green: #1a9a70;
-  --lp-amber: #d9971c;
-  --lp-red: #e04a5c;
-  --lp-violet: #7a5cf0;
-  --lp-sky: #1f9fd6;
-  --lp-orange: #ea7a2a;
+  --lp-bg: #08070a;
+  --lp-card: rgba(255, 255, 255, 0.055);
+  --lp-card2: rgba(255, 255, 255, 0.08);
+  --lp-ink: #f5eef1;
+  --lp-mute: #a99ea6;
+  --lp-line: rgba(255, 255, 255, 0.09);
+  --lp-accent: #d4546d;
+  --lp-blue: #e0708a;
+  --lp-green: #45c99a;
+  --lp-amber: #f2b33d;
+  --lp-red: #ff7686;
+  --lp-violet: #c27aa0;
+  --lp-sky: #7fb8e8;
+  --lp-orange: #ff9a52;
   --lp-serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
-  --lp-shadow: 0 1px 0 var(--lp-line), 0 10px 30px -18px rgba(30, 40, 110, 0.35);
+  --lp-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 24px 48px -28px rgba(126, 37, 55, 0.75);
 }
 .home {
   display: grid;
@@ -26,23 +28,6 @@
   color: var(--lp-ink);
 }
 
-:global([data-theme="dark"]) .home,
-:global([data-theme="dark"]) .tema {
-  --lp-bg: #0d1030;
-  --lp-card: #171b45;
-  --lp-card2: #1f2456;
-  --lp-ink: #eef0ff;
-  --lp-mute: #a3a9d6;
-  --lp-line: #2a3070;
-  --lp-blue: #6f95ff;
-  --lp-green: #3cc795;
-  --lp-amber: #f2b33d;
-  --lp-red: #ff7686;
-  --lp-violet: #a08bff;
-  --lp-sky: #52c6f2;
-  --lp-orange: #ff9a52;
-  --lp-shadow: 0 0 0 1px var(--lp-line);
-}
 
 .serif {
   font-family: var(--lp-serif);
@@ -255,6 +240,8 @@
   padding: 14px;
   border-radius: 22px;
   background: var(--lp-card);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
   box-shadow: var(--lp-shadow);
   color: var(--lp-ink);
   transition: transform 0.2s;
@@ -344,6 +331,8 @@
   padding: 20px;
   border-radius: 26px;
   background: var(--lp-card);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
   box-shadow: var(--lp-shadow);
 }
 .cardTesta {
@@ -422,8 +411,9 @@
   border-radius: 999px;
   font-size: 15px;
   font-weight: 600;
-  background: var(--lp-ink);
-  color: var(--lp-bg);
+  background: linear-gradient(135deg, #7e2537, #c2405c);
+  color: #fff;
+  box-shadow: 0 10px 24px -12px rgba(194, 64, 92, 0.8);
 }
 
 /* portafoglio */

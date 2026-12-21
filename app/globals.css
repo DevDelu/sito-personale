@@ -1065,61 +1065,69 @@ html[data-privacy="on"] .grafico-importi .recharts-yAxis-tick-labels {
 }
 
 /* ==========================================================================
-   Stile della home Oggi (life planner) su tutta l'area privata — dic 2026.
-   Stessa palette di components/oggi/giornata.module.css: fondo lilla chiaro,
-   card bianche arrotondate con ombra morbida, testo inchiostro, accento blu,
-   titoli in serif di sistema. Solo dentro .app-shell: il sito pubblico resta
-   panna/bordeaux.
+   Area privata "nero glass" con riflessi bordeaux (dic 2026, scelta di Lorenzo):
+   fondo quasi nero con aloni bordeaux fissi, card di vetro (trasparenza, sfocatura,
+   bordo sottile), accento bordeaux, titoli in serif di sistema. Vale in chiaro e in
+   scuro; il sito pubblico resta panna/bordeaux.
    ========================================================================== */
-.app-shell {
-  --background: #f3f4fa;
-  --surface: #ffffff;
-  --surface-hover: #eef0f7;
-  --border: #e6e8f2;
-  --foreground: #14162b;
-  --muted: #62667d;
-  --accent: #3a6ff0;
+.app-shell,
+[data-theme="dark"] .app-shell {
+  color-scheme: dark;
+  --background: #08070a;
+  --surface: #16121a;
+  --surface-hover: #211b26;
+  --border: #2f2731;
+  --foreground: #f5eef1;
+  --muted: #a99ea6;
+  --accent: #d4546d;
   --accent-foreground: #ffffff;
-  --spesa: #e04a5c;
-  --entrata: #1a9a70;
-  --app-hairline: #e6e8f2;
+  --spesa: #ff7686;
+  --entrata: #45c99a;
+  --app-hairline: rgba(255, 255, 255, 0.08);
   --app-card-radius: 22px;
-  --app-card-shadow: 0 1px 0 var(--border), 0 10px 30px -18px rgba(30, 40, 110, 0.35);
+  --app-card-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 24px 48px -28px rgba(126, 37, 55, 0.75);
+  --app-glass: rgba(255, 255, 255, 0.055);
   --app-serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+  position: relative;
+  isolation: isolate;
   background: var(--background);
   color: var(--foreground);
 }
-[data-theme="dark"] .app-shell {
-  --background: #0d1030;
-  --surface: #171b45;
-  --surface-hover: #1f2456;
-  --border: #2a3070;
-  --foreground: #eef0ff;
-  --muted: #a3a9d6;
-  --accent: #6f95ff;
-  --accent-foreground: #0d1030;
-  --spesa: #ff7686;
-  --entrata: #3cc795;
-  --app-hairline: #2a3070;
-  --app-card-shadow: 0 0 0 1px var(--border);
+/* Aloni bordeaux fermi dietro il contenuto (background-attachment: fixed non va su iOS). */
+.app-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 45% at 15% -5%, rgba(126, 37, 55, 0.55), transparent 70%),
+    radial-gradient(50% 40% at 105% 35%, rgba(126, 37, 55, 0.32), transparent 70%),
+    radial-gradient(55% 40% at 30% 105%, rgba(90, 22, 40, 0.4), transparent 70%),
+    #08070a;
 }
-html:has(.app-shell) {
-  background: #f3f4fa;
-}
+html:has(.app-shell),
 html[data-theme="dark"]:has(.app-shell) {
-  background: #0d1030;
+  background: #08070a;
 }
 
-.app-shell .card {
-  border-color: transparent;
-  border-radius: 24px;
-  box-shadow: var(--app-card-shadow);
-}
+.app-shell .card,
 .app-shell .modal-panel {
   border-color: transparent;
+  background: var(--app-glass);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow: var(--app-card-shadow);
+}
+.app-shell .card {
+  border-radius: 24px;
+}
+/* I pannelli dei modali restano leggibili: vetro più pieno. */
+.app-shell .modal-panel {
+  background: rgba(22, 18, 26, 0.92);
 }
 
-/* Titoli di sezione in serif, come le card della home (le etichette maiuscole restano). */
+/* Titoli di sezione in serif (le etichette maiuscole restano). */
 .app-shell main h2:not(.uppercase),
 .app-shell [role="dialog"] h2:not(.uppercase) {
   font-family: var(--app-serif);
@@ -1129,19 +1137,20 @@ html[data-theme="dark"]:has(.app-shell) {
 
 @layer components {
   .app-shell .btn-primary {
-    background: var(--foreground);
-    color: var(--background);
+    background: linear-gradient(135deg, #7e2537, #c2405c);
+    color: #fff;
     font-weight: 600;
+    box-shadow: 0 10px 24px -12px rgba(194, 64, 92, 0.8);
   }
   .app-shell .btn-secondary {
-    border-color: transparent;
-    background: var(--surface-hover);
+    border-color: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.06);
     color: var(--foreground);
     font-weight: 600;
   }
   .app-shell .field-input {
-    border-color: var(--border);
-    background: var(--surface-hover);
+    border-color: rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.05);
     border-radius: 14px;
   }
 }

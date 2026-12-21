@@ -10,7 +10,7 @@ const CIELI: Record<
   alba: { s1: "#ffb48a", s2: "#ffe6bf", h1: "#f6cf8e", h2: "#a8d69a", h3: "#4fb28a", h4: "#3a6fd8", astro: "#fff2c2", astroY: 250, stelle: 0 },
   giorno: { s1: "#4f9df2", s2: "#a8d6ff", h1: "#f2c14e", h2: "#7cc576", h3: "#25a07a", h4: "#2a55d6", astro: "#fff6d0", astroY: 70, stelle: 0 },
   tramonto: { s1: "#ff7a5c", s2: "#ffc26b", h1: "#e9a04a", h2: "#73ab66", h3: "#2b8669", h4: "#3842b5", astro: "#ffe0a0", astroY: 200, stelle: 0 },
-  notte: { s1: "#0f1446", s2: "#33358a", h1: "#3b3f88", h2: "#2c5f68", h3: "#1d4752", h4: "#151a5c", astro: "#f1f0ff", astroY: 80, stelle: 1 },
+  notte: { s1: "#0c0508", s2: "#4a1626", h1: "#5a1f33", h2: "#3d1525", h3: "#2a0f1b", h4: "#17080e", astro: "#f6e7ec", astroY: 80, stelle: 1 },
 };
 
 const STELLE = Array.from({ length: 30 }, (_, i) => ({ x: (i * 137) % 1000, y: (i * 71) % 220, r: i % 3 ? 1.2 : 2 }));
