@@ -12,6 +12,7 @@ import type { DateClickArg, EventResizeDoneArg } from "@fullcalendar/interaction
 import { Undo2 } from "lucide-react";
 import { useAgendaMutations } from "@/hooks/useAgendaMutations";
 import { coloreEvento } from "@/lib/agenda/colori";
+import { dateDaCalendario, giorno, giornoDopoLaFine } from "@/lib/agenda/giorni-interi";
 import type { Evento } from "@/lib/agenda/types";
 
 // Stesso formato di FullCalendar per dateStr/dateClick (data locale, non
@@ -34,8 +35,21 @@ function schermoStretto(): boolean {
 type SpostamentoUndo = {
   id: string;
   titolo: string;
-  precedente: { data_inizio: string; data_fine: string };
+  precedente: { data_inizio: string; data_fine: string; tutto_il_giorno: boolean };
 };
+
+// Trascinando tra la riga "tutto il giorno" e le fasce orarie cambia anche il
+// tipo di evento, quindi va salvato insieme alle date.
+function dateEvento(e: EventDropArg["event"]) {
+  if (e.allDay) return { ...dateDaCalendario(e.startStr, e.endStr), tutto_il_giorno: true };
+  if (!e.start) return null;
+  return {
+    data_inizio: e.start.toISOString(),
+    // Appena tolto da "tutto il giorno" FullCalendar non ha una fine: un'ora.
+    data_fine: (e.end ?? new Date(e.start.getTime() + 60 * 60 * 1000)).toISOString(),
+    tutto_il_giorno: false,
+  };
+}
 
 export function CalendarView({
   eventi,
@@ -57,8 +71,9 @@ export function CalendarView({
   const fcEvents = eventi.map((e) => ({
     id: e.id,
     title: e.titolo,
-    start: e.data_inizio,
-    end: e.data_fine,
+    // Giorni interi come date semplici (fine esclusa): niente fusi di mezzo.
+    start: e.tutto_il_giorno ? giorno(e.data_inizio) : e.data_inizio,
+    end: e.tutto_il_giorno ? giornoDopoLaFine(e.data_inizio, e.data_fine) : e.data_fine,
     allDay: e.tutto_il_giorno,
     backgroundColor: coloreEvento(e),
     borderColor: coloreEvento(e),
@@ -66,7 +81,7 @@ export function CalendarView({
     classNames: e.data_inizio.slice(0, 10) !== e.data_fine.slice(0, 10) ? ["agenda-evento-lungo"] : [],
   }));
 
-  function mostraUndo(id: string, titolo: string, precedente: { data_inizio: string; data_fine: string }) {
+  function mostraUndo(id: string, titolo: string, precedente: { data_inizio: string; data_fine: string; tutto_il_giorno: boolean }) {
     if (undoTimer.current) clearTimeout(undoTimer.current);
     setUndo({ id, titolo, precedente });
     undoTimer.current = setTimeout(() => setUndo(null), 6000);
@@ -78,17 +93,12 @@ export function CalendarView({
   // usati per l'undo senza dover tenere uno stato separato lato client.
   async function handleSposta(arg: EventDropArg | EventResizeDoneArg) {
     const evento = arg.event;
-    const nuovaInizio = evento.start?.toISOString();
-    const nuovaFine = (evento.end ?? evento.start)?.toISOString();
-    if (!nuovaInizio || !nuovaFine) return;
-
-    const precedente = {
-      data_inizio: arg.oldEvent.start?.toISOString() ?? nuovaInizio,
-      data_fine: (arg.oldEvent.end ?? arg.oldEvent.start)?.toISOString() ?? nuovaFine,
-    };
+    const nuove = dateEvento(evento);
+    if (!nuove) return;
+    const precedente = dateEvento(arg.oldEvent) ?? nuove;
 
     try {
-      await aggiorna(evento.id, { data_inizio: nuovaInizio, data_fine: nuovaFine });
+      await aggiorna(evento.id, nuove);
       mostraUndo(evento.id, evento.title, precedente);
       router.refresh();
     } catch {
