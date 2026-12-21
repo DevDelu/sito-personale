@@ -38,6 +38,7 @@ export function AssistenteHost() {
         attrito={apertura.attrito}
         avvioAutomatico
         inSheet
+        onChiudi={() => setApertura(null)}
       />
     </Sheet>
   );

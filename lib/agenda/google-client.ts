@@ -1,4 +1,7 @@
 import "server-only";
+import { fineCompresa, giornoDopoLaFine, normalizzaEvento, ultimoGiorno } from "./giorni-interi";
+
+import { mezzanotteItaliaEpoch } from "@/lib/cron/data-italia";
 
 // Wrapper minimale su fetch verso Google Calendar API v3 e Gmail API v1,
 // niente SDK pesanti — stesso approccio di lib/investimenti/price-providers.ts
@@ -97,18 +100,21 @@ export type EventoPushInput = {
   tutto_il_giorno: boolean;
 };
 
-function toGoogleEventBody(evento: EventoPushInput) {
+function toGoogleEventBody(originale: EventoPushInput) {
+  const evento = normalizzaEvento(originale);
   const body: Record<string, unknown> = {
     summary: evento.titolo,
     description: evento.descrizione ?? undefined,
     location: evento.luogo ?? undefined,
   };
   if (evento.tutto_il_giorno) {
-    body.start = { date: evento.data_inizio.slice(0, 10) };
-    body.end = { date: evento.data_fine.slice(0, 10) };
+    // Il PATCH unisce i campi: cambiando tipo, quello vecchio va azzerato.
+    body.start = { date: evento.data_inizio.slice(0, 10), dateTime: null };
+    // Per Google la fine di un giorno intero è il primo giorno escluso.
+    body.end = { date: giornoDopoLaFine(evento.data_inizio, evento.data_fine), dateTime: null };
   } else {
-    body.start = { dateTime: evento.data_inizio };
-    body.end = { dateTime: evento.data_fine };
+    body.start = { dateTime: evento.data_inizio, date: null };
+    body.end = { dateTime: evento.data_fine, date: null };
   }
   return body;
 }
@@ -163,7 +169,9 @@ function fromGoogleEvent(ev: GoogleEvent): PulledGoogleEvent {
     descrizione: ev.description ?? null,
     luogo: ev.location ?? null,
     data_inizio: tuttoIlGiorno ? `${ev.start?.date}T00:00:00.000Z` : (ev.start?.dateTime ?? new Date().toISOString()),
-    data_fine: tuttoIlGiorno ? `${ev.end?.date}T00:00:00.000Z` : (ev.end?.dateTime ?? new Date().toISOString()),
+    data_fine: tuttoIlGiorno
+      ? fineCompresa(ultimoGiorno(`${ev.start?.date}T00:00:00.000Z`, `${ev.end?.date ?? ev.start?.date}T00:00:00.000Z`))
+      : (ev.end?.dateTime ?? new Date().toISOString()),
     tutto_il_giorno: tuttoIlGiorno,
   };
 }
@@ -201,13 +209,6 @@ export async function pullGoogleEvents(accessToken: string, syncToken?: string |
   } while (pageToken);
 
   return { eventi, nextSyncToken, fullResyncRichiesto: false };
-}
-
-function formatGmailDate(d: Date): string {
-  const y = d.getUTCFullYear();
-  const m = String(d.getUTCMonth() + 1).padStart(2, "0");
-  const day = String(d.getUTCDate()).padStart(2, "0");
-  return `${y}/${m}/${day}`;
 }
 
 function headerValue(headers: { name: string; value: string }[] | undefined, name: string): string {
@@ -254,10 +255,12 @@ export async function fetchMailByDate(
   accessToken: string,
   data: string
 ): Promise<{ ricevute: MailMessage[]; inviate: MailMessage[] }> {
-  const giorno = new Date(`${data}T00:00:00Z`);
-  const domani = new Date(giorno.getTime() + 24 * 60 * 60 * 1000);
-  const after = formatGmailDate(giorno);
-  const before = formatGmailDate(domani);
+  // In secondi e non in "YYYY/MM/DD": Gmail legge le date come mezzanotte del
+  // fuso del Pacifico, e il giorno andava dalle 9 alle 9 italiane.
+  const domani = new Date(Date.parse(`${data}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+  // after: esclude il secondo indicato, quindi si parte da uno prima.
+  const after = mezzanotteItaliaEpoch(data) - 1;
+  const before = mezzanotteItaliaEpoch(domani);
 
   async function cerca(prefisso: string): Promise<MailMessage[]> {
     const ids = await searchMessageIds(`${prefisso} after:${after} before:${before}`, accessToken);

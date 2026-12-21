@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { normalizzaEvento } from "./giorni-interi";
 import type { Evento, ImpostazioniAgenda, IntegrazioneGoogle, NotaGiorno } from "./types";
 
 // Eventi che si sovrappongono al range [from, to): copre anche quelli
@@ -14,14 +15,14 @@ export async function getEventiRange(from: string, to: string): Promise<Evento[]
     .gt("data_fine", from)
     .order("data_inizio");
   if (error) throw new Error(error.message);
-  return data ?? [];
+  return ((data ?? []) as Evento[]).map(normalizzaEvento);
 }
 
 export async function getEvento(id: string): Promise<Evento | null> {
   const admin = createAdminClient();
   const { data, error } = await admin.from("eventi").select("*").eq("id", id).maybeSingle();
   if (error) throw new Error(error.message);
-  return data ?? null;
+  return data ? normalizzaEvento(data as Evento) : null;
 }
 
 export async function getNotaGiorno(data: string): Promise<NotaGiorno | null> {

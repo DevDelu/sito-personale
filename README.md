@@ -104,6 +104,11 @@ serve solo internamente a distinguere l'origine del dato (`crypto`, `intesa`, `m
 
 ## Decision log
 
+- **Budget Vercel: niente collaudi né agenti automatici sul sito vero** (dic 2026): a novembre il piano
+  Hobby è andato in pausa per un mese (CPU, richieste CDN e spazio funzioni oltre il gratuito), soprattutto
+  per collaudi a ogni deploy e ogni notte e per le anteprime create dai push degli agenti. I workflow
+  automatici ora partono solo a mano e le anteprime dei branch degli agenti si saltano
+  (`scripts/vercel-ignore.sh`). Regole in CLAUDE.md, sezione "Budget Vercel"; costo resta zero.
 - **Split Overview/Gestione (invece di un'unica dashboard)**: la vista combinata rendeva la
   pagina principale pesante e mischiava due compiti diversi ("quanto ho speso" vs "correggi
   questa riga"). Overview resta sola lettura e leggera (nessuna tabella, solo aggregati);

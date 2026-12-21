@@ -4,7 +4,9 @@ import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireWriter } from "@/lib/supabase/dal";
 import { getSchedaEsercizi } from "@/lib/allenamento/queries";
+import { messaggioEliminazione } from "@/lib/allenamento/messaggio-eliminazione";
 import type { TipoMetrica, TipoRiga } from "@/lib/allenamento/types";
+import { oggiItaliaISO } from "@/lib/cron/data-italia";
 
 export type AllenamentoActionResult = { error?: string };
 
@@ -59,7 +61,7 @@ export async function creaSessione(schedaId: string): Promise<{ id: string } | {
   if (righe.length === 0) return { error: "Questa scheda non ha ancora esercizi: aggiungine almeno uno." };
 
   const admin = createAdminClient();
-  const oggi = new Date().toISOString().slice(0, 10);
+  const oggi = oggiItaliaISO();
   const { data, error } = await admin
     .from("sessioni")
     .insert({ data: oggi, scheda_id: schedaId, scheda_snapshot: righe })
@@ -70,6 +72,8 @@ export async function creaSessione(schedaId: string): Promise<{ id: string } | {
 }
 
 export type LogSeriePatch = {
+  // Generato dal telefono: rende ripetibile il salvataggio senza doppioni.
+  id?: string;
   scheda_esercizio_id: string;
   serie_effettive?: number | null;
   rip_effettive?: number | null;
@@ -85,6 +89,7 @@ export async function salvaLogSerie(
 
   const admin = createAdminClient();
   const { error } = await admin.from("sessioni_log").insert({
+    ...(patch.id ? { id: patch.id } : {}),
     sessione_id: sessioneId,
     scheda_esercizio_id: patch.scheda_esercizio_id,
     serie_effettive: patch.serie_effettive ?? null,
@@ -92,7 +97,8 @@ export async function salvaLogSerie(
     peso_effettivo: patch.peso_effettivo ?? null,
     tempo_effettivo_sec: patch.tempo_effettivo_sec ?? null,
   });
-  if (error) return { error: error.message };
+  // 23505 = chiave già presente: la serie era arrivata e si è persa la risposta.
+  if (error && !(patch.id && error.code === "23505")) return { error: error.message };
 
   return {};
 }
@@ -130,8 +136,23 @@ export async function terminaSessione(
   sessioneId: string,
   patch: FineSessionePatch
 ): Promise<AllenamentoActionResult> {
-  const res = await aggiornaSessione(sessioneId, patch);
-  if (res.error) return res;
+  await requireWriter();
+
+  // La schermata finale può ricomparire (Indietro, ricaricamento) con i campi
+  // vuoti: a fine sessione si scrive solo ciò che c'è, senza cancellare quello
+  // già salvato. Per svuotare un campo c'è la modifica dallo storico.
+  const pieni = Object.fromEntries(
+    Object.entries({
+      durata_min: patch.durata_min,
+      sensazione: patch.sensazione,
+      note: patch.note?.trim() || null,
+    }).filter(([, v]) => v !== null)
+  );
+  if (Object.keys(pieni).length > 0) {
+    const { error } = await createAdminClient().from("sessioni").update(pieni).eq("id", sessioneId);
+    if (error) return { error: error.message };
+    revalidatePath("/allenamenti/storico");
+  }
 
   revalidatePath("/allenamenti");
   return {};
@@ -302,12 +323,26 @@ export async function aggiornaSchedaEsercizio(
   return {};
 }
 
+// Da chiamare prima di sostituire un esercizio: se la riga vecchia non si può
+// togliere, aggiungere quella nuova le lascerebbe entrambe nella scheda.
+export async function verificaRigaEliminabile(id: string): Promise<AllenamentoActionResult> {
+  await requireWriter();
+  const admin = createAdminClient();
+  const { count, error } = await admin
+    .from("sessioni_log")
+    .select("id", { count: "exact", head: true })
+    .eq("scheda_esercizio_id", id);
+  // Con `head: true` il messaggio può essere vuoto: non deve sembrare un via libera.
+  if (error) return { error: error.message || "Verifica non riuscita. Riprova." };
+  return count ? { error: messaggioEliminazione({ code: "23503", message: "" }) } : {};
+}
+
 export async function eliminaSchedaEsercizio(id: string): Promise<AllenamentoActionResult> {
   await requireWriter();
 
   const admin = createAdminClient();
   const { error } = await admin.from("scheda_esercizi").delete().eq("id", id);
-  if (error) return { error: error.message };
+  if (error) return { error: messaggioEliminazione(error) };
 
   revalidatePath("/allenamenti/scheda/[id]", "page");
   revalidatePath("/allenamenti/schede");
@@ -396,6 +431,17 @@ export async function rinominaBlocco(
   if (!nuovoNome.trim()) return { error: "Il nome del blocco è obbligatorio." };
 
   const admin = createAdminClient();
+  // Un nome già usato fonderebbe i due blocchi, senza modo di separarli.
+  if (nuovoNome.trim() !== vecchioNome) {
+    const { data: omonimi, error: omonimiError } = await admin
+      .from("scheda_esercizi")
+      .select("id")
+      .eq("scheda_id", schedaId)
+      .eq("blocco", nuovoNome.trim())
+      .limit(1);
+    if (omonimiError) return { error: omonimiError.message };
+    if (omonimi.length > 0) return { error: "C'è già un blocco con questo nome: scegline un altro." };
+  }
   const { error } = await admin
     .from("scheda_esercizi")
     .update({ blocco: nuovoNome.trim() })
@@ -414,7 +460,7 @@ export async function eliminaBlocco(schedaId: string, nome: string): Promise<All
 
   const admin = createAdminClient();
   const { error } = await admin.from("scheda_esercizi").delete().eq("scheda_id", schedaId).eq("blocco", nome);
-  if (error) return { error: error.message };
+  if (error) return { error: messaggioEliminazione(error) };
 
   revalidatePath("/allenamenti/scheda/[id]", "page");
   revalidatePath("/allenamenti/schede");
@@ -484,7 +530,7 @@ export async function eliminaScheda(id: string): Promise<AllenamentoActionResult
   // (migration 016); le sessioni collegate restano (scheda_id passa a null,
   // vedi 019_allenamento_schede.sql) perché già autosufficienti via snapshot.
   const { error } = await admin.from("schede").delete().eq("id", id);
-  if (error) return { error: error.message };
+  if (error) return { error: messaggioEliminazione(error) };
 
   revalidatePath("/allenamenti/schede");
   revalidatePath("/allenamenti");

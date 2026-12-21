@@ -16,6 +16,7 @@ export function ProjectCard({
   const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
     <Link
+      prefetch={false}
       href={`/progetti/${project.slug}`}
       className="group block overflow-hidden rounded-md border border-border bg-surface transition-transform duration-150 ease-out hover:-translate-y-0.5"
     >

@@ -30,6 +30,7 @@ export function PageHeader({
         <div className="grid h-12 grid-cols-[1fr_auto_1fr] items-center">
           {parent ? (
             <Link
+              prefetch={false}
               href={parent.href}
               className="app-static -ml-2 flex min-h-11 items-center gap-0.5 justify-self-start px-2 py-2 text-[17px] text-accent active:opacity-60"
             >

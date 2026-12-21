@@ -28,7 +28,7 @@ export function FAB({
     );
   }
   return (
-    <Link href={azione.href} aria-label={label} className={FAB_CLASSI} style={FAB_STILE}>
+    <Link prefetch={false} href={azione.href} aria-label={label} className={FAB_CLASSI} style={FAB_STILE}>
       {icon}
     </Link>
   );

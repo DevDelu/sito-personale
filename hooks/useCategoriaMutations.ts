@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { messaggioErrore } from "@/lib/messaggio-errore";
 import type { Categoria, TipoCategoria } from "@/lib/types";
 
 export function useCategoriaMutations() {
@@ -20,7 +21,7 @@ export function useCategoriaMutations() {
       if (!res.ok) throw new Error(json.error ?? "Errore durante la creazione della categoria.");
       return json.categoria as Categoria;
     } catch (e) {
-      setError((e as Error).message);
+      setError(messaggioErrore(e));
       throw e;
     } finally {
       setPending(false);
