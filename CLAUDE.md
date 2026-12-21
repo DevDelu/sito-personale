@@ -271,11 +271,13 @@ layout desktop dell'area privata non cambiano.
   scale-in, slide-down, count-up, twinkle) e le animazioni dei grafici; una animazione nuova deve rispettarlo.
 - **Modalità discreta** (`components/privacy-toggle.tsx`): sfoca importi di riepiloghi, liste movimenti
   e posizioni; un nuovo importo mostrato in UI va incluso.
-- **Stile della home ovunque** (dic 2026): in fondo a `app/globals.css` `.app-shell` ridefinisce i token (fondo lilla
-  `#f3f4fa`, card bianche raggio 24 con ombra morbida, inchiostro `#14162b`, accento blu `#3a6ff0`; in scuro navy
-  `#0d1030`), `.btn-primary` diventa la pillola scura, `.btn-secondary` la pillola chiara, gli `h2` sono in serif di
-  sistema (`--app-serif`). `PageHeader` ha la barra trasparente con "Radar" o il chevron e il **titolo grande in serif**
-  sotto; `SegmentedControl` è una fila di pillole. Il sito pubblico resta panna/bordeaux.
+- **Nero glass con riflessi bordeaux** (dic 2026, scelta di Lorenzo, sostituisce il lilla della sera prima): in fondo a
+  `app/globals.css` `.app-shell` ridefinisce i token (fondo `#08070a` con aloni bordeaux fissi in `.app-shell::before`,
+  card di vetro trasparenti con `backdrop-filter` e bordo sottile, accento `#d4546d`, pulsante primario a gradiente
+  bordeaux), uguale in chiaro e in scuro; gli `h2` sono in serif di sistema (`--app-serif`). La home e le sue sezioni usano
+  le stesse scelte in `components/oggi/giornata.module.css` (`--lp-*`); il cielo di notte è bordeaux. `PageHeader` ha la
+  barra trasparente con "Radar" o il chevron e il **titolo grande in serif** sotto; `SegmentedControl` è una fila di
+  pillole. Il sito pubblico resta panna/bordeaux.
 - **Font di sistema** (`-apple-system, "SF Pro Text", system-ui`) sostituisce
   Fraunces/Space Grotesk/JetBrains Mono solo dentro `.app-shell`: scelta voluta per il
   feeling nativo, non estenderla al sito pubblico o al desktop.

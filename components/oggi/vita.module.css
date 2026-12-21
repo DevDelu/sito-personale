@@ -23,11 +23,14 @@
   font-weight: 600;
   color: var(--lp-mute);
   background: var(--lp-card);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
   box-shadow: var(--lp-shadow);
 }
 .nav a[aria-current="page"] {
-  background: var(--lp-ink);
-  color: var(--lp-bg);
+  background: linear-gradient(135deg, #7e2537, #c2405c);
+  color: #fff;
+  box-shadow: 0 8px 20px -10px rgba(194, 64, 92, 0.9);
 }
 
 .titolo {
@@ -75,8 +78,8 @@
   color: var(--lp-ink);
 }
 .chips button[aria-pressed="true"] {
-  background: var(--lp-ink);
-  color: var(--lp-bg);
+  background: linear-gradient(135deg, #7e2537, #c2405c);
+  color: #fff;
 }
 .riga {
   display: flex;

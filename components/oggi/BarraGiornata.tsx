@@ -1,5 +1,4 @@
 import { PrivacyToggle } from "@/components/privacy-toggle";
-import { ThemeToggle } from "@/components/theme-toggle";
 import { NavGiornata } from "./NavGiornata";
 
 // Barra in alto della home Oggi e delle sue sezioni (solo telefono) più le pillole delle sezioni.
@@ -10,7 +9,6 @@ export function BarraGiornata() {
         <span className="text-[17px] font-bold">Radar</span>
         <span className="flex items-center gap-2">
           <PrivacyToggle />
-          <ThemeToggle />
         </span>
       </div>
       <NavGiornata />
