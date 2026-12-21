@@ -6,7 +6,7 @@
   "start_url": "/spese",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0b0e14",
+  "background_color": "#faf6ee",
   "theme_color": "#0b0e14",
   "orientation": "portrait",
   "icons": [
