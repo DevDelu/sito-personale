@@ -7,7 +7,8 @@
 # - PR mergiata → resta `in-lavorazione` (diventa `da-verificare` solo dopo
 #   il deploy di produzione, feedback-deploy.yml) e riceve la `nota-fix`:
 #   la riga "Nota per Lorenzo: ..." del corpo della PR, una frase senza gergo;
-# - PR chiusa senza merge → il feedback torna `preso-in-carico`.
+# - PR chiusa senza merge → il feedback torna `preso-in-carico`, salvo che sia
+#   già collegato a un'altra PR (che l'ha sostituita).
 # Passa dall'endpoint /api/feedback/agente: la service role key resta su Vercel.
 #
 # Secret richiesti (Settings > Secrets and variables > Actions):
@@ -95,6 +96,6 @@ jobs:
                 if (nota) await radar({ ...chiave, evento: "nota-fix", testo: nota });
                 else core.notice(`PR #${pr}: manca la riga "Nota per Lorenzo:" nel corpo.`);
               } else {
-                await radar({ ...chiave, stato: "preso-in-carico" });
+                await radar({ ...chiave, stato: "preso-in-carico", pr_chiusa: pr });
               }
             }
