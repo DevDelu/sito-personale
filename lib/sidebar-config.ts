@@ -35,6 +35,7 @@ export const SIDEBAR_SECTIONS: SidebarSection[] = [
       { href: "/spese/gestione", label: "Gestione" },
       { href: "/spese/importa", label: "Importa" },
       { href: "/spese/regole", label: "Regole" },
+      { href: "/spese/attesi", label: "Attesi" },
       { href: "/spese/nuovo", label: "+ Aggiungi" },
     ],
   },

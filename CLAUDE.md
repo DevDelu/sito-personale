@@ -546,6 +546,10 @@ modello Gemini a sezioni in grassetto, Claude a tag XML), ripresa dall'artefatto
   importare", nell'ordine scelto, **prima** delle regole del codice (`lib/categorization/rules.ts`) nell'import
   grezzo (`applicaCategorizzazione(righe, regoleUtente)`). "Applica ai movimenti passati" cerca X in titolo,
   descrizione e dettaglio, mostra quanti movimenti cambiano e aggiorna la categoria solo dopo la conferma.
+- **Bollette e abbonamenti attesi** (dic 2026, idea da Firefly III/Wallos): `/spese/attesi`, tabella `pagamenti_attesi`
+  (`040_pagamenti_attesi.sql`). Lorenzo dice cosa aspetta (testo da cercare, importo, cadenza, una scadenza); lo stato del
+  periodo (pagato, importo cambiato oltre la tolleranza, in arrivo, non trovato) si calcola all'apertura confrontando i
+  movimenti caricati (`lib/spese/attesi.ts`, testata): nessun cron. Suggerimenti dalle uscite ricorrenti già trovate.
 - **Overview/Gestione separate in Spese**: Overview è sola lettura (aggregati, grafici);
   Gestione è l'unico posto con CRUD. Evita di mischiare le due responsabilità nello stesso
   componente.
