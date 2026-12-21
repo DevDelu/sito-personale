@@ -48,3 +48,18 @@ next-env.d.ts
 /tests/e2e/.auth/
 /test-results/
 /playwright-report/
+
+# Dati personali: mai nel repo pubblico (dump, backup, export di spese e investimenti)
+*.dump
+*.sql.gz
+/backup*/
+/backups/
+/export*/
+/exports/
+/dati/
+*.xlsx
+*.xls
+*.csv
+!tests/**/*.csv
+!tests/**/*.xlsx
+/.radar-tmp/

@@ -1,0 +1,42 @@
+# Cerca chiavi e segreti nei commit nuovi (repo pubblico: una chiave
+# committata resta leggibile nella cronologia anche se poi la si cancella).
+# Se ne trova una la PR diventa rossa: la chiave va revocata e rigenerata,
+# non basta toglierla dal file. Gira su GitHub, non tocca Vercel.
+name: gitleaks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  segreti:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Scarica gitleaks
+        run: |
+          curl -sSL -o gitleaks.tgz https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz
+          echo "9991e0b2903da4c8f6122b5c3186448b927a5da4deef1fe45271c3793f4ee29c  gitleaks.tgz" | sha256sum -c -
+          tar xzf gitleaks.tgz gitleaks
+          ./gitleaks version
+
+      # Su una PR scansiona solo i commit della PR, su main tutta la cronologia.
+      # --redact: nei log non compare mai il valore trovato.
+      - name: Scansione
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ -n "$BASE" ]; then
+            ./gitleaks git . --redact --no-banner --log-opts="$BASE..$HEAD"
+          else
+            ./gitleaks git . --redact --no-banner
+          fi
