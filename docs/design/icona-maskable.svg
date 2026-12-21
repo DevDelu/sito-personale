@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs>
+  <radialGradient id="sfondo" cx="35%" cy="30%" r="85%"><stop offset="0%" stop-color="#fffdf8"/><stop offset="100%" stop-color="#f1e9dc"/></radialGradient>
+  <radialGradient id="blip" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#a8394f" stop-opacity="0.9"/><stop offset="100%" stop-color="#a8394f" stop-opacity="0"/></radialGradient>
+</defs><rect width="256" height="256" fill="url(#sfondo)"/><g transform="translate(128 128) scale(0.66) translate(-128 -128)">
+  <clipPath id="disco"><circle cx="128" cy="128" r="88"/></clipPath>
+  <g clip-path="url(#disco)"><g transform="rotate(38 128 128)"><path d="M128 128 L128 0 A128 128 0 0 0 110.19 1.25 Z" fill="#7e2537" opacity="0.34" transform="rotate(0 128 128)"/><path d="M128 128 L128 0 A128 128 0 0 0 110.19 1.25 Z" fill="#7e2537" opacity="0.26" transform="rotate(-8 128 128)"/><path d="M128 128 L128 0 A128 128 0 0 0 110.19 1.25 Z" fill="#7e2537" opacity="0.19" transform="rotate(-16 128 128)"/><path d="M128 128 L128 0 A128 128 0 0 0 110.19 1.25 Z" fill="#7e2537" opacity="0.13" transform="rotate(-24 128 128)"/><path d="M128 128 L128 0 A128 128 0 0 0 110.19 1.25 Z" fill="#7e2537" opacity="0.08" transform="rotate(-32 128 128)"/><path d="M128 128 L128 0 A128 128 0 0 0 110.19 1.25 Z" fill="#7e2537" opacity="0.04" transform="rotate(-40 128 128)"/><line x1="128" y1="128" x2="128" y2="40" stroke="#7e2537" stroke-width="5" stroke-linecap="round" opacity="0.9"/></g></g>
+  <circle cx="128" cy="128" r="90" fill="none" stroke="#7e2537" stroke-width="10" opacity="0.85"/>
+  <circle cx="128" cy="128" r="52" fill="none" stroke="#7e2537" stroke-width="7" opacity="0.5"/>
+  <line x1="128" y1="26" x2="128" y2="50" stroke="#7e2537" stroke-width="8" stroke-linecap="round" opacity="0.7"/>
+  <line x1="128" y1="206" x2="128" y2="230" stroke="#7e2537" stroke-width="8" stroke-linecap="round" opacity="0.4"/>
+  <line x1="26" y1="128" x2="50" y2="128" stroke="#7e2537" stroke-width="8" stroke-linecap="round" opacity="0.4"/>
+  <line x1="206" y1="128" x2="230" y2="128" stroke="#7e2537" stroke-width="8" stroke-linecap="round" opacity="0.4"/>
+  <circle cx="168" cy="88" r="26" fill="url(#blip)"/>
+  <circle cx="168" cy="88" r="11" fill="#a8394f"/>
+  <circle cx="128" cy="128" r="9" fill="#faf6ee" stroke="#7e2537" stroke-width="6"/>
+</g></svg>
