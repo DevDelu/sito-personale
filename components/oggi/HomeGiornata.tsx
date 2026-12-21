@@ -27,6 +27,7 @@ import {
   type GruppoAllocazione,
   type Momento,
 } from "@/lib/oggi/giornata";
+import type { RitmoBudget } from "@/lib/spese/budget";
 import { Cielo } from "./Cielo";
 import { GraficoPortafoglio } from "./GraficoPortafoglio";
 import s from "./giornata.module.css";
@@ -37,7 +38,15 @@ export type DatiHome = {
   oraIniziale: number;
   nome: string;
   blocchi: Blocco[] | null;
-  spese: { oggi: number; ieri: number; mese: number; mesePrima: number | null; nomeMese: string; nomeMesePrima: string } | null;
+  spese: {
+    oggi: number;
+    ieri: number;
+    mese: number;
+    mesePrima: number | null;
+    nomeMese: string;
+    nomeMesePrima: string;
+    budget: RitmoBudget | null;
+  } | null;
   movimenti: { id: string; titolo: string; data: string; categoria: string; colore: string; importo: number; tipo: "spesa" | "entrata" }[] | null;
   portafoglio: {
     valore: number;
@@ -173,6 +182,19 @@ function Riassunto({ dati, adesso }: { dati: DatiHome; adesso: ReturnType<typeof
           </>
         )}
       </p>
+      {spese?.budget && (
+        <p className={s.riassuntoNota}>
+          {spese.budget.residuo > 0 ? (
+            <>
+              Ti restano <b><Importo>{euro.format(spese.budget.perGiorno)}</Importo></b> al giorno fino a fine mese.
+            </>
+          ) : (
+            <>
+              Budget del mese superato di <b><Importo>{euro.format(-spese.budget.residuo)}</Importo></b>.
+            </>
+          )}
+        </p>
+      )}
       {adesso.tipo !== "libero" && (
         <p className={s.riassuntoNota}>
           {adesso.tipo === "in-corso" ? "Adesso: " : "Dopo: "}
@@ -337,7 +359,18 @@ function Tessere({ dati }: { dati: DatiHome }) {
         etichetta={spese ? spese.nomeMese.charAt(0).toUpperCase() + spese.nomeMese.slice(1) : "Mese"}
         valore={spese ? <Importo>{euro0.format(spese.mese)}</Importo> : "—"}
         sotto={
-          spese && confronto !== null ? (
+          spese?.budget ? (
+            <>
+              di <Importo>{euro0.format(spese.budget.budget)}</Importo> ·{" "}
+              {spese.budget.residuo > 0 ? (
+                <>
+                  <Importo>{euro.format(spese.budget.perGiorno)}</Importo>/giorno
+                </>
+              ) : (
+                "superato"
+              )}
+            </>
+          ) : spese && confronto !== null ? (
             <>
               {pct((confronto - 1) * 100)} su {spese.nomeMesePrima} a oggi
             </>
@@ -347,7 +380,7 @@ function Tessere({ dati }: { dati: DatiHome }) {
             "non disponibile"
           )
         }
-        quota={confronto !== null ? Math.min(1, confronto) : undefined}
+        quota={spese?.budget ? Math.min(1, spese.budget.quota) : confronto !== null ? Math.min(1, confronto) : undefined}
       />
       <Tessera
         href="/investimenti"

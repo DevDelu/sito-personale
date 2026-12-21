@@ -98,6 +98,7 @@ export const AREE_FEEDBACK = {
   "trading.ripasso.quiz": "Trading › Ripasso",
 
   // Impostazioni, Altro, shell
+  "impostazioni.budget": "Impostazioni › Budget del mese",
   "impostazioni.notifiche": "Impostazioni › Notifiche",
   "impostazioni.vibrazione": "Impostazioni › Vibrazione",
   "impostazioni.backup": "Impostazioni › Backup",

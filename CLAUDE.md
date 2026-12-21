@@ -550,6 +550,8 @@ modello Gemini a sezioni in grassetto, Claude a tag XML), ripresa dall'artefatto
   (`040_pagamenti_attesi.sql`). Lorenzo dice cosa aspetta (testo da cercare, importo, cadenza, una scadenza); lo stato del
   periodo (pagato, importo cambiato oltre la tolleranza, in arrivo, non trovato) si calcola all'apertura confrontando i
   movimenti caricati (`lib/spese/attesi.ts`, testata): nessun cron. Suggerimenti dalle uscite ricorrenti già trovate.
+- **Budget mensile** (dic 2026): una riga in `budget_spese` (`041_budget_spese.sql`), si imposta da `/impostazioni`. La home
+  Oggi mostra quanto resta al giorno fino a fine mese (oggi compreso) e la barra del mese sul budget (`lib/spese/budget.ts`).
 - **Overview/Gestione separate in Spese**: Overview è sola lettura (aggregati, grafici);
   Gestione è l'unico posto con CRUD. Evita di mischiare le due responsabilità nello stesso
   componente.

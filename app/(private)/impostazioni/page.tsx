@@ -2,18 +2,32 @@ import type { Metadata } from "next";
 import { PushSettings } from "@/components/push/PushSettings";
 import { VibrazioneSettings } from "@/components/impostazioni/VibrazioneSettings";
 import { BackupSettings } from "@/components/impostazioni/BackupSettings";
+import { BudgetSettings } from "@/components/impostazioni/BudgetSettings";
+import { getBudgetMensile } from "@/lib/spese/queries";
 import { ListGroup } from "@/components/ui/ListGroup";
 import { PageHeader } from "@/components/ui/PageHeader";
 
 export const metadata: Metadata = { title: "Impostazioni" };
 
-export default function ImpostazioniPage() {
+export default async function ImpostazioniPage() {
+  const budget = await getBudgetMensile().catch(() => ({ importo: null, mancaTabella: false }));
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="Impostazioni" parent={{ href: "/altro", label: "Altro" }} />
       <div className="hidden flex-col gap-1 md:flex">
         <h1 className="font-display text-2xl font-semibold tracking-tight">Impostazioni</h1>
         <p className="text-sm text-muted">Preferenze dell&apos;app installata come PWA.</p>
+      </div>
+
+      <div data-fb-area="impostazioni.budget" className="contents">
+        <ListGroup title="Budget del mese">
+          <div className="py-3 pr-4">
+            <BudgetSettings importo={budget.importo} mancaTabella={budget.mancaTabella} />
+          </div>
+        </ListGroup>
+        <p className="-mt-4 px-1 text-[13px] text-muted md:text-sm">
+          Quanto vuoi spendere al mese: la home Oggi ti dice quanto resta al giorno e se stai andando più veloce del previsto.
+        </p>
       </div>
 
       <div data-fb-area="impostazioni.notifiche" className="contents">

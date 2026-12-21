@@ -38,6 +38,7 @@ export const TABELLE_BACKUP = [
   // Regole di categorizzazione scritte dall'app.
   "regole_categorie",
   "pagamenti_attesi",
+  "budget_spese",
 ] as const;
 
 // Mai nel backup: credenziali e dati di altri utenti.
