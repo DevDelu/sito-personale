@@ -1,4 +1,4 @@
-import { Apple, AudioLines, WandSparkles, Bell, Calendar, ChartCandlestick, Dumbbell, Layers, TrendingUp, Wallet, type LucideIcon } from "lucide-react";
+import { Apple, Sun, AudioLines, WandSparkles, Bell, Calendar, ChartCandlestick, Dumbbell, Layers, TrendingUp, Wallet, type LucideIcon } from "lucide-react";
 
 export type SidebarSubsection = { href: string; label: string };
 
@@ -17,6 +17,13 @@ export type SidebarSection = {
 };
 
 export const SIDEBAR_SECTIONS: SidebarSection[] = [
+  {
+    id: "oggi",
+    label: "Oggi",
+    icon: Sun,
+    href: "/oggi",
+    mobileTab: true,
+  },
   {
     id: "spese",
     label: "Spese",

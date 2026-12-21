@@ -21,7 +21,7 @@ export default async function LoginPage({
         <span className="app-static font-display text-xl font-semibold tracking-tight">Radar</span>
         <h1 className="text-sm text-muted">Area privata</h1>
       </div>
-      <LoginForm redirectTo={redirect ?? "/spese"} />
+      <LoginForm redirectTo={redirect ?? "/oggi"} />
     </main>
   );
 }

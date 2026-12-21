@@ -83,7 +83,7 @@ export async function login(
 
   const email = String(formData.get("email") ?? "");
   const password = String(formData.get("password") ?? "");
-  const redirectTo = String(formData.get("redirect") ?? "/spese");
+  const redirectTo = String(formData.get("redirect") ?? "/oggi");
 
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword({
@@ -95,7 +95,7 @@ export async function login(
     return { error: "Email o password non corrette." };
   }
 
-  redirect(percorsoInterno(redirectTo, "/spese"));
+  redirect(percorsoInterno(redirectTo, "/oggi"));
 }
 
 export type RequestResetState = { error?: string; sent?: boolean } | undefined;

@@ -1,17 +1,22 @@
-import Link from "next/link";
-import { CalendarDays, Apple, Wallet, Dumbbell } from "lucide-react";
-import { PageHeader } from "@/components/ui/PageHeader";
-import { ListGroup, ListRow, ListRowLink } from "@/components/ui/ListGroup";
+import type { Metadata } from "next";
+import { PrivacyToggle } from "@/components/privacy-toggle";
+import { ThemeToggle } from "@/components/theme-toggle";
+import { HomeGiornata, type DatiHome } from "@/components/oggi/HomeGiornata";
 import { oggiItaliaISO } from "@/lib/cron/data-italia";
 import { getEventiRange } from "@/lib/agenda/queries";
-import { eventiDiOggi } from "@/lib/agenda/digest";
 import { getPastiByData, getRiepilogoTdee, sommaMacro } from "@/lib/alimentazione/queries";
-import { getTotaliPeriodo } from "@/lib/spese/queries";
+import { getMovimenti, getTotaliPeriodo } from "@/lib/spese/queries";
 import { getImpegniFissi, getSessioni } from "@/lib/allenamento/queries";
+import { getPortfolioHistoryByAsset, getPosizioniCorrenti } from "@/lib/investimenti/queries";
+import { blocchiDelGiorno, campiona, oraItalia, riepilogoPortafoglio, stessoGiornoMesePrima } from "@/lib/oggi/giornata";
 
-// "Cosa c'è oggi?" in sola lettura: agenda, kcal e spesa del giorno. Ogni
-// riga rimanda al modulo; una sezione che non si carica mostra un testo
-// leggibile invece di rompere la pagina.
+export const metadata: Metadata = { title: "Oggi" };
+
+// Home dell'area privata in stile life planner (prototipo "Radar home giornata").
+// Solo dati veri: ogni lettura è in Promise.allSettled e, se fallisce, la sua
+// parte mostra "non disponibile" invece di rompere la pagina. Nessuna chiamata
+// esterna: i prezzi del portafoglio sono quelli già salvati (li aggiorna
+// /investimenti all'apertura, vedi "Budget Vercel" in CLAUDE.md).
 
 function giornoPiu(iso: string, giorni: number): string {
   const d = new Date(`${iso}T00:00:00Z`);
@@ -19,45 +24,36 @@ function giornoPiu(iso: string, giorni: number): string {
   return d.toISOString().slice(0, 10);
 }
 
-function oraRoma(iso: string): string {
-  return new Intl.DateTimeFormat("it-IT", { timeZone: "Europe/Rome", hour: "2-digit", minute: "2-digit", hour12: false }).format(
-    new Date(iso)
-  );
-}
-
-const euro = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" });
+const nomeMese = (iso: string) =>
+  new Intl.DateTimeFormat("it-IT", { month: "long", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
 
 export default async function OggiPage() {
-  const oggi = oggiItaliaISO();
-  // 0 = lunedì .. 6 = domenica, come giorno_settimana degli impegni fissi
+  const ora = new Date();
+  const oggi = oggiItaliaISO(ora);
+  const ieri = giornoPiu(oggi, -1);
+  const inizioMese = `${oggi.slice(0, 8)}01`;
+  const mesePrima = stessoGiornoMesePrima(oggi);
   const giornoSettimana = (new Date(`${oggi}T12:00:00Z`).getUTCDay() + 6) % 7;
-  const [eventiRes, pastiRes, tdeeRes, speseRes, impegniRes, sessioniRes] = await Promise.allSettled([
-    getEventiRange(giornoPiu(oggi, -1), giornoPiu(oggi, 2)),
-    getPastiByData(oggi),
-    getRiepilogoTdee(),
-    getTotaliPeriodo(oggi, oggi),
-    getImpegniFissi(),
-    getSessioni(),
-  ]);
 
-  // La pagina resta in piedi anche se una lettura fallisce, ma il motivo va nei log.
-  for (const r of [eventiRes, pastiRes, tdeeRes, speseRes, impegniRes, sessioniRes]) {
+  const [eventiRes, impegniRes, sessioniRes, oggiRes, ieriRes, meseRes, mesePrimaRes, movimentiRes, posizioniRes, storicoRes, pastiRes, tdeeRes] =
+    await Promise.allSettled([
+      getEventiRange(giornoPiu(oggi, -1), giornoPiu(oggi, 2)),
+      getImpegniFissi(),
+      getSessioni(),
+      getTotaliPeriodo(oggi, oggi),
+      getTotaliPeriodo(ieri, ieri),
+      getTotaliPeriodo(inizioMese, oggi),
+      getTotaliPeriodo(mesePrima.inizio, mesePrima.fine),
+      getMovimenti({ page: 1, pageSize: 5 }),
+      getPosizioniCorrenti(),
+      getPortfolioHistoryByAsset(giornoPiu(oggi, -90), oggi),
+      getPastiByData(oggi),
+      getRiepilogoTdee(),
+    ]);
+
+  for (const r of [eventiRes, impegniRes, sessioniRes, oggiRes, ieriRes, meseRes, mesePrimaRes, movimentiRes, posizioniRes, storicoRes, pastiRes, tdeeRes]) {
     if (r.status === "rejected") console.error("[oggi] lettura fallita:", r.reason);
   }
-
-  const eventi = eventiRes.status === "fulfilled" ? eventiDiOggi(eventiRes.value, oggi) : null;
-  const kcal = pastiRes.status === "fulfilled" ? Math.round(sommaMacro(pastiRes.value).kcal) : null;
-  const target = tdeeRes.status === "fulfilled" && tdeeRes.value.ok ? tdeeRes.value.targetKcal : null;
-  // Il profilo da completare e un errore di lettura sono due cose diverse.
-  const sottotitoloKcal =
-    kcal === null || tdeeRes.status === "rejected"
-      ? "Riprova tra poco"
-      : target !== null
-        ? `Obiettivo ${target} kcal`
-        : tdeeRes.value.ok === false && tdeeRes.value.motivo === "peso_mancante"
-          ? "Registra il peso per vedere l'obiettivo"
-          : "Imposta il profilo per vedere l'obiettivo";
-  const uscite = speseRes.status === "fulfilled" ? speseRes.value.uscite : null;
 
   const impegniOggi =
     impegniRes.status === "fulfilled"
@@ -65,125 +61,106 @@ export default async function OggiPage() {
           .filter((i) => i.attivo && i.giorno_settimana === giornoSettimana)
           .sort((a, b) => (a.orario ?? "").localeCompare(b.orario ?? ""))
       : null;
-  const sessioneFatta = sessioniRes.status === "fulfilled" ? sessioniRes.value.some((x) => x.data === oggi) : false;
-  // Senza le sessioni non sappiamo se è stata fatta: lo diciamo.
-  const notaSessioni = sessioniRes.status === "rejected" ? "Sessioni non disponibili" : undefined;
 
-  const dataLunga = new Intl.DateTimeFormat("it-IT", {
-    timeZone: "Europe/Rome",
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  }).format(new Date(`${oggi}T12:00:00Z`));
+  const blocchi =
+    eventiRes.status === "fulfilled"
+      ? blocchiDelGiorno(eventiRes.value, impegniOggi ?? [], oggi, (iso) => oggiItaliaISO(new Date(iso)))
+      : null;
+
+  const spese: DatiHome["spese"] =
+    oggiRes.status === "fulfilled" && ieriRes.status === "fulfilled" && meseRes.status === "fulfilled"
+      ? {
+          oggi: oggiRes.value.uscite,
+          ieri: ieriRes.value.uscite,
+          mese: meseRes.value.uscite,
+          mesePrima: mesePrimaRes.status === "fulfilled" ? mesePrimaRes.value.uscite : null,
+          nomeMese: nomeMese(oggi),
+          nomeMesePrima: nomeMese(mesePrima.inizio),
+        }
+      : null;
+
+  const movimenti: DatiHome["movimenti"] =
+    movimentiRes.status === "fulfilled"
+      ? movimentiRes.value.rows.map((m) => ({
+          id: m.id,
+          titolo: m.titolo || m.descrizione || "Movimento",
+          data: m.data,
+          categoria: m.categoria_nome ?? "Senza categoria",
+          colore: m.categoria_colore ?? "var(--cat-altro)",
+          importo: m.importo,
+          tipo: m.tipo,
+        }))
+      : null;
+
+  let portafoglio: DatiHome["portafoglio"] = null;
+  if (posizioniRes.status === "fulfilled") {
+    const r = riepilogoPortafoglio(
+      posizioniRes.value.map((p) => ({
+        ticker: p.asset.ticker,
+        nome: p.asset.nome,
+        tipo: p.asset.tipo,
+        valore: p.valoreAttuale,
+        costo: p.costoTotaleCarico,
+        plus: p.plusvalenzaAssoluta,
+      }))
+    );
+    const storico =
+      storicoRes.status === "fulfilled"
+        ? campiona(
+            storicoRes.value.punti.map((p) => ({ data: p.data, totale: Number(p.totale) })),
+            90
+          )
+        : [];
+    portafoglio = posizioniRes.value.length ? { ...r, storico } : null;
+  }
+
+  const kcal: DatiHome["kcal"] =
+    pastiRes.status === "fulfilled"
+      ? {
+          mangiate: Math.round(sommaMacro(pastiRes.value).kcal),
+          target: tdeeRes.status === "fulfilled" && tdeeRes.value.ok ? tdeeRes.value.targetKcal : null,
+        }
+      : null;
+
+  const allenamento: DatiHome["allenamento"] =
+    impegniOggi === null
+      ? null
+      : {
+          titolo: impegniOggi[0]?.titolo ?? null,
+          orario: impegniOggi[0]?.orario ?? null,
+          fatto: sessioniRes.status === "fulfilled" ? sessioniRes.value.some((x) => x.data === oggi) : false,
+        };
+
+  const dati: DatiHome = {
+    oggi,
+    dataLunga: new Intl.DateTimeFormat("it-IT", { timeZone: "Europe/Rome", weekday: "long", day: "numeric", month: "long" }).format(ora),
+    oraIniziale: oraItalia(ora),
+    nome: "Lorenzo",
+    blocchi,
+    spese,
+    movimenti,
+    portafoglio,
+    kcal,
+    allenamento,
+  };
 
   return (
-    <div className="flex flex-col gap-6">
-      <PageHeader title="Oggi" parent={{ href: "/altro", label: "Altro" }} />
-      <div className="hidden flex-col gap-1 md:flex">
-        <h1 className="font-display text-2xl font-semibold tracking-tight">Oggi</h1>
-        <p className="text-sm text-muted first-letter:uppercase">{dataLunga}</p>
+    <div className="flex flex-col gap-4 md:mx-auto md:w-full md:max-w-5xl">
+      <div data-fb-area="oggi.giornata.barra" className="flex items-center justify-between pt-1 md:hidden">
+        <span className="flex items-center gap-2 text-[17px] font-bold">
+          <span
+            aria-hidden="true"
+            className="h-[26px] w-[26px] rounded-[9px]"
+            style={{ background: "conic-gradient(#3a6ff0,#1fa67a,#f2b33d,#ec5a6a,#3a6ff0)" }}
+          />
+          Radar
+        </span>
+        <span className="flex items-center gap-2">
+          <PrivacyToggle />
+          <ThemeToggle />
+        </span>
       </div>
-      <p className="-mt-3 px-1 text-[15px] text-muted first-letter:uppercase md:hidden">{dataLunga}</p>
-
-      <section data-fb-area="oggi.agenda" className="flex flex-col gap-3">
-        <ListGroup title="Agenda">
-          {eventi === null ? (
-            <ListRow icon={<CalendarDays className="h-5 w-5" strokeWidth={1.75} />} title="Agenda non disponibile" subtitle="Riprova tra poco" />
-          ) : eventi.length === 0 ? (
-            <ListRowLink
-              prefetch={false}
-              href="/agenda"
-              icon={<CalendarDays className="h-5 w-5" strokeWidth={1.75} />}
-              title="Nessun evento oggi"
-              chevron
-            />
-          ) : (
-            eventi.slice(0, 5).map((e) => (
-              <ListRowLink
-                prefetch={false}
-                key={e.id}
-                href="/agenda"
-                icon={<CalendarDays className="h-5 w-5" strokeWidth={1.75} />}
-                title={e.titolo}
-                subtitle={
-                  e.tutto_il_giorno
-                    ? "Tutto il giorno"
-                    : oggiItaliaISO(new Date(e.data_inizio)) < oggi
-                      ? "In corso da un giorno precedente"
-                      : `Alle ${oraRoma(e.data_inizio)}`
-                }
-                chevron
-              />
-            ))
-          )}
-        </ListGroup>
-        {eventi && eventi.length > 5 && (
-          <Link prefetch={false} href="/agenda" className="inline-flex min-h-11 items-center self-start px-1 text-[15px] text-accent">
-            {eventi.length === 6 ? "e un altro evento" : `e altri ${eventi.length - 5} eventi`}
-          </Link>
-        )}
-      </section>
-
-      <section data-fb-area="oggi.pasti">
-        <ListGroup title="Alimentazione">
-          <ListRowLink
-            prefetch={false}
-            href="/alimentazione"
-            icon={<Apple className="h-5 w-5" strokeWidth={1.75} />}
-            title={kcal === null ? "Pasti non disponibili" : `${kcal} kcal oggi`}
-            subtitle={sottotitoloKcal}
-            chevron
-          />
-        </ListGroup>
-      </section>
-
-      <section data-fb-area="oggi.allenamento">
-        <ListGroup title="Allenamento">
-          {impegniOggi === null ? (
-            <ListRow icon={<Dumbbell className="h-5 w-5" strokeWidth={1.75} />} title="Allenamento non disponibile" subtitle="Riprova tra poco" />
-          ) : impegniOggi.length === 0 ? (
-            <ListRowLink
-              prefetch={false}
-              href="/allenamenti"
-              icon={<Dumbbell className="h-5 w-5" strokeWidth={1.75} />}
-              title={sessioneFatta ? "Sessione di oggi registrata" : "Nessun impegno fisso oggi"}
-              subtitle={notaSessioni}
-              chevron
-            />
-          ) : (
-            impegniOggi.map((i) => (
-              <ListRowLink
-                prefetch={false}
-                key={i.id}
-                href="/allenamenti"
-                icon={<Dumbbell className="h-5 w-5" strokeWidth={1.75} />}
-                title={i.titolo}
-                // La sessione non dice a quale impegno si riferisce: con più
-                // impegni resta l'orario di ciascuno.
-                subtitle={
-                  [i.orario, sessioneFatta ? (impegniOggi.length === 1 ? "Sessione di oggi registrata" : "Oggi hai registrato una sessione") : notaSessioni]
-                    .filter(Boolean)
-                    .join(" · ") || undefined
-                }
-                chevron
-              />
-            ))
-          )}
-        </ListGroup>
-      </section>
-
-      <section data-fb-area="oggi.spese">
-        <ListGroup title="Spese">
-          <ListRowLink
-            prefetch={false}
-            href="/spese"
-            icon={<Wallet className="h-5 w-5" strokeWidth={1.75} />}
-            title={uscite === null ? "Spese non disponibili" : "Speso oggi"}
-            value={uscite === null ? undefined : <span className="importo">{euro.format(uscite)}</span>}
-            chevron
-          />
-        </ListGroup>
-      </section>
+      <HomeGiornata dati={dati} />
     </div>
   );
 }

@@ -37,5 +37,5 @@ export async function updatePassword(
     return { error: "Non è stato possibile aggiornare la password, riprova." };
   }
 
-  redirect("/spese");
+  redirect("/oggi");
 }

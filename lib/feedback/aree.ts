@@ -102,10 +102,12 @@ export const AREE_FEEDBACK = {
   "impostazioni.vibrazione": "Impostazioni › Vibrazione",
   "impostazioni.backup": "Impostazioni › Backup",
   "altro.menu": "Altro",
-  "oggi.agenda": "Oggi › Agenda",
-  "oggi.pasti": "Oggi › Alimentazione",
-  "oggi.allenamento": "Oggi › Allenamento",
-  "oggi.spese": "Oggi › Spese",
+  "oggi.giornata.barra": "Oggi › Barra in alto",
+  "oggi.giornata.hero": "Oggi › Saluto e orologio",
+  "oggi.giornata.tessere": "Oggi › Riquadri",
+  "oggi.giornata.spese": "Oggi › Ultimi movimenti",
+  "oggi.giornata.portafoglio": "Oggi › Portafoglio",
+  "oggi.giornata.agenda": "Oggi › La tua giornata",
 
   // Assistente
   "assistente.pagina": "Assistente",

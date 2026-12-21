@@ -149,7 +149,14 @@ Supabase vivono in `lib/<dominio>/queries.ts`, mai inline nei componenti.
   delle carte era un POST).
 - Quiz: le domande estratte rispondono `Cache-Control: no-store`; il tempo inviato è normalizzato
   prima di entrare in classifica.
-- `/oggi` (da `/altro`): vista di sola lettura con eventi di oggi, kcal, impegno di allenamento e spesa del giorno; ogni sezione usa `Promise.allSettled`, se una query fallisce mostra "non disponibile". Rotta non localizzata come le altre (`proxy.ts` + `lib/supabase/proxy.ts`).
+- `/oggi` è la **home dell'area privata** (login, reset password, `/login` da loggato e `start_url` della PWA
+  portano qui; primo slot della tab bar) in stile life planner, dal prototipo "Radar home giornata" (20/12/2026):
+  cielo che cambia con l'ora, orologio di 24 ore con gli impegni, riquadri (spese di oggi e del mese con il
+  confronto sul mese prima, portafoglio, posizione principale, kcal, allenamento), ultimi movimenti, grafico del
+  portafoglio da scorrere col dito, timeline della giornata. Solo dati veri, logica pura in `lib/oggi/giornata.ts`
+  (testata), ogni lettura in `Promise.allSettled` con "non disponibile"; nessuna chiamata esterna (prezzi già
+  salvati). Numeri grandi in serif di sistema (`ui-serif`/New York), nessun font scaricato. Questa direzione
+  sostituisce le scelte del 16/12 sulla home (solo tema chiaro, niente illustrazioni).
 - Allenamenti: il countdown di preparazione è configurabile e c'è un indicatore wake lock; gli elenchi
   non scaricano `scheda_snapshot`. Alimentazione: scanner barcode dentro uno `Sheet`.
 
