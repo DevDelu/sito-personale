@@ -46,6 +46,8 @@ export const TABELLE_ESCLUSE = [
   "assistente_bozze",
   "assistente_storia",
   "telegram_update_visti",
+  // Contatori del rate limit: durano un minuto, nessun valore da salvare.
+  "rate_limit",
 ] as const;
 
 export type RigheTabella = { tabella: string; righe: unknown[] | null; errore?: string };

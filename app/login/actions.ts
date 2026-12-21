@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { Resend } from "resend";
 import { createClient } from "@/lib/supabase/server";
 import { esitoInvio } from "@/lib/email/esito-invio";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { getClientIp } from "@/lib/rate-limit";
+import { limiteCondiviso } from "@/lib/rate-limit-condiviso";
 import { verifyTurnstileToken } from "@/lib/turnstile";
 import { siteUrl } from "@/lib/site-url";
 import { sendPushToOwner } from "@/lib/push/send";
@@ -17,7 +18,7 @@ export type LoginState = { error?: string } | undefined;
 // rate limit vero e proprio, così l'invio email non si ripete a ogni
 // richiesta bloccata nello stesso minuto.
 async function inviaAvvisoTentativiSospetti(ip: string): Promise<void> {
-  if (!checkRateLimit(`login-alert:${ip}`, { max: 1, windowMs: 15 * 60_000 }).allowed) {
+  if (!(await limiteCondiviso("login-alert", ip, { max: 1, windowMs: 15 * 60_000 })).allowed) {
     return;
   }
 
@@ -62,8 +63,15 @@ export async function login(
   formData: FormData
 ): Promise<LoginState> {
   const ip = await getClientIp();
+  const emailTentata = String(formData.get("email") ?? "").trim().toLowerCase();
 
-  if (!checkRateLimit(`login:${ip}`, { max: 5, windowMs: 60_000 }).allowed) {
+  // Stessa soglia di prima (5 al minuto), ora condivisa fra le istanze:
+  // per IP e, se c'è, per email (un attacco da IP diversi sulla stessa email).
+  const perIp = await limiteCondiviso("login-ip", ip, { max: 5, windowMs: 60_000 });
+  const perEmail = emailTentata
+    ? await limiteCondiviso("login-email", emailTentata, { max: 5, windowMs: 60_000 })
+    : { allowed: true };
+  if (!perIp.allowed || !perEmail.allowed) {
     await inviaAvvisoTentativiSospetti(ip);
     return { error: "Troppi tentativi, riprova tra poco." };
   }
@@ -102,7 +110,7 @@ export async function requestPasswordReset(
 ): Promise<RequestResetState> {
   const ip = await getClientIp();
 
-  if (!checkRateLimit(`reset-request:${ip}`, { max: 3, windowMs: 15 * 60_000 }).allowed) {
+  if (!(await limiteCondiviso("reset-request", ip, { max: 3, windowMs: 15 * 60_000 })).allowed) {
     return { error: "Troppi tentativi, riprova tra poco." };
   }
 

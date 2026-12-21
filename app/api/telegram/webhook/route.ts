@@ -8,6 +8,7 @@ import { leggiStoriaTelegram, salvaScambioTelegram, svuotaStoriaTelegram } from 
 import { oggiRoma } from "@/lib/assistente/date";
 import { getCategorie } from "@/lib/spese/queries";
 import type { Contesto } from "@/lib/assistente/strumenti";
+import { limiteCondiviso } from "@/lib/rate-limit-condiviso";
 
 // Webhook del bot Telegram privato (vedi CLAUDE.md > "Assistente Telegram").
 // In API_AUTONOME del proxy: non c'è sessione Supabase, l'autorizzazione è
@@ -50,6 +51,12 @@ const AIUTO = [
 export async function POST(request: Request) {
   if (!segretoValido(request.headers.get(HEADER_SEGRETO), process.env.TELEGRAM_WEBHOOK_SECRET)) {
     return Response.json({ error: "Non autorizzato." }, { status: 401 });
+  }
+
+  // Dopo il secret: un tetto alla quota Groq anche se il bot ricevesse una
+  // raffica di messaggi. 200 così Telegram non ritenta all'infinito.
+  if (!(await limiteCondiviso("telegram", "webhook", { max: 30, windowMs: 60_000 })).allowed) {
+    return new Response("ok");
   }
 
   const update = (await request.json().catch(() => null)) as Update | null;

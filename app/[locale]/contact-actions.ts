@@ -1,7 +1,8 @@
 "use server";
 
 import { Resend } from "resend";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import { getClientIp } from "@/lib/rate-limit";
+import { limiteCondiviso } from "@/lib/rate-limit-condiviso";
 import { verifyTurnstileToken } from "@/lib/turnstile";
 import { componiEmailContatto } from "@/lib/contatti/email";
 import { esitoInvio } from "@/lib/email/esito-invio";
@@ -48,7 +49,7 @@ export async function sendContactMessage(
   }
 
   const ip = await getClientIp();
-  if (!checkRateLimit(`contact:${ip}`, { max: 3, windowMs: 60_000 }).allowed) {
+  if (!(await limiteCondiviso("contact", ip, { max: 3, windowMs: 60_000 })).allowed) {
     return { error: errors.unavailable };
   }
 

@@ -8,6 +8,11 @@ import type { Contesto } from "@/lib/assistente/strumenti";
 import { trascrizioneValida } from "@/lib/assistente/voce";
 import { attritoValido, paginaValida } from "@/lib/assistente/pagina";
 import { getCategorie } from "@/lib/spese/queries";
+import { limiteCondiviso } from "@/lib/rate-limit-condiviso";
+
+// Ogni turno consuma la quota gratuita di Groq (trascrizione + LLM): un tetto
+// largo per l'uso vero, che ferma un loop impazzito del client.
+const LIMITE_TURNI = { max: 20, windowMs: 60_000 };
 
 // Un turno della conversazione a voce (/assistente): audio registrato dal
 // browser (o testo scritto) + storia recente tenuta dal client → risposta.
@@ -31,6 +36,10 @@ const MAX_AUDIO_BYTES = 4_000_000;
 export async function POST(request: Request) {
   const negato = await rifiutaSeNonOwner();
   if (negato) return negato;
+
+  if (!(await limiteCondiviso("assistente-parla", "owner", LIMITE_TURNI)).allowed) {
+    return Response.json({ error: "Troppe richieste in poco tempo, aspetta un minuto." }, { status: 429 });
+  }
 
   const form = await request.formData().catch(() => null);
   if (!form) return Response.json({ error: "Richiesta non valida." }, { status: 400 });
