@@ -534,6 +534,11 @@ modello Gemini a sezioni in grassetto, Claude a tag XML), ripresa dall'artefatto
   a turni costa zero. Se in futuro serve, si sostituisce solo il motore in
   `useConversazioneVocale`, strumenti e bozze restano gli stessi.
 
+- **Regole di categorizzazione dall'app** (dic 2026, idea da Firefly III/Actual): `/spese/regole`, tabella
+  `regole_categorie` (`039_regole_categorie.sql`). "Se il testo contiene X (tipo, fonte) → categoria Y o non
+  importare", nell'ordine scelto, **prima** delle regole del codice (`lib/categorization/rules.ts`) nell'import
+  grezzo (`applicaCategorizzazione(righe, regoleUtente)`). "Applica ai movimenti passati" cerca X in titolo,
+  descrizione e dettaglio, mostra quanti movimenti cambiano e aggiorna la categoria solo dopo la conferma.
 - **Overview/Gestione separate in Spese**: Overview è sola lettura (aggregati, grafici);
   Gestione è l'unico posto con CRUD. Evita di mischiare le due responsabilità nello stesso
   componente.

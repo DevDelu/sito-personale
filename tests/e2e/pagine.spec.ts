@@ -8,6 +8,7 @@ const PAGINE = [
   "/spese",
   "/spese/gestione",
   "/spese/importa",
+  "/spese/regole",
   "/spese/nuovo",
   "/investimenti",
   "/investimenti/gestione",
