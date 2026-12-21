@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ExternalLink, Layers, LogOut, Dumbbell, Apple, AudioLines, Bell, Inbox, ChartCandlestick, Sun } from "lucide-react";
+import { ExternalLink, Layers, LogOut, Dumbbell, Apple, AudioLines, Bell, Inbox, ChartCandlestick, Sun, WandSparkles } from "lucide-react";
 import { contaPerTe } from "@/lib/feedback/queries";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { PrivacyToggle } from "@/components/privacy-toggle";
@@ -64,6 +64,14 @@ export default async function AltroPage() {
             icon={<ChartCandlestick className="h-5 w-5" strokeWidth={1.75} />}
             title="Scuola di mercati"
             subtitle="Corso, glossario, ripasso"
+            chevron
+          />
+          <ListRowLink
+            prefetch={false}
+            href="/prompt"
+            icon={<WandSparkles className="h-5 w-5" strokeWidth={1.75} />}
+            title="Prompt Builder"
+            subtitle="Prompt per Gemini e Claude"
             chevron
           />
           <FeedbackRigaAltro />

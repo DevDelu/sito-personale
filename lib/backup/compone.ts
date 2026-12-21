@@ -30,6 +30,11 @@ export const TABELLE_BACKUP = [
   "scheda_esercizi",
   "sessioni",
   "sessioni_log",
+  // Prompt Builder: contesti di lavoro scritti a mano (la cronologia no, è rigenerabile).
+  "pb_progetti",
+  "pb_persone",
+  "pb_documenti",
+  "pb_profilo",
 ] as const;
 
 // Mai nel backup: credenziali e dati di altri utenti.
@@ -48,6 +53,7 @@ export const TABELLE_ESCLUSE = [
   "telegram_update_visti",
   // Contatori del rate limit: durano un minuto, nessun valore da salvare.
   "rate_limit",
+  "pb_cronologia",
 ] as const;
 
 export type RigheTabella = { tabella: string; righe: unknown[] | null; errore?: string };

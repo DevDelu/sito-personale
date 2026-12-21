@@ -106,3 +106,57 @@ export class LimiteGroq extends Error {
     super("Limite del piano gratuito Groq raggiunto");
   }
 }
+
+// Risposta in streaming come testo semplice (usata dal Prompt Builder): legge
+// gli eventi SSE di Groq e inoltra solo il testo, niente ragionamento.
+export async function completaInStreaming(
+  messaggi: { role: "system" | "user"; content: string }[],
+  segnale?: AbortSignal,
+): Promise<ReadableStream<Uint8Array>> {
+  const modello = process.env.GROQ_MODELLO_CHAT || MODELLO_CHAT_DEFAULT;
+  const ragionatore = modello.startsWith("openai/gpt-oss");
+  const res = await fetch(`${BASE}/chat/completions`, {
+    method: "POST",
+    signal: segnale,
+    headers: { authorization: `Bearer ${chiave()}`, "content-type": "application/json" },
+    body: JSON.stringify({
+      model: modello,
+      messages: messaggi,
+      stream: true,
+      temperature: 0.3,
+      ...(ragionatore ? { reasoning_effort: "low", include_reasoning: false } : {}),
+    }),
+  });
+  if (res.status === 429) throw new LimiteGroq();
+  if (!res.ok || !res.body) throw new ErroreGroq("chat", res.status, await res.text());
+
+  const lettore = res.body.getReader();
+  const decoder = new TextDecoder();
+  const encoder = new TextEncoder();
+  let resto = "";
+  return new ReadableStream<Uint8Array>({
+    async pull(controller) {
+      const { done, value } = await lettore.read();
+      if (done) {
+        controller.close();
+        return;
+      }
+      resto += decoder.decode(value, { stream: true });
+      const righe = resto.split("\n");
+      resto = righe.pop() ?? "";
+      for (const riga of righe) {
+        const dati = riga.startsWith("data:") ? riga.slice(5).trim() : "";
+        if (!dati || dati === "[DONE]") continue;
+        try {
+          const pezzo = (JSON.parse(dati) as { choices?: { delta?: { content?: string } }[] }).choices?.[0]?.delta?.content;
+          if (pezzo) controller.enqueue(encoder.encode(pezzo));
+        } catch {
+          // riga SSE incompleta o non JSON: si ignora
+        }
+      }
+    },
+    cancel() {
+      void lettore.cancel();
+    },
+  });
+}

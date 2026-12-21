@@ -119,6 +119,13 @@ export const AREE_FEEDBACK = {
   "feedback.riepilogo": "Feedback › Riepilogo",
   "feedback.lista": "Feedback › Elenco",
   "feedback.dettaglio": "Feedback › Dettaglio",
+  // Prompt Builder
+  "prompt.componi.modulo": "Prompt Builder › Componi",
+  "prompt.componi.risultato": "Prompt Builder › Il tuo prompt",
+  "prompt.migliora.modulo": "Prompt Builder › Migliora",
+  "prompt.contesti.progetti": "Prompt Builder › Progetti",
+  "prompt.contesti.editor": "Prompt Builder › Progetto",
+  "prompt.cronologia.elenco": "Prompt Builder › Cronologia",
   // Lo sheet di feedback stesso: mai catturato come area di un feedback.
   "feedback.sheet": "Feedback › Scrivi",
 } as const;

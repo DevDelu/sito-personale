@@ -4,6 +4,7 @@ import { test, expect, type Page } from "@playwright/test";
 // (390×844). Solo asserzioni strutturali: mai su importi o contenuti, che
 // sono dati reali.
 const PAGINE = [
+  "/prompt",
   "/spese",
   "/spese/gestione",
   "/spese/importa",

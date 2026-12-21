@@ -19,6 +19,7 @@ const UNLOCALIZED_PREFIXES = [
   "/trading",
   "/assistente",
   "/oggi",
+  "/prompt",
 ];
 // Login e recupero password vivono fuori da app/[locale]/: senza queste voci
 // next-intl le prende per pagine pubbliche e risponde 404 (link "Password
@@ -61,5 +62,6 @@ export const config = {
     "/trading/:path*",
     "/assistente/:path*",
     "/oggi/:path*",
+    "/prompt/:path*",
   ],
 };

@@ -501,7 +501,28 @@ volta, `frasiPerVoce()`) → di nuovo in ascolto. Gotcha:
   default (`llama-3.3-70b-versatile`) era nelle deprecazioni di Groq e in produzione dava sempre errore.
   Prima di cambiare modello controllare console.groq.com/docs/deprecations.
 
+### Prompt Builder (`/prompt`)
+
+Strumento di lavoro (da `/altro` e dalla sidebar): compone prompt per **Gemini** o **Claude** dal contesto salvato
+dei progetti (`pb_progetti`, `pb_persone`, `pb_documenti`, `pb_cronologia` max 60, `pb_profilo`; migration
+`038_prompt_builder.sql`). Logica pura e testata in `lib/prompt-builder/modello.ts` (10 preset di deliverable,
+modello Gemini a sezioni in grassetto, Claude a tag XML), ripresa dall'artefatto "Prompt Builder PMO".
+- **Rifinitura con Groq gratuito** in streaming (`app/api/prompt-builder/rifinisci/route.ts`, `completaInStreaming()`
+  in `lib/assistente/groq.ts`): all'AI va solo la bozza con i segnaposto `{{MATERIALE}}` e `{{DOCUMENTI}}`;
+  materiale e documenti restano nel browser e li rimette `riempi()`. Errore o quota Groq → prompt del modello.
+- **Progetti riservati** (cliente che consente solo Gemini): nessun dato a un'AI. Il blocco è **sul server**: la route
+  legge il progetto dal database (`inviabileAdAi()`) e rifiuta anche testi che citano nome o cliente di un progetto
+  riservato (`citaRiservati()`). In UI badge e pulsante "Genera" disattivato, resta "Solo modello".
+- Testo dei documenti estratto **nel browser** (`lib/prompt-builder/estrai-testo.ts`: `pdfjs-dist`, `mammoth`,
+  caricati solo quando servono); il server riceve solo testo (max 60.000 caratteri).
+- Import del backup JSON dell'artefatto: `mappaBackup()` + upsert su `id_esterno`, ripetibile senza doppioni.
+
 ### Decision log (dal README)
+
+- **Prompt Builder su Groq, progetti riservati bloccati sul server** (dic 2026): costo zero (stessa chiave
+  dell'assistente) e alla rifinitura va solo la bozza con i segnaposto, non documenti né appunti. Il cliente CA
+  Auto Bank consente solo Gemini: per i progetti riservati nessun invio a un'AI, e il controllo sta nella route
+  perché un errore del browser non deve bastare a mandare dati fuori.
 
 - **Assistente su Groq, non Gemini né Claude API** (nov 2026): Telegram Bot API e Groq free tier
   costano zero; Groq non addestra sui dati inviati, mentre il free tier Gemini sì (qui passano

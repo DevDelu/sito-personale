@@ -54,3 +54,11 @@ convenzioni per gli agenti in `CLAUDE.md`, passi manuali aperti in `docs/agenti-
   CSP senza `script-src` + COOP, rate limiter che elimina le chiavi scadute, validazione id sulla DELETE del peso,
   `npm audit` pulito (override `uuid`).
 - Fatto (11-12/11): pagine pubbliche cacheabili dalla CDN (niente cookie `NEXT_LOCALE`, classifica con client anon).
+- Fatto (21/12): Budget Vercel (collaudi e job notturni solo manuali, anteprime degli agenti saltate), Security
+  Pass (gitleaks, rate limit condiviso su Supabase, nota ripulita, validazione import, `npm audit` in CI,
+  `SECURITY.md`), chiusura degli accessi dei ruoli API (037).
+
+## Strumenti di lavoro
+- Fatto (21/12): Prompt Builder `/prompt` (Componi, Migliora, Progetti e persone, Cronologia; rifinitura Groq;
+  progetti riservati bloccati sul server; import del backup dell'artefatto).
+- Prossimo: "Salute del sistema" (consumi Vercel e Groq), nuova home stile Life Planner.
