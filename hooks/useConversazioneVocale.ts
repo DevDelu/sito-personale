@@ -95,6 +95,7 @@ export function useConversazioneVocale({ invia, onErrore }: Opzioni) {
   const ultimoTickRef = useRef(0);
   const ultimoRiprovaCtxRef = useRef(0);
   const turnoVoceRef = useRef(0); // invalida gli onend di letture interrotte
+  const aperturaRef = useRef(0); // invalida le aperture del microfono superate da una chiusura
   const mimeRef = useRef(scegliMime());
   const micDuranteRispostaRef = useRef(true);
   const inviaRef = useRef(invia);
@@ -144,10 +145,19 @@ export function useConversazioneVocale({ invia, onErrore }: Opzioni) {
 
   // --- Microfono -----------------------------------------------------------
 
-  const apriMicrofono = useCallback(async () => {
+  // false se nel frattempo il microfono è stato chiuso (sheet chiuso mentre
+  // si aspettava il permesso): lo stream appena ottenuto va spento subito.
+  const apriMicrofono = useCallback(async (): Promise<boolean> => {
+    const apertura = aperturaRef.current;
     const stream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
     });
+    // Superata da una chiusura, oppure un'altra apertura è arrivata prima
+    // (doppio tap su "Interrompi"): un solo stream resta acceso.
+    if (apertura !== aperturaRef.current || streamRef.current) {
+      stream.getTracks().forEach((t) => t.stop());
+      return false;
+    }
     streamRef.current = stream;
     // Contesto condiviso, sbloccato nel tap che ha aperto l'assistente
     // (lib/assistente/audio.ts): creato qui fuori da un gesto, su iOS
@@ -160,6 +170,8 @@ export function useConversazioneVocale({ invia, onErrore }: Opzioni) {
     // (se resta sospeso ci riprova il ciclo di ascolto, vedi tick()).
     if (ctx.state === "suspended") {
       await Promise.race([ctx.resume().catch(() => {}), new Promise((r) => setTimeout(r, 400))]);
+      // Chiuso durante l'attesa: chiudiMicrofono() ha già spento le tracce.
+      if (apertura !== aperturaRef.current) return false;
     }
     const analyser = ctx.createAnalyser();
     analyser.fftSize = 1024;
@@ -167,9 +179,11 @@ export function useConversazioneVocale({ invia, onErrore }: Opzioni) {
     analyserRef.current = analyser;
     bufferRef.current = new Float32Array(analyser.fftSize);
     vadRef.current = statoIniziale();
+    return true;
   }, []);
 
   const chiudiMicrofono = useCallback(() => {
+    aperturaRef.current++;
     const rec = recorderRef.current;
     if (rec && rec.state !== "inactive") {
       rec.ondataavailable = null;
@@ -185,14 +199,15 @@ export function useConversazioneVocale({ invia, onErrore }: Opzioni) {
   const tornaInAscolto = useCallback(async () => {
     if (faseRef.current === "spento") return;
     try {
-      if (!streamRef.current) await apriMicrofono();
+      if (!streamRef.current && !(await apriMicrofono())) return;
       avviaRegistrazione();
       cambiaFase("ascolto");
     } catch {
+      chiudiMicrofono(); // niente stream a metà se l'errore arriva dopo il permesso
       onErroreRef.current("Non riesco a riaprire il microfono.");
       cambiaFase("spento");
     }
-  }, [apriMicrofono, avviaRegistrazione, cambiaFase]);
+  }, [apriMicrofono, avviaRegistrazione, cambiaFase, chiudiMicrofono]);
 
   // --- Voce in uscita ------------------------------------------------------
 
@@ -326,8 +341,9 @@ export function useConversazioneVocale({ invia, onErrore }: Opzioni) {
     // aperto lo sheet).
     sbloccaAudio();
     try {
-      await apriMicrofono();
+      if (!(await apriMicrofono())) return false;
     } catch {
+      chiudiMicrofono(); // niente stream a metà se l'errore arriva dopo il permesso
       cambiaFase("spento");
       onErroreRef.current("Serve il permesso del microfono: abilitalo nelle impostazioni del browser.");
       return false;
@@ -337,7 +353,7 @@ export function useConversazioneVocale({ invia, onErrore }: Opzioni) {
     avviaRegistrazione();
     cambiaFase("ascolto");
     return true;
-  }, [apriMicrofono, avviaRegistrazione, cambiaFase, tick]);
+  }, [apriMicrofono, avviaRegistrazione, cambiaFase, chiudiMicrofono, tick]);
 
   // Tap sul cerchio mentre Radar parla: basta così, tocca a me.
   const interrompi = useCallback(() => {

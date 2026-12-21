@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { messaggioErrore } from "@/lib/messaggio-errore";
 import type { Asset, TipoAsset } from "@/lib/investimenti/types";
 
 export function useAssetMutations() {
@@ -20,7 +21,7 @@ export function useAssetMutations() {
       if (!res.ok) throw new Error(json.error ?? "Errore durante la creazione dell'asset.");
       return json as Asset;
     } catch (e) {
-      setError((e as Error).message);
+      setError(messaggioErrore(e));
       throw e;
     } finally {
       setPending(false);

@@ -101,11 +101,20 @@ export function PushSettings() {
         applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
       });
 
-      const res = await fetch("/api/push/subscribe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(sub.toJSON()),
-      });
+      // Se il server non la salva, l'iscrizione va tolta anche dal browser:
+      // altrimenti risulterebbe "attiva" senza che arrivi mai nulla.
+      let res: Response;
+      try {
+        res = await fetch("/api/push/subscribe", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(sub.toJSON()),
+        });
+      } catch (error) {
+        await sub.unsubscribe();
+        throw error;
+      }
+      if (!res.ok) await sub.unsubscribe();
 
       if (res.status === 503) {
         setStato("server_non_configurato");
@@ -174,7 +183,7 @@ export function PushSettings() {
     }
   }
 
-  if (stato === "loading") return <p role="status" className="text-sm text-muted">Controllo delle notifiche…</p>;
+  if (stato === "loading") return <p role="status" className="text-[15px] text-muted md:text-sm">Controllo delle notifiche…</p>;
 
   if (stato === "non_supportato") {
     return <p className="text-[15px] text-muted">Le notifiche push non sono supportate da questo browser.</p>;

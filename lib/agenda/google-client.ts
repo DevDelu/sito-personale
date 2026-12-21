@@ -1,5 +1,7 @@
 import "server-only";
 
+import { mezzanotteItaliaEpoch } from "@/lib/cron/data-italia";
+
 // Wrapper minimale su fetch verso Google Calendar API v3 e Gmail API v1,
 // niente SDK pesanti — stesso approccio di lib/investimenti/price-providers.ts
 // che chiama le sue API esterne via fetch diretto.
@@ -203,13 +205,6 @@ export async function pullGoogleEvents(accessToken: string, syncToken?: string |
   return { eventi, nextSyncToken, fullResyncRichiesto: false };
 }
 
-function formatGmailDate(d: Date): string {
-  const y = d.getUTCFullYear();
-  const m = String(d.getUTCMonth() + 1).padStart(2, "0");
-  const day = String(d.getUTCDate()).padStart(2, "0");
-  return `${y}/${m}/${day}`;
-}
-
 function headerValue(headers: { name: string; value: string }[] | undefined, name: string): string {
   return headers?.find((h) => h.name.toLowerCase() === name.toLowerCase())?.value ?? "";
 }
@@ -254,10 +249,12 @@ export async function fetchMailByDate(
   accessToken: string,
   data: string
 ): Promise<{ ricevute: MailMessage[]; inviate: MailMessage[] }> {
-  const giorno = new Date(`${data}T00:00:00Z`);
-  const domani = new Date(giorno.getTime() + 24 * 60 * 60 * 1000);
-  const after = formatGmailDate(giorno);
-  const before = formatGmailDate(domani);
+  // In secondi e non in "YYYY/MM/DD": Gmail legge le date come mezzanotte del
+  // fuso del Pacifico, e il giorno andava dalle 9 alle 9 italiane.
+  const domani = new Date(Date.parse(`${data}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
+  // after: esclude il secondo indicato, quindi si parte da uno prima.
+  const after = mezzanotteItaliaEpoch(data) - 1;
+  const before = mezzanotteItaliaEpoch(domani);
 
   async function cerca(prefisso: string): Promise<MailMessage[]> {
     const ids = await searchMessageIds(`${prefisso} after:${after} before:${before}`, accessToken);

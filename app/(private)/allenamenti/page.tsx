@@ -51,7 +51,7 @@ export default async function AllenamentoPage() {
           <p className="max-w-sm text-sm text-muted">
             Nessuna scheda configurata. Creane una per iniziare ad allenarti.
           </p>
-          <Link href="/allenamenti/schede" className="btn-primary !px-6 !py-3 text-base">
+          <Link prefetch={false} href="/allenamenti/schede" className="btn-primary !px-6 !py-3 text-base">
             Vai a Le mie schede
           </Link>
         </div>
@@ -106,6 +106,7 @@ export default async function AllenamentoPage() {
 
                 {avviabile ? (
                   <Link
+                    prefetch={false}
                     href={`/allenamenti/sessione/nuova?scheda=${scheda.id}`}
                     className="btn-primary mt-auto flex items-center justify-center gap-2"
                   >

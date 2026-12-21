@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   DndContext,
@@ -75,12 +75,13 @@ export function SchedaEditor({
   catalogo: Esercizio[];
 }) {
   const router = useRouter();
-  const { aggiornaEsercizio, eliminaEsercizio, aggiungiEsercizio, riordina, rinominaBlocco, eliminaBlocco, pending, error } =
+  const { aggiornaEsercizio, eliminaEsercizio, verificaEliminabile, aggiungiEsercizio, riordina, rinominaBlocco, eliminaBlocco, pending, error, azzeraErrore } =
     useSchedaMutations();
 
   const blocchi = useMemo(() => raggruppaPerBlocco(righe), [righe]);
   const nomiBlocchi = useMemo(() => blocchi.map((b) => b.nome), [blocchi]);
 
+  const dndId = useId();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
@@ -148,6 +149,7 @@ export function SchedaEditor({
       if (!fields.esercizio_id) {
         // Il modale in modifica offre comunque l'opzione "nuovo esercizio":
         // se scelta, va creato prima dell'update come nel percorso di aggiunta.
+        await verificaEliminabile(modaleAperto.riga.id);
         await aggiungiEsercizio({ ...fields, scheda_id: scheda.id });
         await eliminaEsercizio(modaleAperto.riga.id);
       } else {
@@ -162,14 +164,22 @@ export function SchedaEditor({
 
   async function handleEliminaRiga() {
     if (!eliminandoRiga) return;
-    await eliminaEsercizio(eliminandoRiga.id);
+    try {
+      await eliminaEsercizio(eliminandoRiga.id);
+    } catch {
+      return; // il dialogo resta aperto con il messaggio
+    }
     setEliminandoRiga(null);
     router.refresh();
   }
 
   async function handleEliminaBlocco() {
     if (!eliminandoBlocco) return;
-    await eliminaBlocco(scheda.id, eliminandoBlocco);
+    try {
+      await eliminaBlocco(scheda.id, eliminandoBlocco);
+    } catch {
+      return; // il dialogo resta aperto con il messaggio
+    }
     setEliminandoBlocco(null);
     router.refresh();
   }
@@ -190,8 +200,11 @@ export function SchedaEditor({
         action={
           <button
             type="button"
-            onClick={() => setModaleAperto({ modo: "nuovo" })}
-            className="text-accent active:opacity-60"
+            onClick={() => {
+              azzeraErrore();
+              setModaleAperto({ modo: "nuovo" });
+            }}
+            className="flex h-11 w-11 items-center justify-center text-accent active:opacity-60"
             aria-label="Nuovo blocco"
           >
             <Plus className="h-5 w-5" strokeWidth={2.25} />
@@ -206,7 +219,10 @@ export function SchedaEditor({
         </div>
         <button
           type="button"
-          onClick={() => setModaleAperto({ modo: "nuovo" })}
+          onClick={() => {
+            azzeraErrore();
+            setModaleAperto({ modo: "nuovo" });
+          }}
           className="btn-secondary flex shrink-0 items-center gap-1.5"
         >
           <Plus className="h-3.5 w-3.5" />
@@ -214,23 +230,24 @@ export function SchedaEditor({
         </button>
       </div>
 
-      {error && (
+      {error && !eliminandoRiga && !eliminandoBlocco && (
         <p className="text-sm text-spesa" role="alert">
           {error}
         </p>
       )}
 
-      <DndContext sensors={sensors} onDragEnd={handleBloccoDragEnd}>
+      <DndContext id={`${dndId}-blocchi`} sensors={sensors} onDragEnd={handleBloccoDragEnd}>
         <SortableContext items={nomiBlocchi} strategy={verticalListSortingStrategy}>
           <div className="flex flex-col gap-4">
             {blocchi.map((blocco, bloccoIndex) => (
               <SortableBlocco key={blocco.nome} id={blocco.nome}>
-                <div className="flex min-w-0 items-center gap-1">
-                  <div className="flex shrink-0 flex-col">
+                <div className="flex min-w-0 items-center gap-1 max-md:flex-wrap">
+                  <div className="flex shrink-0 flex-col max-md:flex-row">
                     <button
                       type="button"
                       onClick={() => spostaBlocco(bloccoIndex, -1)}
                       disabled={bloccoIndex === 0}
+                      aria-label={`Sposta in su il blocco ${blocco.nome}`}
                       className="btn-icon !h-7 !w-7 disabled:opacity-30"
                     >
                       <ChevronUp className="h-4 w-4" />
@@ -239,15 +256,20 @@ export function SchedaEditor({
                       type="button"
                       onClick={() => spostaBlocco(bloccoIndex, 1)}
                       disabled={bloccoIndex === blocchi.length - 1}
+                      aria-label={`Sposta in giù il blocco ${blocco.nome}`}
                       className="btn-icon !h-7 !w-7 disabled:opacity-30"
                     >
                       <ChevronDown className="h-4 w-4" />
                     </button>
                   </div>
-                  <span className="min-w-0 flex-1 truncate font-display text-sm font-semibold">{blocco.nome}</span>
+                  {/* Su telefono il nome ha una riga tutta sua: tra frecce e pulsanti ne restavano pochi pixel. */}
+                  <span className="min-w-0 flex-1 truncate font-display text-sm font-semibold max-md:order-first max-md:line-clamp-2 max-md:basis-full max-md:whitespace-normal max-md:break-words">
+                    {blocco.nome}
+                  </span>
                   <button
                     type="button"
                     onClick={() => {
+                      azzeraErrore();
                       setRinominandoBlocco(blocco.nome);
                       setNuovoNomeBlocco(blocco.nome);
                     }}
@@ -258,7 +280,10 @@ export function SchedaEditor({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setEliminandoBlocco(blocco.nome)}
+                    onClick={() => {
+                      azzeraErrore();
+                      setEliminandoBlocco(blocco.nome);
+                    }}
                     aria-label="Elimina blocco"
                     className="btn-icon !h-7 !w-7 shrink-0 hover:!text-spesa"
                   >
@@ -266,7 +291,7 @@ export function SchedaEditor({
                   </button>
                 </div>
 
-                <DndContext sensors={sensors} onDragEnd={(e) => handleEsercizioDragEnd(bloccoIndex, e)}>
+                <DndContext id={`${dndId}-esercizi-${bloccoIndex}`} sensors={sensors} onDragEnd={(e) => handleEsercizioDragEnd(bloccoIndex, e)}>
                   <SortableContext
                     items={blocco.esercizi.map((e) => e.id)}
                     strategy={verticalListSortingStrategy}
@@ -274,12 +299,13 @@ export function SchedaEditor({
                     <ul className="flex flex-col gap-1.5">
                       {blocco.esercizi.map((r, esIndex) => (
                         <SortableEsercizioRow key={r.id} id={r.id}>
-                          <div className="flex min-w-0 items-center gap-2">
-                            <div className="flex flex-col">
+                          <div className="flex min-w-0 items-center gap-2 max-md:contents md:flex-1">
+                            <div className="flex flex-col max-md:col-start-2 max-md:row-start-2 max-md:flex-row">
                               <button
                                 type="button"
                                 onClick={() => spostaEsercizio(bloccoIndex, esIndex, -1)}
                                 disabled={esIndex === 0}
+                                aria-label={`Sposta in su ${r.esercizio_nome}`}
                                 className="btn-icon !h-7 !w-7 disabled:opacity-30"
                               >
                                 <ChevronUp className="h-3.5 w-3.5" />
@@ -288,20 +314,24 @@ export function SchedaEditor({
                                 type="button"
                                 onClick={() => spostaEsercizio(bloccoIndex, esIndex, 1)}
                                 disabled={esIndex === blocco.esercizi.length - 1}
+                                aria-label={`Sposta in giù ${r.esercizio_nome}`}
                                 className="btn-icon !h-7 !w-7 disabled:opacity-30"
                               >
                                 <ChevronDown className="h-3.5 w-3.5" />
                               </button>
                             </div>
-                            <div className="flex min-w-0 flex-col">
-                              <span className="truncate font-medium">{r.esercizio_nome}</span>
-                              <span className="truncate font-figures text-xs text-muted">{targetLabel(r)}</span>
+                            <div className="flex min-w-0 flex-col max-md:col-span-2 max-md:col-start-2 max-md:row-start-1">
+                              <span className="line-clamp-2 font-medium break-words md:line-clamp-1">{r.esercizio_nome}</span>
+                              <span className="font-figures text-xs text-muted max-md:text-[13px] md:truncate">{targetLabel(r)}</span>
                             </div>
                           </div>
-                          <div className="flex shrink-0 items-center gap-1">
+                          <div className="flex shrink-0 items-center gap-1 max-md:col-start-3 max-md:row-start-2">
                             <button
                               type="button"
-                              onClick={() => setModaleAperto({ modo: "modifica", riga: r })}
+                              onClick={() => {
+                                azzeraErrore();
+                                setModaleAperto({ modo: "modifica", riga: r });
+                              }}
                               aria-label="Modifica esercizio"
                               className="btn-icon"
                             >
@@ -309,7 +339,10 @@ export function SchedaEditor({
                             </button>
                             <button
                               type="button"
-                              onClick={() => setEliminandoRiga(r)}
+                              onClick={() => {
+                                azzeraErrore();
+                                setEliminandoRiga(r);
+                              }}
                               aria-label="Elimina esercizio"
                               className="btn-icon hover:!text-spesa"
                             >
@@ -324,7 +357,10 @@ export function SchedaEditor({
 
                 <button
                   type="button"
-                  onClick={() => setModaleAperto({ modo: "nuovo", blocco: blocco.nome })}
+                  onClick={() => {
+                    azzeraErrore();
+                    setModaleAperto({ modo: "nuovo", blocco: blocco.nome });
+                  }}
                   className="btn-secondary flex items-center justify-center gap-1.5 border-dashed !py-2 text-xs"
                 >
                   <Plus className="h-3.5 w-3.5" />
@@ -345,7 +381,10 @@ export function SchedaEditor({
           pending={pending}
           error={error}
           onSave={handleSalvaModale}
-          onCancel={() => setModaleAperto(null)}
+          onCancel={() => {
+            azzeraErrore();
+            setModaleAperto(null);
+          }}
         />
       )}
 
@@ -360,8 +399,12 @@ export function SchedaEditor({
             </>
           }
           pending={pending}
+          error={error}
           onConfirm={handleEliminaRiga}
-          onCancel={() => setEliminandoRiga(null)}
+          onCancel={() => {
+            azzeraErrore();
+            setEliminandoRiga(null);
+          }}
         />
       )}
 
@@ -377,8 +420,12 @@ export function SchedaEditor({
             </>
           }
           pending={pending}
+          error={error}
           onConfirm={handleEliminaBlocco}
-          onCancel={() => setEliminandoBlocco(null)}
+          onCancel={() => {
+            azzeraErrore();
+            setEliminandoBlocco(null);
+          }}
         />
       )}
 
@@ -443,7 +490,7 @@ function SortableEsercizioRow({ id, children }: { id: string; children: React.Re
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.5 : 1 }}
-      className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2 text-sm"
+      className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2 text-sm max-md:grid max-md:grid-cols-[auto_minmax(0,1fr)_auto] max-md:gap-x-2 max-md:gap-y-1"
     >
       <div className="flex min-w-0 items-center gap-2">
         <button

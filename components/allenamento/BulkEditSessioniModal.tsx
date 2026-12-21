@@ -80,7 +80,9 @@ export function BulkEditSessioniModal({
                 key={emoji}
                 type="button"
                 onClick={() => setSensazione(i + 1)}
-                className={`h-9 w-9 rounded-full border text-base transition-all duration-200 ${
+                aria-pressed={sensazione === i + 1}
+                aria-label={`Sensazione ${i + 1} su 5`}
+                className={`h-9 w-9 max-md:h-11 max-md:w-11 rounded-full border text-base transition-all duration-200 ${
                   sensazione === i + 1
                     ? "border-accent bg-accent/15"
                     : "border-border hover:border-accent/40"
