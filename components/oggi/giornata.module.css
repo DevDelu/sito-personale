@@ -2,7 +2,8 @@
    Colori vivaci su card bianche, numeri grandi in serif di sistema (nessun font da
    scaricare), cielo che cambia con l'ora. Tema chiaro e scuro dal data-theme del sito. */
 
-.home {
+.home,
+.tema {
   --lp-bg: #f3f4fa;
   --lp-card: #ffffff;
   --lp-card2: #f3f5fb;
@@ -18,12 +19,15 @@
   --lp-orange: #ea7a2a;
   --lp-serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
   --lp-shadow: 0 1px 0 var(--lp-line), 0 10px 30px -18px rgba(30, 40, 110, 0.35);
+}
+.home {
   display: grid;
   gap: 16px;
   color: var(--lp-ink);
 }
 
-:global([data-theme="dark"]) .home {
+:global([data-theme="dark"]) .home,
+:global([data-theme="dark"]) .tema {
   --lp-bg: #0d1030;
   --lp-card: #171b45;
   --lp-card2: #1f2456;

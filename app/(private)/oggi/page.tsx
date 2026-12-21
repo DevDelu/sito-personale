@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { PrivacyToggle } from "@/components/privacy-toggle";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { BarraGiornata } from "@/components/oggi/BarraGiornata";
+import { getDiario } from "@/lib/oggi/queries";
 import { HomeGiornata, type DatiHome } from "@/components/oggi/HomeGiornata";
 import { oggiItaliaISO } from "@/lib/cron/data-italia";
 import { getEventiRange } from "@/lib/agenda/queries";
@@ -36,7 +36,7 @@ export default async function OggiPage() {
   const mesePrima = stessoGiornoMesePrima(oggi);
   const giornoSettimana = (new Date(`${oggi}T12:00:00Z`).getUTCDay() + 6) % 7;
 
-  const [eventiRes, impegniRes, sessioniRes, oggiRes, ieriRes, meseRes, mesePrimaRes, movimentiRes, posizioniRes, storicoRes, pastiRes, tdeeRes, budgetRes] =
+  const [eventiRes, impegniRes, sessioniRes, oggiRes, ieriRes, meseRes, mesePrimaRes, movimentiRes, posizioniRes, storicoRes, pastiRes, tdeeRes, budgetRes, diarioRes] =
     await Promise.allSettled([
       getEventiRange(giornoPiu(oggi, -1), giornoPiu(oggi, 2)),
       getImpegniFissi(),
@@ -51,9 +51,10 @@ export default async function OggiPage() {
       getPastiByData(oggi),
       getRiepilogoTdee(),
       getBudgetMensile(),
+      getDiario(oggi, oggi),
     ]);
 
-  for (const r of [eventiRes, impegniRes, sessioniRes, oggiRes, ieriRes, meseRes, mesePrimaRes, movimentiRes, posizioniRes, storicoRes, pastiRes, tdeeRes, budgetRes]) {
+  for (const r of [eventiRes, impegniRes, sessioniRes, oggiRes, ieriRes, meseRes, mesePrimaRes, movimentiRes, posizioniRes, storicoRes, pastiRes, tdeeRes, budgetRes, diarioRes]) {
     if (r.status === "rejected") console.error("[oggi] lettura fallita:", r.reason);
   }
 
@@ -148,24 +149,12 @@ export default async function OggiPage() {
     portafoglio,
     kcal,
     allenamento,
+    umoreOggi: diarioRes.status === "fulfilled" && !diarioRes.value.mancaTabella ? (diarioRes.value.voci[0]?.umore ?? null) : undefined,
   };
 
   return (
-    <div className="flex flex-col gap-4 md:mx-auto md:w-full md:max-w-5xl">
-      <div data-fb-area="oggi.giornata.barra" className="flex items-center justify-between pt-1 md:hidden">
-        <span className="flex items-center gap-2 text-[17px] font-bold">
-          <span
-            aria-hidden="true"
-            className="h-[26px] w-[26px] rounded-[9px]"
-            style={{ background: "conic-gradient(#3a6ff0,#1fa67a,#f2b33d,#ec5a6a,#3a6ff0)" }}
-          />
-          Radar
-        </span>
-        <span className="flex items-center gap-2">
-          <PrivacyToggle />
-          <ThemeToggle />
-        </span>
-      </div>
+    <div data-fb-area="oggi.giornata.pagina" className="flex flex-col gap-4 md:mx-auto md:w-full md:max-w-5xl">
+      <BarraGiornata />
       <HomeGiornata dati={dati} />
     </div>
   );

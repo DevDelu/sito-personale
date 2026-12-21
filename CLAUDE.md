@@ -157,6 +157,11 @@ Supabase vivono in `lib/<dominio>/queries.ts`, mai inline nei componenti.
   (testata), ogni lettura in `Promise.allSettled` con "non disponibile"; nessuna chiamata esterna (prezzi già
   salvati). Numeri grandi in serif di sistema (`ui-serif`/New York), nessun font scaricato. Questa direzione
   sostituisce le scelte del 16/12 sulla home (solo tema chiaro, niente illustrazioni).
+- Sezioni della home (pillole in alto, `NavGiornata`): Oggi, Spese, Investimenti e le nuove `/oggi/obiettivi` (montagna con
+  bandierine, obiettivi a tappe o a salvadanaio con "al mese per arrivarci"), `/oggi/salute` (acqua a bicchieri, settimana di
+  allenamento dalle sessioni, peso), `/oggi/collezione` (vetrina delle carte più care, immagini senza ottimizzazione Vercel) e
+  `/oggi/diario` (anno in pixel colorato dall'umore 1-5, nota, serie e giorni senza spese). Tabelle `obiettivi`,
+  `obiettivi_tappe`, `diario`, `acqua_giorni` (`042_vita.sql`); logica pura in `lib/oggi/vita.ts`. In home "Chiudi la giornata".
 - Allenamenti: il countdown di preparazione è configurabile e c'è un indicatore wake lock; gli elenchi
   non scaricano `scheda_snapshot`. Alimentazione: scanner barcode dentro uno `Sheet`.
 

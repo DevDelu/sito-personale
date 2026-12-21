@@ -39,6 +39,10 @@ export const TABELLE_BACKUP = [
   "regole_categorie",
   "pagamenti_attesi",
   "budget_spese",
+  "obiettivi",
+  "obiettivi_tappe",
+  "diario",
+  "acqua_giorni",
 ] as const;
 
 // Mai nel backup: credenziali e dati di altri utenti.
