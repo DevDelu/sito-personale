@@ -30,3 +30,6 @@ jobs:
       - run: npm run check:fb-aree
 
       - run: npm run lint
+
+      # Vulnerabilità alte o critiche nelle dipendenze di produzione bloccano la PR.
+      - run: node .github/scripts/audit.mjs

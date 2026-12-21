@@ -43,3 +43,16 @@ test("rifiutaSeNonCron legge CRON_SECRET dall'ambiente", () => {
     else process.env.CRON_SECRET = prima;
   }
 });
+
+test("ogni route dei cron di vercel.json risponde 401 senza CRON_SECRET (usa rifiutaSeNonCron)", async () => {
+  const { readFileSync, existsSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const radice = join(import.meta.dirname, "../..");
+  const { crons } = JSON.parse(readFileSync(join(radice, "vercel.json"), "utf8")) as { crons: { path: string }[] };
+  assert.ok(crons.length > 0);
+  for (const { path } of crons) {
+    const file = join(radice, "app", path, "route.ts");
+    assert.ok(existsSync(file), file);
+    assert.match(readFileSync(file, "utf8"), /rifiutaSeNonCron\(/, path);
+  }
+});
