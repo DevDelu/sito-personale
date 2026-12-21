@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { pulisciNotaHtml } from "@/lib/agenda/nota-html";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireWriter } from "@/lib/supabase/dal";
 import { decryptToken } from "@/lib/agenda/crypto";
@@ -113,10 +114,13 @@ export async function eliminaEvento(id: string): Promise<AgendaActionResult> {
 export async function salvaNotaGiorno(data: string, contenuto: string): Promise<AgendaActionResult> {
   await requireWriter();
 
+  if (typeof data !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(data)) return { error: "Data non valida." };
+  if (typeof contenuto !== "string" || contenuto.length > 50_000) return { error: "Nota troppo lunga." };
+
   const admin = createAdminClient();
   const { error } = await admin
     .from("note_giorno")
-    .upsert({ data, contenuto, updated_at: new Date().toISOString() }, { onConflict: "data" });
+    .upsert({ data, contenuto: pulisciNotaHtml(contenuto), updated_at: new Date().toISOString() }, { onConflict: "data" });
   if (error) return { error: error.message };
 
   revalidatePath("/agenda");

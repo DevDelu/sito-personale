@@ -61,6 +61,16 @@ vero, anteprime Vercel a ogni push degli agenti. Da allora:
 - Nessun cron Vercel nuovo: se serve qualcosa di programmato, GitHub Actions su `workflow_dispatch` o
   Supabase, con l'ok di Lorenzo.
 
+## Sicurezza (Security Pass)
+
+Checklist dei 27 controlli e regole in `SECURITY.md` (stessi dati in `lib/sicurezza/security-pass.ts`).
+In breve: gitleaks blocca le PR con segreti (`.github/workflows/gitleaks.yml`); `npm audit` alte/critiche
+blocca la CI (`.github/scripts/audit.mjs`, eccezioni motivate lì); rate limit **condiviso** su Supabase
+(`limiteCondiviso()` in `lib/rate-limit-condiviso.ts`, tabella e funzione in `036_rate_limit.sql`, chiave
+hashata, ripiego in memoria se Supabase non risponde) per login, reset, contatti, assistente e Telegram;
+la nota del giorno passa da `pulisciNotaHtml()`; `dangerouslySetInnerHTML` solo nei punti di
+`lib/sicurezza/html-grezzo.test.ts`; conferme di import e azioni in blocco validate in `lib/validazione/`.
+
 ## Architettura
 
 ### Routing: `proxy.ts`, non `middleware.ts`

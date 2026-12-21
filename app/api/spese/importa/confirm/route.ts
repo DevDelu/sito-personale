@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import type { ImportRow } from "@/lib/parsers/import-excel";
 import { flagDuplicates } from "@/lib/spese/dedup";
 import { saltaGiaImportate } from "@/lib/spese/salta-gia-importate";
+import { validaRigheSpese } from "@/lib/validazione/righe-import";
 
 export async function POST(request: Request) {
   const user = await getUser();
@@ -12,6 +13,8 @@ export async function POST(request: Request) {
   }
 
   const body = await request.json().catch(() => null);
+  const valide = validaRigheSpese(body?.righe);
+  if (!valide.ok) return NextResponse.json({ error: valide.errore }, { status: 400 });
   const richieste: (ImportRow & { categoriaSuggerita?: string | null; presenti?: number })[] = Array.isArray(body?.righe)
     ? body.righe
     : [];
