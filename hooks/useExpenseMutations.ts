@@ -44,7 +44,7 @@ export function useExpenseMutations() {
     setPending(true);
     setError(null);
     try {
-      await request(tipo, id, { method: "DELETE" });
+      await request(tipo, id, { method: "DELETE", keepalive: true });
     } catch (e) {
       setError(messaggioErrore(e));
       throw e;

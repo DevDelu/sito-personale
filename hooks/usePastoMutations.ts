@@ -43,7 +43,7 @@ export function usePastoMutations() {
     setPending(true);
     setError(null);
     try {
-      await request(id, { method: "DELETE" });
+      await request(id, { method: "DELETE", keepalive: true });
     } catch (e) {
       setError(messaggioErrore(e));
       throw e;
