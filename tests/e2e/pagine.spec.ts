@@ -73,12 +73,14 @@ for (const percorso of PAGINE) {
     expect(new URL(page.url()).pathname, "non deve rimandare al login").not.toBe("/login");
     await page.waitForLoadState("networkidle").catch(() => {});
 
-    // Barra superiore (PageHeader) e tab bar presenti.
-    await expect(page.locator(".app-page-header").first(), "PageHeader").toBeVisible();
+    // Barra superiore (PageHeader) o, nelle pagine della home Oggi, le pillole di navigazione.
+    await expect(page.locator(".app-page-header, nav[aria-label='Navigazione principale']").first(), "intestazione").toBeVisible();
     // Ogni pagina ha esattamente un titolo (h1) visibile ai lettori di schermo.
     expect(await page.getByRole("heading", { level: 1 }).count(), "un solo titolo h1").toBe(1);
+    // La tab bar non c'è più: navigazione dalle pillole in alto (dove la pagina le ha)
+    // e pulsante Parla flottante in basso a destra.
     const tabBar = page.getByRole("navigation", { name: "Navigazione principale" });
-    await expect(tabBar, "tab bar").toBeVisible();
+    await expect(page.getByRole("button", { name: "Parla con Radar" }), "pulsante Parla").toBeVisible();
 
     // Nessuno scroll orizzontale.
     const larghezze = await page.evaluate(() => ({
@@ -87,7 +89,7 @@ for (const percorso of PAGINE) {
     }));
     expect(larghezze.pagina, "scroll orizzontale").toBeLessThanOrEqual(larghezze.schermo + 1);
 
-    // Tap target della tab bar: almeno 44×44 (linee guida iOS).
+    // Tap target delle pillole di navigazione: almeno 44×44 (linee guida iOS).
     for (const box of await tabBar.locator("a, button").evaluateAll((els) =>
       els.map((el) => {
         const r = el.getBoundingClientRect();

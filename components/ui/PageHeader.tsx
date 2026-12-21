@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { NavGiornata } from "@/components/oggi/NavGiornata";
 import { ChevronLeft } from "lucide-react";
 
 // Barra di navigazione compatta sticky, sempre visibile (non più il pattern
@@ -46,6 +47,12 @@ export function PageHeader({
           <div className="flex justify-self-end">{action}</div>
         </div>
       </div>
+      {/* Pagine principali: sotto il titolo le pillole di navigazione (la tab bar non c'è più). */}
+      {!parent && (
+        <div className="px-4 pt-3">
+          <NavGiornata />
+        </div>
+      )}
     </div>
   );
 }

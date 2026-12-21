@@ -5,7 +5,7 @@ import { isOwner, isTester } from "@/lib/supabase/owner";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { PrivacyToggle } from "@/components/privacy-toggle";
 import { Sidebar } from "@/components/sidebar";
-import { TabBar } from "@/components/shell/TabBar";
+import { ParlaFlottante } from "@/components/shell/ParlaFlottante";
 import { RefreshAlRitorno } from "@/components/shell/RefreshAlRitorno";
 import { PullToRefresh } from "@/components/shell/PullToRefresh";
 import { ToastHost } from "@/components/ui/ToastHost";
@@ -72,7 +72,7 @@ export default async function PrivateLayout({
           {children}
         </main>
       </div>
-      <TabBar />
+      <ParlaFlottante />
       <RefreshAlRitorno />
       <PullToRefresh />
       <ToastHost />
