@@ -120,7 +120,7 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (pathname === "/login" && (isOwnerUser || isTesterUser)) {
-    return NextResponse.redirect(new URL("/spese", request.url));
+    return NextResponse.redirect(new URL("/oggi", request.url));
   }
 
   return supabaseResponse;

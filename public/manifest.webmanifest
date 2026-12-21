@@ -3,7 +3,7 @@
   "short_name": "Radar",
   "description": "Radar — spese, investimenti, collezione e agenda personali.",
   "id": "/",
-  "start_url": "/spese",
+  "start_url": "/oggi",
   "scope": "/",
   "display": "standalone",
   "background_color": "#faf6ee",
