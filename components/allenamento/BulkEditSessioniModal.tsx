@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { BulkSessionePatch } from "@/app/(private)/allenamenti/actions";
 import { ModalDialog } from "@/components/ui/ModalDialog";
+import { campoVuotoNellaModifica } from "@/lib/allenamento/modifica-in-blocco";
 
 type CampoBulk = "durata_min" | "sensazione" | "note";
 
@@ -42,12 +43,17 @@ export function BulkEditSessioniModal({
       setErroreForm("Seleziona almeno un campo da modificare.");
       return;
     }
+    const vuoto = campoVuotoNellaModifica(campiAttivi, { durataMin, sensazione, note });
+    if (vuoto) {
+      setErroreForm(vuoto);
+      return;
+    }
     setErroreForm(null);
 
     const patch: BulkSessionePatch = {};
-    if (campiAttivi.durata_min) patch.durata_min = durataMin.trim() ? Number(durataMin) : null;
+    if (campiAttivi.durata_min) patch.durata_min = Number(durataMin);
     if (campiAttivi.sensazione) patch.sensazione = sensazione;
-    if (campiAttivi.note) patch.note = note.trim() || null;
+    if (campiAttivi.note) patch.note = note.trim();
 
     onApply(patch);
   }
