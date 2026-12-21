@@ -453,6 +453,10 @@ export function ExpenseTable({
             setEditing(null);
           }}
           onCategoriaCreata={handleCategoriaCreata}
+          onDelete={() => {
+            setDeleting(editing);
+            setEditing(null);
+          }}
         />
       )}
 
