@@ -120,6 +120,7 @@ export const PERCORSI_NON_INDICIZZABILI = [
   "/feedback",
   "/assistente",
   "/trading",
+  "/prompt",
   "/login",
   "/reset-password",
   "/auth",

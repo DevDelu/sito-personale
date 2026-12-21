@@ -104,6 +104,10 @@ serve solo internamente a distinguere l'origine del dato (`crypto`, `intesa`, `m
 
 ## Decision log
 
+- **Prompt Builder dentro Radar, con Groq e blocco lato server dei progetti riservati** (dic 2026): sostituisce
+  l'artefatto "Prompt Builder PMO". La rifinitura usa Groq gratuito (zero costi, stessa chiave dell'assistente);
+  all'AI va solo la bozza con i segnaposto, mentre documenti e appunti restano nel browser. Per i progetti
+  riservati (cliente che consente solo Gemini) la route rifiuta qualunque invio, anche se il browser sbagliasse.
 - **Budget Vercel: niente collaudi né agenti automatici sul sito vero** (dic 2026): a novembre il piano
   Hobby è andato in pausa per un mese (CPU, richieste CDN e spazio funzioni oltre il gratuito), soprattutto
   per collaudi a ogni deploy e ogni notte e per le anteprime create dai push degli agenti. I workflow
