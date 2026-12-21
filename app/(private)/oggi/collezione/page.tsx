@@ -10,7 +10,7 @@ import v from "@/components/oggi/vita.module.css";
 export const metadata: Metadata = { title: "Collezione" };
 
 const euro = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" });
-const COLORI = ["#ec5a6a", "#3a6ff0", "#f2b33d", "#1fa67a", "#7a5cf0", "#2fb4e8", "#f08a3c"];
+const COLORI = ["#ec5a6a", "#7e2537", "#f2b33d", "#1fa67a", "#7a5cf0", "#2fb4e8", "#f08a3c"];
 
 export default async function CollezionePage() {
   const ov = await getCollectionOverview().catch(() => null);

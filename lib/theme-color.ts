@@ -6,7 +6,8 @@
 // dalla dashboard privata) sia dopo un cambio di tema manuale.
 export function syncThemeColorMeta() {
   if (typeof document === "undefined") return;
-  const scope = document.querySelector<HTMLElement>(".site-public") ?? document.body;
+  const scope =
+    document.querySelector<HTMLElement>(".site-public") ?? document.querySelector<HTMLElement>(".app-shell") ?? document.body;
   const color = getComputedStyle(scope).backgroundColor;
   document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute("content", color));
 }
