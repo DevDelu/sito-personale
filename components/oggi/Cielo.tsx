@@ -7,10 +7,10 @@ const CIELI: Record<
   Momento,
   { s1: string; s2: string; h1: string; h2: string; h3: string; h4: string; astro: string; astroY: number; stelle: number }
 > = {
-  alba: { s1: "#ffb48a", s2: "#ffe6bf", h1: "#f6cf8e", h2: "#a8d69a", h3: "#4fb28a", h4: "#3a6fd8", astro: "#fff2c2", astroY: 250, stelle: 0 },
-  giorno: { s1: "#4f9df2", s2: "#a8d6ff", h1: "#f2c14e", h2: "#7cc576", h3: "#25a07a", h4: "#2a55d6", astro: "#fff6d0", astroY: 70, stelle: 0 },
-  tramonto: { s1: "#ff7a5c", s2: "#ffc26b", h1: "#e9a04a", h2: "#73ab66", h3: "#2b8669", h4: "#3842b5", astro: "#ffe0a0", astroY: 200, stelle: 0 },
-  notte: { s1: "#0c0508", s2: "#4a1626", h1: "#5a1f33", h2: "#3d1525", h3: "#2a0f1b", h4: "#17080e", astro: "#f6e7ec", astroY: 80, stelle: 1 },
+  alba: { s1: "#2a1a20", s2: "#a0566a", h1: "#7e3a4c", h2: "#4e2232", h3: "#2e141e", h4: "#18181c", astro: "#fff2c2", astroY: 250, stelle: 0 },
+  giorno: { s1: "#2a2a30", s2: "#6a4a55", h1: "#8a3a50", h2: "#5a2a3a", h3: "#3a1a26", h4: "#1c1c20", astro: "#fff6d0", astroY: 70, stelle: 0 },
+  tramonto: { s1: "#1a0c12", s2: "#c2405c", h1: "#8a2e44", h2: "#5a1f30", h3: "#36121e", h4: "#141416", astro: "#ffe0a0", astroY: 200, stelle: 0 },
+  notte: { s1: "#050505", s2: "#2a0f18", h1: "#3a1622", h2: "#24121a", h3: "#181014", h4: "#0e0e10", astro: "#f6e7ec", astroY: 80, stelle: 1 },
 };
 
 const STELLE = Array.from({ length: 30 }, (_, i) => ({ x: (i * 137) % 1000, y: (i * 71) % 220, r: i % 3 ? 1.2 : 2 }));

@@ -1073,12 +1073,12 @@ html[data-privacy="on"] .grafico-importi .recharts-yAxis-tick-labels {
 .app-shell,
 [data-theme="dark"] .app-shell {
   color-scheme: dark;
-  --background: #08070a;
-  --surface: #16121a;
-  --surface-hover: #211b26;
-  --border: #2f2731;
-  --foreground: #f5eef1;
-  --muted: #a99ea6;
+  --background: #0a0a0a;
+  --surface: #161616;
+  --surface-hover: #202020;
+  --border: #2c2c2c;
+  --foreground: #f5f5f5;
+  --muted: #a3a3a3;
   --accent: #d4546d;
   --accent-foreground: #ffffff;
   --spesa: #ff7686;
@@ -1104,11 +1104,12 @@ html[data-privacy="on"] .grafico-importi .recharts-yAxis-tick-labels {
     radial-gradient(60% 45% at 15% -5%, rgba(126, 37, 55, 0.55), transparent 70%),
     radial-gradient(50% 40% at 105% 35%, rgba(126, 37, 55, 0.32), transparent 70%),
     radial-gradient(55% 40% at 30% 105%, rgba(90, 22, 40, 0.4), transparent 70%),
-    #08070a;
+    #0a0a0a;
 }
 html:has(.app-shell),
-html[data-theme="dark"]:has(.app-shell) {
-  background: #08070a;
+html[data-theme="dark"]:has(.app-shell),
+body:has(.app-shell) {
+  background: #0a0a0a;
 }
 
 .app-shell .card,
@@ -1124,7 +1125,7 @@ html[data-theme="dark"]:has(.app-shell) {
 }
 /* I pannelli dei modali restano leggibili: vetro più pieno. */
 .app-shell .modal-panel {
-  background: rgba(22, 18, 26, 0.92);
+  background: rgba(22, 22, 22, 0.94);
 }
 
 /* Titoli di sezione in serif (le etichette maiuscole restano). */

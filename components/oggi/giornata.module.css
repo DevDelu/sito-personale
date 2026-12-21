@@ -5,11 +5,11 @@
 /* Nero glass con riflessi bordeaux: stesso aspetto in chiaro e in scuro. */
 .home,
 .tema {
-  --lp-bg: #08070a;
+  --lp-bg: #0a0a0a;
   --lp-card: rgba(255, 255, 255, 0.055);
   --lp-card2: rgba(255, 255, 255, 0.08);
-  --lp-ink: #f5eef1;
-  --lp-mute: #a99ea6;
+  --lp-ink: #f5f5f5;
+  --lp-mute: #a3a3a3;
   --lp-line: rgba(255, 255, 255, 0.09);
   --lp-accent: #d4546d;
   --lp-blue: #e0708a;
@@ -17,7 +17,7 @@
   --lp-amber: #f2b33d;
   --lp-red: #ff7686;
   --lp-violet: #c27aa0;
-  --lp-sky: #7fb8e8;
+  --lp-sky: #b9b9c0;
   --lp-orange: #ff9a52;
   --lp-serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
   --lp-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 24px 48px -28px rgba(126, 37, 55, 0.75);
@@ -155,7 +155,7 @@
 }
 .momenti button[aria-pressed="true"] {
   background: #fff;
-  color: #14162b;
+  color: #111;
 }
 
 /* anello della giornata */
@@ -176,7 +176,7 @@
   inset: 23%;
   border-radius: 50%;
   background: #fff;
-  color: #14162b;
+  color: #111;
   display: grid;
   place-content: center;
   text-align: center;

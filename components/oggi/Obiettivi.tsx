@@ -51,8 +51,8 @@ function Montagna({ o }: { o: Obiettivo | null }) {
     <svg className={v.montagna} viewBox="0 0 400 300" role="img" aria-label={o ? `${o.nome}: ${Math.round(p * 100)}% della salita` : "Montagna degli obiettivi"}>
       <defs>
         <linearGradient id="mt-cielo" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#a9d4ff" />
-          <stop offset="1" stopColor="#e4f1ff" />
+          <stop offset="0" stopColor="#2a0f1b" />
+          <stop offset="1" stopColor="#5a1f33" />
         </linearGradient>
       </defs>
       <rect width="400" height="300" fill="url(#mt-cielo)" />
@@ -61,10 +61,10 @@ function Montagna({ o }: { o: Obiettivo | null }) {
         <ellipse cx="92" cy="52" rx="20" ry="12" />
         <ellipse cx="335" cy="90" rx="26" ry="8" />
       </g>
-      <path d="M-10 300L262 40 420 300z" fill="#5865c9" />
-      <path d="M262 40L420 300H300z" fill="#4450ad" />
+      <path d="M-10 300L262 40 420 300z" fill="#3a3a42" />
+      <path d="M262 40L420 300H300z" fill="#2a2a30" />
       <path d="M262 40l-26 26 14 6 12-12 12 12 14-6z" fill="#fff" />
-      <path d="M-10 300c60-30 140-22 220-12s150 6 210-4V300z" fill="#3fae6e" />
+      <path d="M-10 300c60-30 140-22 220-12s150 6 210-4V300z" fill="#1f1f24" />
       <polyline points={SENTIERO.map((x) => x.join(",")).join(" ")} fill="none" stroke="#fff" strokeWidth="3" strokeDasharray="5 6" strokeLinecap="round" />
       {bandiere.map((b, i) => {
         const [x, y] = puntoSul(b.t);

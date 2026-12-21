@@ -272,7 +272,7 @@ layout desktop dell'area privata non cambiano.
 - **Modalità discreta** (`components/privacy-toggle.tsx`): sfoca importi di riepiloghi, liste movimenti
   e posizioni; un nuovo importo mostrato in UI va incluso.
 - **Nero glass con riflessi bordeaux** (dic 2026, scelta di Lorenzo, sostituisce il lilla della sera prima): in fondo a
-  `app/globals.css` `.app-shell` ridefinisce i token (fondo `#08070a` con aloni bordeaux fissi in `.app-shell::before`,
+  `app/globals.css` `.app-shell` ridefinisce i token (fondo nero neutro `#0a0a0a`, card grigio vetro, aloni bordeaux fissi in `.app-shell::before`,
   card di vetro trasparenti con `backdrop-filter` e bordo sottile, accento `#d4546d`, pulsante primario a gradiente
   bordeaux), uguale in chiaro e in scuro; gli `h2` sono in serif di sistema (`--app-serif`). La home e le sue sezioni usano
   le stesse scelte in `components/oggi/giornata.module.css` (`--lp-*`); il cielo di notte è bordeaux. `PageHeader` ha la

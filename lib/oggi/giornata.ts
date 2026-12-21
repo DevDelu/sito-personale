@@ -68,7 +68,7 @@ type EventoMinimo = {
 type ImpegnoMinimo = { id: string; titolo: string; orario: string | null };
 
 // Colori dei blocchi a rotazione, come nel prototipo: vivaci su sfondo chiaro e scuro.
-export const PALETTE_BLOCCHI = ["#3a6ff0", "#1fa67a", "#f08a3c", "#7a5cf0", "#ec5a6a", "#2fb4e8", "#f2b33d"];
+export const PALETTE_BLOCCHI = ["#c2405c", "#1fa67a", "#f08a3c", "#8a8a93", "#e0708a", "#f2b33d", "#5c5c66"];
 
 // Durata presunta di un impegno fisso, che ha solo l'orario di inizio.
 export const DURATA_IMPEGNO_ORE = 1.5;

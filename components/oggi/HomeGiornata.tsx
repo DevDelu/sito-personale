@@ -296,7 +296,7 @@ function Anello({
           </>
         ) : adesso.tipo === "prossimo" ? (
           <>
-            <span className={s.anelloStato} style={{ color: "#3a6ff0" }}>
+            <span className={s.anelloStato} style={{ color: "#7e2537" }}>
               TRA
             </span>
             <div className={s.anelloNumero}>{durata(adesso.manca)}</div>

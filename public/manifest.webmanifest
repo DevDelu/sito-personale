@@ -6,8 +6,8 @@
   "start_url": "/oggi",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#faf6ee",
-  "theme_color": "#0b0e14",
+  "background_color": "#0a0a0a",
+  "theme_color": "#0a0a0a",
   "orientation": "portrait",
   "icons": [
     {
