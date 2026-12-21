@@ -104,6 +104,10 @@ serve solo internamente a distinguere l'origine del dato (`crypto`, `intesa`, `m
 
 ## Decision log
 
+- **Regole di categorizzazione modificabili dall'app** (dic 2026): le regole del codice restano (estraggono
+  nominativi e gestiscono i casi complessi), ma quelle scritte da Lorenzo in `/spese/regole` vengono prima, così
+  un esercente nuovo si sistema senza una PR. Riapplicarle allo storico chiede sempre una conferma con il numero
+  di movimenti che cambiano.
 - **Prompt Builder dentro Radar, con Groq e blocco lato server dei progetti riservati** (dic 2026): sostituisce
   l'artefatto "Prompt Builder PMO". La rifinitura usa Groq gratuito (zero costi, stessa chiave dell'assistente);
   all'AI va solo la bozza con i segnaposto, mentre documenti e appunti restano nel browser. Per i progetti

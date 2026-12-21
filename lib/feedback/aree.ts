@@ -119,6 +119,7 @@ export const AREE_FEEDBACK = {
   "feedback.riepilogo": "Feedback › Riepilogo",
   "feedback.lista": "Feedback › Elenco",
   "feedback.dettaglio": "Feedback › Dettaglio",
+  "spese.regole.elenco": "Spese › Regole",
   // Prompt Builder
   "prompt.componi.modulo": "Prompt Builder › Componi",
   "prompt.componi.risultato": "Prompt Builder › Il tuo prompt",

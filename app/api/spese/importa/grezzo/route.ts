@@ -4,6 +4,7 @@ import { parseCryptoRawCsv, type RawTransaction } from "@/lib/parsers/raw-crypto
 import { parseIntesaRawXlsx } from "@/lib/parsers/raw-intesa";
 import { parseTradeRepublicPdf } from "@/lib/parsers/raw-traderepublic-pdf";
 import { applicaCategorizzazione } from "@/lib/categorization/apply";
+import { regoleUtente } from "@/lib/categorization/regole-queries";
 import { flagDuplicates } from "@/lib/spese/dedup";
 import type { ImportRowError } from "@/lib/parsers/import-excel";
 
@@ -52,7 +53,9 @@ export async function POST(request: Request) {
     erroriParsing.push(...errori);
   }
 
-  const { categorizzate, escluse } = applicaCategorizzazione(righeGrezze);
+  // Le regole scritte dall'app (/spese/regole) vengono prima di quelle del codice.
+  const { regole } = await regoleUtente().catch(() => ({ regole: [] }));
+  const { categorizzate, escluse } = applicaCategorizzazione(righeGrezze, regole);
   const righe = await flagDuplicates(categorizzate);
 
   return NextResponse.json({ righe, escluse, erroriParsing });
