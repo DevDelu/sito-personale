@@ -329,7 +329,9 @@ html:has(.app-shell) {
      control. */
   --app-hairline: var(--border);
   --app-card-radius: 16px;
-  --app-tabbar-height: 49px;
+  /* Niente più tab bar (dic 2026): resta lo spazio per il pulsante Parla
+     flottante in basso a destra, sopra cui salgono FAB, toast e avvisi. */
+  --app-tabbar-height: 64px;
 }
 
 @media (max-width: 767px) {

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ExternalLink, Layers, LogOut, Dumbbell, Apple, AudioLines, Bell, Inbox, ChartCandlestick, WandSparkles } from "lucide-react";
+import { Upload, ListFilter, ReceiptText, ExternalLink, Layers, LogOut, Dumbbell, Apple, AudioLines, Bell, Inbox, ChartCandlestick, WandSparkles } from "lucide-react";
 import { contaPerTe } from "@/lib/feedback/queries";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { PrivacyToggle } from "@/components/privacy-toggle";
@@ -32,6 +32,12 @@ export default async function AltroPage() {
             subtitle="Parla con Radar"
             chevron
           />
+        </ListGroup>
+
+        <ListGroup title="Spese">
+          <ListRowLink prefetch={false} href="/spese/importa" icon={<Upload className="h-5 w-5" strokeWidth={1.75} />} title="Importa" subtitle="Carica gli estratti" chevron />
+          <ListRowLink prefetch={false} href="/spese/regole" icon={<ListFilter className="h-5 w-5" strokeWidth={1.75} />} title="Regole" subtitle="Categorie automatiche" chevron />
+          <ListRowLink prefetch={false} href="/spese/attesi" icon={<ReceiptText className="h-5 w-5" strokeWidth={1.75} />} title="Attesi" subtitle="Bollette e abbonamenti" chevron />
         </ListGroup>
 
         <ListGroup>

@@ -2,26 +2,41 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import s from "./giornata.module.css";
 import v from "./vita.module.css";
 
-// Sezioni della home Oggi, come le pillole del prototipo life planner.
+// Navigazione principale su telefono (la tab bar non c'è più): sta sotto il
+// titolo delle pagine principali (PageHeader senza "parent") e nella home Oggi.
 const VOCI = [
   { href: "/oggi", etichetta: "Oggi" },
   { href: "/spese", etichetta: "Spese" },
   { href: "/investimenti", etichetta: "Investimenti" },
+  { href: "/agenda", etichetta: "Agenda" },
   { href: "/oggi/obiettivi", etichetta: "Obiettivi" },
   { href: "/oggi/salute", etichetta: "Salute" },
-  { href: "/oggi/collezione", etichetta: "Collezione" },
   { href: "/oggi/diario", etichetta: "Diario" },
+  { href: "/oggi/collezione", etichetta: "Collezione" },
+  { href: "/altro", etichetta: "Altro" },
 ];
+
+function attiva(href: string, path: string): boolean {
+  if (href === "/oggi") return path === "/oggi";
+  return path === href || path.startsWith(`${href}/`);
+}
 
 export function NavGiornata() {
   const path = usePathname();
+  const nav = useRef<HTMLElement>(null);
+  // La pillola attiva resta in vista anche quando è in fondo alla fila.
+  useEffect(() => {
+    const el = nav.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (el && nav.current) nav.current.scrollLeft = el.offsetLeft - 16;
+  }, [path]);
   return (
-    <nav className={`${s.tema} ${v.nav}`} aria-label="Sezioni della giornata">
+    <nav ref={nav} className={`${s.tema} ${v.nav} md:hidden`} aria-label="Navigazione principale">
       {VOCI.map((x) => (
-        <Link key={x.href} prefetch={false} href={x.href} aria-current={path === x.href ? "page" : undefined}>
+        <Link prefetch={false} key={x.href} href={x.href} aria-current={attiva(x.href, path) ? "page" : undefined}>
           {x.etichetta}
         </Link>
       ))}

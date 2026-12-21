@@ -176,6 +176,7 @@
 /* anello della giornata */
 .anello {
   position: relative;
+  margin-top: 28px;
   width: min(290px, 76vw);
   aspect-ratio: 1;
   justify-self: center;
@@ -566,6 +567,12 @@
 .vuoto {
   font-size: 15px;
   color: var(--lp-mute);
+}
+
+@media (min-width: 860px) {
+  .anello {
+    margin-top: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -13,7 +13,13 @@
 export const AREE_FEEDBACK = {
   // Spese
   "spese.overview.filtri": "Spese › Overview › Periodo",
+  "spese.overview.pagina": "Spese",
   "spese.overview.riepilogo": "Spese › Overview › Entrate e uscite",
+  "spese.overview.grafici": "Spese › Altri grafici",
+  "spese.overview.salvadanaio": "Spese › Salvadanaio",
+  "spese.overview.movimenti": "Spese › Movimenti del mese",
+  "spese.overview.calendario": "Spese › Giorno per giorno",
+  "spese.overview.categorie": "Spese › Per categoria",
   "spese.overview.ricorrenti": "Spese › Overview › Ricorrenti",
   "spese.overview.trend": "Spese › Overview › Andamento giornaliero",
   "spese.overview.categorie-trend": "Spese › Overview › Andamento per categoria",

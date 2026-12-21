@@ -31,11 +31,13 @@ export function Cielo({ momento }: { momento: Momento }) {
           <circle key={i} cx={p.x} cy={p.y} r={p.r} fill="#fff" />
         ))}
       </g>
-      <circle cx="760" cy={k.astroY} r="46" style={{ fill: k.astro }} opacity=".95" />
-      <g fill="#fff" opacity=".7">
-        <ellipse cx="200" cy="120" rx="70" ry="18" />
-        <ellipse cx="240" cy="108" rx="40" ry="20" />
-        <ellipse cx="560" cy="80" rx="50" ry="12" />
+      {/* Su telefono si vede solo la fascia centrale (x 350-650 circa): sole, nuvole e
+          alberi stanno lì o ai lati, lontano dal saluto. Di notte le nuvole quasi spariscono. */}
+      <circle cx="610" cy={k.astroY} r="40" style={{ fill: k.astro }} opacity=".95" />
+      <g fill="#fff" style={{ opacity: k.stelle ? 0.12 : 0.6 }}>
+        <ellipse cx="150" cy="70" rx="60" ry="14" />
+        <ellipse cx="180" cy="60" rx="34" ry="16" />
+        <ellipse cx="870" cy="150" rx="48" ry="11" />
       </g>
       <path d="M0 330C140 280 260 300 380 320S640 270 760 290 920 320 1000 300V600H0z" style={{ fill: k.h1 }} />
       <path d="M0 380C120 350 230 390 360 380S600 340 720 365 900 400 1000 370V600H0z" style={{ fill: k.h2 }} />
@@ -43,8 +45,8 @@ export function Cielo({ momento }: { momento: Momento }) {
       <path d="M0 520C200 495 380 530 560 512S860 490 1000 505V600H0z" style={{ fill: k.h4 }} />
       <rect x="146" y="380" width="6" height="34" fill="#5a3b26" />
       <path d="M149 330l-22 58h44z" style={{ fill: k.h3 }} opacity=".9" />
-      <rect x="318" y="405" width="6" height="30" fill="#5a3b26" />
-      <circle cx="321" cy="398" r="20" fill="#6c4ff0" opacity=".9" />
+      <rect x="248" y="405" width="6" height="30" fill="#5a3b26" />
+      <circle cx="251" cy="398" r="20" fill="#6c4ff0" opacity=".9" />
       <rect x="905" y="380" width="6" height="40" fill="#5a3b26" />
       <ellipse cx="908" cy="372" rx="16" ry="26" fill="#f08a3c" />
       <g transform="translate(840 300)">

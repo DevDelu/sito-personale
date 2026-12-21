@@ -6,7 +6,8 @@ import { readFileSync } from "node:fs";
 // a proxy e funzioni Vercel a ogni apertura di pagina (il sito è finito
 // offline per la CPU del piano gratuito).
 const FILE = [
-  "components/shell/TabBar.tsx",
+  "components/oggi/NavGiornata.tsx",
+  "components/oggi/HomeGiornata.tsx",
   "components/ui/SegmentedControl.tsx",
   "components/sidebar.tsx",
   "components/feedback/FeedbackAccessi.tsx",
@@ -17,7 +18,7 @@ const FILE = [
   "components/trading/Ripasso.tsx",
   "components/trading/Glossario.tsx",
   "components/trading/ElencoLezioni.tsx",
-  "app/(private)/spese/overview.tsx",
+  "components/spese/SpeseMese.tsx",
   "app/(private)/spese/importa/import-form.tsx",
   "app/(private)/allenamenti/page.tsx",
   "components/ui/FAB.tsx",

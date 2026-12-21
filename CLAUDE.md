@@ -150,7 +150,7 @@ Supabase vivono in `lib/<dominio>/queries.ts`, mai inline nei componenti.
 - Quiz: le domande estratte rispondono `Cache-Control: no-store`; il tempo inviato è normalizzato
   prima di entrare in classifica.
 - `/oggi` è la **home dell'area privata** (login, reset password, `/login` da loggato e `start_url` della PWA
-  portano qui; primo slot della tab bar) in stile life planner, dal prototipo "Radar home giornata" (20/12/2026):
+  portano qui; prima pillola della navigazione) in stile life planner, dal prototipo "Radar home giornata" (20/12/2026):
   cielo che cambia con l'ora, orologio di 24 ore con gli impegni, riquadri (spese di oggi e del mese con il
   confronto sul mese prima, portafoglio, posizione principale, kcal, allenamento), ultimi movimenti, grafico del
   portafoglio da scorrere col dito, timeline della giornata. Solo dati veri, logica pura in `lib/oggi/giornata.ts`
@@ -274,13 +274,13 @@ layout desktop dell'area privata non cambiano.
 - **Font di sistema** (`-apple-system, "SF Pro Text", system-ui`) sostituisce
   Fraunces/Space Grotesk/JetBrains Mono solo dentro `.app-shell`: scelta voluta per il
   feeling nativo, non estenderla al sito pubblico o al desktop.
-- **Tab bar mobile** (`components/shell/TabBar.tsx`, `md:hidden`): al centro il pulsante "Parla"
-  (`ParlaButton`, assistente a voce; ha sostituito "Aggiungi"), attorno 5 slot, definiti da
-  `mobileTab: true` su `lib/sidebar-config.ts` (fonte unica con la sidebar desktop — cambiare
-  quali moduli hanno lo slot è una riga). Rispetta `interceptSessionNav` (nav guard
-  allenamento) e si nasconde su `/allenamenti/sessione/*`. Le sezioni senza slot dedicato
-  (Carte, Agenda, Impostazioni) più le azioni di account (tema, area pubblica, esci) vivono in
-  `/altro` (`app/(private)/altro/page.tsx`) — vedi la gotcha sotto.
+- **Niente tab bar** (dic 2026, scelta di Lorenzo): su telefono la navigazione sono le **pillole in alto**
+  (`components/oggi/NavGiornata.tsx`: Oggi, Spese, Investimenti, Agenda, Obiettivi, Salute, Diario, Collezione, Altro),
+  che `PageHeader` mostra sotto il titolo nelle pagine principali (senza `parent`) e la home Oggi nella sua barra; le
+  sottopagine hanno il chevron indietro. L'assistente si apre dal pulsante rotondo **Parla** in basso a destra
+  (`components/shell/ParlaFlottante.tsx`, nascosto in `/allenamenti/sessione/*`). `--app-tabbar-height` (64px) resta lo
+  spazio riservato al pulsante: FAB, toast e avvisi stanno sopra. Carte, Allenamenti, Alimentazione, Impostazioni e gli
+  strumenti di Spese (Importa, Regole, Attesi) vivono in `/altro`.
 - **Gotcha `/altro`**: come ogni rotta nuova dell'area privata, va aggiunta **sia** a
   `UNLOCALIZED_PREFIXES` in `proxy.ts` **sia** a `PROTECTED_PREFIXES` in
   `lib/supabase/proxy.ts` (vedi "Routing" sopra), altrimenti `next-intl` la intercetta (404) o
@@ -302,10 +302,7 @@ layout desktop dell'area privata non cambiano.
 Lorenzo lascia un feedback in meno di 5 secondi, senza ingombro visivo permanente. Più accessi,
 tutti verso lo stesso sheet (`components/feedback/FeedbackSheet.tsx`, ospitato da
 `FeedbackProvider` nel layout privato e aperto via `apriFeedback()` in `lib/feedback/bus.ts`):
-- **Pressione lunga (~500 ms) sulla tab già attiva** della tab bar (`hooks/usePressioneLunga.ts`).
-  Su una tab non attiva resta un tap normale. Lo sheet si apre al timer; il focus al campo
-  arriva al `touchend` perché iOS apre la tastiera solo dentro un gesto utente — non spostarlo
-  nel timer. Un suggerimento di scoperta compare una sola volta (flag in localStorage).
+- ~~Pressione lunga sulla tab attiva~~: tolta con la tab bar (dic 2026); restano voce, `/altro` e tasto `F`.
 - **Suggerimento dopo un attrito** ("Qualcosa non va? Dimmelo", sopra la tab bar, 4 s): oggi
   scatta su `errore_api` (risposte 5xx da `/api/*`, via `fetch` osservata) ed `errore_js`; gli
   altri tipi arriveranno col tracciamento d'uso. Il tap apre l'**assistente a voce** (non lo sheet
@@ -558,6 +555,9 @@ modello Gemini a sezioni in grassetto, Claude a tag XML), ripresa dall'artefatto
   movimenti caricati (`lib/spese/attesi.ts`, testata): nessun cron. Suggerimenti dalle uscite ricorrenti già trovate.
 - **Budget mensile** (dic 2026): una riga in `budget_spese` (`041_budget_spese.sql`), si imposta da `/impostazioni`. La home
   Oggi mostra quanto resta al giorno fino a fine mese (oggi compreso) e la barra del mese sul budget (`lib/spese/budget.ts`).
+- **Spese in stile life planner** (dic 2026): `/spese` mostra un mese alla volta (frecce, `?mese=AAAA-MM`): speso, entrate,
+  risparmiato, ritmo sul budget, bolle per categoria, calendario giorno per giorno, movimenti filtrabili toccando bolla o
+  giorno, salvadanaio, ricorrenti e "Altri grafici" (recharts caricato solo all'apertura). Logica in `lib/spese/mese.ts`.
 - **Overview/Gestione separate in Spese**: Overview è sola lettura (aggregati, grafici);
   Gestione è l'unico posto con CRUD. Evita di mischiare le due responsabilità nello stesso
   componente.
