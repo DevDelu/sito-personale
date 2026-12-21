@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Bold, Italic, List, ListOrdered, Underline as UnderlineIcon } from "lucide-react";
+import { pulisciNotaHtml } from "@/lib/agenda/nota-html";
 
 const COMANDI: { comando: string; icona: typeof Bold; label: string }[] = [
   { comando: "bold", icona: Bold, label: "Grassetto" },
@@ -42,7 +43,7 @@ export function NotaInline({
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Contenuto di partenza fissato al mount: dopo il salvataggio non si riscrive l'innerHTML
   // (il caret non salta e il testo digitato nel frattempo non si perde).
-  const [htmlIniziale] = useState(contenutoIniziale);
+  const [htmlIniziale] = useState(() => pulisciNotaHtml(contenutoIniziale));
 
   useEffect(() => {
     const salvaSubito = () => void salva();
