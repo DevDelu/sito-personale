@@ -6,6 +6,10 @@ import { componiPushAgenda } from "@/lib/agenda/digest";
 import { esitoInvio } from "@/lib/email/esito-invio";
 import { oggiItaliaISO } from "@/lib/cron/data-italia";
 import { sendPushToOwner } from "@/lib/push/send";
+import { componiBuongiorno } from "@/lib/oggi/buongiorno";
+import { ritmoBudget } from "@/lib/spese/budget";
+import { statoAttesa } from "@/lib/spese/attesi";
+import { getBudgetMensile, getPagamentiAttesi, getTotaliPeriodo, getUscitePerAttesi } from "@/lib/spese/queries";
 
 function siteUrl(): string {
   if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL;
@@ -60,9 +64,33 @@ export async function GET(request: Request) {
   try {
     // Margine di un giorno per parte: il filtro esatto (fuso Roma) è in componiPushAgenda.
     const eventi = await getEventiRange(spostaGiorno(data, -1), spostaGiorno(data, 2));
-    const messaggio = componiPushAgenda(eventi, data, haNota);
+    const agenda = componiPushAgenda(eventi, data, haNota);
+    // Budget e pagamenti attesi: se una lettura fallisce (o manca la migration)
+    // quella parte resta fuori, l'agenda parte comunque.
+    const [budget, attesi] = await Promise.all([
+      (async () => {
+        const b = await getBudgetMensile();
+        if (!b.importo) return null;
+        const mese = await getTotaliPeriodo(`${data.slice(0, 8)}01`, data);
+        return ritmoBudget(b.importo, mese.uscite, data);
+      })().catch(() => null),
+      (async () => {
+        const { attesi } = await getPagamentiAttesi();
+        const attivi = attesi.filter((a) => a.attivo);
+        if (!attivi.length) return [];
+        const uscite = await getUscitePerAttesi(data);
+        return attivi.map((a) => ({ nome: a.nome, stato: statoAttesa(a, uscite, data) }));
+      })().catch(() => []),
+    ]);
+    const messaggio = componiBuongiorno({
+      agenda,
+      perGiorno: budget ? budget.perGiorno : null,
+      budgetSuperato: !!budget && budget.residuo <= 0,
+      inScadenza: attesi.filter((x) => x.stato.stato === "in-arrivo" && x.stato.giorni <= 3).map((x) => x.nome),
+      nonTrovati: attesi.filter((x) => x.stato.stato === "in-ritardo").length,
+    });
     if (messaggio) {
-      const esito = await sendPushToOwner({ ...messaggio, url: "/agenda", tag: "agenda-oggi" });
+      const esito = await sendPushToOwner({ ...messaggio, url: "/oggi", tag: "agenda-oggi" });
       pushInviata = esito.ok;
     }
   } catch (e) {
