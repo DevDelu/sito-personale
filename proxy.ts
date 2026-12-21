@@ -60,5 +60,6 @@ export const config = {
     "/feedback/:path*",
     "/trading/:path*",
     "/assistente/:path*",
+    "/oggi/:path*",
   ],
 };
