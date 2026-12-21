@@ -1,18 +1,10 @@
 import ExcelJS from "exceljs";
+import { testoCella as cellText, valoreCella } from "./cella.ts";
 import type { ImportRowError } from "@/lib/parsers/import-excel";
 import type { RawTransaction } from "@/lib/parsers/raw-crypto";
 
-function cellText(value: ExcelJS.CellValue): string {
-  if (value === null || value === undefined) return "";
-  if (value instanceof Date) return value.toISOString();
-  if (typeof value === "object") {
-    if ("text" in value && typeof value.text === "string") return value.text;
-    if ("result" in value) return String(value.result ?? "");
-  }
-  return String(value).trim();
-}
-
-function cellDate(value: ExcelJS.CellValue): string | null {
+function cellDate(cella: ExcelJS.CellValue): string | null {
+  const value = valoreCella(cella);
   if (value instanceof Date) {
     const y = value.getFullYear();
     const m = String(value.getMonth() + 1).padStart(2, "0");
@@ -32,10 +24,13 @@ function cellDate(value: ExcelJS.CellValue): string | null {
 
 // Formato italiano: "1.234,56" -> 1234.56. Se il numero è già un tipo
 // number (cella formattata come valuta in Excel), passa diretto.
-function cellAmount(value: ExcelJS.CellValue): number | null {
+function cellAmount(cella: ExcelJS.CellValue): number | null {
+  const value = valoreCella(cella);
   if (typeof value === "number") return value;
   const text = cellText(value).trim();
-  if (!text) return null;
+  // Un punto fuori posto ("12.50") vale un errore: togliendolo l'importo
+  // diventerebbe cento volte più grande.
+  if (!/^[+-]?(\d+|[1-9]\d{0,2}(\.\d{3})+)(,\d+)?$/.test(text)) return null;
   const normalizzato = text.replace(/\./g, "").replace(",", ".");
   const n = Number(normalizzato);
   return Number.isFinite(n) ? n : null;

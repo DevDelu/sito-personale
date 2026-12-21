@@ -7,12 +7,22 @@ function dataLocale(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
-function giornoInizio(e: Evento): string {
+export function giornoInizio(e: Evento): string {
   return e.tutto_il_giorno ? e.data_inizio.slice(0, 10) : dataLocale(new Date(e.data_inizio));
 }
 
 function giornoFine(e: Evento): string {
   return e.tutto_il_giorno ? e.data_fine.slice(0, 10) : dataLocale(new Date(e.data_fine));
+}
+
+// Il pannello del giorno usa la data locale, come il calendario: le prime dieci
+// lettere di un orario sono la data UTC, che dopo mezzanotte è ancora ieri.
+// La fine di un orario è esclusa (finire a mezzanotte non occupa il giorno dopo).
+export function eventoNelGiorno(e: Evento, giorno: string): boolean {
+  const fine = e.tutto_il_giorno
+    ? giornoFine(e)
+    : dataLocale(new Date(Math.max(Date.parse(e.data_inizio), Date.parse(e.data_fine) - 1)));
+  return giornoInizio(e) <= giorno && fine >= giorno;
 }
 
 function spostaGiorni(data: string, giorni: number): string {

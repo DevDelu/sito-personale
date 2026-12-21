@@ -19,14 +19,15 @@ import { DeleteConfirmDialog } from "@/components/ui/DeleteConfirmDialog";
 import { ActionBar } from "@/components/ui/ActionBar";
 import { BulkEditModal } from "./BulkEditModal";
 import type { Categoria, Movimento } from "@/lib/types";
+import { giorniPrimaISO, oggiItaliaISO } from "@/lib/cron/data-italia";
 
 function rowKey(r: Movimento): string {
   return `${r.tipo}-${r.id}`;
 }
 
 function giornoLabel(iso: string): string {
-  const oggi = new Date().toISOString().slice(0, 10);
-  const ieri = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const oggi = oggiItaliaISO();
+  const ieri = giorniPrimaISO(oggi, 1);
   if (iso === oggi) return "Oggi";
   if (iso === ieri) return "Ieri";
   return new Date(`${iso}T00:00:00Z`).toLocaleDateString("it-IT", {
@@ -64,13 +65,19 @@ export function ExpenseTable({
   const [differite] = useState(() => creaAzioniDifferite());
   useEffect(() => {
     const vaiOra = () => differite.eseguiTutte();
+    // Su iPhone la PWA in secondo piano può essere chiusa senza "pagehide".
+    const seNascosta = () => {
+      if (document.visibilityState === "hidden") vaiOra();
+    };
     window.addEventListener("pagehide", vaiOra);
+    document.addEventListener("visibilitychange", seNascosta);
     return () => {
       window.removeEventListener("pagehide", vaiOra);
+      document.removeEventListener("visibilitychange", seNascosta);
       vaiOra();
     };
   }, [differite]);
-  const { updateExpense, deleteExpense, pending, error } = useExpenseMutations();
+  const { updateExpense, deleteExpense, pending, error, azzeraErrore } = useExpenseMutations();
   const bulk = useBulkMovimentoMutations();
   const [editing, setEditing] = useState<Movimento | null>(null);
   const [deleting, setDeleting] = useState<Movimento | null>(null);
@@ -111,7 +118,11 @@ export function ExpenseTable({
 
   async function handleSave(patch: MovimentoPatch) {
     if (!editing) return;
-    await updateExpense(editing.tipo, editing.id, patch);
+    try {
+      await updateExpense(editing.tipo, editing.id, patch);
+    } catch {
+      return; // il foglio resta aperto e mostra il motivo
+    }
     setEditing(null);
     router.refresh();
     mostraToast({ testo: "Modifiche salvate" });
@@ -146,8 +157,9 @@ export function ExpenseTable({
       azione: {
         etichetta: "Annulla",
         onClick: () => {
-          differite.annulla(chiave);
-          mostraRiga(chiave);
+          // Già partita (app messa in secondo piano): non far ricomparire la riga.
+          if (differite.annulla(chiave)) mostraRiga(chiave);
+          else mostraToast({ testo: "Già eliminato" });
         },
       },
     });
@@ -187,14 +199,22 @@ export function ExpenseTable({
   const gruppiPerGiorno = useMemo(() => raggruppaPerGiorno(rows), [rows]);
 
   async function handleBulkApply(patch: BulkMovimentoPatch) {
-    await bulk.bulkUpdate(itemsSelezionati, patch);
+    try {
+      await bulk.bulkUpdate(itemsSelezionati, patch);
+    } catch {
+      return; // il foglio resta aperto e mostra il motivo
+    }
     setModificaBulk(false);
     setSelezionati(new Set());
     router.refresh();
   }
 
   async function handleBulkDelete() {
-    await bulk.bulkDelete(itemsSelezionati);
+    try {
+      await bulk.bulkDelete(itemsSelezionati);
+    } catch {
+      return; // il dialogo resta aperto e mostra il motivo
+    }
     setEliminaBulk(false);
     setSelezionati(new Set());
     router.refresh();
@@ -435,8 +455,15 @@ export function ExpenseTable({
           pending={pending}
           error={error}
           onSave={handleSave}
-          onCancel={() => setEditing(null)}
+          onCancel={() => {
+            azzeraErrore();
+            setEditing(null);
+          }}
           onCategoriaCreata={handleCategoriaCreata}
+          onDelete={() => {
+            setDeleting(editing);
+            setEditing(null);
+          }}
         />
       )}
 
@@ -456,7 +483,10 @@ export function ExpenseTable({
           pending={bulk.pending}
           error={bulk.error}
           onApply={handleBulkApply}
-          onCancel={() => setModificaBulk(false)}
+          onCancel={() => {
+            bulk.azzeraErrore();
+            setModificaBulk(false);
+          }}
           onCategoriaCreata={handleCategoriaCreata}
         />
       )}
@@ -466,8 +496,12 @@ export function ExpenseTable({
           titolo={righeSelezionate[0]?.titolo ?? righeSelezionate[0]?.descrizione ?? "questo movimento"}
           count={righeSelezionate.length}
           pending={bulk.pending}
+          error={bulk.error}
           onConfirm={handleBulkDelete}
-          onCancel={() => setEliminaBulk(false)}
+          onCancel={() => {
+            bulk.azzeraErrore();
+            setEliminaBulk(false);
+          }}
         />
       )}
     </>

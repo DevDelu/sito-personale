@@ -43,5 +43,7 @@ export function useSchedeMutations() {
     archiviaScheda: (id: string, archiviata: boolean) => run(() => archiviaScheda(id, archiviata)),
     pending,
     error,
+    // Aprendo o chiudendo un dialogo non deve restare l'errore di prima.
+    azzeraErrore: () => setError(null),
   };
 }

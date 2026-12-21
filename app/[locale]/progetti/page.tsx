@@ -36,6 +36,7 @@ export default async function ProgettiPage({
       <RevealGroup>
         <RevealItem>
           <Link
+            prefetch={false}
             href="/"
             className="inline-flex min-h-11 items-center font-mono text-sm text-muted transition-colors hover:text-foreground"
           >
@@ -48,10 +49,11 @@ export default async function ProgettiPage({
         </RevealItem>
         <RevealItem className="mt-8">
           <Link
+            prefetch={false}
             href="/progetti/diario"
-            className="inline-flex min-h-11 items-center font-mono text-sm text-accent transition-colors hover:text-foreground"
+            className="inline-flex min-h-11 flex-col items-start justify-center gap-1 font-mono text-sm text-accent transition-colors hover:text-foreground sm:flex-row sm:items-center sm:justify-start sm:gap-2"
           >
-            {tDiario("cta")} → <span className="ml-2 text-muted">{tDiario("ctaHint")}</span>
+            <span>{tDiario("cta")} →</span> <span className="text-muted">{tDiario("ctaHint")}</span>
           </Link>
         </RevealItem>
         <RevealItem className="mt-8 grid grid-cols-[repeat(auto-fit,minmax(260px,340px))] gap-6">

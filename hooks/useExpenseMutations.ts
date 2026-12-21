@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { messaggioErrore } from "@/lib/messaggio-errore";
 
 export type MovimentoPatch = {
   importo?: number;
@@ -32,7 +33,7 @@ export function useExpenseMutations() {
     try {
       await request(tipo, id, { method: "PATCH", body: JSON.stringify(patch) });
     } catch (e) {
-      setError((e as Error).message);
+      setError(messaggioErrore(e));
       throw e;
     } finally {
       setPending(false);
@@ -43,14 +44,14 @@ export function useExpenseMutations() {
     setPending(true);
     setError(null);
     try {
-      await request(tipo, id, { method: "DELETE" });
+      await request(tipo, id, { method: "DELETE", keepalive: true });
     } catch (e) {
-      setError((e as Error).message);
+      setError(messaggioErrore(e));
       throw e;
     } finally {
       setPending(false);
     }
   }
 
-  return { updateExpense, deleteExpense, pending, error };
+  return { updateExpense, deleteExpense, pending, error, azzeraErrore: () => setError(null) };
 }

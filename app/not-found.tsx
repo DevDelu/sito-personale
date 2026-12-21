@@ -10,7 +10,7 @@ export default function NotFound() {
       <p className="text-[15px] text-muted">
         Il link non esiste più o è scritto male. <span lang="en">Page not found.</span>
       </p>
-      <Link href="/" className="btn-primary min-h-11">
+      <Link href="/" prefetch={false} className="btn-primary min-h-11">
         Torna alla home
       </Link>
     </main>

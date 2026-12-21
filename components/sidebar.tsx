@@ -17,7 +17,7 @@ function SidebarContent() {
   return (
     <nav className="flex h-full flex-col gap-1 overflow-y-auto p-3">
       <div className="px-3 py-3">
-        <Link href="/spese" className="font-display text-base font-semibold tracking-tight">
+        <Link prefetch={false} href="/spese" className="font-display text-base font-semibold tracking-tight">
           Radar
         </Link>
       </div>
@@ -48,6 +48,7 @@ function SidebarContent() {
         return (
           <div key={section.id} className="mb-2">
             <Link
+              prefetch={false}
               href={section.href}
               onClick={(e) => {
                 if (interceptSessionNav(section.href)) {
@@ -70,6 +71,7 @@ function SidebarContent() {
                       : pathname === sub.href || pathname.startsWith(`${sub.href}/`);
                   return (
                     <Link
+                      prefetch={false}
                       key={sub.href}
                       href={sub.href}
                       onClick={(e) => {

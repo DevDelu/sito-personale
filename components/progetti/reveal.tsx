@@ -8,9 +8,12 @@ const itemVariants: Variants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
 };
 
+// Lo stato "hidden" deve essere uguale nelle due varianti: finisce nello style
+// dell'HTML del server, che non conosce "Riduci movimento". Se differisce,
+// React non allinea l'attributo e l'elemento resta spostato.
 const itemVariantsReduced: Variants = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { duration: 0 } },
+  hidden: itemVariants.hidden,
+  visible: { opacity: 1, y: 0, transition: { duration: 0 } },
 };
 
 /** Contenitore del momento orchestrato: i figli (RevealItem) entrano in

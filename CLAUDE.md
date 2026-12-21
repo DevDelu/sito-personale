@@ -23,8 +23,8 @@ npm run test:e2e    # collaudatore Playwright sul sito vero col tester in sola l
 ```
 
 Gli unit test importano con estensione `.ts` (serve a Node), da qui `allowImportingTsExtensions` in
-`tsconfig.json`. Il collaudatore (`tests/e2e/`, `.github/workflows/collaudo.yml`) gira a ogni deploy
-Vercel e ogni notte; entra come tester con `signInWithPassword` via `@supabase/ssr` (niente form di
+`tsconfig.json`. Il collaudatore (`tests/e2e/`, `.github/workflows/collaudo.yml`) parte solo a mano
+(Actions → collaudo → Run workflow, vedi "Budget Vercel"); entra come tester con `signInWithPassword` via `@supabase/ssr` (niente form di
 login, che ha Turnstile). Vede dati reali in un repo pubblico: **mai** screenshot/video/trace o
 report caricati come artifact, e asserzioni solo strutturali. Pagina privata nuova → aggiungila a
 `PAGINE` in `tests/e2e/pagine.spec.ts`; bug corretto → test che fallisce prima e passa dopo.
@@ -39,6 +39,27 @@ Supabase, `OWNER_EMAIL`, `CRON_SECRET`, Resend per le email, Turnstile anti-bot)
 ruoli API (changelog 45329), quindi la migration deve includere `grant select, insert, update, delete on
 <tabella> to service_role;` (e `authenticated` solo se il client la legge). Senza, errore 42501 anche con RLS
 giusta. `lib/supabase/migration-grant.test.ts` lo verifica in `npm test`.
+
+## Budget Vercel (piano Hobby, regole fisse)
+
+Nov 2026 il sito è andato in pausa per un mese: Fluid Active CPU al 106% delle 4 ore gratuite, più CDN
+Requests (1 milione) e Function Storage (10 GB) al 100%. Causa: collaudi e agenti automatici sul sito
+vero, anteprime Vercel a ogni push degli agenti. Da allora:
+
+- **Nessun workflow con `schedule`** e nessuno che parta a ogni deploy (`deployment_status`), tranne
+  `feedback-deploy.yml`; `.github/scripts/budget-vercel.test.mjs` (in `npm test`) lo verifica. Un trigger
+  automatico nuovo solo con l'ok di Lorenzo, aggiunto a `CONSENTITI` con il motivo.
+- **Mai la produzione o le anteprime come ambiente di test** per agenti o collaudi automatici:
+  niente `lorenzo-de-luca.com` né `*.vercel.app` nei workflow.
+- **Anteprime saltate** per i branch `agente/*`, `agenti/*`, `dependabot/*`, `docs/*`, `feedback/*`,
+  `issue/*`, `claude/*` e per i commit che toccano solo `.github/`, `.claude/`, `docs/`, `tests/`, `*.md`
+  (`scripts/vercel-ignore.sh`, `ignoreCommand` in `vercel.json`). `main` si builda sempre. Un'anteprima per
+  una PR di un agente si ottiene rinominando il branch (es. `feat/...`).
+- **Niente polling** sotto i 5 minuti dalle pagine: aggiornamento all'apertura, al focus o a mano.
+- **Ogni chiamata esterna nuova in una pagina ha una cache** (`revalidate` o una soglia come i 15 minuti
+  dei prezzi investimenti).
+- Nessun cron Vercel nuovo: se serve qualcosa di programmato, GitHub Actions su `workflow_dispatch` o
+  Supabase, con l'ok di Lorenzo.
 
 ## Architettura
 
@@ -76,6 +97,9 @@ Tienilo a mente prima di toccare routing/auth: cercare `middleware.ts` o la funz
   `/api/feedback/agente` con secret Bearer verificato nella route). Una route nuova è quindi
   protetta di default; se deve essere pubblica o a secret va aggiunta ad `API_AUTONOME`. Prima
   molte route controllavano solo `getUser()`, cioè qualunque sessione (anche un giocatore del quiz).
+- **Identità solo dalla sessione**: `getUser()` verifica sempre la sessione con Supabase Auth (una volta
+  per render, `cache()`), mai da header della richiesta. API e prefissi privati hanno anche una voce
+  `"/<prefisso>/:path*"` nel matcher di `proxy.ts`: un prefisso nuovo va aggiunto pure lì.
 - **Tester in sola lettura** (`isTester()`, env `TESTER_EMAIL`): l'utente degli agenti notturni.
   Apre tutte le pagine private (`requireUser()` lo accetta) e fa GET sulle API, ma il proxy rifiuta
   ogni sua richiesta non GET/HEAD (Server Action comprese) e le rotte in `API_VIETATE_AL_TESTER`
@@ -113,6 +137,7 @@ Supabase vivono in `lib/<dominio>/queries.ts`, mai inline nei componenti.
   delle carte era un POST).
 - Quiz: le domande estratte rispondono `Cache-Control: no-store`; il tempo inviato è normalizzato
   prima di entrare in classifica.
+- `/oggi` (da `/altro`): vista di sola lettura con eventi di oggi, kcal, impegno di allenamento e spesa del giorno; ogni sezione usa `Promise.allSettled`, se una query fallisce mostra "non disponibile". Rotta non localizzata come le altre (`proxy.ts` + `lib/supabase/proxy.ts`).
 - Allenamenti: il countdown di preparazione è configurabile e c'è un indicatore wake lock; gli elenchi
   non scaricano `scheda_snapshot`. Alimentazione: scanner barcode dentro uno `Sheet`.
 
@@ -185,9 +210,10 @@ stesso principio già usato da `sendPushToOwner()`.
   loggate oggi con il target TDEE (`getRiepilogoTdee()`): push solo se lo scarto supera il 20%
   del target (costante `SOGLIA_SCOSTAMENTO_PERCENTUALE` in cima al file, non env). Zero pasti
   loggati oggi → nessun push (già coperto dai due promemoria pasto sopra, evita doppioni).
-- `/api/cron/spese/promemoria-csv` — `0 16 * * 0`, domenica (≈18:00 Italia). Promemoria "alla
-  cieca" per l'upload CSV: nessun controllo se questa settimana è già stata caricata (il flusso
-  di import non ha un modo affidabile per saperlo, vedi decision log nel README).
+- `/api/cron/spese/promemoria-csv` — `0 16 * * 0`, domenica (≈18:00 Italia). Promemoria per
+  l'upload CSV: non parte se l'ultimo import (`spese.created_at` con fonte diversa da `manuale` e
+  `assistente`) è di 3 giorni o meno, `lib/spese/ultimo-import.ts`; se la lettura fallisce parte
+  comunque. Lo stesso dato alimenta la riga "Ultimo caricamento" nella panoramica Spese.
 - **Alert push login sospetto** (`app/login/actions.ts`, `inviaAvvisoTentativiSospetti`): non è
   un cron. Quando scatta il rate-limit del login, subito dopo l'email via Resend già esistente
   parte anche `sendPushToOwner()` con lo stesso IP nel corpo. Stessa finestra/deduplica
@@ -322,7 +348,8 @@ aggiunte rispetto al disegno: `in-lavorazione → preso-in-carico` (PR chiusa se
   success): feedback `in-lavorazione` con PR mergiata **e contenuta nello SHA deployato** →
   `da-verificare` (`autore: "sistema"`). `.github/workflows/feedback-pr.yml`: PR aperta →
   `in-lavorazione`; mergiata → `nota-fix` dalla riga `Nota per Lorenzo: ...` del corpo PR;
-  chiusa senza merge → `preso-in-carico`.
+  chiusa senza merge → `preso-in-carico`
+(non se il feedback è già collegato a un'altra PR, `lib/feedback/pr-chiusa.ts`).
 
 #### Ciclo di verifica
 

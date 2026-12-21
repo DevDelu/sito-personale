@@ -56,3 +56,15 @@ test("vendita oltre la quantità posseduta non va in negativo", () => {
   const r = calcolaFifo([tx("buy", "2026-01-01", 1, 10), tx("sell", "2026-02-01", 5, 12)]);
   assert.equal(r.quantitaNetta, 0);
 });
+
+test("acquisto e vendita lo stesso giorno: l'ordine di lettura non conta", () => {
+  const r = calcolaFifo([tx("sell", "2026-03-01", 1, 120), tx("buy", "2026-03-01", 1, 100)]);
+  assert.equal(r.quantitaNetta, 0);
+  assert.equal(r.costoTotaleCarico, 0);
+});
+
+test("stesso giorno con un lotto più vecchio: la vendita consuma prima quello", () => {
+  const r = calcolaFifo([tx("sell", "2026-03-01", 1, 300), tx("buy", "2026-03-01", 1, 200), tx("buy", "2026-01-01", 1, 100)]);
+  assert.equal(r.quantitaNetta, 1);
+  assert.equal(r.costoTotaleCarico, 200);
+});
