@@ -18,7 +18,7 @@ export const SECURITY_PASS: readonly ControlloSicurezza[] = [
   { id: "scansione-continua", titolo: "Scansione dei segreti su ogni PR", stato: "fatto", dove: ".github/workflows/gitleaks.yml" },
   { id: "service-role-server", titolo: "Chiave service role solo lato server", stato: "fatto", dove: "lib/supabase/admin.ts (server-only)" },
   { id: "rls-tabelle", titolo: "RLS attiva su ogni tabella, default-deny", stato: "fatto", dove: "supabase/*.sql" },
-  { id: "privilegi-anon", titolo: "Ruoli anon/authenticated senza accesso a tabelle e viste private", stato: "da-fare", dove: "SQL di correzione accessi da eseguire in Supabase, poi migration" },
+  { id: "privilegi-anon", titolo: "Ruoli anon/authenticated senza accesso a tabelle e viste private", stato: "fatto", dove: "supabase/037_accessi_ruoli_api.sql (eseguita il 21/12/2026), test migration-viste" },
   { id: "registrazioni-chiuse", titolo: "Registrazione di nuovi utenti disattivata", stato: "da-fare", dove: "Supabase > Authentication (impostazione manuale)" },
   { id: "auth-sul-server", titolo: "Sessione verificata sul server a ogni richiesta", stato: "fatto", dove: "lib/supabase/dal.ts getUser(), proxy.ts" },
   { id: "solo-proprietario", titolo: "Area privata e API riservate al proprietario", stato: "fatto", dove: "requireUser()/isOwner(), lib/supabase/proxy.ts" },

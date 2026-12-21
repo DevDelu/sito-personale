@@ -17,7 +17,7 @@ Non aprire una issue pubblica: scrivi a Lorenzo dal modulo contatti del sito.
 | 3 | Scansione dei segreti su ogni PR | ✅ fatto | .github/workflows/gitleaks.yml | `scansione-continua` |
 | 4 | Chiave service role solo lato server | ✅ fatto | lib/supabase/admin.ts (server-only) | `service-role-server` |
 | 5 | RLS attiva su ogni tabella, default-deny | ✅ fatto | supabase/*.sql | `rls-tabelle` |
-| 6 | Ruoli anon/authenticated senza accesso a tabelle e viste private | ⏳ da fare | SQL di correzione accessi da eseguire in Supabase, poi migration | `privilegi-anon` |
+| 6 | Ruoli anon/authenticated senza accesso a tabelle e viste private | ✅ fatto | supabase/037_accessi_ruoli_api.sql (eseguita il 21/12/2026), test migration-viste | `privilegi-anon` |
 | 7 | Registrazione di nuovi utenti disattivata | ⏳ da fare | Supabase > Authentication (impostazione manuale) | `registrazioni-chiuse` |
 | 8 | Sessione verificata sul server a ogni richiesta | ✅ fatto | lib/supabase/dal.ts getUser(), proxy.ts | `auth-sul-server` |
 | 9 | Area privata e API riservate al proprietario | ✅ fatto | requireUser()/isOwner(), lib/supabase/proxy.ts | `solo-proprietario` |
