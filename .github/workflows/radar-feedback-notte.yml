@@ -19,11 +19,9 @@
 # Run workflow.
 name: radar-feedback-notte
 
+# Budget Vercel (dic 2026): solo avvio manuale, niente turno notturno
+# automatico (vedi "Budget Vercel" in CLAUDE.md).
 on:
-  schedule:
-    # 01:23 UTC ≈ 03:23 in Italia (ora legale). Minuto non tondo: i cron
-    # di GitHub all'ora esatta partono spesso in ritardo.
-    - cron: "23 1 * * *"
   workflow_dispatch:
 
 concurrency:
