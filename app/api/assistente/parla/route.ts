@@ -1,4 +1,5 @@
 import { rifiutaSeNonOwner } from "@/lib/assistente/accesso";
+import { idBozzeValidi } from "@/lib/assistente/bozze-visibili";
 import { conversa } from "@/lib/assistente/conversa";
 import { oggiRoma } from "@/lib/assistente/date";
 import { LimiteGroq, trascrivi } from "@/lib/assistente/groq";
@@ -69,6 +70,7 @@ export async function POST(request: Request) {
       bozze: [],
       bozzeChiuse: [],
       canale: "voce",
+      bozzeViste: idBozzeValidi(String(form.get("bozzeViste") ?? "[]")),
       pagina: paginaValida(form.get("pagina")),
       attrito,
     };

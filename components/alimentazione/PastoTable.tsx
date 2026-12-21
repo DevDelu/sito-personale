@@ -29,19 +29,29 @@ export function PastoTable({ rows: righeServer }: { rows: Pasto[] }) {
   const [differite] = useState(() => creaAzioniDifferite());
   useEffect(() => {
     const vaiOra = () => differite.eseguiTutte();
+    // Su iPhone la PWA in secondo piano può essere chiusa senza "pagehide".
+    const seNascosta = () => {
+      if (document.visibilityState === "hidden") vaiOra();
+    };
     window.addEventListener("pagehide", vaiOra);
+    document.addEventListener("visibilitychange", seNascosta);
     return () => {
       window.removeEventListener("pagehide", vaiOra);
+      document.removeEventListener("visibilitychange", seNascosta);
       vaiOra();
     };
   }, [differite]);
-  const { updatePasto, deletePasto, pending, error } = usePastoMutations();
+  const { updatePasto, deletePasto, pending, error, azzeraErrore } = usePastoMutations();
   const [editing, setEditing] = useState<Pasto | null>(null);
   const [deleting, setDeleting] = useState<Pasto | null>(null);
 
   async function handleSave(patch: PastoPatch) {
     if (!editing) return;
-    await updatePasto(editing.id, patch);
+    try {
+      await updatePasto(editing.id, patch);
+    } catch {
+      return; // il foglio resta aperto e mostra il motivo
+    }
     setEditing(null);
     router.refresh();
     mostraToast({ testo: "Pasto aggiornato" });
@@ -75,8 +85,9 @@ export function PastoTable({ rows: righeServer }: { rows: Pasto[] }) {
       azione: {
         etichetta: "Annulla",
         onClick: () => {
-          differite.annulla(id);
-          mostraRiga(id);
+          // Già partita (app messa in secondo piano): non far ricomparire la riga.
+          if (differite.annulla(id)) mostraRiga(id);
+          else mostraToast({ testo: "Già eliminato" });
         },
       },
     });
@@ -168,7 +179,10 @@ export function PastoTable({ rows: righeServer }: { rows: Pasto[] }) {
           pending={pending}
           error={error}
           onSave={handleSave}
-          onCancel={() => setEditing(null)}
+          onCancel={() => {
+            azzeraErrore();
+            setEditing(null);
+          }}
           onDelete={() => {
             setDeleting(editing);
             setEditing(null);

@@ -20,7 +20,7 @@ export async function generateMetadata({
   return metadataPubblica({
     locale,
     percorso: `/progetti/${slug}`,
-    title: project.title,
+    title: `${project.title} — Lorenzo De Luca`,
     description: project.summary,
     immagineOg: `/progetti/${slug}/opengraph-image`,
   });
@@ -52,7 +52,13 @@ export default async function ProjectPage({
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSicuro(opera) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdSicuro(briciole) }} />
-      <CaseStudyLayout project={project} categoryLabel={tCategory(project.category)} backLinkLabel={t("backLink")} />
+      <CaseStudyLayout
+        project={project}
+        categoryLabel={tCategory(project.category)}
+        backLinkLabel={t("backLink")}
+        contactLabel={t("contact")}
+        allProjectsLabel={t("allProjects")}
+      />
     </>
   );
 }

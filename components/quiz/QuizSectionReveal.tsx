@@ -16,10 +16,12 @@ export function QuizSectionReveal({ children }: { children: ReactNode }) {
   return (
     <m.div
       className="relative rounded-2xl border-2 border-accent/25 bg-surface p-6 shadow-lg sm:p-10"
-      initial={reduceMotion ? false : { opacity: 0, scale: 0.92, y: 28 }}
-      whileInView={reduceMotion ? undefined : { opacity: 1, scale: 1, y: 0 }}
+      // initial/whileInView non dipendono da "Riduci movimento": devono dare lo
+      // stesso HTML del server. Cambia solo la durata, che diventa nulla.
+      initial={{ opacity: 0, scale: 0.92, y: 28 }}
+      whileInView={{ opacity: 1, scale: 1, y: 0 }}
       viewport={{ once: true, amount: 0.4 }}
-      transition={{ type: "spring", stiffness: 220, damping: 20 }}
+      transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 220, damping: 20 }}
     >
       {children}
     </m.div>

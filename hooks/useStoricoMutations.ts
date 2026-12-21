@@ -47,5 +47,7 @@ export function useStoricoMutations() {
     bulkElimina: (ids: string[]) => run(() => eliminaSessioniBulk(ids)),
     pending,
     error,
+    // Aprendo il dialogo non deve comparire l'errore di un'operazione precedente.
+    azzeraErrore: () => setError(null),
   };
 }

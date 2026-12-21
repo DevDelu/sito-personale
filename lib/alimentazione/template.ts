@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { righeDaTemplate } from "./righe-pasto";
 import type { AderenzaPasto, Alimento, ComposizioneItem, Pasto, TemplatePasto, TipoPasto } from "./types";
 
 function toNumber(v: unknown): number {
@@ -195,21 +196,17 @@ export function aderenzaMedia(
   return valori.reduce((acc, v) => acc + v, 0) / valori.length;
 }
 
-// Inserisce un Pasto reale per ogni voce della composizione del template
-// (loop su creaPasto, stesso snapshot kcal/macro dell'inserimento singolo):
-// usato dal quick-add "Registra pasto da template".
+// Inserisce un Pasto reale per ogni voce della composizione del template, con
+// un solo insert: o entrano tutte o nessuna, così riprovare non crea doppioni.
 export async function registraPastoDaTemplate(input: {
   data: string;
   tipoPasto: TipoPasto;
   composizione: ComposizioneItem[];
 }): Promise<void> {
-  const { creaPasto } = await import("./queries");
-  for (const item of input.composizione) {
-    await creaPasto({
-      data: input.data,
-      tipoPasto: input.tipoPasto,
-      alimentoId: item.alimento_id,
-      quantitaG: item.quantita_g,
-    });
-  }
+  if (input.composizione.length === 0) return;
+  const { getAlimento } = await import("./queries");
+  const ids = [...new Set(input.composizione.map((c) => c.alimento_id))];
+  const alimenti = (await Promise.all(ids.map((id) => getAlimento(id)))).filter((a): a is Alimento => !!a);
+  const { error } = await createAdminClient().from("pasti").insert(righeDaTemplate(input.composizione, alimenti, input));
+  if (error) throw new Error(error.message);
 }

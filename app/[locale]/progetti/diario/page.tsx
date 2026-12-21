@@ -32,6 +32,7 @@ export default async function DiarioPage({ params }: { params: Promise<{ locale:
       <RevealGroup>
         <RevealItem>
           <Link
+            prefetch={false}
             href="/progetti"
             className="inline-flex min-h-11 items-center font-mono text-sm text-muted transition-colors hover:text-foreground"
           >
@@ -61,7 +62,8 @@ export default async function DiarioPage({ params }: { params: Promise<{ locale:
                         rel="noopener noreferrer"
                         className="flex min-h-11 items-center justify-between gap-3 px-4 py-3 text-sm transition-colors hover:bg-surface-hover"
                       >
-                        <span>{pr.titolo}</span>
+                        {/* I titoli delle PR restano in italiano anche in /en. */}
+                        <span lang="it">{pr.titolo}</span>
                         <span className="font-mono text-xs whitespace-nowrap text-muted">#{pr.numero}</span>
                       </a>
                     </li>

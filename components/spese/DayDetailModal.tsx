@@ -81,7 +81,7 @@ export function DayDetailModal({
                       {item.titolo ?? item.descrizione ?? "—"}
                     </span>
                     <span
-                      className={`font-figures whitespace-nowrap ${
+                      className={`importo font-figures whitespace-nowrap ${
                         item.tipo === "entrata" ? "text-entrata" : "text-spesa"
                       }`}
                     >

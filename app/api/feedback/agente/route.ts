@@ -99,7 +99,8 @@ function testo(v: unknown): string | null {
 //   { id, stato: "preso-in-carico", issue_number }            job notturno
 //   { issue_number, stato: "serve-info", testo: "domanda" }   agente
 //   { issue_number, stato: "in-lavorazione", pr_number }      PR aperta
-//   { issue_number, stato: "preso-in-carico" }                PR chiusa senza merge / riaperto
+//   { issue_number, stato: "preso-in-carico", pr_chiusa }     PR chiusa senza merge (ignorata
+//                                                            se il feedback è già su un'altra PR)
 //   { id, stato: "da-verificare", autore: "sistema" }         deploy di produzione
 //   { issue_number, evento: "nota-fix", testo }               PR mergiata
 //   { riportati: [id evento, ...] }                           note riportate nella issue
@@ -145,6 +146,7 @@ export async function POST(request: Request) {
       tipoEvento: domanda ? "domanda" : "cambio-stato",
       issue_number: issue,
       pr_number: pr,
+      pr_chiusa: intero(body.pr_chiusa),
     });
     if (!esito.ok) {
       const status = esito.motivo === "vietato" ? 403 : esito.motivo === "non-trovato" ? 404 : 409;

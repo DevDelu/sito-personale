@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useCountdown } from "@/hooks/useCountdown";
 import { tocca } from "@/lib/haptics";
 import { superaRecord } from "@/lib/allenamento/record";
+import { valoriIniziali, type SerieFatta } from "@/lib/allenamento/valori-serie";
 import { TutorialLink } from "./TutorialLink";
 import type { SchedaEsercizioConNome, SessioneLog } from "@/lib/allenamento/types";
 
@@ -31,6 +32,7 @@ export function SessionRowNormale({
   row,
   numeroSerie,
   ultimoValore,
+  seriePrecedente,
   massimo,
   tick,
   finish,
@@ -41,6 +43,8 @@ export function SessionRowNormale({
   row: SchedaEsercizioConNome;
   numeroSerie: number;
   ultimoValore: SessioneLog | null;
+  /** serie appena fatta dello stesso esercizio in questo allenamento */
+  seriePrecedente?: SerieFatta;
   massimo: SessioneLog | null;
   tick: () => void;
   finish: () => void;
@@ -50,8 +54,8 @@ export function SessionRowNormale({
 }) {
   const [record, setRecord] = useState<SessioneLog | null>(null);
   const [fase, setFase] = useState<"esecuzione" | "riposo">("esecuzione");
-  const [rip, setRip] = useState(String(row.target_rip_max ?? row.target_rip_min ?? ""));
-  const [peso, setPeso] = useState(row.target_peso != null ? String(row.target_peso) : "");
+  const [rip, setRip] = useState(() => valoriIniziali(row, seriePrecedente).rip);
+  const [peso, setPeso] = useState(() => valoriIniziali(row, seriePrecedente).peso);
 
   const riposoSec = row.riposo_sec ?? 0;
   const {
