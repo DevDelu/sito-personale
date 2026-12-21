@@ -5,7 +5,8 @@ import { HomeGiornata, type DatiHome } from "@/components/oggi/HomeGiornata";
 import { oggiItaliaISO } from "@/lib/cron/data-italia";
 import { getEventiRange } from "@/lib/agenda/queries";
 import { getPastiByData, getRiepilogoTdee, sommaMacro } from "@/lib/alimentazione/queries";
-import { getMovimenti, getTotaliPeriodo } from "@/lib/spese/queries";
+import { getBudgetMensile, getMovimenti, getTotaliPeriodo } from "@/lib/spese/queries";
+import { ritmoBudget } from "@/lib/spese/budget";
 import { getImpegniFissi, getSessioni } from "@/lib/allenamento/queries";
 import { getPortfolioHistoryByAsset, getPosizioniCorrenti } from "@/lib/investimenti/queries";
 import { blocchiDelGiorno, campiona, oraItalia, riepilogoPortafoglio, stessoGiornoMesePrima } from "@/lib/oggi/giornata";
@@ -35,7 +36,7 @@ export default async function OggiPage() {
   const mesePrima = stessoGiornoMesePrima(oggi);
   const giornoSettimana = (new Date(`${oggi}T12:00:00Z`).getUTCDay() + 6) % 7;
 
-  const [eventiRes, impegniRes, sessioniRes, oggiRes, ieriRes, meseRes, mesePrimaRes, movimentiRes, posizioniRes, storicoRes, pastiRes, tdeeRes] =
+  const [eventiRes, impegniRes, sessioniRes, oggiRes, ieriRes, meseRes, mesePrimaRes, movimentiRes, posizioniRes, storicoRes, pastiRes, tdeeRes, budgetRes] =
     await Promise.allSettled([
       getEventiRange(giornoPiu(oggi, -1), giornoPiu(oggi, 2)),
       getImpegniFissi(),
@@ -49,9 +50,10 @@ export default async function OggiPage() {
       getPortfolioHistoryByAsset(giornoPiu(oggi, -90), oggi),
       getPastiByData(oggi),
       getRiepilogoTdee(),
+      getBudgetMensile(),
     ]);
 
-  for (const r of [eventiRes, impegniRes, sessioniRes, oggiRes, ieriRes, meseRes, mesePrimaRes, movimentiRes, posizioniRes, storicoRes, pastiRes, tdeeRes]) {
+  for (const r of [eventiRes, impegniRes, sessioniRes, oggiRes, ieriRes, meseRes, mesePrimaRes, movimentiRes, posizioniRes, storicoRes, pastiRes, tdeeRes, budgetRes]) {
     if (r.status === "rejected") console.error("[oggi] lettura fallita:", r.reason);
   }
 
@@ -76,6 +78,10 @@ export default async function OggiPage() {
           mesePrima: mesePrimaRes.status === "fulfilled" ? mesePrimaRes.value.uscite : null,
           nomeMese: nomeMese(oggi),
           nomeMesePrima: nomeMese(mesePrima.inizio),
+          budget:
+            budgetRes.status === "fulfilled" && budgetRes.value.importo
+              ? ritmoBudget(budgetRes.value.importo, meseRes.value.uscite, oggi)
+              : null,
         }
       : null;
 

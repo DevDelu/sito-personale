@@ -197,3 +197,13 @@ export async function getUscitePerAttesi(oggiIso: string): Promise<MovimentoPerA
   }
   return righe;
 }
+
+// Budget mensile delle uscite (migration 041). null se non impostato o tabella assente.
+export async function getBudgetMensile(): Promise<{ importo: number | null; mancaTabella: boolean }> {
+  const { data, error } = await createAdminClient().from("budget_spese").select("importo").eq("id", 1).maybeSingle();
+  if (error) {
+    if (/budget_spese|does not exist|relation/i.test(error.message)) return { importo: null, mancaTabella: true };
+    throw new Error(error.message);
+  }
+  return { importo: data ? Number(data.importo) : null, mancaTabella: false };
+}
