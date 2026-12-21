@@ -37,6 +37,7 @@ export const TABELLE_BACKUP = [
   "pb_profilo",
   // Regole di categorizzazione scritte dall'app.
   "regole_categorie",
+  "pagamenti_attesi",
 ] as const;
 
 // Mai nel backup: credenziali e dati di altri utenti.

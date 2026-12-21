@@ -2,6 +2,7 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Categoria, Deposito, Movimento, Spesa } from "@/lib/types";
 import { aggiungiMesi, type SpesaGrezza } from "./ricorrenti";
+import type { MovimentoPerAttesi, PagamentoAtteso } from "./attesi";
 import { FONTI_NON_IMPORT } from "./ultimo-import";
 import { leggiAPagine } from "./pagine";
 
@@ -156,4 +157,43 @@ export async function getUltimoInserimentoImport(): Promise<string | null> {
     .limit(1);
   if (error) throw new Error(error.message);
   return data?.[0]?.created_at ?? null;
+}
+
+// Bollette e abbonamenti attesi (/spese/attesi, migration 040). Se la tabella
+// non c'è ancora la pagina lo dice invece di rompersi.
+export async function getPagamentiAttesi(): Promise<{ attesi: PagamentoAtteso[]; mancaTabella: boolean }> {
+  const { data, error } = await createAdminClient()
+    .from("pagamenti_attesi")
+    .select("id, nome, contiene, importo, tolleranza_pct, cadenza, prima_scadenza, attivo")
+    .order("nome");
+  if (error) {
+    if (/pagamenti_attesi|does not exist|relation/i.test(error.message)) return { attesi: [], mancaTabella: true };
+    throw new Error(error.message);
+  }
+  return {
+    attesi: (data ?? []).map((r) => ({ ...r, importo: Number(r.importo) }) as PagamentoAtteso),
+    mancaTabella: false,
+  };
+}
+
+// Uscite degli ultimi 14 mesi con titolo e descrizione, per riconoscere i pagamenti attesi.
+export async function getUscitePerAttesi(oggiIso: string): Promise<MovimentoPerAttesi[]> {
+  const admin = createAdminClient();
+  const da = aggiungiMesi(oggiIso, -14);
+  const PAGINA = 1000;
+  const righe: MovimentoPerAttesi[] = [];
+  for (let from = 0; ; from += PAGINA) {
+    const { data, error } = await admin
+      .from("spese")
+      .select("id, titolo, descrizione, importo, data")
+      .gte("data", da)
+      .lte("data", aggiungiMesi(oggiIso, 1))
+      .order("data", { ascending: true })
+      .order("id", { ascending: true })
+      .range(from, from + PAGINA - 1);
+    if (error) throw new Error(error.message);
+    for (const r of data ?? []) righe.push({ id: r.id, titolo: r.titolo, descrizione: r.descrizione, importo: Number(r.importo), data: r.data });
+    if (!data || data.length < PAGINA) break;
+  }
+  return righe;
 }

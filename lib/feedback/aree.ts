@@ -122,6 +122,7 @@ export const AREE_FEEDBACK = {
   "feedback.lista": "Feedback › Elenco",
   "feedback.dettaglio": "Feedback › Dettaglio",
   "spese.regole.elenco": "Spese › Regole",
+  "spese.attesi.elenco": "Spese › Attesi › Bollette e abbonamenti",
   // Prompt Builder
   "prompt.componi.modulo": "Prompt Builder › Componi",
   "prompt.componi.risultato": "Prompt Builder › Il tuo prompt",
