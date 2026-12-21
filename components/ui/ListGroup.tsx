@@ -18,7 +18,7 @@ export function ListGroup({
       {title && <h2 className="app-static px-1 text-[13px] font-medium text-muted uppercase">{title}</h2>}
       <div
         className="divide-y divide-[var(--app-hairline)] overflow-hidden rounded-[var(--app-card-radius)] bg-surface [&>*]:pl-4"
-        style={{ borderRadius: "var(--app-card-radius)" }}
+        style={{ borderRadius: "var(--app-card-radius)", boxShadow: "var(--app-card-shadow)" }}
       >
         {children}
       </div>

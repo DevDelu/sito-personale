@@ -79,7 +79,7 @@ export function SpeseMese({
     <div className={s.home}>
       <header data-fb-area="spese.overview.filtri" className={m.testa}>
         <div>
-          <h2 className={m.titolo}>Dove vanno i soldi</h2>
+          <h2 className={`${m.titolo} hidden md:block`}>Dove vanno i soldi</h2>
           <p className={m.sottotitolo}>
             <span className="first-letter:uppercase">{info.nome}</span>: tocca una bolla o un giorno per vedere le spese.
           </p>

@@ -1063,3 +1063,85 @@ html[data-privacy="on"] .grafico-importi .recharts-yAxis-tick-labels {
     opacity: 1;
   }
 }
+
+/* ==========================================================================
+   Stile della home Oggi (life planner) su tutta l'area privata — dic 2026.
+   Stessa palette di components/oggi/giornata.module.css: fondo lilla chiaro,
+   card bianche arrotondate con ombra morbida, testo inchiostro, accento blu,
+   titoli in serif di sistema. Solo dentro .app-shell: il sito pubblico resta
+   panna/bordeaux.
+   ========================================================================== */
+.app-shell {
+  --background: #f3f4fa;
+  --surface: #ffffff;
+  --surface-hover: #eef0f7;
+  --border: #e6e8f2;
+  --foreground: #14162b;
+  --muted: #62667d;
+  --accent: #3a6ff0;
+  --accent-foreground: #ffffff;
+  --spesa: #e04a5c;
+  --entrata: #1a9a70;
+  --app-hairline: #e6e8f2;
+  --app-card-radius: 22px;
+  --app-card-shadow: 0 1px 0 var(--border), 0 10px 30px -18px rgba(30, 40, 110, 0.35);
+  --app-serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+  background: var(--background);
+  color: var(--foreground);
+}
+[data-theme="dark"] .app-shell {
+  --background: #0d1030;
+  --surface: #171b45;
+  --surface-hover: #1f2456;
+  --border: #2a3070;
+  --foreground: #eef0ff;
+  --muted: #a3a9d6;
+  --accent: #6f95ff;
+  --accent-foreground: #0d1030;
+  --spesa: #ff7686;
+  --entrata: #3cc795;
+  --app-hairline: #2a3070;
+  --app-card-shadow: 0 0 0 1px var(--border);
+}
+html:has(.app-shell) {
+  background: #f3f4fa;
+}
+html[data-theme="dark"]:has(.app-shell) {
+  background: #0d1030;
+}
+
+.app-shell .card {
+  border-color: transparent;
+  border-radius: 24px;
+  box-shadow: var(--app-card-shadow);
+}
+.app-shell .modal-panel {
+  border-color: transparent;
+}
+
+/* Titoli di sezione in serif, come le card della home (le etichette maiuscole restano). */
+.app-shell main h2:not(.uppercase),
+.app-shell [role="dialog"] h2:not(.uppercase) {
+  font-family: var(--app-serif);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}
+
+@layer components {
+  .app-shell .btn-primary {
+    background: var(--foreground);
+    color: var(--background);
+    font-weight: 600;
+  }
+  .app-shell .btn-secondary {
+    border-color: transparent;
+    background: var(--surface-hover);
+    color: var(--foreground);
+    font-weight: 600;
+  }
+  .app-shell .field-input {
+    border-color: var(--border);
+    background: var(--surface-hover);
+    border-radius: 14px;
+  }
+}

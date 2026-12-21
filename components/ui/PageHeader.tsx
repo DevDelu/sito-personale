@@ -27,26 +27,30 @@ export function PageHeader({
     // sotto. Un'unica regola dichiarativa invece di calc() da tenere
     // sincronizzati in due file.
     <div className="app-page-header -mx-4 md:hidden">
-      <div className="sticky top-0 z-20 border-b border-[var(--app-hairline)] bg-surface-hover px-4 pt-[env(safe-area-inset-top)]">
-        <div className="grid h-12 grid-cols-[1fr_auto_1fr] items-center">
+      <div className="sticky top-0 z-20 bg-background/85 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+        <div className="flex h-12 items-center justify-between">
           {parent ? (
             <Link
               prefetch={false}
               href={parent.href}
-              className="app-static -ml-2 flex min-h-11 items-center gap-0.5 justify-self-start px-2 py-2 text-[17px] text-accent active:opacity-60"
+              className="app-static -ml-2 flex min-h-11 items-center gap-0.5 px-2 py-2 text-[17px] font-medium text-accent active:opacity-60"
             >
               <ChevronLeft className="h-5 w-5 shrink-0" strokeWidth={2.25} />
-              <span className="max-w-[6rem] truncate">{parent.label}</span>
+              <span className="max-w-[9rem] truncate">{parent.label}</span>
             </Link>
           ) : (
-            <span />
+            <span className="app-static text-[17px] font-bold">Radar</span>
           )}
-          <h1 className="app-static col-start-2 truncate text-center text-[17px] font-semibold">
-            {title}
-          </h1>
-          <div className="flex justify-self-end">{action}</div>
+          <div className="flex items-center gap-2">{action}</div>
         </div>
       </div>
+      {/* Titolo grande in serif, come la home Oggi. */}
+      <h1
+        className="app-static px-4 pt-1 text-[34px] leading-[1.05] tracking-[-0.01em]"
+        style={{ fontFamily: "var(--app-serif)", fontWeight: 400 }}
+      >
+        {title}
+      </h1>
       {/* Pagine principali: sotto il titolo le pillole di navigazione (la tab bar non c'è più). */}
       {!parent && (
         <div className="px-4 pt-3">
