@@ -3,6 +3,7 @@ import { getUser } from "@/lib/supabase/dal";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { daInserire } from "@/lib/investimenti/doppioni";
 import { transazioniEsistenti } from "@/lib/investimenti/transazioni-esistenti";
+import { validaRigheTransazioni } from "@/lib/validazione/righe-import";
 
 type ConfirmRow = {
   asset_id: string;
@@ -19,6 +20,8 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.json({ error: "Non autenticato." }, { status: 401 });
 
   const body = await request.json().catch(() => null);
+  const valide = validaRigheTransazioni(body?.righe);
+  if (!valide.ok) return NextResponse.json({ error: valide.errore }, { status: 400 });
   const righe: ConfirmRow[] = Array.isArray(body?.righe) ? body.righe : [];
   if (righe.length === 0) {
     return NextResponse.json({ error: "Nessuna riga da importare." }, { status: 400 });

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getUser } from "@/lib/supabase/dal";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { idValidi } from "@/lib/validazione/righe-import";
 
 const COSTO_TIPI = new Set(["verificato", "stimato", "sconosciuto"]);
 
@@ -9,7 +10,7 @@ export async function PATCH(request: Request) {
   if (!user) return NextResponse.json({ error: "Non autenticato." }, { status: 401 });
 
   const body = await request.json().catch(() => null);
-  const ids: string[] = Array.isArray(body?.ids) ? body.ids : [];
+  const ids = idValidi(body?.ids) ?? [];
   const costoTipo = body?.costo_tipo;
 
   if (ids.length === 0) {
@@ -31,7 +32,7 @@ export async function DELETE(request: Request) {
   if (!user) return NextResponse.json({ error: "Non autenticato." }, { status: 401 });
 
   const body = await request.json().catch(() => null);
-  const ids: string[] = Array.isArray(body?.ids) ? body.ids : [];
+  const ids = idValidi(body?.ids) ?? [];
   if (ids.length === 0) {
     return NextResponse.json({ error: "Nessuna transazione selezionata." }, { status: 400 });
   }
