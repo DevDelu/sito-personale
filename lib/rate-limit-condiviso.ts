@@ -1,7 +1,7 @@
 import "server-only";
-import { createHash } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { checkRateLimit } from "./rate-limit-finestra.ts";
+import { chiaveLimite } from "./rate-limit-chiave.ts";
 
 // Rate limit condiviso fra tutte le istanze Vercel (tabella rate_limit,
 // migration 036): quello in memoria si azzerava a ogni avvio a freddo ed era
@@ -12,10 +12,6 @@ import { checkRateLimit } from "./rate-limit-finestra.ts";
 // resta comunque protetto da Turnstile.
 
 export type EsitoLimite = { allowed: boolean; retryAfterMs?: number };
-
-export function chiaveLimite(prefisso: string, identita: string): string {
-  return createHash("sha256").update(`${prefisso}:${identita}`).digest("hex");
-}
 
 export async function limiteCondiviso(
   prefisso: string,
