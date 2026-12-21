@@ -3,6 +3,8 @@
 import { Resend } from "resend";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { verifyTurnstileToken } from "@/lib/turnstile";
+import { componiEmailContatto } from "@/lib/contatti/email";
+import { esitoInvio } from "@/lib/email/esito-invio";
 
 export type ContactState = { error?: string; success?: boolean } | undefined;
 
@@ -74,19 +76,16 @@ export async function sendContactMessage(
   }
 
   const resend = new Resend(apiKey);
-  try {
-    await resend.emails.send({
+  const esito = await esitoInvio(() =>
+    resend.emails.send({
       from: process.env.RESEND_FROM_EMAIL || "Portfolio <onboarding@resend.dev>",
       to,
       replyTo: email,
-      subject: `Nuovo messaggio dal sito — ${name}`,
-      html: `
-        <p><strong>Da:</strong> ${name} (${email})</p>
-        <p>${message.replace(/\n/g, "<br />")}</p>
-      `,
-    });
-  } catch (e) {
-    console.error("Contatti: invio email fallito.", e);
+      ...componiEmailContatto(name, email, message),
+    })
+  );
+  if (!esito.ok) {
+    console.error("Contatti: invio email fallito.", esito.motivo);
     return { error: errors.sendFailed };
   }
 

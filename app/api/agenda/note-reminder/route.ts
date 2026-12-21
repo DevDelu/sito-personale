@@ -3,6 +3,7 @@ import { rifiutaSeNonCron } from "@/lib/cron/auth";
 import { Resend } from "resend";
 import { getEventiRange, getImpostazioniAgenda, getNotaGiorno } from "@/lib/agenda/queries";
 import { componiPushAgenda } from "@/lib/agenda/digest";
+import { esitoInvio } from "@/lib/email/esito-invio";
 import { oggiItaliaISO } from "@/lib/cron/data-italia";
 import { sendPushToOwner } from "@/lib/push/send";
 
@@ -82,8 +83,8 @@ export async function GET(request: Request) {
   }
 
   const resend = new Resend(apiKey);
-  try {
-    await resend.emails.send({
+  const esitoEmail = await esitoInvio(() =>
+    resend.emails.send({
       from: process.env.RESEND_FROM_EMAIL || "Radar <onboarding@resend.dev>",
       to: destinatario,
       subject: `Promemoria: nota di oggi (${formatDataLunga(data)})`,
@@ -92,10 +93,11 @@ export async function GET(request: Request) {
         <div>${nota.contenuto}</div>
         <p><a href="${siteUrl()}/agenda">Apri l'Agenda</a></p>
       `,
-    });
-  } catch (e) {
-    console.error("Agenda note-reminder: invio email fallito.", e);
-    return NextResponse.json({ error: (e as Error).message }, { status: 500 });
+    })
+  );
+  if (!esitoEmail.ok) {
+    console.error("Agenda note-reminder: invio email fallito.", esitoEmail.motivo);
+    return NextResponse.json({ error: "Invio email fallito.", inviata: false, push: pushInviata }, { status: 500 });
   }
 
   return NextResponse.json({ ok: true, inviata: true, push: pushInviata });
