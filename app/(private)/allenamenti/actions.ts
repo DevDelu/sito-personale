@@ -71,6 +71,8 @@ export async function creaSessione(schedaId: string): Promise<{ id: string } | {
 }
 
 export type LogSeriePatch = {
+  // Generato dal telefono: rende ripetibile il salvataggio senza doppioni.
+  id?: string;
   scheda_esercizio_id: string;
   serie_effettive?: number | null;
   rip_effettive?: number | null;
@@ -86,6 +88,7 @@ export async function salvaLogSerie(
 
   const admin = createAdminClient();
   const { error } = await admin.from("sessioni_log").insert({
+    ...(patch.id ? { id: patch.id } : {}),
     sessione_id: sessioneId,
     scheda_esercizio_id: patch.scheda_esercizio_id,
     serie_effettive: patch.serie_effettive ?? null,
@@ -93,7 +96,8 @@ export async function salvaLogSerie(
     peso_effettivo: patch.peso_effettivo ?? null,
     tempo_effettivo_sec: patch.tempo_effettivo_sec ?? null,
   });
-  if (error) return { error: error.message };
+  // 23505 = chiave già presente: la serie era arrivata e si è persa la risposta.
+  if (error && !(patch.id && error.code === "23505")) return { error: error.message };
 
   return {};
 }
@@ -131,8 +135,23 @@ export async function terminaSessione(
   sessioneId: string,
   patch: FineSessionePatch
 ): Promise<AllenamentoActionResult> {
-  const res = await aggiornaSessione(sessioneId, patch);
-  if (res.error) return res;
+  await requireWriter();
+
+  // La schermata finale può ricomparire (Indietro, ricaricamento) con i campi
+  // vuoti: a fine sessione si scrive solo ciò che c'è, senza cancellare quello
+  // già salvato. Per svuotare un campo c'è la modifica dallo storico.
+  const pieni = Object.fromEntries(
+    Object.entries({
+      durata_min: patch.durata_min,
+      sensazione: patch.sensazione,
+      note: patch.note?.trim() || null,
+    }).filter(([, v]) => v !== null)
+  );
+  if (Object.keys(pieni).length > 0) {
+    const { error } = await createAdminClient().from("sessioni").update(pieni).eq("id", sessioneId);
+    if (error) return { error: error.message };
+    revalidatePath("/allenamenti/storico");
+  }
 
   revalidatePath("/allenamenti");
   return {};
