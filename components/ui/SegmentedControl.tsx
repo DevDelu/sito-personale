@@ -17,6 +17,7 @@ export function SegmentedControl({ items }: { items: SegmentedItem[] }) {
         const attivo = pathname === item.href;
         return (
           <Link
+            prefetch={false}
             key={item.href}
             href={item.href}
             role="tab"

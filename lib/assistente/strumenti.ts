@@ -8,6 +8,7 @@ import { FEEDBACK_TIPI, type AttritoEvento, type FeedbackTipo } from "@/lib/feed
 import { categoriaPerNome } from "./categorie";
 import { routeModello } from "./pagina";
 import { chiudiBozza } from "./bozze";
+import { bozzeDaChiudere, esitoSenzaBozze } from "./bozze-visibili";
 import { dataValida, formattaEuro } from "./date";
 import type { DefinizioneStrumento } from "./groq";
 import { opzionaliNullabili } from "./schema-strumenti";
@@ -26,6 +27,8 @@ export type Contesto = {
   // Bozze chiuse a voce in questo messaggio: la UI aggiorna le card.
   bozzeChiuse: { id: string; stato: "confermata" | "annullata" }[];
   canale?: "telegram" | "voce";
+  // Solo voce: bozze in attesa che Lorenzo ha sullo schermo.
+  bozzeViste?: string[];
   // Pagina da cui Lorenzo ha aperto l'assistente (solo voce): i feedback
   // senza un "dove" esplicito si riferiscono a quella.
   pagina?: string;
@@ -184,16 +187,36 @@ async function gestisciBozze(args: Args, ctx: Contesto) {
     .gte("created_at", da)
     .order("created_at");
   if (error) throw new Error(error.message);
-  if (!data?.length) return { nessuna_bozza_in_attesa: true };
+  // Bozze ancora a schermo ma già chiuse sul server (risposta persa dopo il
+  // salvataggio, bottone): si allinea la card e si dice che sono gestite.
+  const aperte = new Set((data ?? []).map((b) => b.id));
+  const daVerificare = (ctx.bozzeViste ?? []).filter((id) => !aperte.has(id));
+  const giaGestite: string[] = [];
+  if (daVerificare.length) {
+    const { data: chiuse, error: errChiuse } = await admin
+      .from("assistente_bozze")
+      .select("id, titolo, importo, stato")
+      .in("id", daVerificare)
+      .neq("stato", "in_attesa");
+    if (errChiuse) throw new Error(errChiuse.message);
+    for (const b of chiuse ?? []) {
+      giaGestite.push(`${b.titolo} ${formattaEuro(Number(b.importo))}: ${b.stato}`);
+      ctx.bozzeChiuse.push({ id: b.id, stato: b.stato });
+    }
+  }
+  // Valgono anche le bozze nate in questo stesso messaggio ("segna e conferma").
+  const viste = [...(ctx.bozzeViste ?? []), ...ctx.bozze.map((b) => b.id)];
+  const scelte = bozzeDaChiudere(data ?? [], azione, ctx.canale, viste);
+  if (!scelte.length) return esitoSenzaBozze(giaGestite, aperte.size > 0);
   const fatte: string[] = [];
-  for (const b of data) {
+  for (const b of scelte) {
     const esito = await chiudiBozza(b.id, azione);
     if (esito.ok) {
       fatte.push(`${b.titolo} ${formattaEuro(Number(b.importo))}`);
       ctx.bozzeChiuse.push({ id: b.id, stato: esito.stato });
     }
   }
-  return { azione, movimenti: fatte };
+  return { azione, movimenti: fatte, ...(giaGestite.length ? { gia_gestite: giaGestite } : {}) };
 }
 
 async function riepilogoMovimenti(args: Args, ctx: Contesto) {

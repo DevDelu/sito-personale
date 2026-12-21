@@ -22,8 +22,12 @@ export function ResetPasswordForm() {
           required
           minLength={8}
           autoComplete="new-password"
+          aria-describedby="password-requisito"
           className="field-input bg-surface"
         />
+        <p id="password-requisito" className="text-[13px] text-muted">
+          Almeno 8 caratteri
+        </p>
       </div>
 
       <div className="flex flex-col gap-1.5">

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { messaggioErrore } from "@/lib/messaggio-errore";
 import type { ComposizioneItem, TemplatePasto, TipoPasto } from "@/lib/alimentazione/types";
 
 export type TemplateCreateInput = {
@@ -37,7 +38,7 @@ export function useTemplateMutations() {
       if (!res.ok) throw new Error(json.error ?? "Errore durante l'operazione.");
       return json;
     } catch (e) {
-      setError((e as Error).message);
+      setError(messaggioErrore(e));
       throw e;
     } finally {
       setPending(false);

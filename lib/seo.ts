@@ -118,6 +118,8 @@ export const PERCORSI_NON_INDICIZZABILI = [
   "/impostazioni",
   "/altro",
   "/feedback",
+  "/assistente",
+  "/trading",
   "/login",
   "/reset-password",
   "/auth",

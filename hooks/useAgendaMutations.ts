@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { eseguiMutazione } from "@/hooks/eseguiMutazione";
 import {
   aggiornaEvento,
   aggiornaPromemoriaNote,
@@ -15,58 +16,23 @@ export function useAgendaMutations() {
   const [error, setError] = useState<string | null>(null);
 
   async function crea(patch: EventoPatch) {
-    setPending(true);
-    setError(null);
-    const res = await creaEvento(patch);
-    setPending(false);
-    if (res?.error) {
-      setError(res.error);
-      throw new Error(res.error);
-    }
+    await eseguiMutazione(() => creaEvento(patch), setPending, setError);
   }
 
   async function aggiorna(id: string, patch: Partial<EventoPatch>) {
-    setPending(true);
-    setError(null);
-    const res = await aggiornaEvento(id, patch);
-    setPending(false);
-    if (res?.error) {
-      setError(res.error);
-      throw new Error(res.error);
-    }
+    await eseguiMutazione(() => aggiornaEvento(id, patch), setPending, setError);
   }
 
   async function elimina(id: string) {
-    setPending(true);
-    setError(null);
-    const res = await eliminaEvento(id);
-    setPending(false);
-    if (res?.error) {
-      setError(res.error);
-      throw new Error(res.error);
-    }
+    await eseguiMutazione(() => eliminaEvento(id), setPending, setError);
   }
 
   async function salvaNota(data: string, contenuto: string) {
-    setPending(true);
-    setError(null);
-    const res = await salvaNotaGiorno(data, contenuto);
-    setPending(false);
-    if (res?.error) {
-      setError(res.error);
-      throw new Error(res.error);
-    }
+    await eseguiMutazione(() => salvaNotaGiorno(data, contenuto), setPending, setError);
   }
 
   async function impostaPromemoriaNote(attivo: boolean) {
-    setPending(true);
-    setError(null);
-    const res = await aggiornaPromemoriaNote(attivo);
-    setPending(false);
-    if (res?.error) {
-      setError(res.error);
-      throw new Error(res.error);
-    }
+    await eseguiMutazione(() => aggiornaPromemoriaNote(attivo), setPending, setError);
   }
 
   return { crea, aggiorna, elimina, salvaNota, impostaPromemoriaNote, pending, error };

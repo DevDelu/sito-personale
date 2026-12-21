@@ -115,8 +115,14 @@ export function accodaFeedback(payload: FeedbackPayload) {
   scriviLocale(CHIAVE_CODA, [...coda, payload].slice(-CODA_MAX));
 }
 
-export function prendiCodaFeedback(): FeedbackPayload[] {
-  const coda = leggiLocale<FeedbackPayload[]>(CHIAVE_CODA, []);
-  scriviLocale(CHIAVE_CODA, []);
-  return coda;
+export function quantiInCoda(): number {
+  return leggiLocale<FeedbackPayload[]>(CHIAVE_CODA, []).length;
+}
+
+// Uno alla volta: svuotare tutta la coda prima di inviare faceva perdere i
+// feedback non ancora partiti se l'app veniva chiusa a metà.
+export function prendiDaCodaFeedback(): FeedbackPayload | undefined {
+  const [primo, ...resto] = leggiLocale<FeedbackPayload[]>(CHIAVE_CODA, []);
+  if (primo) scriviLocale(CHIAVE_CODA, resto);
+  return primo;
 }

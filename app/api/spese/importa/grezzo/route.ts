@@ -3,7 +3,7 @@ import { getUser } from "@/lib/supabase/dal";
 import { parseCryptoRawCsv, type RawTransaction } from "@/lib/parsers/raw-crypto";
 import { parseIntesaRawXlsx } from "@/lib/parsers/raw-intesa";
 import { parseTradeRepublicPdf } from "@/lib/parsers/raw-traderepublic-pdf";
-import { applicaCategorizzazione, type CategorizedRow } from "@/lib/categorization/apply";
+import { applicaCategorizzazione } from "@/lib/categorization/apply";
 import { flagDuplicates } from "@/lib/spese/dedup";
 import type { ImportRowError } from "@/lib/parsers/import-excel";
 
@@ -53,7 +53,7 @@ export async function POST(request: Request) {
   }
 
   const { categorizzate, escluse } = applicaCategorizzazione(righeGrezze);
-  const righe = (await flagDuplicates(categorizzate)) as (CategorizedRow & { duplicato: boolean })[];
+  const righe = await flagDuplicates(categorizzate);
 
   return NextResponse.json({ righe, escluse, erroriParsing });
 }
