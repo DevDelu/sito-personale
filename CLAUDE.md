@@ -23,8 +23,8 @@ npm run test:e2e    # collaudatore Playwright sul sito vero col tester in sola l
 ```
 
 Gli unit test importano con estensione `.ts` (serve a Node), da qui `allowImportingTsExtensions` in
-`tsconfig.json`. Il collaudatore (`tests/e2e/`, `.github/workflows/collaudo.yml`) gira a ogni deploy
-Vercel e ogni notte; entra come tester con `signInWithPassword` via `@supabase/ssr` (niente form di
+`tsconfig.json`. Il collaudatore (`tests/e2e/`, `.github/workflows/collaudo.yml`) parte solo a mano
+(Actions → collaudo → Run workflow, vedi "Budget Vercel"); entra come tester con `signInWithPassword` via `@supabase/ssr` (niente form di
 login, che ha Turnstile). Vede dati reali in un repo pubblico: **mai** screenshot/video/trace o
 report caricati come artifact, e asserzioni solo strutturali. Pagina privata nuova → aggiungila a
 `PAGINE` in `tests/e2e/pagine.spec.ts`; bug corretto → test che fallisce prima e passa dopo.
@@ -39,6 +39,27 @@ Supabase, `OWNER_EMAIL`, `CRON_SECRET`, Resend per le email, Turnstile anti-bot)
 ruoli API (changelog 45329), quindi la migration deve includere `grant select, insert, update, delete on
 <tabella> to service_role;` (e `authenticated` solo se il client la legge). Senza, errore 42501 anche con RLS
 giusta. `lib/supabase/migration-grant.test.ts` lo verifica in `npm test`.
+
+## Budget Vercel (piano Hobby, regole fisse)
+
+Nov 2026 il sito è andato in pausa per un mese: Fluid Active CPU al 106% delle 4 ore gratuite, più CDN
+Requests (1 milione) e Function Storage (10 GB) al 100%. Causa: collaudi e agenti automatici sul sito
+vero, anteprime Vercel a ogni push degli agenti. Da allora:
+
+- **Nessun workflow con `schedule`** e nessuno che parta a ogni deploy (`deployment_status`), tranne
+  `feedback-deploy.yml`; `.github/scripts/budget-vercel.test.mjs` (in `npm test`) lo verifica. Un trigger
+  automatico nuovo solo con l'ok di Lorenzo, aggiunto a `CONSENTITI` con il motivo.
+- **Mai la produzione o le anteprime come ambiente di test** per agenti o collaudi automatici:
+  niente `lorenzo-de-luca.com` né `*.vercel.app` nei workflow.
+- **Anteprime saltate** per i branch `agente/*`, `agenti/*`, `dependabot/*`, `docs/*`, `feedback/*`,
+  `issue/*`, `claude/*` e per i commit che toccano solo `.github/`, `.claude/`, `docs/`, `tests/`, `*.md`
+  (`scripts/vercel-ignore.sh`, `ignoreCommand` in `vercel.json`). `main` si builda sempre. Un'anteprima per
+  una PR di un agente si ottiene rinominando il branch (es. `feat/...`).
+- **Niente polling** sotto i 5 minuti dalle pagine: aggiornamento all'apertura, al focus o a mano.
+- **Ogni chiamata esterna nuova in una pagina ha una cache** (`revalidate` o una soglia come i 15 minuti
+  dei prezzi investimenti).
+- Nessun cron Vercel nuovo: se serve qualcosa di programmato, GitHub Actions su `workflow_dispatch` o
+  Supabase, con l'ok di Lorenzo.
 
 ## Architettura
 

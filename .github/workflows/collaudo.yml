@@ -15,10 +15,11 @@
 # RADAR_URL; facoltativo VERCEL_BYPASS_SECRET se le anteprime sono protette.
 name: collaudo
 
+# Budget Vercel (dic 2026): solo avvio manuale. Il collaudo a ogni deploy e
+# ogni notte apriva il sito vero e ha contribuito alla pausa del piano Hobby
+# per CPU (nov 2026). Non rimettere `schedule` o `deployment_status` senza
+# l'ok di Lorenzo (vedi "Budget Vercel" in CLAUDE.md).
 on:
-  deployment_status:
-  schedule:
-    - cron: "53 0 * * *" # ≈02:53 in Italia, prima del job feedback (01:23 UTC)
   workflow_dispatch:
 
 concurrency:
