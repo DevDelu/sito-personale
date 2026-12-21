@@ -10,6 +10,7 @@ import {
   salvaNotaGiorno,
   type EventoPatch,
 } from "@/app/(private)/agenda/actions";
+import { mostraToast } from "@/lib/toast/bus";
 
 export function useAgendaMutations() {
   const [pending, setPending] = useState(false);
@@ -24,7 +25,15 @@ export function useAgendaMutations() {
   }
 
   async function elimina(id: string) {
-    await eseguiMutazione(() => eliminaEvento(id), setPending, setError);
+    await eseguiMutazione(
+      async () => {
+        const res = await eliminaEvento(id);
+        if (res?.avviso) mostraToast({ testo: res.avviso, durataMs: 8000 });
+        return res;
+      },
+      setPending,
+      setError,
+    );
   }
 
   async function salvaNota(data: string, contenuto: string) {
