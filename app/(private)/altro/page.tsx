@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ExternalLink, Layers, LogOut, Dumbbell, Apple, AudioLines, Bell, Inbox, ChartCandlestick } from "lucide-react";
+import { ExternalLink, Layers, LogOut, Dumbbell, Apple, AudioLines, Bell, Inbox, ChartCandlestick, Sun } from "lucide-react";
 import { contaPerTe } from "@/lib/feedback/queries";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { PrivacyToggle } from "@/components/privacy-toggle";
@@ -25,6 +25,7 @@ export default async function AltroPage() {
       <div data-fb-area="altro.menu" className="flex flex-1 flex-col justify-center gap-6 px-4 py-6">
         <ListGroup>
           <ListRowLink
+            prefetch={false}
             href="/assistente"
             icon={<AudioLines className="h-5 w-5" strokeWidth={1.75} />}
             title="Assistente"
@@ -34,20 +35,31 @@ export default async function AltroPage() {
         </ListGroup>
 
         <ListGroup>
+          <ListRowLink
+            prefetch={false}
+            href="/oggi"
+            icon={<Sun className="h-5 w-5" strokeWidth={1.75} />}
+            title="Oggi"
+            subtitle="Agenda, kcal, allenamento e spesa"
+            chevron
+          />
           <ListRowLink href="/carte" icon={<Layers className="h-5 w-5" strokeWidth={1.75} />} title="Carte" chevron />
           <ListRowLink
+            prefetch={false}
             href="/allenamenti"
             icon={<Dumbbell className="h-5 w-5" strokeWidth={1.75} />}
             title="Allenamento"
             chevron
           />
           <ListRowLink
+            prefetch={false}
             href="/alimentazione"
             icon={<Apple className="h-5 w-5" strokeWidth={1.75} />}
             title="Alimentazione"
             chevron
           />
           <ListRowLink
+            prefetch={false}
             href="/trading"
             icon={<ChartCandlestick className="h-5 w-5" strokeWidth={1.75} />}
             title="Scuola di mercati"
@@ -56,6 +68,7 @@ export default async function AltroPage() {
           />
           <FeedbackRigaAltro />
           <ListRowLink
+            prefetch={false}
             href="/feedback"
             icon={<Inbox className="h-5 w-5" strokeWidth={1.75} />}
             title="I miei feedback"
@@ -67,6 +80,7 @@ export default async function AltroPage() {
 
         <ListGroup>
           <ListRowLink
+            prefetch={false}
             href="/impostazioni"
             icon={<Bell className="h-5 w-5" strokeWidth={1.75} />}
             title="Impostazioni"

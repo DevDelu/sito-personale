@@ -44,6 +44,7 @@ export function FeedbackLinkSidebar() {
   const attivo = pathname === "/feedback";
   return (
     <Link
+      prefetch={false}
       href="/feedback"
       aria-current={attivo ? "page" : undefined}
       className={`mb-2 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors hover:text-foreground ${

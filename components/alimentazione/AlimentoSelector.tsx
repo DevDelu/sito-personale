@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { messaggioErrore } from "@/lib/messaggio-errore";
 import type { Alimento } from "@/lib/alimentazione/types";
 import { useAlimentoMutations } from "@/hooks/useAlimentoMutations";
 import { BarcodeScanner } from "./BarcodeScanner";
@@ -88,10 +89,13 @@ export function AlimentoSelector({
       // Prodotto non trovato o richiesta fallita: fallback trasparente al
       // form manuale, nessun errore bloccante (OFF è un aiuto opzionale).
       setNome(prodotto?.nome ?? query.trim());
-      setKcal(prodotto ? String(prodotto.kcal100g) : "");
-      setProteine(prodotto ? String(prodotto.proteine100g) : "");
-      setCarboidrati(prodotto ? String(prodotto.carboidrati100g) : "");
-      setGrassi(prodotto ? String(prodotto.grassi100g) : "");
+      setKcal(String(prodotto?.kcal100g ?? ""));
+      setProteine(String(prodotto?.proteine100g ?? ""));
+      setCarboidrati(String(prodotto?.carboidrati100g ?? ""));
+      setGrassi(String(prodotto?.grassi100g ?? ""));
+      if (prodotto && prodotto.kcal100g === null) {
+        setFormError("Open Food Facts non riporta le kcal: copiale dall'etichetta.");
+      }
       if (!prodotto) {
         setFormError("Prodotto non trovato su Open Food Facts: verifica/completa i valori a mano.");
       }
@@ -105,7 +109,7 @@ export function AlimentoSelector({
     const nomeTrim = nome.trim();
     const kcalNum = Number(kcal.replace(",", "."));
     if (!nomeTrim) return setFormError("Inserisci un nome per l'alimento.");
-    if (!Number.isFinite(kcalNum) || kcalNum < 0) return setFormError("Le kcal per 100g non sono valide.");
+    if (!kcal.trim() || !Number.isFinite(kcalNum) || kcalNum < 0) return setFormError("Le kcal per 100g non sono valide.");
 
     try {
       const nuovo = await creaAlimento({
@@ -124,7 +128,7 @@ export function AlimentoSelector({
       setCarboidrati("");
       setGrassi("");
     } catch (e) {
-      setFormError((e as Error).message);
+      setFormError(messaggioErrore(e));
     }
   }
 
@@ -141,6 +145,10 @@ export function AlimentoSelector({
             if (value) onChange("");
           }}
           onFocus={() => setMostraLista(true)}
+          // "Cerca" sulla tastiera non deve salvare il modulo che contiene il campo.
+          onKeyDown={(e) => {
+            if (e.key === "Enter") e.preventDefault();
+          }}
           placeholder="Cerca un alimento..."
           aria-label="Alimento"
           role="combobox"
@@ -188,7 +196,15 @@ export function AlimentoSelector({
       {mostraScanner && <BarcodeScanner onDetected={handleBarcodeRilevato} onClose={() => setMostraScanner(false)} />}
 
       {mostraForm && (
-        <div className="animate-slide-down flex flex-col gap-2 rounded-xl border border-dashed border-border p-3">
+        <div
+          className="animate-slide-down flex flex-col gap-2 rounded-xl border border-dashed border-border p-3"
+          // Invio in un campo del nuovo alimento salva l'alimento, non il modulo esterno.
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" || !(e.target instanceof HTMLInputElement)) return;
+            e.preventDefault();
+            if (!pending) void handleCrea();
+          }}
+        >
           {cercaOff && <p className="text-xs text-muted">Ricerca prodotto su Open Food Facts...</p>}
           <input
             autoFocus

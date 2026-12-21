@@ -14,6 +14,7 @@ export function ExpenseEditModal({
   onSave,
   onCancel,
   onCategoriaCreata,
+  onDelete,
 }: {
   movimento: Movimento;
   categorie: Categoria[];
@@ -22,6 +23,8 @@ export function ExpenseEditModal({
   onSave: (patch: MovimentoPatch) => void;
   onCancel: () => void;
   onCategoriaCreata?: (categoria: Categoria) => void;
+  // Solo su telefono la lista non ha il cestino per riga: l'eliminazione sta qui.
+  onDelete?: () => void;
 }) {
   const form = useMovimentoForm(movimento, categorie);
 
@@ -48,7 +51,12 @@ export function ExpenseEditModal({
           </p>
         )}
 
-        <div className="flex justify-end gap-3">
+        <div className="flex items-center justify-end gap-3">
+          {onDelete && (
+            <button type="button" onClick={onDelete} className="btn-secondary mr-auto min-h-11 text-spesa md:hidden">
+              Elimina
+            </button>
+          )}
           <button type="button" onClick={onCancel} className="btn-secondary">
             Annulla
           </button>

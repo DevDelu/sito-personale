@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { campiExtra } from "@/lib/spese/campi-extra";
 import type { Categoria, TipoCategoria } from "@/lib/types";
 import type { MovimentoPatch } from "@/hooks/useExpenseMutations";
 
@@ -37,8 +38,7 @@ export function useMovimentoForm(movimento: MovimentoModificabile, categorie: Ca
       data,
       categoria_id: categoriaId,
       descrizione: descrizione || null,
-      nominativo: mostraNominativo ? nominativo || null : null,
-      dettaglio: mostraDettaglio ? dettaglio || null : null,
+      ...campiExtra({ nominativo: mostraNominativo, dettaglio: mostraDettaglio }, { nominativo, dettaglio }),
     };
   }
 

@@ -5,8 +5,9 @@ import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 // Check "in tempo reale" di una singola risposta, usato dalla UI per
 // mostrare subito corretto/sbagliato + spiegazione dopo ogni domanda (il
 // punteggio finale, quello che conta davvero, resta ricalcolato da zero e
-// salvato solo da POST /api/quiz/submit: un client che falsificasse la
-// risposta di questa route non guadagnerebbe nulla).
+// salvato solo da POST /api/quiz/submit, che non si fida di quanto mostra il
+// client). Limite noto: questa route rivela la risposta giusta di qualunque
+// domanda, quindi il punteggio resta falsificabile (issue #257).
 export async function POST(request: Request) {
   const ip = await getClientIp();
   if (!checkRateLimit(`quiz-answer:${ip}`, { max: 60, windowMs: 60_000 }).allowed) {

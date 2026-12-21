@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Bell, BellOff } from "lucide-react";
 import { useAgendaMutations } from "@/hooks/useAgendaMutations";
+import { mostraToast } from "@/lib/toast/bus";
 
 // Interruttore compatto per il promemoria email delle 9:00 (solo nei giorni
 // in cui esiste una nota, vedi app/api/agenda/note-reminder/route.ts):
@@ -21,9 +22,12 @@ export function PromemoriaToggle({ attivoIniziale }: { attivoIniziale: boolean }
     try {
       await impostaPromemoriaNote(nuovo);
       setAttivo(nuovo);
+      // Su telefono non c'è il tooltip: la sola icona non dice cosa è cambiato.
+      mostraToast({ testo: nuovo ? "Promemoria note delle 9 attivo" : "Promemoria note delle 9 disattivato" });
       router.refresh();
     } catch {
-      // errore ignorato qui: stato locale non cambia, l'utente può riprovare
+      // Lo stato locale non cambia: si può riprovare.
+      mostraToast({ testo: "Promemoria non salvato, riprova" });
     } finally {
       setPending(false);
     }

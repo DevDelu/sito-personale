@@ -43,7 +43,7 @@ export async function aggiungiPasto(
 export type RegistraPastoDaTemplateState = { error?: string } | undefined;
 
 // Registra in un colpo solo un pasto reale per ogni voce della composizione
-// del template del giorno (loop su creaPasto in
+// del template del giorno (un solo insert, in
 // lib/alimentazione/template.ts): il quick-add continua a funzionare
 // invariato per giorni/pasti senza template o per loggare qualcosa fuori
 // piano, questa è solo un'alternativa più veloce quando il template combacia.

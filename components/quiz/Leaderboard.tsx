@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import type { LeaderboardRow } from "@/lib/quiz/types";
 
 function formatTempo(ms: number): string {
@@ -11,8 +12,9 @@ function formatTempo(ms: number): string {
 // server-side (top 5) sia dalla classifica completa dentro il gioco: nessun
 // hook qui dentro, componente puramente presentazionale.
 export function Leaderboard({ rows, ownNickname }: { rows: LeaderboardRow[]; ownNickname?: string | null }) {
+  const t = useTranslations("Quiz");
   if (rows.length === 0) {
-    return <p className="text-sm text-muted">Nessun punteggio salvato ancora. Sii il primo a giocare.</p>;
+    return <p className="text-sm text-muted">{t("classificaVuota")}</p>;
   }
 
   return (

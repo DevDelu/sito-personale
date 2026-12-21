@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { getUser } from "@/lib/supabase/dal";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { segnaDoppioni } from "@/lib/investimenti/doppioni";
+import { transazioniEsistenti } from "@/lib/investimenti/transazioni-esistenti";
 import { parseImportExcelInvestimenti } from "@/lib/investimenti/import-excel";
 
 export async function POST(request: Request) {
@@ -36,5 +38,9 @@ export async function POST(request: Request) {
     righe.push({ ...riga, asset_id: asset.id, asset_nome: asset.nome });
   }
 
-  return NextResponse.json({ righe, errori });
+  try {
+    return NextResponse.json({ righe: segnaDoppioni(righe, await transazioniEsistenti(righe)), errori });
+  } catch (e) {
+    return NextResponse.json({ error: (e as Error).message }, { status: 500 });
+  }
 }
