@@ -70,6 +70,8 @@ blocca la CI (`.github/scripts/audit.mjs`, eccezioni motivate lì); rate limit *
 hashata, ripiego in memoria se Supabase non risponde) per login, reset, contatti, assistente e Telegram;
 la nota del giorno passa da `pulisciNotaHtml()`; `dangerouslySetInnerHTML` solo nei punti di
 `lib/sicurezza/html-grezzo.test.ts`; conferme di import e azioni in blocco validate in `lib/validazione/`.
+I ruoli `anon`/`authenticated` non hanno accesso a nulla tranne `quiz_leaderboard` (`037_accessi_ruoli_api.sql`):
+viste nuove con `security_invoker = true` (test `migration-viste`), funzioni nuove con `revoke execute ... from public, anon, authenticated`.
 
 ## Architettura
 
