@@ -2,6 +2,11 @@
 // background_color del manifest con l'icona al centro. File statici in
 // public/splash/ (generati una tantum, nessun costo a runtime).
 // Larghezza/altezza in punti CSS + densità; i file sono in pixel reali.
+// VERSIONE nel nome del file: iOS tiene in cache le schermate di avvio per
+// URL, quindi con lo stesso nome continuava a mostrare quella vecchia (blu
+// scuro) prima dell'avvio animato panna. Quando cambi le immagini, alza la
+// versione e rinomina i file; poi Radar va tolto e riaggiunto alla Home.
+const VERSIONE = "v2";
 export const SPLASH_IPHONE = [
   { w: 375, h: 812, dpr: 3 }, // X, XS, 11 Pro, 12/13 mini
   { w: 390, h: 844, dpr: 3 }, // 12, 13, 14
@@ -11,7 +16,7 @@ export const SPLASH_IPHONE = [
 ] as const;
 
 export function percorsoSplash(s: { w: number; h: number; dpr: number }): string {
-  return `/splash/splash-${s.w * s.dpr}x${s.h * s.dpr}.png`;
+  return `/splash/splash-${VERSIONE}-${s.w * s.dpr}x${s.h * s.dpr}.png`;
 }
 
 export function mediaSplash(s: { w: number; h: number; dpr: number }): string {
