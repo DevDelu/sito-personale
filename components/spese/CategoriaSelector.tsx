@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { messaggioErrore } from "@/lib/messaggio-errore";
 import type { Categoria, TipoCategoria } from "@/lib/types";
 import { useCategoriaMutations } from "@/hooks/useCategoriaMutations";
 
@@ -62,7 +63,7 @@ export function CategoriaSelector({
       setNuovaCategoriaNome("");
       setNuovaCategoriaError(null);
     } catch (e) {
-      setNuovaCategoriaError((e as Error).message);
+      setNuovaCategoriaError(messaggioErrore(e));
     }
   }
 
@@ -73,7 +74,7 @@ export function CategoriaSelector({
         required
         value={value}
         onChange={(e) => handleSelectChange(e.target.value)}
-        className={`rounded-xl border border-border px-3 py-2 text-foreground outline-none transition-all duration-150 ease-out focus:border-accent focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_15%,transparent)] ${
+        className={`rounded-xl border border-border px-3 py-2 max-md:min-h-11 max-md:text-base text-foreground outline-none transition-all duration-150 ease-out focus:border-accent focus:shadow-[0_0_0_3px_color-mix(in_srgb,var(--accent)_15%,transparent)] ${
           sfondo === "surface" ? "bg-surface" : "bg-background"
         }`}
       >
@@ -92,8 +93,9 @@ export function CategoriaSelector({
 
       {mostraInput && (
         <div className="animate-slide-down flex flex-col gap-2 rounded-xl border border-dashed border-border p-3">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <input
+              aria-label="Nome nuova categoria"
               autoFocus
               value={nuovaCategoriaNome}
               onChange={(e) => setNuovaCategoriaNome(e.target.value)}
@@ -104,9 +106,9 @@ export function CategoriaSelector({
                 }
               }}
               placeholder="Nome nuova categoria"
-              className="field-input flex-1"
+              className="field-input min-w-0 flex-1 max-sm:basis-full"
             />
-            <button type="button" onClick={handleCrea} disabled={creandoCategoria} className="btn-primary">
+            <button type="button" onClick={handleCrea} disabled={creandoCategoria} className="btn-primary max-md:min-h-11 max-sm:flex-1">
               {creandoCategoria ? "Salvataggio..." : "Salva"}
             </button>
             <button
@@ -116,7 +118,7 @@ export function CategoriaSelector({
                 setNuovaCategoriaNome("");
                 setNuovaCategoriaError(null);
               }}
-              className="btn-secondary"
+              className="btn-secondary max-md:min-h-11 max-sm:flex-1"
             >
               Annulla
             </button>

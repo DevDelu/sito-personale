@@ -6,6 +6,20 @@ aggiorna il documentarista la domenica. Mai testi di Lorenzo né dati personali 
 
 ## Lezioni
 
+- Moduli da telefono: con `<form action>` React 19 svuota i campi anche quando l'azione torna un errore, e senza
+  rete l'azione lancia. Per un modulo nuovo usa `hooks/useModulo.ts`; nelle mutazioni degli hook,
+  `hooks/eseguiMutazione.ts`. Le Server Action accettano al massimo 1 MB: le foto vanno ridotte prima.
+  Questi problemi si vedono solo provando con le scritture che falliscono e con l'invio interrotto.
+- Quando le PR aperte si accumulano e ogni merge costa un deploy, conviene un pacchetto: un ramo da `main` con un
+  commit (squash) per ogni PR a rischio basso, provato insieme e rivisto per le interazioni (29/11). La prova d'insieme
+  ha trovato difetti che le revisioni singole non avevano visto (nome del blocco troncato, avviso sopra la barra di
+  selezione).
+- Un `<Link>` di Next verso una route `/api/*` parte da solo in anticipo: usa `prefetch={false}` (un `<a>` è
+  rifiutato dal lint).
+- Per un nuovo elemento fisso sopra la tab bar, registralo in `lib/feedback/avviso-in-basso.ts` così gli avvisi si
+  spostano invece di coprirlo.
+- Build locale senza Google Fonts: sostituisci solo in locale l'import `next/font/google` in `app/layout.tsx` con una
+  funzione finta e ripristina il file prima di ogni commit.
 - Le variabili mancanti nell'ambiente cloud non devono fermare tutta la notte: si salta solo
   la fase che le richiede e lo si dice in cima al resoconto (dal 30/09 al 24/10 lo sviluppatore
   si è fermato ogni notte dopo pochi secondi senza che nessuno se ne accorgesse).
@@ -105,3 +119,13 @@ aggiorna il documentarista la domenica. Mai testi di Lorenzo né dati personali 
 - Prima di lavorare su una proposta guarda il codice: #181 (lista "Altre carte") e #273 (riepilogo dopo l'import spese)
   risultano già fatte in gran parte (riga-bottone con ruolo, "Importate N spese… righe lasciate fuori"); #192 (html lang)
   era risolta ed è stata chiusa il 13/11.
+- Prima di aprire una PR nuova, controlla che le PR **aperte** non tocchino già quei file
+  (`pull_request_read` → `get_files`, oppure `git fetch origin refs/pull/N/head`): il 30/11 due PR sulle date si
+  sono rivelate doppioni di una già aperta e sono state chiuse. I nomi dei rami remoti non bastano. Leggi anche
+  i commenti di quella PR: dicono cosa manca e perché.
+- Prove in sandbox con il sito spento: build di produzione + un finto Supabase locale bastano per provare nel
+  browser i percorsi che scrivono (si controllano le richieste arrivate al finto database). Controlla che il
+  finto server di prima sia davvero chiuso, altrimenti si provano le risposte vecchie.
+- Il finto Supabase non controlla le colonne: una query su una colonna che non esiste lì passa. Prima di usare una
+  colonna cercala nelle migration, tabella per tabella (il 30/11 una correzione leggeva una colonna di un'altra
+  tabella e, con il ripiego silenzioso, non avrebbe fatto nulla).

@@ -1,6 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isNonChiuso, verificaTransizione } from "./stati";
+import { toccatiDallaChiusura } from "@/lib/feedback/pr-chiusa";
 import { spezzaTesto } from "./testo";
 import { EVENTO_TESTO_MAX, LIMITI_PRIMA_DI_034 } from "./types";
 import type {
@@ -112,10 +113,13 @@ export async function cambiaStato(
     tipoEvento?: EventoTipo;
     issue_number?: number;
     pr_number?: number;
+    // PR chiusa senza merge: vedi lib/feedback/pr-chiusa.ts.
+    pr_chiusa?: number;
   } = {}
 ): Promise<EsitoCambio> {
-  const righe = await trova(filtro);
-  if (righe.length === 0) return { ok: false, motivo: "non-trovato", messaggio: "Feedback non trovato." };
+  const trovate = await trova(filtro);
+  if (trovate.length === 0) return { ok: false, motivo: "non-trovato", messaggio: "Feedback non trovato." };
+  const righe = toccatiDallaChiusura(trovate, extra.pr_chiusa);
 
   const daCambiare = righe.filter((r) => r.stato !== a);
   for (const r of daCambiare) {

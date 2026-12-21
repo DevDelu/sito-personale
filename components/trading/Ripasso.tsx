@@ -77,7 +77,7 @@ export function Ripasso() {
           <ul className="flex flex-col gap-2">
             {[...new Map(errori.map((e) => [e.slug, e])).values()].map((e) => (
               <li key={e.slug}>
-                <Link href={`/trading/${e.slug}`} className="inline-flex min-h-11 items-center text-[15px] font-medium text-accent">
+                <Link prefetch={false} href={`/trading/${e.slug}`} className="inline-flex min-h-11 items-center text-[15px] font-medium text-accent">
                   {e.titoloLezione} →
                 </Link>
               </li>

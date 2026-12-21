@@ -1,15 +1,17 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MoreHorizontal, type LucideIcon } from "lucide-react";
 import { SIDEBAR_SECTIONS } from "@/lib/sidebar-config";
 import { interceptSessionNav } from "@/lib/allenamento/session-guard";
+import { avvisoFeedback, barraAzioni, toastAperto } from "@/lib/feedback/avviso-in-basso";
 import { apriFeedback, focusCampoFeedback, leggiLocale, scriviLocale } from "@/lib/feedback/bus";
 import { inSessioneAllenamento } from "@/lib/feedback/regole-suggerimento";
 import { usePressioneLunga } from "@/hooks/usePressioneLunga";
 import { ParlaButton } from "./ParlaButton";
+import { useLinkStatus } from "next/link";
 
 // Sezioni con slot dedicato (vedi lib/sidebar-config.ts), più "Altro" come
 // ultimo slot fisso per tutto il resto (Carte, Allenamento, Impostazioni...).
@@ -26,6 +28,21 @@ function isActive(href: string, pathname: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+// Senza prefetch il cambio pagina parte al tocco: finché la risposta non
+// arriva l'icona della tab toccata pulsa, così il tap non sembra perso.
+function ContenutoTab({ label, icon: Icon, attivo }: { label: string; icon: LucideIcon; attivo: boolean }) {
+  const { pending } = useLinkStatus();
+  return (
+    <>
+      <Icon
+        className={`h-6 w-6 ${pending ? "animate-pulse text-accent motion-reduce:animate-none" : ""}`}
+        strokeWidth={attivo || pending ? 2.25 : 1.75}
+      />
+      <span className={`app-static text-[11px] leading-none font-medium ${pending ? "text-accent" : ""}`}>{label}</span>
+    </>
+  );
+}
+
 // Pressione lunga sulla tab GIÀ attiva = feedback (vedi POTENZIAMENTO 1 in
 // CLAUDE.md). Su una tab non attiva resta un tap normale, per non aprire il
 // feedback per sbaglio mentre si cambia sezione. Il tap e il guard della
@@ -33,7 +50,7 @@ function isActive(href: string, pathname: string): boolean {
 function TabLink({
   href,
   label,
-  icon: Icon,
+  icon,
   attivo,
   onPressioneLunga,
 }: {
@@ -51,6 +68,7 @@ function TabLink({
 
   return (
     <Link
+      prefetch={false}
       href={href}
       aria-current={attivo ? "page" : undefined}
       {...handlers}
@@ -61,8 +79,7 @@ function TabLink({
         attivo ? "text-accent" : "text-muted"
       } ${premuto ? "scale-90 opacity-60" : ""}`}
     >
-      <Icon className="h-6 w-6" strokeWidth={attivo ? 2.25 : 1.75} />
-      <span className="app-static text-[11px] leading-none font-medium">{label}</span>
+      <ContenutoTab label={label} icon={icon} attivo={attivo} />
     </Link>
   );
 }
@@ -76,6 +93,11 @@ export function TabBar() {
   // l'utente cambia pagina prima dei 5 secondi.
   const [frecciaScoperta, setFrecciaScoperta] = useState<number | null>(null);
   const inSessione = inSessioneAllenamento(pathname);
+  // Un avviso più importante nella stessa posizione ha la precedenza.
+  const conFeedback = useSyncExternalStore(avvisoFeedback.ascolta, avvisoFeedback.leggi, () => false);
+  const conToast = useSyncExternalStore(toastAperto.ascolta, toastAperto.leggi, () => false);
+  const conBarraAzioni = useSyncExternalStore(barraAzioni.ascolta, barraAzioni.leggi, () => false);
+  const scopertaVisibile = frecciaScoperta !== null && !conFeedback && !conToast && !conBarraAzioni;
 
   useEffect(() => {
     if (inSessione || leggiLocale(CHIAVE_SCOPERTA, false)) return;
@@ -95,11 +117,11 @@ export function TabBar() {
   // margine): sulle tab ai bordi resta spostata, la freccia no.
   useLayoutEffect(() => {
     const el = bolla.current;
-    if (frecciaScoperta === null || !el) return;
+    if (frecciaScoperta === null || !scopertaVisibile || !el) return;
     const w = el.offsetWidth;
     const left = Math.min(Math.max(frecciaScoperta - w / 2, 16), window.innerWidth - 16 - w);
     el.style.left = `${left}px`;
-  }, [frecciaScoperta]);
+  }, [frecciaScoperta, scopertaVisibile]);
 
   // Nascosta durante una sessione di allenamento attiva (/allenamenti/sessione/*):
   // più spazio al runner, meno tentazione di uscire a metà sessione.
@@ -119,7 +141,7 @@ export function TabBar() {
       className="app-scroll app-static fixed inset-x-0 bottom-0 z-30 flex border-t border-border bg-surface-hover pb-[max(env(safe-area-inset-bottom),20px)] shadow-[0_-2px_8px_rgba(0,0,0,0.15)] md:hidden"
       style={{ height: "calc(var(--app-tabbar-height) + max(env(safe-area-inset-bottom), 20px))" }}
     >
-      {frecciaScoperta !== null && (
+      {scopertaVisibile && (
         <>
           <span
             ref={bolla}

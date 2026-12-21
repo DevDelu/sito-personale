@@ -69,7 +69,11 @@ export function TemplateGrid({ templates, alimenti }: { templates: TemplatePasto
 
   async function handleDelete() {
     if (!deleting) return;
-    await deleteTemplate(deleting.id);
+    try {
+      await deleteTemplate(deleting.id);
+    } catch {
+      return; // il dialogo resta aperto e mostra il motivo
+    }
     setDeleting(null);
     setEditing(null);
     router.refresh();
@@ -203,7 +207,7 @@ export function TemplateGrid({ templates, alimenti }: { templates: TemplatePasto
           template={cellaInModifica}
           alimenti={alimenti}
           pending={pending}
-          error={error}
+          error={deleting ? null : error}
           onSave={handleSave}
           onDelete={cellaInModifica ? () => setDeleting(cellaInModifica) : undefined}
           onCancel={() => setEditing(null)}
@@ -215,6 +219,7 @@ export function TemplateGrid({ templates, alimenti }: { templates: TemplatePasto
           titolo={deleting.nome}
           pending={pending}
           onConfirm={handleDelete}
+          error={error}
           onCancel={() => setDeleting(null)}
           title="Eliminare questo template?"
           description={

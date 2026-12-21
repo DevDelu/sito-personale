@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { campoSvuotabile } from "@/lib/agenda/campo-svuotabile";
 import type { EventoPatch } from "@/app/(private)/agenda/actions";
 import { PALETTE_COLORI_EVENTO } from "@/lib/agenda/colori";
 import type { CategoriaEvento, Evento } from "@/lib/agenda/types";
 import { ModalDialog } from "@/components/ui/ModalDialog";
+import { oggiItaliaISO } from "@/lib/cron/data-italia";
 
 const CATEGORIE: { value: CategoriaEvento; label: string }[] = [
   { value: "ferie", label: "Ferie" },
@@ -46,7 +48,7 @@ export function EventoFormModal({
   const [colore, setColore] = useState<string | null>(evento?.colore ?? null);
   const [tuttoIlGiorno, setTuttoIlGiorno] = useState(evento?.tutto_il_giorno ?? false);
 
-  const dataDefault = dataIniziale?.data ?? new Date().toISOString().slice(0, 10);
+  const dataDefault = dataIniziale?.data ?? oggiItaliaISO();
   // Un giorno intero si legge dalla data salvata: convertita nell'ora italiana,
   // la fine (23:59 UTC) passerebbe al giorno dopo a ogni salvataggio.
   // Le ore 09:00-10:00 servono se si toglie "tutto il giorno".
@@ -78,8 +80,8 @@ export function EventoFormModal({
     setErroreForm(null);
     onSave({
       titolo: titolo.trim(),
-      descrizione: descrizione.trim() || null,
-      luogo: luogo.trim() || null,
+      descrizione: campoSvuotabile(descrizione, evento?.descrizione),
+      luogo: campoSvuotabile(luogo, evento?.luogo),
       data_inizio: inizio,
       data_fine: fine,
       tutto_il_giorno: tuttoIlGiorno,

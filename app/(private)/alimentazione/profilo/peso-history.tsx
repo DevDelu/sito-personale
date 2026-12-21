@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { messaggioErrore } from "@/lib/messaggio-errore";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
 import { DeleteConfirmDialog } from "@/components/ui/DeleteConfirmDialog";
@@ -37,7 +38,7 @@ export function PesoHistory({ righe }: { righe: PesoCorporeo[] }) {
       router.refresh();
       mostraToast({ testo: "Peso eliminato" });
     } catch (e) {
-      setError((e as Error).message);
+      setError(messaggioErrore(e));
     } finally {
       setPending(false);
     }
@@ -65,7 +66,10 @@ export function PesoHistory({ righe }: { righe: PesoCorporeo[] }) {
             </div>
             <button
               type="button"
-              onClick={() => setDeleting(p)}
+              onClick={() => {
+                setError(null);
+                setDeleting(p);
+              }}
               aria-label="Elimina peso"
               className="btn-icon"
             >
@@ -84,7 +88,11 @@ export function PesoHistory({ righe }: { righe: PesoCorporeo[] }) {
           titolo={`${deleting.peso_kg} kg (${formatData(deleting.data)})`}
           pending={pending}
           onConfirm={handleDelete}
-          onCancel={() => setDeleting(null)}
+          error={error}
+          onCancel={() => {
+            setDeleting(null);
+            setError(null);
+          }}
           title="Eliminare questo peso?"
         />
       )}

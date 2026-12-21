@@ -28,7 +28,11 @@ export function ImportForm({ categorie }: { categorie: Categoria[] }) {
   const [escluse, setEscluse] = useState<ExclusedRow[]>([]);
   const [mostraEscluse, setMostraEscluse] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [risultato, setRisultato] = useState<{ insertedSpese: number; insertedDepositi: number } | null>(null);
+  const [risultato, setRisultato] = useState<{
+    insertedSpese: number;
+    insertedDepositi: number;
+    saltateGiaPresenti?: number;
+  } | null>(null);
 
   const [cryptoFile, setCryptoFile] = useState<File | null>(null);
   const [intesaFile, setIntesaFile] = useState<File | null>(null);
@@ -36,7 +40,10 @@ export function ImportForm({ categorie }: { categorie: Categoria[] }) {
 
   const duplicati = righe.filter((r) => r.duplicato).length;
   const doppioniFuori = righe.filter((r, i) => r.duplicato && !selezionate[i]).length;
-  const nonImportate = risultato ? Math.max(0, righe.length - risultato.insertedSpese - risultato.insertedDepositi) : 0;
+  const nonImportate = risultato ? Math.max(
+        0,
+        righe.length - risultato.insertedSpese - risultato.insertedDepositi - (risultato.saltateGiaPresenti ?? 0)
+      ) : 0;
   const daRivedereImportate = righe.filter((r, i) => selezionate[i] && r.daVerificare).length;
   const daVerificareCount = righe.filter((r) => r.daVerificare).length;
   const numeroSelezionate = selezionate.filter(Boolean).length;
@@ -178,6 +185,7 @@ export function ImportForm({ categorie }: { categorie: Categoria[] }) {
         <div className="flex flex-col gap-1.5">
           <label className="text-sm font-medium text-muted">File Excel (.xlsx)</label>
           <input
+            aria-label="File Excel (.xlsx)"
             type="file"
             accept=".xlsx"
             onChange={handleFileChangeExcel}
@@ -197,6 +205,7 @@ export function ImportForm({ categorie }: { categorie: Categoria[] }) {
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium text-muted">Crypto.com (.csv)</label>
               <input
+                aria-label="Crypto.com (.csv)"
                 type="file"
                 accept=".csv"
                 onChange={(e) => setCryptoFile(e.target.files?.[0] ?? null)}
@@ -207,6 +216,7 @@ export function ImportForm({ categorie }: { categorie: Categoria[] }) {
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium text-muted">Intesa Sanpaolo (.xlsx)</label>
               <input
+                aria-label="Intesa Sanpaolo (.xlsx)"
                 type="file"
                 accept=".xlsx"
                 onChange={(e) => setIntesaFile(e.target.files?.[0] ?? null)}
@@ -217,6 +227,7 @@ export function ImportForm({ categorie }: { categorie: Categoria[] }) {
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium text-muted">Trade Republic (estratto conto .pdf)</label>
               <input
+                aria-label="Trade Republic (estratto conto .pdf)"
                 type="file"
                 accept=".pdf,application/pdf"
                 onChange={(e) => setTradeRepublicFile(e.target.files?.[0] ?? null)}
@@ -487,6 +498,11 @@ export function ImportForm({ categorie }: { categorie: Categoria[] }) {
           <p className="font-medium text-entrata">
             Importate {risultato.insertedSpese} spese e {risultato.insertedDepositi} entrate.
           </p>
+          {Boolean(risultato.saltateGiaPresenti) && (
+            <p className="mt-1 text-muted">
+              Saltate perché nel frattempo risultavano già presenti: {risultato.saltateGiaPresenti}.
+            </p>
+          )}
           {nonImportate > 0 && (
             <p className="mt-1 text-muted">
               {nonImportate} {nonImportate === 1 ? "riga lasciata fuori" : "righe lasciate fuori"}
@@ -499,7 +515,7 @@ export function ImportForm({ categorie }: { categorie: Categoria[] }) {
               {daRivedereImportate === 1 ? "è entrata con una categoria da controllare" : "sono entrate con una categoria da controllare"}.
             </p>
           )}
-          <Link href="/spese/gestione" className="btn-secondary mt-3 inline-flex min-h-11 items-center">
+          <Link prefetch={false} href="/spese/gestione" className="btn-secondary mt-3 inline-flex min-h-11 items-center">
             Rivedi in Gestione
           </Link>
         </div>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
+import { coloreTesto } from "@/lib/progetti-theme";
 
 // Menu di condivisione nativo dove esiste `navigator.share` (iPhone, Android);
 // altrimenti copia il link negli appunti e lo conferma in una regione `status`.
@@ -40,7 +41,7 @@ export function ShareButton({ title, color }: { title: string; color: string }) 
         type="button"
         onClick={condividi}
         className="inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 py-2 font-mono text-sm transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-95"
-        style={{ borderColor: color, color }}
+        style={{ borderColor: color, color: coloreTesto(color) }}
       >
         {t("share")}
       </button>

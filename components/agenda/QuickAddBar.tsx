@@ -8,6 +8,7 @@ import { Plus } from "lucide-react";
 import { useAgendaMutations } from "@/hooks/useAgendaMutations";
 import { EventoFormModal } from "./EventoFormModal";
 import type { EventoPatch } from "@/app/(private)/agenda/actions";
+import { oggiItaliaISO } from "@/lib/cron/data-italia";
 
 // Il supporto chrono-node all'italiano è solo parziale (pieno per
 // fi/fr/ja/nl/ru/uk/vi, parziale per it/de/es/pt/sv/zh): se il parsing
@@ -78,10 +79,11 @@ export function QuickAddBar() {
     <div className="flex flex-col gap-1">
       <form onSubmit={handleSubmit} className="flex items-center gap-2">
         <input
+          aria-label="Aggiungi un evento al volo"
           value={testo}
           onChange={(e) => setTesto(e.target.value)}
           placeholder='Aggiungi al volo: "domani alle 15 dal dentista"'
-          className="field-input flex-1"
+          className="field-input min-w-0 flex-1"
         />
         <button
           type="submit"
@@ -97,7 +99,7 @@ export function QuickAddBar() {
       {formAperto && (
         <EventoFormModal
           evento={null}
-          dataIniziale={{ data: new Date().toISOString().slice(0, 10), titoloIniziale: bozzaTitolo }}
+          dataIniziale={{ data: oggiItaliaISO(), titoloIniziale: bozzaTitolo }}
           pending={pending}
           error={error}
           onSave={handleSalvaForm}
