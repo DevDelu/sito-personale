@@ -28,6 +28,7 @@ import {
   type Momento,
 } from "@/lib/oggi/giornata";
 import type { RitmoBudget } from "@/lib/spese/budget";
+import { UMORI } from "@/lib/oggi/vita";
 import { Cielo } from "./Cielo";
 import { GraficoPortafoglio } from "./GraficoPortafoglio";
 import s from "./giornata.module.css";
@@ -58,6 +59,8 @@ export type DatiHome = {
   } | null;
   kcal: { mangiate: number; target: number | null } | null;
   allenamento: { titolo: string | null; orario: string | null; fatto: boolean } | null;
+  // undefined = diario non disponibile (migration 042 mancante o errore)
+  umoreOggi?: number | null;
 };
 
 const euro = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" });
@@ -149,6 +152,12 @@ export function HomeGiornata({ dati }: { dati: DatiHome }) {
       <section data-fb-area="oggi.giornata.agenda" className={`${s.card} ${s.entra}`} style={{ "--c": "var(--lp-blue)", animationDelay: "220ms" } as CSSProperties}>
         <LaGiornata blocchi={dati.blocchi} ora={ora} />
       </section>
+
+      {dati.umoreOggi !== undefined && (
+        <section data-fb-area="oggi.giornata.chiudi" className={`${s.card} ${s.entra}`} style={{ "--c": "var(--lp-green)", animationDelay: "260ms" } as CSSProperties}>
+          <ChiudiGiornata umore={dati.umoreOggi} oggi={dati.oggi} />
+        </section>
+      )}
     </div>
   );
 }
@@ -649,6 +658,24 @@ function Statistica({ colore, etichetta, valore }: { colore: string; etichetta: 
     <div className={s.statistica} style={{ "--c": colore } as CSSProperties}>
       <span>{etichetta}</span>
       <b>{valore}</b>
+    </div>
+  );
+}
+
+function ChiudiGiornata({ umore, oggi }: { umore: number | null; oggi: string }) {
+  const u = umore ? UMORI[umore - 1] : null;
+  return (
+    <div className={s.cardTesta} style={{ marginBottom: 0, alignItems: "center" }}>
+      <span className={s.icona} style={u ? { background: u.colore, color: "#fff" } : undefined}>
+        <Moon size={22} aria-hidden="true" />
+      </span>
+      <div>
+        <h2 className={s.cardTitolo}>{u ? `Giornata: ${u.etichetta.toLowerCase()}` : "Chiudi la giornata"}</h2>
+        <p className={s.cardSotto}>{u ? "Segnata nel diario. Puoi cambiarla quando vuoi." : "Un colore per com'è andata, due righe se ti va."}</p>
+      </div>
+      <Link prefetch={false} href={`/oggi/diario?giorno=${oggi}#giorno`} className={s.cardAzione} style={{ color: "var(--lp-green)" }}>
+        {u ? "Apri" : "Segna"}
+      </Link>
     </div>
   );
 }
