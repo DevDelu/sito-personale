@@ -34,7 +34,7 @@ export const SECURITY_PASS: readonly ControlloSicurezza[] = [
   { id: "output-testo", titolo: "Testo di AI, utenti e import mostrato come testo", stato: "fatto", dove: "lib/sicurezza/html-grezzo.test.ts" },
   { id: "html-ripulito", titolo: "HTML scritto dall'utente ripulito prima di mostrarlo", stato: "non-applicabile", dove: "Note del giorno tolte il 22/12/2026: nessun HTML dell'utente resta nell'app" },
   { id: "header-sicurezza", titolo: "HSTS, nosniff, frame-ancestors, Referrer e Permissions-Policy", stato: "fatto", dove: "next.config.ts" },
-  { id: "csp-script", titolo: "CSP con script-src e nonce", stato: "da-fare", dove: "Rimandata: il nonce rende dinamiche le pagine pubbliche e annulla la cache CDN (Budget Vercel)" },
+  { id: "csp-script", titolo: "CSP con script-src e nonce", stato: "da-fare", dove: "In parte: script solo dal sito e da Turnstile (next.config.ts). Manca il nonce per gli inline, che annullerebbe la cache CDN (Budget Vercel)" },
   { id: "https", titolo: "Solo HTTPS", stato: "fatto", dove: "Vercel + HSTS preload" },
   { id: "dipendenze-aggiornate", titolo: "Aggiornamenti automatici delle dipendenze", stato: "fatto", dove: ".github/dependabot.yml (mensile, raggruppato)" },
   { id: "audit-ci", titolo: "Vulnerabilità alte o critiche bloccano la PR", stato: "fatto", dove: ".github/scripts/audit.mjs in ci.yml" },

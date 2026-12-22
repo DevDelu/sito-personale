@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { oggiItaliaISO } from "@/lib/cron/data-italia";
-import dynamic from "next/dynamic";
 import {
   getAlimenti,
   getPastiByData,
@@ -14,19 +13,13 @@ import { aderenzaMedia, getTemplatePasti } from "@/lib/alimentazione/template";
 import { MacroProgressBars, stimaTargetMacro } from "@/components/alimentazione/MacroProgressBars";
 import { GiornataPasti } from "@/components/alimentazione/GiornataPasti";
 import { Toast } from "@/components/toast";
+import { GraficoKcal } from "@/components/alimentazione/GraficoKcal";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { SIDEBAR_SECTIONS } from "@/lib/sidebar-config";
 
 const ALIMENTAZIONE_SEGMENTI = SIDEBAR_SECTIONS.find((s) => s.id === "alimentazione")!.subsections!.filter(
   (s) => !s.label.startsWith("+")
-);
-
-// recharts (~400KB) in un chunk separato dal bundle principale della route,
-// stesso principio di ChartsSection in investimenti/spese (vedi commento
-// lì): resta SSR, niente ssr:false, non supportato nei Server Component.
-const WeeklyTrendChart = dynamic(() =>
-  import("@/components/alimentazione/WeeklyTrendChart").then((m) => m.WeeklyTrendChart)
 );
 
 export const metadata: Metadata = { title: "Alimentazione" };
@@ -123,7 +116,7 @@ export default async function AlimentazionePage({
 
       <div data-fb-area="alimentazione.overview.macro-trend" className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <MacroProgressBars consumo={consumoOggi} target={targetMacro} />
-        <WeeklyTrendChart punti={trend} targetKcal={targetKcal} />
+        <GraficoKcal punti={trend} targetKcal={targetKcal} />
       </div>
 
       <AderenzaCard settimana={aderenzaSettimana} mese={aderenzaMese} />

@@ -1,10 +1,10 @@
-import dynamic from "next/dynamic";
 import type { Metadata } from "next";
 import { getPortfolioHistoryByAsset, getPosizioniCorrenti, getTransazioni } from "@/lib/investimenti/queries";
 import { variazioneTotale } from "@/lib/investimenti/variazione-giorno";
 import { SummaryCards } from "@/components/investimenti/SummaryCards";
 import { PositionsTable } from "@/components/investimenti/PositionsTable";
 import { AggiornaPrezzi } from "@/components/investimenti/AggiornaPrezzi";
+import { GraficiInvestimenti } from "@/components/investimenti/GraficiInvestimenti";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PrivacyToggle } from "@/components/privacy-toggle";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
@@ -13,12 +13,6 @@ import { SIDEBAR_SECTIONS } from "@/lib/sidebar-config";
 export const metadata: Metadata = { title: "Investimenti" };
 
 const INVESTIMENTI_SEGMENTI = SIDEBAR_SECTIONS.find((s) => s.id === "investimenti")!.subsections!;
-
-// Un solo import dinamico per entrambi i grafici: recharts (~400KB) finisce
-// in un unico chunk separato dal bundle principale della route, invece di
-// duplicarsi per componente. Resta SSR (niente ssr:false, non supportato
-// nei Server Component).
-const ChartsSection = dynamic(() => import("@/components/investimenti/ChartsSection").then((m) => m.ChartsSection));
 
 export default async function InvestimentiPage({
   searchParams,
@@ -69,7 +63,7 @@ export default async function InvestimentiPage({
         />
       </div>
 
-      <ChartsSection posizioni={posizioni} punti={storico.punti} gruppi={storico.gruppi} />
+      <GraficiInvestimenti posizioni={posizioni} punti={storico.punti} gruppi={storico.gruppi} />
 
       <section data-fb-area="investimenti.posizioni" className="flex flex-col gap-3">
         <h2 className="font-display text-sm font-medium text-muted">Posizioni</h2>
