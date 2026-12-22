@@ -7,7 +7,11 @@ import { PageHeader } from "@/components/ui/PageHeader";
 
 export const metadata: Metadata = { title: "Alimentazione · Aggiungi pasto" };
 
-export default async function AggiungiPastoPage() {
+const TIPI = ["colazione", "pranzo", "cena", "spuntino"] as const;
+
+export default async function AggiungiPastoPage({ searchParams }: { searchParams: Promise<{ tipo?: string }> }) {
+  const { tipo } = await searchParams;
+  const tipoIniziale = TIPI.find((x) => x === tipo);
   // Fuso Europe/Rome come nel resto del modulo: in UTC tra mezzanotte e le 1-2
   // italiane "oggi" era ieri e gli alimenti usati di recente slittavano.
   const oggi = oggiItaliaISO();
@@ -32,7 +36,7 @@ export default async function AggiungiPastoPage() {
         </p>
       </div>
       <div data-fb-area="alimentazione.aggiungi.form" className="contents">
-        <AddMealForm alimenti={alimenti} pastiRecenti={recenti} pastiMese={pastiMese} oggi={oggi} templates={templates} />
+        <AddMealForm alimenti={alimenti} pastiRecenti={recenti} pastiMese={pastiMese} oggi={oggi} templates={templates} tipoIniziale={tipoIniziale} />
       </div>
     </div>
   );

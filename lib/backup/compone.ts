@@ -43,6 +43,7 @@ export const TABELLE_BACKUP = [
   "obiettivi_tappe",
   "diario",
   "acqua_giorni",
+  "promemoria_pasti",
 ] as const;
 
 // Mai nel backup: credenziali e dati di altri utenti.

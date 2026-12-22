@@ -22,6 +22,30 @@ export async function chiudiBozza(id: string, azione: "conferma" | "annulla"): P
   if (!bozza) return { ok: false, motivo: "gia-gestita" };
   if (azione === "annulla") return { ok: true, stato: "annullata", titolo: bozza.titolo };
 
+  if (bozza.tipo === "pasto") {
+    const p = bozza.pasto as { tipo_pasto: string; voci: { alimento_id: string | null; alimento_nome: string; quantita_g: number; kcal: number; proteine_g: number; carboidrati_g: number; grassi_g: number }[] } | null;
+    const righe = (p?.voci ?? []).map((v) => ({
+      data: bozza.data,
+      tipo_pasto: p!.tipo_pasto,
+      alimento_id: v.alimento_id,
+      alimento_nome: v.alimento_nome,
+      quantita_g: v.quantita_g,
+      kcal: v.kcal,
+      proteine_g: v.proteine_g,
+      carboidrati_g: v.carboidrati_g,
+      grassi_g: v.grassi_g,
+      note: "Dall'assistente",
+    }));
+    const { error: errPasti } = righe.length ? await admin.from("pasti").insert(righe) : { error: null };
+    if (errPasti) {
+      await admin.from("assistente_bozze").update({ stato: "in_attesa" }).eq("id", id);
+      throw new Error(errPasti.message);
+    }
+    revalidatePath("/alimentazione");
+    revalidatePath("/oggi");
+    return { ok: true, stato: "confermata", titolo: bozza.titolo };
+  }
+
   const tabella = bozza.tipo === "spesa" ? "spese" : "depositi";
   const { data: mov, error: errIns } = await admin
     .from(tabella)

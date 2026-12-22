@@ -33,18 +33,20 @@ export function AddMealForm({
   pastiMese,
   oggi: oggiIso,
   templates,
+  tipoIniziale,
 }: {
   alimenti: Alimento[];
   pastiRecenti: Pasto[];
   pastiMese: Pasto[];
   oggi: string;
   templates: TemplatePasto[];
+  tipoIniziale?: TipoPasto;
 }) {
   const router = useRouter();
   const { state, pending, formProps } = useModulo<AggiungiPastoState>(aggiungiPasto, tocca);
 
   const [alimentiList, setAlimentiList] = useState(alimenti);
-  const [tipoPasto, setTipoPasto] = useState<TipoPasto>("colazione");
+  const [tipoPasto, setTipoPasto] = useState<TipoPasto>(tipoIniziale ?? "colazione");
   const [alimentoId, setAlimentoId] = useState("");
   const [quantita, setQuantita] = useState("100");
   const [data, setData] = useState(oggi());

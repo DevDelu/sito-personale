@@ -22,3 +22,16 @@ export async function salvaBudget(importo: number | null): Promise<{ error?: str
   revalidatePath("/impostazioni");
   return {};
 }
+
+// Promemoria dei pasti accesi/spenti (tabella promemoria_pasti, migration 043).
+const MOMENTI = ["colazione", "spuntino-mattina", "pranzo", "spuntino-pomeriggio", "cena"];
+export async function salvaPromemoriaPasto(momento: string, attivo: boolean): Promise<{ error?: string }> {
+  await requireWriter();
+  if (!MOMENTI.includes(momento) || typeof attivo !== "boolean") return { error: "Richiesta non valida." };
+  const { error } = await createAdminClient()
+    .from("promemoria_pasti")
+    .upsert({ momento, attivo, aggiornato_il: new Date().toISOString() }, { onConflict: "momento" });
+  if (error) return { error: /promemoria_pasti|does not exist|relation/i.test(error.message) ? "Manca la migration 043 su Supabase." : error.message };
+  revalidatePath("/impostazioni");
+  return {};
+}

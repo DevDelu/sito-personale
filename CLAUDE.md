@@ -226,11 +226,12 @@ rispondono 401 (fail-closed, vedi sopra).
 Singolo utente (Lorenzo è l'unico owner): nessun filtro `user_id` nelle query di questi cron,
 stesso principio già usato da `sendPushToOwner()`.
 
-- `/api/cron/alimentazione/pranzo-non-loggato` — `30 12 * * *` (≈14:30 Italia). Push se non
-  esiste ancora un pasto `tipo = 'pranzo'` per oggi (fuso Europe/Rome, vedi
-  `lib/cron/data-italia.ts`).
-- `/api/cron/alimentazione/cena-non-loggata` — `30 19 * * *` (≈21:30 Italia). Stessa logica per
-  `tipo = 'cena'`.
+- **Promemoria dei pasti** (cinque, uno per momento, voluti da Lorenzo dic 2026): `colazione` `30 7`, `spuntino-mattina`
+  `0 10`, `pranzo-non-loggato` `30 12`, `spuntino-pomeriggio` `0 15`, `cena-non-loggata` `30 19` (UTC; in inverno 8:30,
+  11, 13:30, 16, 20:30 italiane). Gestore unico `gestisciPromemoriaPasto()` in `lib/alimentazione/promemoria.ts`: push solo
+  se il promemoria è acceso (tabella `promemoria_pasti`, interruttori in Impostazioni, migration 043; senza tabella tutti
+  accesi) e il pasto manca (gli spuntini si distinguono dall'ora di registrazione, prima/dopo le 14). Testi in
+  `MOMENTI_PROMEMORIA` (`lib/alimentazione/pasto-assistente.ts`); la notifica apre `/alimentazione`.
 - `/api/cron/alimentazione/peso-settimanale` — `0 7 * * 0`, domenica (≈09:00 Italia). Push se
   manca una pesata nella settimana corrente (lun-dom, Europe/Rome).
 - `/api/cron/alimentazione/kcal-soglia` — `0 21 * * *` (≈23:00 Italia). Confronta le kcal
@@ -284,7 +285,7 @@ layout desktop dell'area privata non cambiano.
   Fraunces/Space Grotesk/JetBrains Mono solo dentro `.app-shell`: scelta voluta per il
   feeling nativo, non estenderla al sito pubblico o al desktop.
 - **Niente tab bar** (dic 2026, scelta di Lorenzo): su telefono la navigazione sono le **pillole in alto**
-  (`components/oggi/NavGiornata.tsx`: Oggi, Spese, Investimenti, Agenda, Obiettivi, Salute, Diario, Collezione, Altro),
+  (`components/oggi/NavGiornata.tsx`: Oggi, Spese, Investimenti, Agenda, Alimentazione, Allenamenti, Obiettivi, Salute, Diario, Collezione, Altro),
   che `PageHeader` mostra sotto il titolo nelle pagine principali (senza `parent`) e la home Oggi nella sua barra; le
   sottopagine hanno il chevron indietro. L'assistente si apre dal pulsante rotondo **Parla** in basso a destra
   (`components/shell/ParlaFlottante.tsx`, nascosto in `/allenamenti/sessione/*`). `--app-tabbar-height` (64px) resta lo
@@ -481,6 +482,9 @@ Due ingressi sullo stesso cervello (`lib/assistente/`): il bot Telegram privato 
   detto a voce → `gestisci_bozze_in_attesa`, solo bozze degli ultimi 30 minuti), con UPDATE
   condizionato su `stato = 'in_attesa'` (doppio tap = una sola riga) e `fonte = 'assistente'`.
   La categoria deve esistere (`categoriaPerNome()`), altrimenti "Altro": niente categorie nuove.
+- **Pasti a voce**: `proponi_pasto` crea una bozza `tipo = 'pasto'` (voci in `pasto` jsonb, importo vuoto, migration 043);
+  i valori vengono dal catalogo `alimenti` se l'alimento c'è (`trovaNelCatalogo()`), altrimenti dalle stime del modello
+  (segnate "stima"). Alla conferma `chiudiBozza()` scrive le righe in `pasti` con nota "Dall'assistente".
 - **Richieste di modifica all'app**: `segnala_modifica` → `inserisciFeedback()` con
   `origine = 'telegram'`, stesso ciclo notturno dei feedback.
 - **Memoria breve**: ultimi `MAX_TURNI` scambi di solo testo (`storia.ts`). Telegram la salva in
@@ -493,7 +497,9 @@ con `TELEGRAM_WEBHOOK_SECRET`, fail-closed, poi `from.id` uguale a `TELEGRAM_OWN
 estranei non ricevono risposta). `telegram_update_visti` scarta i retry di Telegram; la route
 risponde sempre 200. Registrazione webhook: `scripts/telegram-setup.mjs`.
 
-**Ovunque nell'area privata**: `AssistenteHost` (layout privato) apre `ParlaConRadar` in uno `Sheet`
+**Ovunque nell'area privata**: `AssistenteHost` (layout privato) apre `ParlaConRadar` in un pannello in stile chat che nasce dal
+pulsante Parla e si espande al centro (`components/assistente/assistente.module.css`: sfera che respira con la voce, voci
+selezionabili, barra di scrittura con microfono; Esc o tocco fuori chiudono)
 quando qualcuno chiama `apriAssistente()` (`lib/assistente/bus.ts`): il pulsante centrale "Parla" della
 tab bar e l'invito "Qualcosa non va? Dimmelo". Si mette subito in ascolto e manda a ogni turno la pagina
 di partenza (e l'eventuale errore, validati da `paginaValida()`/`attritoValido()` in
