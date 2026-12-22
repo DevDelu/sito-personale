@@ -205,13 +205,15 @@ Le notifiche push usano Web Push standard (VAPID, libreria `web-push`), nessun s
 a pagamento. `lib/push/send.ts` (`sendPushToOwner()`) è **l'unico punto di invio** di tutto il
 progetto: qualunque funzionalità futura che debba notificare Lorenzo (reminder pasti, alert
 token Google scaduto, digest agenda...) chiama questa funzione, non `web-push` direttamente.
-Oltre alla pagina `/impostazioni` (pulsante di prova), i casi d'uso reali collegati sono i cron
+Oltre alla pagina `/impostazioni` (un solo interruttore on/off per dispositivo; la notifica di prova è stata tolta il 22/12/2026), i casi d'uso reali collegati sono i cron
 di notifica e l'alert di sicurezza — vedi "Cron notifiche" sotto.
 
 Punti da tenere a mente:
 - **Permesso solo da gesto utente**: `Notification.requestPermission()` va chiamato solo dentro
   un handler di click esplicito (`components/push/PushSettings.tsx`), mai all'avvio della pagina
   — Safari/iOS lo bloccherebbero.
+- **Titolo mai "Radar"**: iOS scrive da solo "from Radar" sotto il titolo e non si può togliere; il titolo dice di cosa si
+  tratta (`lib/push/titoli.test.ts`).
 - **Ogni push deve mostrare una notifica**: su iOS un push che non chiama
   `showNotification()` porta il sistema a revocare la subscription. Il handler `push` in
   `public/sw.js` chiama sempre `showNotification()`, anche a scopo di test.
@@ -312,6 +314,9 @@ layout desktop dell'area privata non cambiano.
   `--app-velo-forte`, `--app-pannello`) e in `--lp-*` di `components/oggi/giornata.module.css`: mai `rgba(255,255,255,…)` o
   `#0a0a0a` nei componenti, in tema giorno spariscono. Su iPhone la barra di stato è sempre bianca, quindi di giorno c'è una
   fascia bordeaux sotto l'ora. Gli `h2` sono in serif di sistema (`--app-serif`). Il sito pubblico non cambia.
+- **Avvio dell'app** (`AvvioRadar`, `lib/pwa/splash.ts`): iOS sfuma dall'immagine statica alla pagina e nei primi istanti le dà
+  un'altezza più corta di 59pt. Per questo il logo si centra su `screen.height` (script in testa) e resta fermo 0,4 s, identico
+  all'immagine statica, prima di animarsi. Se cambi icona, scritta o colori, cambia **insieme** immagini statiche e animazione.
 - **Desktop**: niente barra in alto né pillole. Nascondi importi, giorno/notte, area pubblica ed esci sono in fondo alla
   barra laterale. Le classi `md:hidden` non bastano su elementi con uno stile dei moduli CSS (vincono i moduli).
 - **Font di sistema** (`-apple-system, "SF Pro Text", system-ui`) sostituisce

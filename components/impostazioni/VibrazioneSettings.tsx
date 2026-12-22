@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { tocca } from "@/lib/haptics";
+import { Interruttore } from "./Interruttore";
 
 const CHIAVE = "vibrazione";
 
@@ -37,23 +38,5 @@ export function VibrazioneSettings() {
     if (nuova) tocca();
   }
 
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={attiva}
-      onClick={cambia}
-      className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg text-left active:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-    >
-      <span className="text-[17px] md:text-sm">Tocco aptico</span>
-      <span
-        aria-hidden
-        className={`relative inline-flex h-[31px] w-[51px] shrink-0 items-center rounded-full transition-colors duration-200 motion-reduce:transition-none ${attiva ? "bg-accent" : "bg-border"}`}
-      >
-        <span
-          className={`absolute left-[2px] h-[27px] w-[27px] rounded-full bg-white shadow transition-transform duration-200 motion-reduce:transition-none ${attiva ? "translate-x-5" : "translate-x-0"}`}
-        />
-      </span>
-    </button>
-  );
+  return <Interruttore etichetta="Tocco aptico" attivo={attiva} onCambia={cambia} />;
 }

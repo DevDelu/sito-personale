@@ -21,7 +21,9 @@ self.addEventListener("fetch", () => {
 // (nessuna showNotification) porta il sistema a revocare la subscription.
 // Per questo qui non si valuta mai se mostrarla o no, solo cosa mostrare.
 self.addEventListener("push", (event) => {
-  let data = { title: "Radar", body: "" };
+  // Mai "Radar" come titolo: iOS aggiunge già da solo la riga "from Radar"
+  // sotto il titolo (non si può togliere) e il nome si leggerebbe due volte.
+  let data = { title: "Nuovo avviso", body: "" };
 
   if (event.data) {
     try {
@@ -35,7 +37,7 @@ self.addEventListener("push", (event) => {
 
   event.waitUntil(
     self.registration
-      .showNotification(title || "Radar", {
+      .showNotification(title || "Nuovo avviso", {
         body: body || "",
         icon: "/icons/icon-192.png",
         badge: "/icons/icon-192.png",
