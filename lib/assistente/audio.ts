@@ -31,3 +31,31 @@ export function sbloccaAudio(): AudioContext | null {
 export function contestoAudio(): AudioContext | null {
   return contesto;
 }
+
+export const VINCOLI_MICROFONO: MediaStreamConstraints = {
+  audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+};
+
+// Microfono chiesto già nel tap, mentre il pannello si sta ancora aprendo: è la
+// parte più lenta dell'avvio. Il motore lo ritira con ritiraMicrofono(); se
+// nessuno lo ritira (pannello mai comparso) si spegne da solo.
+const SCADENZA_MICROFONO_MS = 8000;
+let microfono: Promise<MediaStream> | null = null;
+
+export function preparaMicrofono() {
+  if (microfono || !navigator.mediaDevices?.getUserMedia) return;
+  const richiesta = navigator.mediaDevices.getUserMedia(VINCOLI_MICROFONO);
+  microfono = richiesta;
+  richiesta.catch(() => {}); // l'errore lo gestisce chi lo ritira
+  setTimeout(() => {
+    if (microfono !== richiesta) return;
+    microfono = null;
+    void richiesta.then((s) => s.getTracks().forEach((t) => t.stop())).catch(() => {});
+  }, SCADENZA_MICROFONO_MS);
+}
+
+export function ritiraMicrofono(): Promise<MediaStream> {
+  const pronto = microfono;
+  microfono = null;
+  return pronto ?? navigator.mediaDevices.getUserMedia(VINCOLI_MICROFONO);
+}

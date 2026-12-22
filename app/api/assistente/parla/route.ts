@@ -37,11 +37,17 @@ export async function POST(request: Request) {
   const negato = await rifiutaSeNonOwner();
   if (negato) return negato;
 
-  if (!(await limiteCondiviso("assistente-parla", "owner", LIMITE_TURNI)).allowed) {
+  // Le attese indipendenti vanno insieme: ogni giro in fila si sente nella voce.
+  const categorie = getCategorie();
+  categorie.catch(() => {}); // l'errore emerge dove si usa
+  const [limite, form] = await Promise.all([
+    limiteCondiviso("assistente-parla", "owner", LIMITE_TURNI),
+    request.formData().catch(() => null),
+  ]);
+  if (!limite.allowed) {
     return Response.json({ error: "Troppe richieste in poco tempo, aspetta un minuto." }, { status: 429 });
   }
 
-  const form = await request.formData().catch(() => null);
   if (!form) return Response.json({ error: "Richiesta non valida." }, { status: 400 });
 
   let storia;
@@ -75,7 +81,7 @@ export async function POST(request: Request) {
     }
     const ctx: Contesto = {
       oggi: oggiRoma(),
-      categorie: await getCategorie(),
+      categorie: await categorie,
       bozze: [],
       bozzeChiuse: [],
       canale: "voce",

@@ -1,7 +1,7 @@
 "use client";
 
 import type { AttritoEvento } from "@/lib/feedback/types";
-import { sbloccaAudio } from "./audio";
+import { preparaMicrofono, sbloccaAudio } from "./audio";
 
 // Ponte fuori da React tra chi apre l'assistente (pulsante centrale della
 // tab bar, invito dopo un errore) e AssistenteHost nel layout privato,
@@ -23,5 +23,7 @@ export function registraAperturaAssistente(fn: typeof handler) {
 // Da chiamare dentro un onClick: sblocca l'audio nel gesto (vedi audio.ts).
 export function apriAssistente(a: AperturaAssistente) {
   sbloccaAudio();
-  handler?.(a);
+  if (!handler) return;
+  preparaMicrofono();
+  handler(a);
 }

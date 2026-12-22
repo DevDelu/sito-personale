@@ -143,8 +143,8 @@ Supabase vivono in `lib/<dominio>/queries.ts`, mai inline nei componenti.
   `PullToRefresh` nel layout privato; `app/(private)/error.tsx` è l'errore dell'area privata. Un nuovo
   importo o prezzo va nascosto anche nelle etichette `aria-label` in modalità discreta.
 - Pagine pubbliche: niente cookie né `cookies()` (HTML cacheabile dalla CDN): la classifica usa
-  `lib/supabase/anon.ts`, `NEXT_LOCALE` è disattivato. Header in `next.config.ts`: CSP senza `script-src`
-  di proposito (servirebbero nonce), COOP, camera alla stessa origine.
+  `lib/supabase/anon.ts`, `NEXT_LOCALE` è disattivato. Header in `next.config.ts`: CSP con `script-src`
+  dal solo sito e da Turnstile (uno script esterno nuovo va aggiunto lì; inline ammessi, servirebbero nonce), COOP, camera alla stessa origine.
 - Una lettura va fatta con GET: il tester in sola lettura riceve 403 su ogni POST (lo storico prezzi
   delle carte era un POST).
 - Quiz: le domande estratte rispondono `Cache-Control: no-store`; il tempo inviato è normalizzato
@@ -554,6 +554,11 @@ browser tranne trascrizione e LLM: microfono → VAD a energia (`vad.ts`, puro e
 adattiva al rumore, calibrazione iniziale) → `MediaRecorder` della frase → `POST
 /api/assistente/parla` → risposta letta con `speechSynthesis` (voce di sistema, una frase alla
 volta, `frasiPerVoce()`) → di nuovo in ascolto. Gotcha:
+- si muove **solo la sfera** (grande al centro a chat vuota, nella testata dopo il primo messaggio): il volume va
+  sull'elemento via `onLivello`, mai nello stato React; niente aloni o puntini aggiunti (scelta di Lorenzo, 22/12/2026);
+- con la tastiera aperta il pannello segue `visualViewport` (`hooks/useSopraLaTastiera.ts`), altrimenti iOS lo manda fuori schermo;
+- velocità: il microfono si chiede nel tap (`preparaMicrofono()`), le funzioni Vercel girano a Dublino (`regions` in
+  `vercel.json`) perché il database è in Irlanda: non spostarle lontano da Supabase;
 - serve `microphone=(self)` nel `Permissions-Policy` di `next.config.ts`;
 - l'avvio va fatto dentro un tap (iOS sblocca microfono e sintesi vocale solo da un gesto);
 - su iPhone il microfono si chiude mentre Radar parla (con il microfono aperto iOS manda l'audio

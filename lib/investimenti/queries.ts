@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { calcolaFifo } from "./fifo";
 import { tutteLeRighe } from "./tutte-le-righe";
@@ -14,16 +15,32 @@ function toNumber(v: unknown): number {
 // Tutto lo storico prezzi: cresce di una riga per asset al giorno, quindi
 // supera presto le 1000 righe di una singola richiesta. (data, asset_id) è
 // univoco: le pagine non si sovrappongono.
-function leggiPrezzi(admin: ReturnType<typeof createAdminClient>, crescente: boolean) {
-  return tutteLeRighe((da, a) =>
-    admin
-      .from("prezzi_storico")
-      .select("asset_id, data, prezzo")
-      .order("data", { ascending: crescente })
-      .order("asset_id", { ascending: true })
-      .range(da, a)
+// Home e Investimenti chiedono insieme posizioni e storico: cache() fa una
+// lettura sola per pagina invece di due (fuori da un render non ha effetto).
+const leggiPrezzi = cache(() => {
+  const admin = createAdminClient();
+  return tutteLeRighe(
+    (da, a) =>
+      admin
+        .from("prezzi_storico")
+        .select("asset_id, data, prezzo")
+        .order("data", { ascending: true })
+        .order("asset_id", { ascending: true })
+        .range(da, a),
+    5
   );
-}
+});
+
+const leggiAssetsETransazioni = cache(async () => {
+  const admin = createAdminClient();
+  const [assetsRes, transazioniRes] = await Promise.all([
+    admin.from("assets").select("*").order("nome"),
+    admin.from("transazioni").select("*").order("data", { ascending: true }),
+  ]);
+  if (assetsRes.error) throw new Error(assetsRes.error.message);
+  if (transazioniRes.error) throw new Error(transazioniRes.error.message);
+  return { assetRows: assetsRes.data ?? [], transazioniRows: transazioniRes.data ?? [] };
+});
 
 function mapAsset(row: Record<string, unknown>): Asset {
   return {
@@ -83,19 +100,13 @@ export async function getTransazioni(): Promise<TransazioneConAsset[]> {
 // come stima il prezzo dell'ultima transazione di acquisto nota, segnalato
 // in UI come "non aggiornato" invece di un valore di mercato reale.
 export async function getPosizioniCorrenti(): Promise<Posizione[]> {
-  const admin = createAdminClient();
-  const [assetsRes, transazioniRes, prezzi] = await Promise.all([
-    admin.from("assets").select("*").order("nome"),
-    admin.from("transazioni").select("*"),
-    leggiPrezzi(admin, false),
-  ]);
-
-  if (assetsRes.error) throw new Error(assetsRes.error.message);
-  if (transazioniRes.error) throw new Error(transazioniRes.error.message);
+  const [{ assetRows, transazioniRows }, prezzi] = await Promise.all([leggiAssetsETransazioni(), leggiPrezzi()]);
 
   const ultimoPrezzo = new Map<string, { prezzo: number; data: string }>();
   const penultimoPrezzo = new Map<string, { prezzo: number; data: string }>();
-  for (const p of prezzi) {
+  // Dal più recente: la lista condivisa è in ordine crescente.
+  for (let i = prezzi.length - 1; i >= 0; i--) {
+    const p = prezzi[i];
     if (!ultimoPrezzo.has(p.asset_id)) {
       ultimoPrezzo.set(p.asset_id, { prezzo: toNumber(p.prezzo), data: p.data });
     } else if (!penultimoPrezzo.has(p.asset_id) && p.data < (ultimoPrezzo.get(p.asset_id) as { data: string }).data) {
@@ -105,7 +116,7 @@ export async function getPosizioniCorrenti(): Promise<Posizione[]> {
   const oggi = oggiItaliaISO();
 
   const transazioniPerAsset = new Map<string, Transazione[]>();
-  for (const row of transazioniRes.data ?? []) {
+  for (const row of transazioniRows) {
     const t = mapTransazione(row);
     const list = transazioniPerAsset.get(t.asset_id) ?? [];
     list.push(t);
@@ -114,7 +125,7 @@ export async function getPosizioniCorrenti(): Promise<Posizione[]> {
 
   const posizioni: Posizione[] = [];
 
-  for (const assetRow of assetsRes.data ?? []) {
+  for (const assetRow of assetRows) {
     const asset = mapAsset(assetRow);
     const transazioni = transazioniPerAsset.get(asset.id) ?? [];
     if (transazioni.length === 0) continue;
@@ -242,17 +253,10 @@ export async function getPortfolioHistoryByAsset(
   from?: string,
   to?: string
 ): Promise<{ punti: PuntoPortafoglio[]; gruppi: GruppoStorico[] }> {
-  const admin = createAdminClient();
-  const [assetsRes, transazioniRes, prezzi] = await Promise.all([
-    admin.from("assets").select("*").order("nome"),
-    admin.from("transazioni").select("*").order("data", { ascending: true }),
-    leggiPrezzi(admin, true),
-  ]);
-  if (assetsRes.error) throw new Error(assetsRes.error.message);
-  if (transazioniRes.error) throw new Error(transazioniRes.error.message);
+  const [{ assetRows, transazioniRows }, prezzi] = await Promise.all([leggiAssetsETransazioni(), leggiPrezzi()]);
 
-  const assets = (assetsRes.data ?? []).map(mapAsset);
-  const transazioni = (transazioniRes.data ?? []).map(mapTransazione);
+  const assets = assetRows.map(mapAsset);
+  const transazioni = transazioniRows.map(mapTransazione);
   if (transazioni.length === 0) return { punti: [], gruppi: [] };
 
   const primaData = transazioni[0].data;

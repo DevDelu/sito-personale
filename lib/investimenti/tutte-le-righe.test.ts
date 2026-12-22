@@ -32,3 +32,11 @@ test("un errore su una pagina successiva non restituisce dati parziali", async (
     /boom/
   );
 });
+
+for (const quante of [0, 999, 1000, 3100, 5000, 6200]) {
+  test(`a pagine in parallelo: ${quante} righe, stesso ordine e senza doppioni`, async () => {
+    const t = tabella(quante);
+    assert.deepEqual(await tutteLeRighe(t.leggi, 5), Array.from({ length: quante }, (_, i) => i));
+    assert.equal(t.chiamate.length % 5, 0);
+  });
+}

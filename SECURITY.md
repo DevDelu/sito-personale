@@ -33,7 +33,7 @@ Non aprire una issue pubblica: scrivi a Lorenzo dal modulo contatti del sito.
 | 19 | Testo di AI, utenti e import mostrato come testo | ✅ fatto | lib/sicurezza/html-grezzo.test.ts | `output-testo` |
 | 20 | HTML scritto dall'utente ripulito prima di mostrarlo | ➖ non applicabile | Note del giorno tolte il 22/12/2026: nessun HTML dell'utente resta nell'app | `html-ripulito` |
 | 21 | HSTS, nosniff, frame-ancestors, Referrer e Permissions-Policy | ✅ fatto | next.config.ts | `header-sicurezza` |
-| 22 | CSP con script-src e nonce | ⏳ da fare | Rimandata: il nonce rende dinamiche le pagine pubbliche e annulla la cache CDN (Budget Vercel) | `csp-script` |
+| 22 | CSP con script-src e nonce | ⏳ da fare | In parte: script solo dal sito e da Turnstile (next.config.ts). Manca il nonce per gli inline, che annullerebbe la cache CDN (Budget Vercel) | `csp-script` |
 | 23 | Solo HTTPS | ✅ fatto | Vercel + HSTS preload | `https` |
 | 24 | Aggiornamenti automatici delle dipendenze | ✅ fatto | .github/dependabot.yml (mensile, raggruppato) | `dipendenze-aggiornate` |
 | 25 | Vulnerabilità alte o critiche bloccano la PR | ✅ fatto | .github/scripts/audit.mjs in ci.yml | `audit-ci` |

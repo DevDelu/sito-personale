@@ -114,19 +114,13 @@ export function ParlaConRadar({ pagina, attrito, avvioAutomatico = false, inShee
     [aggiungi, aggiornaBozze, pagina, attrito]
   );
 
-  const voce = useConversazioneVocale({ invia, onErrore: setErrore });
+  // Si muove una cosa sola: la sfera. Il volume va dritto sull'elemento.
+  const sferaRef = useRef<HTMLSpanElement>(null);
+  const muoviSfera = useCallback((livello: number) => {
+    if (sferaRef.current) sferaRef.current.style.transform = `scale(${1 + livello * 0.35})`;
+  }, []);
+  const voce = useConversazioneVocale({ invia, onErrore: setErrore, onLivello: muoviSfera });
   const attiva = voce.fase !== "spento";
-  // iOS non riduce dvh quando si apre la tastiera: nello sheet l'altezza segue
-  // il viewport visibile, così la barra di scrittura resta sopra la tastiera.
-  const [altezzaVisibile, setAltezzaVisibile] = useState<number | null>(null);
-  useEffect(() => {
-    const vv = typeof window !== "undefined" ? window.visualViewport : null;
-    if (!inSheet || !vv) return;
-    const aggiorna = () => setAltezzaVisibile(Math.round(vv.height));
-    aggiorna();
-    vv.addEventListener("resize", aggiorna);
-    return () => vv.removeEventListener("resize", aggiorna);
-  }, [inSheet]);
   useWakeLock(attiva);
 
   useEffect(() => {
@@ -187,19 +181,20 @@ export function ParlaConRadar({ pagina, attrito, avvioAutomatico = false, inShee
     void voce.inviaTesto(testo);
   }
 
-  const scala = 1 + (voce.fase === "ascolto" || voce.fase === "registro" ? voce.livello * 0.35 : 0);
-
   return (
     <div
-      style={inSheet && altezzaVisibile ? { maxHeight: altezzaVisibile - 32 } : undefined}
       className={inSheet ? "flex h-full min-h-0 flex-col" : "flex min-h-[calc(100dvh-12rem)] flex-1 flex-col md:min-h-[70vh]"}
     >
       <div className={st.testata}>
-        <span className={st.sfera} data-fase={voce.fase} style={{ width: 40, height: 40, transform: `scale(${scala})` }} aria-hidden />
+        {/* A chat vuota la sfera è quella grande al centro: mai due insieme. */}
+        {messaggi.length > 0 ? (
+          <span ref={sferaRef} className={st.sfera} data-fase={voce.fase} style={{ width: 40, height: 40 }} aria-hidden />
+        ) : null}
         <div className="min-w-0 flex-1">
           <span className={st.nome}>Radar</span>
           <span className={st.stato} aria-live="polite">
-            {voce.supportato ? ETICHETTE[voce.fase] : "Scrivi qui sotto"}
+            {/* Una riga sola: se andasse a capo sposterebbe tutta la chat a ogni cambio. */}
+            {voce.supportato ? ETICHETTE[voce.fase].split(" · ")[0] : "Scrivi qui sotto"}
           </span>
         </div>
         <button
@@ -228,9 +223,9 @@ export function ParlaConRadar({ pagina, attrito, avvioAutomatico = false, inShee
       >
         {messaggi.length === 0 ? (
           <div className={st.vuoto}>
-            <span className={st.sfera} data-fase={voce.fase} style={{ width: 96, height: 96, transform: `scale(${scala})` }} aria-hidden />
+            <span ref={sferaRef} className={st.sfera} data-fase={voce.fase} style={{ width: 96, height: 96 }} aria-hidden />
             <p className={st.saluto}>Cosa ti serve?</p>
-            <p className="max-w-xs text-[15px] text-[#a3a3a3]">Parla o scrivi come faresti con una persona.</p>
+            <p className={`${st.invito} max-w-xs text-[15px] text-muted`}>Parla o scrivi come faresti con una persona.</p>
             <div className={st.chips}>
               {ESEMPI.map((es, i) => (
                 <button key={es.testo} type="button" className={st.chip} style={{ animationDelay: `${80 + i * 40}ms` }} onClick={() => void voce.inviaTesto(es.testo)}>
@@ -270,14 +265,6 @@ export function ParlaConRadar({ pagina, attrito, avvioAutomatico = false, inShee
                 ))}
               </li>
             ))}
-            {voce.fase === "penso" ? (
-              <li className={st.puntini}>
-                <span className="sr-only">Sto pensando</span>
-                <span aria-hidden />
-                <span aria-hidden />
-                <span aria-hidden />
-              </li>
-            ) : null}
           </ul>
         )}
         <div ref={fondoRef} />
@@ -295,7 +282,7 @@ export function ParlaConRadar({ pagina, attrito, avvioAutomatico = false, inShee
             onChange={(e) => setBozza(e.target.value)}
             // Scrivere e parlare insieme non ha senso: toccando la barra il microfono si chiude.
             onFocus={() => {
-              if (voce.fase === "ascolto" || voce.fase === "registro") voce.ferma();
+              if (voce.fase === "avvio" || voce.fase === "ascolto" || voce.fase === "registro") voce.ferma();
             }}
             placeholder="Chiedi a Radar…"
             enterKeyHint="send"
@@ -307,7 +294,6 @@ export function ParlaConRadar({ pagina, attrito, avvioAutomatico = false, inShee
             </button>
           ) : voce.supportato ? (
             <button type="button" onClick={tapCerchio} aria-label={ETICHETTE[voce.fase]} className={st.microfono} data-attivo={attiva}>
-              {attiva && <span className={st.alone} style={{ transform: `scale(${scala * 1.15})` }} aria-hidden />}
               {attiva ? <Square className="h-5 w-5 fill-current" /> : <Mic className="h-5 w-5" />}
             </button>
           ) : null}

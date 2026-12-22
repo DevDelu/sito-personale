@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 export const LOCALI_PUBBLICHE = ["it", "en"] as const;
 const LOCALE_DEFAULT = "it";
 const OG_LOCALE: Record<string, string> = { it: "it_IT", en: "en_US" };
-const IMMAGINE_OG = "/images/lorenzo-about.png";
+const IMMAGINE_OG = "/images/lorenzo-about.webp";
 export const LINKEDIN_URL = "https://www.linkedin.com/in/lorenzo-de-luca-83819a277/";
 
 // Base assoluta per og:image/canonical. In produzione su Vercel, senza

@@ -8,11 +8,22 @@ const supabaseHostname = process.env.NEXT_PUBLIC_SUPABASE_URL
 const CACHE_ASSET_PUBBLICI = "public, max-age=86400, stale-while-revalidate=604800";
 
 // Header di sicurezza applicati a ogni risposta: Vercel imposta alcuni
-// default ma non tutti, meglio esplicitarli qui. CSP: per ora solo le direttive
-// che NON toccano gli script (nessun rischio di rompere le pagine): niente
-// <object>/<embed>, niente <base> iniettato, niente framing. Il vero
-// script-src richiede un nonce per richiesta dal proxy (issue #112, scelta
-// di Lorenzo); form-action resta in sola segnalazione.
+// default ma non tutti, meglio esplicitarli qui. CSP: niente <object>/<embed>,
+// niente <base> iniettato, niente framing, e codice solo dal nostro dominio o da
+// Turnstile. Gli script inline restano ammessi: Next.js li usa per idratare e
+// vietarli richiede un nonce per richiesta (issue #112), che annullerebbe la
+// cache delle pagine pubbliche. form-action resta in sola segnalazione.
+const TURNSTILE = "https://challenges.cloudflare.com";
+const CSP = [
+  "object-src 'none'",
+  "base-uri 'self'",
+  "frame-ancestors 'none'",
+  // wasm: decodifica immagini di pdfjs. unsafe-eval solo in sviluppo (serve a React).
+  `script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' ${TURNSTILE}${process.env.NODE_ENV === "development" ? " 'unsafe-eval' https://va.vercel-scripts.com" : ""}`,
+  "worker-src 'self' blob:",
+  `frame-src 'self' ${TURNSTILE}`,
+].join("; ");
+
 async function headers() {
   return [
     {
@@ -21,7 +32,7 @@ async function headers() {
         { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
         // Isola il contesto di navigazione: nessun popup cross-origin con accesso a window.opener.
         { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
-        { key: "Content-Security-Policy", value: "object-src 'none'; base-uri 'self'; frame-ancestors 'none'" },
+        { key: "Content-Security-Policy", value: CSP },
         { key: "Content-Security-Policy-Report-Only", value: "form-action 'self'" },
         { key: "X-Content-Type-Options", value: "nosniff" },
         { key: "X-Frame-Options", value: "DENY" },
