@@ -11,8 +11,8 @@ export async function POST() {
   if (!isOwner(user.email)) return NextResponse.json({ error: "Non autorizzato." }, { status: 403 });
 
   const risultato = await sendPushToOwner({
-    title: "Radar",
-    body: "Notifica di prova: se la vedi, il pipe push funziona.",
+    title: "🔔 Notifica di prova",
+    body: "Se la leggi, gli avvisi arrivano su questo dispositivo.",
     tag: "test",
   });
 

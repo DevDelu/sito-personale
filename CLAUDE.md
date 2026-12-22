@@ -212,6 +212,8 @@ Punti da tenere a mente:
 - **Permesso solo da gesto utente**: `Notification.requestPermission()` va chiamato solo dentro
   un handler di click esplicito (`components/push/PushSettings.tsx`), mai all'avvio della pagina
   — Safari/iOS lo bloccherebbero.
+- **Titolo mai "Radar"**: iOS scrive da solo "from Radar" sotto il titolo e non si può togliere; il titolo dice di cosa si
+  tratta (`lib/push/titoli.test.ts`).
 - **Ogni push deve mostrare una notifica**: su iOS un push che non chiama
   `showNotification()` porta il sistema a revocare la subscription. Il handler `push` in
   `public/sw.js` chiama sempre `showNotification()`, anche a scopo di test.
