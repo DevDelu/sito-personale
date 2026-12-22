@@ -1,12 +1,12 @@
-// Schermate di avvio iOS (apple-touch-startup-image): sfondo come
-// background_color del manifest con l'icona al centro. File statici in
+// Schermate di avvio iOS (apple-touch-startup-image): il primo fotogramma di
+// components/shell/AvvioRadar.tsx, fotografato alle misure esatte. File statici in
 // public/splash/ (generati una tantum, nessun costo a runtime).
 // Larghezza/altezza in punti CSS + densità; i file sono in pixel reali.
 // VERSIONE nel nome del file: iOS tiene in cache le schermate di avvio per
 // URL, quindi con lo stesso nome continuava a mostrare quella vecchia (blu
 // scuro) prima dell'avvio animato panna. Quando cambi le immagini, alza la
 // versione e rinomina i file; poi Radar va tolto e riaggiunto alla Home.
-const VERSIONE = "v2";
+const VERSIONE = "v3";
 export const SPLASH_IPHONE = [
   { w: 375, h: 812, dpr: 3 }, // X, XS, 11 Pro, 12/13 mini
   { w: 390, h: 844, dpr: 3 }, // 12, 13, 14

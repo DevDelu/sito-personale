@@ -2,12 +2,11 @@
 
 import { useEffect, useState } from "react";
 
-// Schermata di avvio animata dell'area privata: l'icona di Radar con il
-// fascio che ruota e il punto che si accende al passaggio, mentre l'app si
-// idrata. Colori del tema chiaro (panna #faf6ee, bordeaux #7e2537 = --accent).
-// Stesso sfondo e stessa dimensione dell'icona (108px) delle schermate di
-// avvio statiche di iOS (public/splash/, rigenerate con questi colori), così
-// all'apertura della PWA l'immagine statica "prende vita" senza salti.
+// Schermata di avvio animata dell'area privata: lo stesso radar dell'icona
+// (app/icon.svg, app/apple-icon.png) sullo stesso sfondo bordeaux, che passa anche
+// dentro il cerchio. Il primo fotogramma è identico alle schermate statiche di iOS
+// (public/splash/): il fascio parte da dove sta fermo lì, così l'immagine statica
+// "prende vita" senza salti. Se cambi qualcosa qui, rigenera anche quelle.
 //
 // È nell'HTML del server (visibile prima del JS) e sta nel layout privato:
 // le navigazioni client-side non la rimostrano, solo un caricamento completo
@@ -48,127 +47,58 @@ export function AvvioRadar() {
       <div className="avvio-radar__icona">
         <svg width="108" height="108" viewBox="0 0 256 256" aria-hidden="true">
           <defs>
-            <radialGradient id="avvio-bg" cx="35%" cy="30%" r="80%">
-              <stop offset="0%" stopColor="#fffdf8" />
-              <stop offset="100%" stopColor="#f1e9dc" />
-            </radialGradient>
-            <radialGradient id="avvio-blip" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stopColor="#a8394f" stopOpacity="0.9" />
-              <stop offset="100%" stopColor="#a8394f" stopOpacity="0" />
+            <linearGradient id="avvio-rosso" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#e8637d" />
+              <stop offset="100%" stopColor="#b5344f" />
+            </linearGradient>
+            <radialGradient id="avvio-blip">
+              <stop offset="0%" stopColor="#ff8fa5" stopOpacity="0.85" />
+              <stop offset="100%" stopColor="#ff8fa5" stopOpacity="0" />
             </radialGradient>
             <clipPath id="avvio-disco">
-              <circle cx="128" cy="128" r="122" />
+              <circle cx="128" cy="128" r="86" />
             </clipPath>
           </defs>
 
-          <circle cx="128" cy="128" r="128" fill="url(#avvio-bg)" />
+          <path
+            d="M128 22V34M128 222V234M22 128H34M222 128H234"
+            stroke="#e05a75"
+            strokeWidth="9"
+            strokeLinecap="round"
+          />
 
-          {/* Fascio: spicchi da 8° sempre più tenui dietro il bordo d'attacco,
-            che parte in alto (dove sta la tacca più marcata dell'icona). */}
+          {/* Fascio: spicchi da 8° sempre più tenui dietro il bordo d'attacco. */}
           <g clipPath="url(#avvio-disco)">
             <g className="avvio-radar__fascio">
-              {[0.34, 0.26, 0.19, 0.13, 0.08, 0.04].map((opacita, i) => (
+              {[0.5, 0.39, 0.29, 0.2, 0.12, 0.06].map((opacita, i) => (
                 <path
                   key={i}
                   d="M128 128 L128 0 A128 128 0 0 0 110.19 1.25 Z"
-                  fill="#7e2537"
+                  fill="#e8718a"
                   opacity={opacita}
                   transform={`rotate(${-8 * i} 128 128)`}
                 />
               ))}
-              <line
-                x1="128"
-                y1="128"
-                x2="128"
-                y2="6"
-                stroke="#7e2537"
-                strokeWidth="4"
-                strokeLinecap="round"
-                opacity="0.9"
-              />
+              <line x1="128" y1="128" x2="128" y2="42" stroke="#f08aa0" strokeWidth="5" strokeLinecap="round" />
             </g>
+            <circle
+              className="avvio-radar__onda"
+              cx="128"
+              cy="128"
+              r="52"
+              fill="none"
+              stroke="#e8718a"
+              strokeWidth="4"
+            />
           </g>
 
-          <circle
-            className="avvio-radar__onda"
-            cx="128"
-            cy="128"
-            r="52"
-            fill="none"
-            stroke="#7e2537"
-            strokeWidth="4"
-          />
-          <circle
-            cx="128"
-            cy="128"
-            r="90"
-            fill="none"
-            stroke="#7e2537"
-            strokeWidth="10"
-            opacity="0.85"
-          />
-          <circle
-            cx="128"
-            cy="128"
-            r="52"
-            fill="none"
-            stroke="#7e2537"
-            strokeWidth="7"
-            opacity="0.5"
-          />
-          <line
-            x1="128"
-            y1="26"
-            x2="128"
-            y2="50"
-            stroke="#7e2537"
-            strokeWidth="8"
-            strokeLinecap="round"
-            opacity="0.7"
-          />
-          <line
-            x1="128"
-            y1="206"
-            x2="128"
-            y2="230"
-            stroke="#7e2537"
-            strokeWidth="8"
-            strokeLinecap="round"
-            opacity="0.4"
-          />
-          <line
-            x1="26"
-            y1="128"
-            x2="50"
-            y2="128"
-            stroke="#7e2537"
-            strokeWidth="8"
-            strokeLinecap="round"
-            opacity="0.4"
-          />
-          <line
-            x1="206"
-            y1="128"
-            x2="230"
-            y2="128"
-            stroke="#7e2537"
-            strokeWidth="8"
-            strokeLinecap="round"
-            opacity="0.4"
-          />
-
+          <circle cx="128" cy="128" r="91" fill="none" stroke="url(#avvio-rosso)" strokeWidth="11" />
+          <circle cx="128" cy="128" r="52" fill="none" stroke="#e8718a" strokeWidth="7" opacity="0.6" />
           <g className="avvio-radar__blip">
             <circle cx="168" cy="88" r="26" fill="url(#avvio-blip)" />
-            <circle cx="168" cy="88" r="11" fill="#a8394f" />
+            <circle cx="168" cy="88" r="11.5" fill="#fbeee0" />
           </g>
-          <circle
-            cx="128"
-            cy="128"
-            r="9"
-            fill="#faf6ee"
-            stroke="#7e2537"
-            strokeWidth="6"
-          />
+          <circle cx="128" cy="128" r="11" fill="#fbeee0" />
         </svg>
         <span className="avvio-radar__scritta" aria-hidden="true">
           {/* Lettere separate per l'onda: ognuna si solleva e si schiarisce

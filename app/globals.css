@@ -961,11 +961,41 @@ html[data-privacy="on"] .grafico-importi .recharts-yAxis-tick-labels {
 }
 
 /* Schermata di avvio animata dell'area privata (components/shell/AvvioRadar.tsx).
-   Sempre panna e bordeaux (colori del tema chiaro), come le schermate di
-   avvio statiche di iOS, a prescindere dal tema. Il fascio fa un giro ogni 1,6 s e il punto si accende quando il fascio
-   lo raggiunge (è a 45°, cioè al 12,5% del giro). "avvio-riserva" la nasconde
+   Sfondo bordeaux dell'icona, uguale alle schermate di avvio statiche di iOS, a
+   prescindere dal tema. Il fascio fa un giro ogni 1,6 s partendo da 38° e il punto si
+   accende quando il fascio lo raggiunge (è a 45°, cioè al 2% del giro). "avvio-riserva" la nasconde
    da sola dopo 6 s se il JS non arrivasse mai. */
+.avvio-radar,
+html:has(.app-shell > .avvio-radar:not(.avvio-radar--uscita)) {
+  /* Altezza dello schermo vero, così lo sfondo non si sposta quando iOS allunga la
+     pagina; in fondo è tinta unita, per la fascia che iOS colora da solo. */
+  background:
+    linear-gradient(to top, #141013 80px, transparent 300px),
+    radial-gradient(farthest-side, rgba(156, 47, 71, 0.95), rgba(156, 47, 71, 0)),
+    radial-gradient(farthest-side, rgba(126, 37, 55, 0.8), rgba(126, 37, 55, 0)),
+    #141013;
+  background-size:
+    100% var(--avvio-altezza, 100vh),
+    240vw calc(var(--avvio-altezza, 100vh) * 1.24),
+    180vw calc(var(--avvio-altezza, 100vh) * 0.9);
+  background-position:
+    0 0,
+    -102vw calc(var(--avvio-altezza, 100vh) * -0.58),
+    10vw calc(var(--avvio-altezza, 100vh) * 0.35);
+  background-repeat: no-repeat;
+}
+/* Finché c'è l'avvio la pagina sotto non si disegna: nei primi istanti iOS mostra la
+   pagina più corta e poi la allunga, e dalla fascia in basso spuntava il contenuto
+   (22/12/2026). Un'animazione, non una regola fissa: se il JS non arriva mai, dopo 6 s
+   la pagina torna visibile da sola insieme ad avvio-riserva. */
+.app-shell:has(> .avvio-radar:not(.avvio-radar--uscita)) {
+  animation: avvio-contenuto 6s;
+}
+@keyframes avvio-contenuto {
+  from, to { visibility: hidden; }
+}
 .avvio-radar {
+  visibility: visible;
   /* Il primo fotogramma è uguale all'immagine statica di iOS, che sfuma in questa
      schermata: tutto resta fermo finché la dissolvenza non è finita. */
   --avvio-attesa: 0.4s;
@@ -973,7 +1003,6 @@ html[data-privacy="on"] .grafico-importi .recharts-yAxis-tick-labels {
   inset: 0;
   z-index: 100;
   min-height: var(--avvio-altezza, 0);
-  background: #faf6ee;
   animation: avvio-riserva 0.3s ease-out 6s forwards;
   transition: opacity 0.32s ease-out;
 }
@@ -996,11 +1025,8 @@ html[data-privacy="on"] .grafico-importi .recharts-yAxis-tick-labels {
   display: flex;
   transform: translate(-50%, -50%);
 }
-/* Finché c'è l'avvio, anche dietro è panna: nel tema notte la fascia in basso che
-   iOS non ha ancora assegnato alla pagina sarebbe nera. */
-html:has(.avvio-radar:not(.avvio-radar--uscita)),
-html:has(.avvio-radar:not(.avvio-radar--uscita)) body {
-  background: #faf6ee !important;
+html:has(.app-shell > .avvio-radar:not(.avvio-radar--uscita)) body {
+  background: transparent;
   transition: none;
 }
 .avvio-radar__scritta {
@@ -1008,7 +1034,7 @@ html:has(.avvio-radar:not(.avvio-radar--uscita)) body {
   top: calc(100% + 20px);
   left: 50%;
   transform: translateX(-50%);
-  color: #7e2537;
+  color: #fbeee0;
   /* Fraunces corsivo, il font dei titoli del portfolio (variabile da
      next/font in app/layout.tsx, disponibile anche nell'area privata). */
   font-family: var(--font-fraunces), Georgia, serif;
@@ -1024,15 +1050,14 @@ html:has(.avvio-radar:not(.avvio-radar--uscita)) body {
   animation: avvio-lettera 1.6s ease-in-out infinite backwards;
 }
 @keyframes avvio-lettera {
-  0%, 45%, 100% { transform: translateY(0); color: #7e2537; }
-  18% { transform: translateY(-4px); color: #b4475d; }
+  0%, 45%, 100% { transform: translateY(0); color: #fbeee0; }
+  18% { transform: translateY(-4px); color: #f08aa0; }
 }
 .avvio-radar__fascio {
   transform-box: view-box;
   transform-origin: 128px 128px;
-  animation:
-    avvio-giro 1.6s linear var(--avvio-attesa) infinite,
-    avvio-appare 0.35s ease-out var(--avvio-attesa) backwards;
+  transform: rotate(38deg);
+  animation: avvio-giro 1.6s linear var(--avvio-attesa) infinite;
 }
 .avvio-radar__blip {
   transform-box: view-box;
@@ -1046,18 +1071,16 @@ html:has(.avvio-radar:not(.avvio-radar--uscita)) body {
   animation: avvio-onda 1.6s ease-out var(--avvio-attesa) infinite;
 }
 @keyframes avvio-giro {
-  to { transform: rotate(360deg); }
-}
-@keyframes avvio-appare {
-  from { opacity: 0; }
+  from { transform: rotate(38deg); }
+  to { transform: rotate(398deg); }
 }
 @keyframes avvio-blip {
-  0%, 10%, 60%, 100% { transform: scale(1); }
-  13% { transform: scale(1.35); }
+  0%, 50%, 100% { transform: scale(1); }
+  4% { transform: scale(1.35); }
 }
 @keyframes avvio-onda {
   0% { opacity: 0.5; transform: scale(1); }
-  70%, 100% { opacity: 0; transform: scale(2.1); }
+  70%, 100% { opacity: 0; transform: scale(1.7); }
 }
 @keyframes avvio-respiro {
   0%, 100% { transform: scale(1); }
@@ -1074,12 +1097,8 @@ html:has(.avvio-radar:not(.avvio-radar--uscita)) body {
   .avvio-radar__scritta > span {
     animation: none;
   }
-  .avvio-radar__fascio,
   .avvio-radar__onda {
     display: none;
-  }
-  .avvio-radar__blip {
-    opacity: 1;
   }
 }
 
