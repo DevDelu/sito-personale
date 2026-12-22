@@ -384,7 +384,7 @@ aggiunte rispetto al disegno: `in-lavorazione → preso-in-carico` (PR chiusa se
 
 #### Ciclo di verifica
 
-Quando un feedback è `da-verificare` e Lorenzo apre la sua `route`, `FeedbackProvider` evidenzia
+**Spento (dic 2026, scelta di Lorenzo, `AVVISO_VERIFICA_ATTIVO` in `FeedbackProvider`)**: si verifica da `/feedback`. Quando era attivo: un feedback `da-verificare`, aprendo la sua `route`, `FeedbackProvider` evidenzia
 per 2 s il punto indicato (contorno ambra) e mostra sopra la tab bar "Avevi segnalato un problema
 qui. È sistemato?" con la `nota-fix` sotto. Sì → `verificato`; No → `riaperto` + sheet "Cosa non va
 ancora?" (facoltativo, diventa nota). Regole in `lib/feedback/regole-verifica.ts`: 1 avviso per
