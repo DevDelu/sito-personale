@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { registraAperturaAssistente, type AperturaAssistente } from "@/lib/assistente/bus";
+import { useSopraLaTastiera } from "@/hooks/useSopraLaTastiera";
 import st from "./assistente.module.css";
 
 // ParlaConRadar (hook voce, VAD, sintesi) pesa ~30 KB di sorgente: il chunk si
@@ -20,6 +21,8 @@ const DURATA_CHIUSURA_MS = 240;
 export function AssistenteHost() {
   const [apertura, setApertura] = useState<(AperturaAssistente & { chiave: number }) | null>(null);
   const [chiusura, setChiusura] = useState(false);
+  const pannelloRef = useRef<HTMLDivElement>(null);
+  useSopraLaTastiera(pannelloRef, apertura !== null);
 
   useEffect(() => {
     const idle = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 2000));
@@ -61,7 +64,7 @@ export function AssistenteHost() {
   return (
     <>
       <div className={st.velo} data-chiusura={chiusura} onClick={chiudi} aria-hidden />
-      <div role="dialog" aria-modal="true" aria-label="Assistente Radar" data-fb-area="shell.assistente" className={st.pannello} data-chiusura={chiusura}>
+      <div ref={pannelloRef} role="dialog" aria-modal="true" aria-label="Assistente Radar" data-fb-area="shell.assistente" className={st.pannello} data-chiusura={chiusura}>
         <ParlaConRadar
           key={apertura.chiave}
           pagina={apertura.pagina}

@@ -1,5 +1,6 @@
 {
   "ignoreCommand": "bash scripts/vercel-ignore.sh",
+  "regions": ["dub1"],
   "crons": [
     {
       "path": "/api/cron/update-portfolio-prices",

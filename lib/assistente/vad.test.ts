@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { OPZIONI_VAD, passoVad, rmsDa, statoIniziale, type EventoVad, type StatoVad } from "./vad.ts";
+import { OPZIONI_VAD, passoVad, rmsDa, statoIniziale, statoRiapertura, type EventoVad, type StatoVad } from "./vad.ts";
 
 // Simula una sequenza di livelli RMS a frame da 50 ms; restituisce gli eventi.
 function simula(livelli: [number, number][], moltiplicatore = 1): { eventi: EventoVad[]; stato: StatoVad } {
@@ -50,6 +50,18 @@ test("durante la risposta vocale serve più voce per interrompere (eco)", () => 
 test("frase lunghissima: chiusa al massimo previsto", () => {
   const { eventi } = simula([[0.003, 800], [0.1, OPZIONI_VAD.maxParlatoMs + 500]]);
   assert.deepEqual(eventi.slice(0, 2), ["inizio", "fine"]);
+});
+
+test("chi parla appena apre il microfono viene sentito", () => {
+  assert.deepEqual(simula([[0.1, 1500], [0.003, 1000]]).eventi, ["inizio", "fine"]);
+});
+
+test("alla riapertura si ascolta subito, col rumore già misurato", () => {
+  const prima = simula([[0.01, 2000]]).stato;
+  const s = statoRiapertura(prima);
+  assert.equal(s.rumore, prima.rumore);
+  assert.equal(s.msTotali, OPZIONI_VAD.calibrazioneMs);
+  assert.equal(statoRiapertura(statoIniziale()).msTotali, 0);
 });
 
 test("rmsDa", () => {

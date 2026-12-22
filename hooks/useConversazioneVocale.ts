@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { OPZIONI_VAD, passoVad, rmsDa, statoIniziale, type StatoVad } from "@/lib/assistente/vad";
+import { OPZIONI_VAD, passoVad, rmsDa, statoIniziale, statoRiapertura, type StatoVad } from "@/lib/assistente/vad";
 import { frasiPerVoce } from "@/lib/assistente/voce";
-import { contestoAudio, sbloccaAudio } from "@/lib/assistente/audio";
+import { contestoAudio, ritiraMicrofono, sbloccaAudio } from "@/lib/assistente/audio";
 
 // Motore della conversazione a voce di /assistente, tutto nel browser:
 // microfono → rilevamento del parlato (lib/assistente/vad.ts) → registrazione
@@ -31,9 +31,14 @@ type Opzioni = {
   // non c'era niente da capire. Fornita dal componente (gestisce la storia).
   invia: (dati: { audio?: Blob; nomeFile?: string; testo?: string }) => Promise<RispostaTurno | null>;
   onErrore: (messaggio: string) => void;
+  // Volume del microfono 0..1, 20 volte al secondo: fuori dallo stato React, così
+  // la chat non si ridisegna a ogni campione (sul telefono rallentava tutto).
+  onLivello?: (livello: number) => void;
 };
 
 const TICK_MS = 50;
+// La voce non ha bisogno di più: file piccoli, caricamento più rapido in 4G.
+const BIT_AUDIO = 32_000;
 // In ascolto senza parlare: la registrazione riparte ogni tanto per non
 // inviare minuti di silenzio quando finalmente si parla.
 const RIAVVIO_SILENZIO_MS = 15_000;
@@ -69,9 +74,8 @@ function vocePreferita(): SpeechSynthesisVoice | null {
   );
 }
 
-export function useConversazioneVocale({ invia, onErrore }: Opzioni) {
+export function useConversazioneVocale({ invia, onErrore, onLivello }: Opzioni) {
   const [fase, setFase] = useState<FaseVoce>("spento");
-  const [livello, setLivello] = useState(0);
   const [voceAttiva, setVoceAttiva] = useState(true);
   // Il server non sa cosa supporta il browser: rende "supportato" e il
   // client corregge dopo l'idratazione, senza mismatch.
@@ -100,11 +104,15 @@ export function useConversazioneVocale({ invia, onErrore }: Opzioni) {
   const micDuranteRispostaRef = useRef(true);
   const inviaRef = useRef(invia);
   const onErroreRef = useRef(onErrore);
+  const onLivelloRef = useRef(onLivello);
 
   useEffect(() => {
     inviaRef.current = invia;
     onErroreRef.current = onErrore;
-  }, [invia, onErrore]);
+    onLivelloRef.current = onLivello;
+  }, [invia, onErrore, onLivello]);
+
+  const segnaLivello = useCallback((l: number) => onLivelloRef.current?.(l), []);
 
   const cambiaFase = useCallback((f: FaseVoce) => {
     faseRef.current = f;
@@ -124,7 +132,7 @@ export function useConversazioneVocale({ invia, onErrore }: Opzioni) {
     }
     chunksRef.current = [];
     const { mime } = mimeRef.current;
-    const rec = new MediaRecorder(stream, mime ? { mimeType: mime } : undefined);
+    const rec = new MediaRecorder(stream, { audioBitsPerSecond: BIT_AUDIO, ...(mime ? { mimeType: mime } : {}) });
     rec.ondataavailable = (e) => {
       if (e.data.size > 0) chunksRef.current.push(e.data);
     };
@@ -149,9 +157,7 @@ export function useConversazioneVocale({ invia, onErrore }: Opzioni) {
   // si aspettava il permesso): lo stream appena ottenuto va spento subito.
   const apriMicrofono = useCallback(async (): Promise<boolean> => {
     const apertura = aperturaRef.current;
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-    });
+    const stream = await ritiraMicrofono();
     // Superata da una chiusura, oppure un'altra apertura è arrivata prima
     // (doppio tap su "Interrompi"): un solo stream resta acceso.
     if (apertura !== aperturaRef.current || streamRef.current) {
@@ -165,20 +171,15 @@ export function useConversazioneVocale({ invia, onErrore }: Opzioni) {
     const ctx = audioCtxRef.current ?? contestoAudio() ?? sbloccaAudio() ?? new AudioContext();
     audioCtxRef.current = ctx;
     // Al primo uso il prompt del permesso lascia il contesto sospeso: ora che
-    // la cattura è concessa si riprova a riattivarlo. Attesa breve: fuori da
-    // un gesto, su iOS resume() può restare in sospeso e bloccherebbe l'avvio
-    // (se resta sospeso ci riprova il ciclo di ascolto, vedi tick()).
-    if (ctx.state === "suspended") {
-      await Promise.race([ctx.resume().catch(() => {}), new Promise((r) => setTimeout(r, 400))]);
-      // Chiuso durante l'attesa: chiudiMicrofono() ha già spento le tracce.
-      if (apertura !== aperturaRef.current) return false;
-    }
+    // la cattura è concessa si riprova a riattivarlo, senza aspettare: la
+    // registrazione parte comunque e il ciclo di ascolto ci riprova (tick()).
+    if (ctx.state !== "running") void ctx.resume().catch(() => {});
     const analyser = ctx.createAnalyser();
     analyser.fftSize = 1024;
     ctx.createMediaStreamSource(stream).connect(analyser);
     analyserRef.current = analyser;
     bufferRef.current = new Float32Array(analyser.fftSize);
-    vadRef.current = statoIniziale();
+    vadRef.current = statoRiapertura(vadRef.current);
     return true;
   }, []);
 
@@ -286,19 +287,23 @@ export function useConversazioneVocale({ invia, onErrore }: Opzioni) {
     ultimoTickRef.current = ora;
     const f = faseRef.current;
     if (!analyser || !buffer || (f !== "ascolto" && f !== "registro" && f !== "parlo")) {
-      setLivello(0);
+      segnaLivello(0);
       return;
     }
     // Contesto ancora sospeso (tipico del primo uso, dopo il permesso): il
-    // microfono sembra muto. Si riprova a riattivarlo ogni secondo.
+    // microfono sembra muto. Si riprova a riattivarlo spesso, senza dare
+    // quei campioni vuoti al VAD (falserebbero il rumore di fondo).
     const ctx = audioCtxRef.current;
-    if (ctx && ctx.state !== "running" && ora - ultimoRiprovaCtxRef.current > 1000) {
-      ultimoRiprovaCtxRef.current = ora;
-      void ctx.resume().catch(() => {});
+    if (ctx && ctx.state !== "running") {
+      if (ora - ultimoRiprovaCtxRef.current > 300) {
+        ultimoRiprovaCtxRef.current = ora;
+        void ctx.resume().catch(() => {});
+      }
+      return;
     }
     analyser.getFloatTimeDomainData(buffer);
     const rms = rmsDa(buffer);
-    setLivello(Math.min(1, rms * 12));
+    segnaLivello(Math.min(1, rms * 12));
 
     const { stato, evento } = passoVad(vadRef.current, rms, dt, OPZIONI_VAD, f === "parlo" ? MOLTIPLICATORE_ECO : 1);
     vadRef.current = stato;
@@ -318,7 +323,7 @@ export function useConversazioneVocale({ invia, onErrore }: Opzioni) {
     } else if (f === "ascolto" && ora - inizioRegistrazioneRef.current > RIAVVIO_SILENZIO_MS) {
       avviaRegistrazione();
     }
-  }, [avviaRegistrazione, cambiaFase, chiudiFrase, zittisci]);
+  }, [avviaRegistrazione, cambiaFase, chiudiFrase, segnaLivello, zittisci]);
 
   // --- Comandi pubblici ----------------------------------------------------
 
@@ -328,8 +333,8 @@ export function useConversazioneVocale({ invia, onErrore }: Opzioni) {
     if (timerRef.current) clearInterval(timerRef.current);
     timerRef.current = null;
     chiudiMicrofono();
-    setLivello(0);
-  }, [cambiaFase, chiudiMicrofono, zittisci]);
+    segnaLivello(0);
+  }, [cambiaFase, chiudiMicrofono, segnaLivello, zittisci]);
 
   // Va chiamata dentro un tap: iOS sblocca microfono, audio e sintesi
   // vocale solo a partire da un gesto dell'utente.
@@ -424,5 +429,5 @@ export function useConversazioneVocale({ invia, onErrore }: Opzioni) {
     window.speechSynthesis.getVoices();
   }, []);
 
-  return { fase, livello, voceAttiva, supportato, avvia, ferma, interrompi, inviaTesto, cambiaVoce, annuncia };
+  return { fase, voceAttiva, supportato, avvia, ferma, interrompi, inviaTesto, cambiaVoce, annuncia };
 }
