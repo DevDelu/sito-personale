@@ -42,6 +42,7 @@ const AIUTO = [
   "- \"quanto ho speso in ristoranti questo mese?\"",
   "- \"come va il portafoglio?\"",
   "- \"quante calorie ho mangiato oggi?\"",
+  "- \"domani alle 15 dentista\" (va in agenda)",
   "- \"vorrei il grafico delle spese anche per settimana\" (diventa un feedback per gli agenti)",
   "",
   "Le spese le salvo solo dopo il tuo tap su Conferma (o se mi scrivi \"conferma\").",

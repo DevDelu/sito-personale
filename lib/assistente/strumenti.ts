@@ -12,6 +12,7 @@ import { routeModello } from "./pagina";
 import { chiudiBozza } from "./bozze";
 import { bozzeDaChiudere, esitoSenzaBozze } from "./bozze-visibili";
 import { dataValida, formattaEuro } from "./date";
+import { CATEGORIE_EVENTO, costruisciEvento, riepilogoEvento } from "./evento";
 import type { DefinizioneStrumento } from "./groq";
 import { opzionaliNullabili } from "./schema-strumenti";
 
@@ -72,7 +73,7 @@ export const DEFINIZIONI: DefinizioneStrumento[] = opzionaliNullabili([
     function: {
       name: "gestisci_bozze_in_attesa",
       description:
-        "Conferma o annulla i movimenti proposti negli ultimi minuti e non ancora confermati. Usala SOLO se Lorenzo lo chiede esplicitamente (\"sì, conferma\", \"salvale\", \"annulla\").",
+        "Conferma o annulla movimenti, pasti ed eventi proposti negli ultimi minuti e non ancora confermati. Usala SOLO se Lorenzo lo chiede esplicitamente (\"sì, conferma\", \"salvale\", \"annulla\").",
       parameters: {
         type: "object",
         properties: { azione: { type: "string", enum: ["conferma", "annulla"] } },
@@ -147,6 +148,28 @@ export const DEFINIZIONI: DefinizioneStrumento[] = opzionaliNullabili([
           },
         },
         required: ["voci"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "proponi_evento",
+      description:
+        "Prepara un evento o appuntamento da mettere in agenda (Radar e Google Calendar). Non lo salva: Lorenzo lo conferma con un bottone o dicendo \"conferma\". Una chiamata per evento.",
+      parameters: {
+        type: "object",
+        properties: {
+          titolo: { type: "string", description: "Breve, es. 'Dentista', 'Cena con Marco'" },
+          data: { type: "string", description: "Primo giorno, YYYY-MM-DD" },
+          ora_inizio: { type: "string", description: "HH:MM, 24 ore, ora italiana. Ometti se non la dice: diventa tutto il giorno" },
+          ora_fine: { type: "string", description: "HH:MM. Ometti se non la dice: dura un'ora" },
+          data_fine: { type: "string", description: "Ultimo giorno compreso, solo se dura più giorni" },
+          luogo: { type: "string" },
+          descrizione: { type: "string" },
+          categoria: { type: "string", enum: [...CATEGORIE_EVENTO] },
+        },
+        required: ["titolo", "data"],
       },
     },
   },
@@ -239,8 +262,22 @@ async function proponiPasto(args: Args, ctx: Contesto) {
   return { bozza_creata: true, kcal_totali: kcal, riepilogo, nota: "Lorenzo vedrà Conferma/Annulla: non chiedere altra conferma." };
 }
 
-const etichettaBozza = (b: { titolo: string; importo: number | null; tipo?: string }) =>
-  b.tipo === "pasto" || b.importo === null ? b.titolo : `${b.titolo} ${formattaEuro(Number(b.importo))}`;
+async function proponiEvento(args: Args, ctx: Contesto) {
+  const r = costruisciEvento(args, ctx.oggi);
+  if ("errore" in r) return r;
+  const { data: riga, error } = await createAdminClient()
+    .from("assistente_bozze")
+    .insert({ tipo: "evento", titolo: r.evento.titolo, importo: null, data: r.data, evento: r.evento })
+    .select("id")
+    .single();
+  if (error) throw new Error(/importo|evento|check/i.test(error.message) ? "Manca la migration 047 su Supabase per gli eventi a voce." : error.message);
+  const riepilogo = riepilogoEvento(r.evento);
+  ctx.bozze.push({ id: riga.id, riepilogo });
+  return { bozza_creata: true, riepilogo, nota: "Lorenzo vedrà Conferma/Annulla: ripeti giorno e ora in una frase, non dire che è già in agenda." };
+}
+
+const etichettaBozza = (b: { titolo: string; importo: number | null }) =>
+  b.importo === null ? b.titolo : `${b.titolo} ${formattaEuro(Number(b.importo))}`;
 
 async function gestisciBozze(args: Args, ctx: Contesto) {
   const azione = args.azione === "annulla" ? "annulla" : args.azione === "conferma" ? "conferma" : null;
@@ -410,6 +447,8 @@ export async function eseguiStrumento(nome: string, argomenti: string, ctx: Cont
       return proponiMovimento(args, ctx);
     case "proponi_pasto":
       return proponiPasto(args, ctx);
+    case "proponi_evento":
+      return proponiEvento(args, ctx);
     case "gestisci_bozze_in_attesa":
       return gestisciBozze(args, ctx);
     case "riepilogo_movimenti":
