@@ -4,6 +4,7 @@ import { calcolaFifo } from "./fifo";
 import { tutteLeRighe } from "./tutte-le-righe";
 import { oggiItaliaISO } from "@/lib/cron/data-italia";
 import { variazioneGiorno } from "./variazione-giorno";
+import { GRUPPI, gruppoPortafoglio } from "./gruppi";
 import type { Asset, Posizione, Transazione, TransazioneConAsset } from "./types";
 
 function toNumber(v: unknown): number {
@@ -223,13 +224,11 @@ export async function getRiconciliazioneAsset(): Promise<Riconciliazione[]> {
 export type GruppoStorico = { chiave: string; label: string };
 export type PuntoPortafoglio = { data: string; totale: number } & Record<string, number | string>;
 
-// "etf"/"etc" per i rispettivi tipi asset, un gruppo per ticker per ogni
-// crypto (oggi solo BTC) — stessa suddivisione a 3 vie usata da
-// AllocationChart (dopo l'introduzione del tipo 'etc').
+// Stessi gruppi della ciambella (gruppi.ts), ma ogni cripto ha la sua linea.
 function gruppoDiAsset(asset: Asset): GruppoStorico {
   if (asset.tipo === "crypto") return { chiave: asset.ticker.toLowerCase(), label: asset.ticker };
-  if (asset.tipo === "etc") return { chiave: "etc", label: "ETC" };
-  return { chiave: "etf", label: "ETF" };
+  const gruppo = gruppoPortafoglio(asset.tipo);
+  return { chiave: gruppo, label: GRUPPI[gruppo].label };
 }
 
 // Storico valore portafoglio dalla prima transazione reale (non da quando

@@ -169,6 +169,9 @@ Supabase vivono in `lib/<dominio>/queries.ts`, mai inline nei componenti.
   quello corrente arrivano da `GET /api/agenda/eventi`. I compleanni sono eventi calcolati (`lib/agenda/compleanni-calendario.ts`,
   id `compleanno:…`) e la sync li copia su Google come eventi annuali con id deciso da Radar (`compleanni-google.ts`, colonna
   `google_il`); al ritorno si riconoscono da `extendedProperties.private.radarCompleanno` e si saltano.
+- **Prezzi sempre in euro**: `fetchYahooPrice()`/`fetchYahooHistory()` leggono la valuta da Yahoo e convertono (`lib/investimenti/cambio.ts`,
+  cambio `EURUSD=X`); `price_symbol` può quindi essere un simbolo americano (NVDA). Un titolo nuovo scarica da solo lo storico dal
+  primo acquisto al primo aggiornamento prezzi. Gruppi e colori dei grafici in `lib/investimenti/gruppi.ts` (azioni separate dagli ETF).
 - **Scheda di allenamento**: serie, ripetizioni e riposo si cambiano nella riga (`CampiEsercizio`), gli esercizi si aggiungono
   cercandoli (`CercaEsercizio`); quali campi mostrare lo decide `lib/allenamento/campi-scheda.ts` (testato).
 - Una sezione tolta dai menu si segna `nascosta` in `lib/sidebar-config.ts` (Scuola mercati): le sue pagine leggono ancora da lì.

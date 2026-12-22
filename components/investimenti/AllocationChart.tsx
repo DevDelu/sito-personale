@@ -2,28 +2,16 @@
 
 import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
 import { formatCurrency } from "@/lib/investimenti/format";
+import { GRUPPI, gruppoPortafoglio, type GruppoPortafoglio } from "@/lib/investimenti/gruppi";
 import type { Posizione } from "@/lib/investimenti/types";
 
-type Gruppo = "crypto" | "etf" | "etc";
+type Fetta = { gruppo: GruppoPortafoglio; nome: string; totale: number; percentuale: number };
 
-const GRUPPO_LABEL: Record<Gruppo, string> = { crypto: "Crypto", etf: "ETF", etc: "ETC" };
-const GRUPPO_COLOR_VAR: Record<Gruppo, string> = {
-  crypto: "--invest-pie-crypto",
-  etf: "--invest-pie-etf",
-  etc: "--invest-pie-etc",
-};
-
-type Fetta = { gruppo: Gruppo; nome: string; totale: number; percentuale: number };
-
-// 3 categorie in questo grafico: ETF ed ETC (es. oro fisico) separati da
-// quando 'etc' esiste come tipo asset a sé, crypto a parte. Le azioni/indici
-// restano dentro "etf" come raggruppamento generico — la suddivisione per
-// singolo tipo/asset resta nella tabella Posizioni.
+// Azioni, ETF, ETC e cripto; la suddivisione per titolo sta nella tabella Posizioni.
 function allocationByGruppo(posizioni: Posizione[]): Fetta[] {
-  const totals = new Map<Gruppo, number>();
+  const totals = new Map<GruppoPortafoglio, number>();
   for (const p of posizioni) {
-    const gruppo: Gruppo =
-      p.asset.tipo === "crypto" ? "crypto" : p.asset.tipo === "etc" ? "etc" : "etf";
+    const gruppo = gruppoPortafoglio(p.asset.tipo);
     const valore = p.valoreAttuale ?? p.costoTotaleCarico;
     totals.set(gruppo, (totals.get(gruppo) ?? 0) + valore);
   }
@@ -31,7 +19,7 @@ function allocationByGruppo(posizioni: Posizione[]): Fetta[] {
   return [...totals.entries()]
     .map(([gruppo, totale]) => ({
       gruppo,
-      nome: GRUPPO_LABEL[gruppo],
+      nome: GRUPPI[gruppo].label,
       totale,
       percentuale: totaleComplessivo > 0 ? (totale / totaleComplessivo) * 100 : 0,
     }))
@@ -87,7 +75,7 @@ export function AllocationChart({ posizioni }: { posizioni: Posizione[] }) {
               stroke="none"
             >
               {data.map((entry) => (
-                <Cell key={entry.gruppo} fill={`var(${GRUPPO_COLOR_VAR[entry.gruppo]})`} />
+                <Cell key={entry.gruppo} fill={GRUPPI[entry.gruppo].colore} />
               ))}
             </Pie>
           </PieChart>
@@ -104,13 +92,13 @@ export function AllocationChart({ posizioni }: { posizioni: Posizione[] }) {
         {data.map((d) => (
           <li key={d.gruppo} className="flex flex-col gap-1.5 text-sm">
             <span className="flex items-baseline gap-2">
-              <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: `var(${GRUPPO_COLOR_VAR[d.gruppo]})` }} aria-hidden="true" />
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: GRUPPI[d.gruppo].colore }} aria-hidden="true" />
               <span className="font-medium">{d.nome}</span>
               <span className="importo font-figures ml-auto">{formatCurrency(d.totale)}</span>
               <span className="font-figures w-14 text-right text-muted">{d.percentuale.toFixed(1).replace(".", ",")}%</span>
             </span>
             <span className="h-1.5 overflow-hidden rounded-full bg-[var(--app-velo)]" aria-hidden="true">
-              <span className="block h-full rounded-full" style={{ width: `${d.percentuale}%`, backgroundColor: `var(${GRUPPO_COLOR_VAR[d.gruppo]})` }} />
+              <span className="block h-full rounded-full" style={{ width: `${d.percentuale}%`, backgroundColor: GRUPPI[d.gruppo].colore }} />
             </span>
           </li>
         ))}

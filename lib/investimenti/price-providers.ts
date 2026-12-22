@@ -1,5 +1,6 @@
 import "server-only";
 import { fetchConRetry } from "@/lib/investimenti/retry";
+import { inEuro, simboloCambio, storicoInEuro, valutaYahoo } from "@/lib/investimenti/cambio";
 import { leggiPrezziCoinGecko, urlPrezziCoinGecko } from "@/lib/investimenti/coingecko";
 
 // Chiave "demo" gratuita di CoinGecko (facoltativa): alza il limite di richieste.
@@ -13,7 +14,7 @@ export type PriceQuote = { prezzo: number; data: string };
 // Endpoint chart non ufficiale di Yahoo Finance: gratuito, nessuna chiave,
 // ma non documentato/garantito da Yahoo. Usato per gli ETF/ETC UCITS
 // europei, non coperti dal piano free di Twelve Data (verificato a mano).
-export async function fetchYahooPrice(symbol: string): Promise<PriceQuote> {
+async function ultimoPrezzoYahoo(symbol: string): Promise<PriceQuote & { currency: unknown }> {
   const res = await fetch(
     `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=5d`,
     { headers: { "User-Agent": "Mozilla/5.0" } }
@@ -28,7 +29,17 @@ export async function fetchYahooPrice(symbol: string): Promise<PriceQuote> {
     throw new Error(`Yahoo Finance: risposta senza prezzo valido per ${symbol}`);
   }
 
-  return { prezzo, data: new Date(timestamp * 1000).toISOString().slice(0, 10) };
+  return { prezzo, data: new Date(timestamp * 1000).toISOString().slice(0, 10), currency: meta.currency };
+}
+
+// Sempre in euro: se il titolo è quotato in un'altra valuta si converte al cambio
+// di adesso. Senza cambio si lancia, mai un prezzo in dollari salvato come euro.
+export async function fetchYahooPrice(symbol: string): Promise<PriceQuote> {
+  const { prezzo, data, currency } = await ultimoPrezzoYahoo(symbol);
+  const { codice, divisore } = valutaYahoo(currency);
+  if (codice === "EUR") return { prezzo, data };
+  const cambio = await ultimoPrezzoYahoo(simboloCambio(codice));
+  return { prezzo: inEuro(prezzo, cambio.prezzo, divisore), data };
 }
 
 // Una sola richiesta per tutte le cripto: con N chiamate separate il limite di
@@ -44,8 +55,18 @@ export async function fetchCoinGeckoPrices(ids: string[], vsCurrency = "eur"): P
 
 // Backfill una tantum (non nel cron giornaliero): storico giornaliero da
 // `fromDate` a oggi. Stesso endpoint chart non ufficiale di fetchYahooPrice,
-// con period1/period2 invece di range.
+// con period1/period2 invece di range. In euro, col cambio di ogni giorno.
 export async function fetchYahooHistory(symbol: string, fromDate: string): Promise<PriceQuote[]> {
+  const { quotes, currency } = await storicoYahoo(symbol, fromDate);
+  const { codice, divisore } = valutaYahoo(currency);
+  if (codice === "EUR") return quotes;
+  // Dieci giorni di margine: il primo giorno può cadere dopo un festivo.
+  const daCambio = new Date(Date.parse(`${fromDate}T00:00:00Z`) - 10 * 86_400_000).toISOString().slice(0, 10);
+  const cambi = await storicoYahoo(simboloCambio(codice), daCambio);
+  return storicoInEuro(quotes, cambi.quotes, divisore);
+}
+
+async function storicoYahoo(symbol: string, fromDate: string): Promise<{ quotes: PriceQuote[]; currency: unknown }> {
   const period1 = Math.floor(new Date(`${fromDate}T00:00:00Z`).getTime() / 1000);
   const period2 = Math.floor(Date.now() / 1000);
   const res = await fetch(
@@ -69,7 +90,7 @@ export async function fetchYahooHistory(symbol: string, fromDate: string): Promi
     if (typeof ts !== "number" || typeof close !== "number") continue;
     quotes.push({ prezzo: close, data: new Date(ts * 1000).toISOString().slice(0, 10) });
   }
-  return quotes;
+  return { quotes, currency: result?.meta?.currency };
 }
 
 // Backfill una tantum: storico giornaliero da `fromDate` a oggi. La risposta
