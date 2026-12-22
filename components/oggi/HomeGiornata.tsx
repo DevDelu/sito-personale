@@ -10,8 +10,6 @@ import {
   Moon,
   Plus,
   Sun,
-  Sunrise,
-  Sunset,
   TrendingUp,
   Wallet,
 } from "lucide-react";
@@ -25,7 +23,6 @@ import {
   statsGiornata,
   type Blocco,
   type GruppoAllocazione,
-  type Momento,
 } from "@/lib/oggi/giornata";
 import type { RitmoBudget } from "@/lib/spese/budget";
 import { UMORI } from "@/lib/oggi/vita";
@@ -69,12 +66,6 @@ const pct = (n: number) => `${n >= 0 ? "+" : "−"}${Math.abs(n).toLocaleString(
 
 const COLORI_ALLOCAZIONE = ["var(--lp-blue)", "var(--lp-green)", "#d946ef", "var(--lp-amber)", "var(--lp-orange)"];
 
-const MOMENTI: { k: Momento; etichetta: string; Icona: typeof Sun }[] = [
-  { k: "alba", etichetta: "Alba", Icona: Sunrise },
-  { k: "giorno", etichetta: "Giorno", Icona: Sun },
-  { k: "tramonto", etichetta: "Tramonto", Icona: Sunset },
-  { k: "notte", etichetta: "Notte", Icona: Moon },
-];
 
 // Ora decimale corrente in Italia, ricalcolata ogni minuto dall'orologio del
 // telefono: nessuna richiesta al server.
@@ -99,9 +90,8 @@ function Importo({ children }: { children: ReactNode }) {
 
 export function HomeGiornata({ dati }: { dati: DatiHome }) {
   const ora = useOraItalia(dati.oraIniziale);
-  const momentoReale = momentoDelGiorno(ora);
-  const [anteprima, setAnteprima] = useState<Momento | null>(null);
-  const momento = anteprima ?? momentoReale;
+  // Il cielo segue solo l'ora vera (Europe/Rome): niente scelta manuale.
+  const momento = momentoDelGiorno(ora);
   const blocchi = dati.blocchi ?? [];
   const ora_ = calcolaAdesso(blocchi, ora);
 
@@ -115,22 +105,9 @@ export function HomeGiornata({ dati }: { dati: DatiHome }) {
               <Sun size={16} aria-hidden="true" /> {hm(ora)} · <span className="first-letter:uppercase">{dati.dataLunga}</span>
             </span>
             <h1 className={s.saluto}>
-              {saluto(momentoReale)},<em>{dati.nome}</em>
+              {saluto(momento)},<em>{dati.nome}</em>
             </h1>
             <Riassunto dati={dati} adesso={ora_} />
-            <div className={s.momenti} role="group" aria-label="Guarda il cielo in un altro momento">
-              {MOMENTI.map(({ k, etichetta, Icona }) => (
-                <button
-                  key={k}
-                  type="button"
-                  aria-label={etichetta}
-                  aria-pressed={momento === k}
-                  onClick={() => setAnteprima(k === momentoReale ? null : k)}
-                >
-                  <Icona size={19} aria-hidden="true" />
-                </button>
-              ))}
-            </div>
           </div>
           <Anello blocchi={blocchi} ora={ora} adesso={ora_} disponibile={dati.blocchi !== null} />
         </div>

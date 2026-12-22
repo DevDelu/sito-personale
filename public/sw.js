@@ -63,15 +63,15 @@ self.addEventListener("notificationclick", (event) => {
   event.notification.close();
 
   // Solo URL same-origin: un payload push arbitrario non deve poter aprire
-  // l'app su un dominio esterno. /spese resta il fallback (nessuna home
-  // dedicata nell'area privata, stesso default del redirect di login).
-  let target = "/spese";
+  // l'app su un dominio esterno. /oggi (la home) resta il fallback. Il segno
+  // #da-notifica dice ad AvvioSullaHome di restare sulla pagina della notifica.
+  let target = "/oggi";
   const requested = event.notification.data?.url;
   if (requested) {
     try {
       const resolved = new URL(requested, self.location.origin);
       if (resolved.origin === self.location.origin) {
-        target = resolved.pathname + resolved.search + resolved.hash;
+        target = resolved.pathname + resolved.search + (resolved.hash || "#da-notifica");
       }
     } catch {
       // URL non valido: resta il fallback.
