@@ -149,9 +149,11 @@ Supabase vivono in `lib/<dominio>/queries.ts`, mai inline nei componenti.
   delle carte era un POST).
 - Quiz: le domande estratte rispondono `Cache-Control: no-store`; il tempo inviato è normalizzato
   prima di entrare in classifica.
-- `/oggi` è la **home dell'area privata** (login, reset password, `/login` da loggato e `start_url` della PWA
+- `/oggi` è la **home dell'area privata**: l'app installata si apre sempre lì (`components/shell/AvvioSullaHome.tsx`,
+  regole in `lib/shell/avvio.ts`: a ogni lancio e al ritorno dopo 30 minuti in background, tranne notifiche, che il service
+  worker segna con `#da-notifica`, e sessioni di allenamento). Login, reset password, `/login` da loggato e `start_url` della PWA
   portano qui; prima pillola della navigazione) in stile life planner, dal prototipo "Radar home giornata" (20/12/2026):
-  cielo che cambia con l'ora, orologio di 24 ore con gli impegni, riquadri (spese di oggi e del mese con il
+  cielo che cambia da solo con l'ora vera (nessuna scelta manuale), orologio di 24 ore con gli impegni, riquadri (spese di oggi e del mese con il
   confronto sul mese prima, portafoglio, posizione principale, kcal, allenamento), ultimi movimenti, grafico del
   portafoglio da scorrere col dito, timeline della giornata. Solo dati veri, logica pura in `lib/oggi/giornata.ts`
   (testata), ogni lettura in `Promise.allSettled` con "non disponibile"; nessuna chiamata esterna (prezzi già

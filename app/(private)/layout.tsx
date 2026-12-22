@@ -6,6 +6,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { PrivacyToggle } from "@/components/privacy-toggle";
 import { Sidebar } from "@/components/sidebar";
 import { ParlaFlottante } from "@/components/shell/ParlaFlottante";
+import { AvvioSullaHome } from "@/components/shell/AvvioSullaHome";
 import { RefreshAlRitorno } from "@/components/shell/RefreshAlRitorno";
 import { PullToRefresh } from "@/components/shell/PullToRefresh";
 import { ToastHost } from "@/components/ui/ToastHost";
@@ -73,6 +74,7 @@ export default async function PrivateLayout({
         </main>
       </div>
       <ParlaFlottante />
+      <AvvioSullaHome />
       <RefreshAlRitorno />
       <PullToRefresh />
       <ToastHost />
