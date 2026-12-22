@@ -205,7 +205,7 @@ Le notifiche push usano Web Push standard (VAPID, libreria `web-push`), nessun s
 a pagamento. `lib/push/send.ts` (`sendPushToOwner()`) è **l'unico punto di invio** di tutto il
 progetto: qualunque funzionalità futura che debba notificare Lorenzo (reminder pasti, alert
 token Google scaduto, digest agenda...) chiama questa funzione, non `web-push` direttamente.
-Oltre alla pagina `/impostazioni` (pulsante di prova), i casi d'uso reali collegati sono i cron
+Oltre alla pagina `/impostazioni` (un solo interruttore on/off per dispositivo; la notifica di prova è stata tolta il 22/12/2026), i casi d'uso reali collegati sono i cron
 di notifica e l'alert di sicurezza — vedi "Cron notifiche" sotto.
 
 Punti da tenere a mente:

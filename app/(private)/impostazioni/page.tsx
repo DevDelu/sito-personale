@@ -60,7 +60,7 @@ export default async function ImpostazioniPage() {
 
       <div data-fb-area="impostazioni.notifiche" className="contents">
         <ListGroup title="Notifiche">
-          <div className="py-4 pr-4">
+          <div className="py-3 pr-4">
             <PushSettings />
           </div>
         </ListGroup>

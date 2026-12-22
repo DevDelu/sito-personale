@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { Interruttore } from "@/components/impostazioni/Interruttore";
 
 type Stato =
   | "loading"
@@ -52,8 +53,7 @@ export function PushSettings() {
   const [stato, setStato] = useState<Stato>("loading");
   const [subscribed, setSubscribed] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [messaggio, setMessaggio] = useState<string | null>(null);
-  const [esitoErrore, setEsitoErrore] = useState(false);
+  const [errore, setErrore] = useState<string | null>(null);
 
   const aggiornaStatoSubscription = useCallback(async () => {
     try {
@@ -83,101 +83,69 @@ export function PushSettings() {
   // Il permesso va richiesto solo qui, dentro un click esplicito: Safari
   // (e in generale i browser) ignorano o bocciano richieste non partite da
   // un gesto utente diretto.
-  async function attiva() {
-    if (!VAPID_PUBLIC_KEY) return;
-    setBusy(true);
-    setMessaggio(null);
-    setEsitoErrore(false);
-    try {
-      const permission = await Notification.requestPermission();
-      if (permission !== "granted") {
-        setStato("permesso_negato");
-        return;
-      }
+  async function attiva(): Promise<boolean> {
+    if (!VAPID_PUBLIC_KEY) return false;
+    const permission = await Notification.requestPermission();
+    if (permission !== "granted") {
+      // "default" = finestra chiusa senza rispondere: si può richiedere ancora.
+      if (permission === "denied") setStato("permesso_negato");
+      return false;
+    }
 
-      const reg = await navigator.serviceWorker.ready;
-      const sub = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
+    });
+
+    // Se il server non la salva, l'iscrizione va tolta anche dal browser:
+    // altrimenti risulterebbe "attiva" senza che arrivi mai nulla.
+    let res: Response;
+    try {
+      res = await fetch("/api/push/subscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(sub.toJSON()),
       });
-
-      // Se il server non la salva, l'iscrizione va tolta anche dal browser:
-      // altrimenti risulterebbe "attiva" senza che arrivi mai nulla.
-      let res: Response;
-      try {
-        res = await fetch("/api/push/subscribe", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(sub.toJSON()),
-        });
-      } catch (error) {
-        await sub.unsubscribe();
-        throw error;
-      }
-      if (!res.ok) await sub.unsubscribe();
-
-      if (res.status === 503) {
-        setStato("server_non_configurato");
-        return;
-      }
-      if (!res.ok) throw new Error("Registrazione della subscription fallita.");
-
-      setSubscribed(true);
-      setMessaggio("Notifiche attivate su questo dispositivo.");
     } catch (error) {
-      setEsitoErrore(true);
-      setMessaggio((error as Error).message || "Errore durante l'attivazione.");
-    } finally {
-      setBusy(false);
+      await sub.unsubscribe();
+      throw error;
     }
+    if (!res.ok) await sub.unsubscribe();
+
+    if (res.status === 503) {
+      setStato("server_non_configurato");
+      return false;
+    }
+    if (!res.ok) throw new Error("Non sono riuscito ad attivare le notifiche: riprova.");
+    return true;
   }
 
-  async function disattiva() {
-    setBusy(true);
-    setMessaggio(null);
-    setEsitoErrore(false);
-    try {
-      const reg = await navigator.serviceWorker.ready;
-      const sub = await reg.pushManager.getSubscription();
-      if (sub) {
-        await fetch("/api/push/unsubscribe", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ endpoint: sub.endpoint }),
-        }).catch(() => {});
-        await sub.unsubscribe();
-      }
-      setSubscribed(false);
-      setMessaggio("Notifiche disattivate su questo dispositivo.");
-    } catch (error) {
-      setEsitoErrore(true);
-      setMessaggio((error as Error).message || "Errore durante la disattivazione.");
-    } finally {
-      setBusy(false);
+  async function disattiva(): Promise<boolean> {
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+    if (sub) {
+      await fetch("/api/push/unsubscribe", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ endpoint: sub.endpoint }),
+      }).catch(() => {});
+      await sub.unsubscribe();
     }
+    return true;
   }
 
-  async function invioProva() {
+  // Si sposta subito al tocco; se l'operazione non riesce torna com'era.
+  async function cambia() {
+    const accendi = !subscribed;
+    setErrore(null);
+    setSubscribed(accendi);
     setBusy(true);
-    setMessaggio(null);
-    setEsitoErrore(false);
     try {
-      const res = await fetch("/api/push/test", { method: "POST" });
-      const data = await res.json().catch(() => null);
-
-      if (res.status === 503) {
-        setStato("server_non_configurato");
-        return;
-      }
-      if (!res.ok || !data?.ok) {
-        setEsitoErrore(true);
-        setMessaggio(`Invio non riuscito${data?.reason ? ` (${data.reason})` : ""}.`);
-        return;
-      }
-      setMessaggio(`Notifica di prova inviata a ${data.sent} dispositivo/i.`);
-    } catch {
-      setEsitoErrore(true);
-      setMessaggio("Errore di rete durante l'invio.");
+      if (!(await (accendi ? attiva() : disattiva()))) setSubscribed(!accendi);
+    } catch (error) {
+      setSubscribed(!accendi);
+      setErrore((error as Error).message || "Non ha funzionato: riprova.");
     } finally {
       setBusy(false);
     }
@@ -198,22 +166,7 @@ export function PushSettings() {
   }
 
   if (stato === "server_non_configurato") {
-    return (
-      <div className="flex flex-col gap-3">
-        <p className="text-[15px] text-muted">Notifiche non ancora configurate sul server.</p>
-        <div className="flex flex-col gap-2 md:flex-row md:flex-wrap [&>button]:w-full md:[&>button]:w-auto">
-          <button type="button" className="btn-secondary" disabled>
-            Attiva notifiche
-          </button>
-          <button type="button" className="btn-secondary" disabled>
-            Disattiva notifiche
-          </button>
-          <button type="button" className="btn-secondary" disabled>
-            Invia notifica di prova
-          </button>
-        </div>
-      </div>
-    );
+    return <p className="text-[15px] text-muted">Notifiche non ancora configurate sul server.</p>;
   }
 
   if (stato === "permesso_negato") {
@@ -226,27 +179,11 @@ export function PushSettings() {
   }
 
   return (
-    <div className="flex flex-col gap-3">
-      <p className="text-[15px] text-muted">
-        {subscribed ? "Notifiche attive su questo dispositivo." : "Notifiche non ancora attivate su questo dispositivo."}
-      </p>
-      <div className="flex flex-col gap-2 md:flex-row md:flex-wrap [&>button]:w-full md:[&>button]:w-auto">
-        <button type="button" className="btn-primary" disabled={busy || subscribed} onClick={attiva}>
-          Attiva notifiche
-        </button>
-        <button type="button" className="btn-secondary" disabled={busy || !subscribed} onClick={disattiva}>
-          Disattiva notifiche
-        </button>
-        <button type="button" className="btn-secondary" disabled={busy} onClick={invioProva}>
-          Invia notifica di prova
-        </button>
-      </div>
-      {messaggio && (
-        <p
-          role={esitoErrore ? "alert" : "status"}
-          className={`text-[15px] ${esitoErrore ? "text-spesa" : "text-muted"}`}
-        >
-          {messaggio}
+    <div className="flex flex-col gap-2">
+      <Interruttore etichetta="Notifiche su questo dispositivo" attivo={subscribed} occupato={busy} onCambia={cambia} />
+      {errore && (
+        <p role="alert" className="text-[15px] text-spesa">
+          {errore}
         </p>
       )}
     </div>
