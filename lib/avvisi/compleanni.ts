@@ -74,17 +74,31 @@ function elenco(nomi: string[]): string {
   return nomi.length < 2 ? nomi.join("") : `${nomi.slice(0, -1).join(", ")} e ${nomi[nomi.length - 1]}`;
 }
 
-export function messaggioCompleanni(lista: NuovoCompleanno[], oggi: string, quando: "oggi" | "domani"): Messaggio | null {
-  const chi = ordinaPerVicinanza(lista, oggi).filter((c) => c.mancano === (quando === "oggi" ? 0 : 1));
+// Un mese prima per iniziare a pensarci, due settimane prima per il regalo, il
+// giorno stesso per gli auguri.
+export type Anticipo = "mese" | "due-settimane" | "oggi";
+
+// Stesso giorno del mese prima; se non esiste (31, 30, 29) l'ultimo del mese.
+function meseprima(data: string): string {
+  const [a, m, g] = data.split("-").map(Number);
+  const ultimo = new Date(Date.UTC(a, m - 1, 0)).getUTCDate();
+  return new Date(Date.UTC(a, m - 2, Math.min(g, ultimo))).toISOString().slice(0, 10);
+}
+
+const giornoMese = (data: string) => `${Number(data.slice(8))} ${MESI[Number(data.slice(5, 7)) - 1]}`;
+
+export function messaggioCompleanni(lista: NuovoCompleanno[], oggi: string, quando: Anticipo): Messaggio | null {
+  const chi = ordinaPerVicinanza(lista, oggi).filter((c) => (quando === "mese" ? meseprima(c.data) === oggi : c.mancano === (quando === "oggi" ? 0 : 14)));
   if (!chi.length) return null;
-  const parola = quando === "oggi" ? "Oggi" : "Domani";
-  if (chi.length === 1) {
+  const nomi = elenco(chi.map((c) => c.nome));
+  if (quando === "oggi") {
+    if (chi.length > 1) return { title: `🎂 Oggi ${chi.length} compleanni`, body: `${nomi}. Manda gli auguri!` };
     const [c] = chi;
     const anni = c.compie ? `Compie ${c.compie} ${c.compie === 1 ? "anno" : "anni"}. ` : "";
-    return {
-      title: `🎂 ${parola} è il compleanno di ${c.nome}`,
-      body: `${anni}${quando === "oggi" ? "Manda gli auguri!" : "Hai un giorno per pensare agli auguri."}`,
-    };
+    return { title: `🎂 Oggi è il compleanno di ${c.nome}`, body: `${anni}Manda gli auguri!` };
   }
-  return { title: `🎂 ${parola} ${chi.length} compleanni`, body: `${elenco(chi.map((c) => c.nome))}.` };
+  const quandoE = giornoMese(chi[0].data);
+  return quando === "mese"
+    ? { title: `🎂 Tra un mese: ${nomi}`, body: `Il compleanno è il ${quandoE}. Inizia a pensare al regalo.` }
+    : { title: `🎁 Regalo per ${nomi}`, body: `Mancano due settimane, è il ${quandoE}. È il momento di prenderlo.` };
 }

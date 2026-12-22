@@ -35,7 +35,7 @@ export function EventoFormModal({
 }: {
   // null = creazione, altrimenti modifica di `evento`.
   evento: Evento | null;
-  dataIniziale?: { data: string; titoloIniziale?: string };
+  dataIniziale?: { data: string; titoloIniziale?: string; inizio?: string; fine?: string; tuttoIlGiorno?: boolean };
   pending: boolean;
   error: string | null;
   onSave: (patch: EventoPatch) => void;
@@ -46,7 +46,7 @@ export function EventoFormModal({
   const [luogo, setLuogo] = useState(evento?.luogo ?? "");
   const [categoria, setCategoria] = useState<CategoriaEvento>(evento?.categoria ?? "personale");
   const [colore, setColore] = useState<string | null>(evento?.colore ?? null);
-  const [tuttoIlGiorno, setTuttoIlGiorno] = useState(evento?.tutto_il_giorno ?? false);
+  const [tuttoIlGiorno, setTuttoIlGiorno] = useState(evento?.tutto_il_giorno ?? dataIniziale?.tuttoIlGiorno ?? false);
 
   const dataDefault = dataIniziale?.data ?? oggiItaliaISO();
   // Un giorno intero si legge dalla data salvata: convertita nell'ora italiana,
@@ -54,8 +54,8 @@ export function EventoFormModal({
   // Le ore 09:00-10:00 servono se si toglie "tutto il giorno".
   const valoreIniziale = (iso: string, ora: string) =>
     evento?.tutto_il_giorno ? `${iso.slice(0, 10)}T${ora}` : toLocalInputValue(iso);
-  const [dataInizio, setDataInizio] = useState(evento ? valoreIniziale(evento.data_inizio, "09:00") : `${dataDefault}T09:00`);
-  const [dataFine, setDataFine] = useState(evento ? valoreIniziale(evento.data_fine, "10:00") : `${dataDefault}T10:00`);
+  const [dataInizio, setDataInizio] = useState(evento ? valoreIniziale(evento.data_inizio, "09:00") : (dataIniziale?.inizio ?? `${dataDefault}T09:00`));
+  const [dataFine, setDataFine] = useState(evento ? valoreIniziale(evento.data_fine, "10:00") : (dataIniziale?.fine ?? `${dataDefault}T10:00`));
   const [erroreForm, setErroreForm] = useState<string | null>(null);
 
   function handleSubmit(e: React.FormEvent) {

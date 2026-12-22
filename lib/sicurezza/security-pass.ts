@@ -32,7 +32,7 @@ export const SECURITY_PASS: readonly ControlloSicurezza[] = [
   { id: "cron-protetti", titolo: "Cron rifiutati senza CRON_SECRET (fail-closed)", stato: "fatto", dove: "lib/cron/auth.ts, test su ogni route di vercel.json" },
   { id: "validazione-server", titolo: "Input validato sul server, importi e date ricontrollati", stato: "fatto", dove: "lib/validazione/, parser degli import, controlli nelle route" },
   { id: "output-testo", titolo: "Testo di AI, utenti e import mostrato come testo", stato: "fatto", dove: "lib/sicurezza/html-grezzo.test.ts" },
-  { id: "html-ripulito", titolo: "HTML della nota ripulito prima di salvarlo e mostrarlo", stato: "fatto", dove: "lib/agenda/nota-html.ts" },
+  { id: "html-ripulito", titolo: "HTML scritto dall'utente ripulito prima di mostrarlo", stato: "non-applicabile", dove: "Note del giorno tolte il 22/12/2026: nessun HTML dell'utente resta nell'app" },
   { id: "header-sicurezza", titolo: "HSTS, nosniff, frame-ancestors, Referrer e Permissions-Policy", stato: "fatto", dove: "next.config.ts" },
   { id: "csp-script", titolo: "CSP con script-src e nonce", stato: "da-fare", dove: "Rimandata: il nonce rende dinamiche le pagine pubbliche e annulla la cache CDN (Budget Vercel)" },
   { id: "https", titolo: "Solo HTTPS", stato: "fatto", dove: "Vercel + HSTS preload" },

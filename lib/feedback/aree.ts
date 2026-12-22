@@ -15,9 +15,9 @@ export const AREE_FEEDBACK = {
   "spese.overview.filtri": "Spese › Overview › Periodo",
   "spese.overview.pagina": "Spese",
   "spese.overview.riepilogo": "Spese › Overview › Entrate e uscite",
-  "spese.overview.grafici": "Spese › Altri grafici",
+  "spese.overview.grafici": "Spese › Grafici",
   "spese.overview.salvadanaio": "Spese › Salvadanaio",
-  "spese.overview.movimenti": "Spese › Movimenti del mese",
+  "spese.overview.movimenti": "Spese › Movimenti del giorno",
   "spese.overview.calendario": "Spese › Giorno per giorno",
   "spese.overview.categorie": "Spese › Per categoria",
   "spese.overview.ricorrenti": "Spese › Overview › Ricorrenti",
@@ -68,6 +68,7 @@ export const AREE_FEEDBACK = {
   "allenamenti.storico.dettaglio": "Allenamento › Storico › Dettaglio sessione",
   "allenamenti.nuova-scheda": "Allenamento › Nuova scheda",
   "allenamenti.rinomina-blocco": "Allenamento › Rinomina blocco",
+  "allenamenti.nuovo-blocco": "Allenamento › Nuovo blocco",
   "allenamenti.esercizio-scheda": "Allenamento › Esercizio della scheda",
   "allenamenti.impegno-fisso": "Allenamento › Nuovo impegno fisso",
   "allenamenti.modifica-sessioni-multipla": "Allenamento › Modifica sessioni in blocco",
@@ -75,7 +76,8 @@ export const AREE_FEEDBACK = {
 
   // Agenda
   "agenda.board": "Agenda › Calendario e giorno",
-  "agenda.nota": "Agenda › Nota",
+  "agenda.nuovo-rapido": "Agenda › Nuovo evento",
+  "agenda.dettaglio": "Agenda › Dettaglio evento",
   "agenda.evento-form": "Agenda › Evento",
 
   // Alimentazione

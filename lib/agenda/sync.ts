@@ -1,5 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { corpoCompleanno } from "@/lib/agenda/compleanni-google";
+import { oggiItaliaISO } from "@/lib/cron/data-italia";
 import { decryptToken, encryptToken } from "@/lib/agenda/crypto";
 import { tokenDaSalvare, verificaScrittura } from "@/lib/agenda/sync-token";
 import {
@@ -7,6 +9,7 @@ import {
   pullGoogleEvents,
   pushEventToGoogle,
   refreshAccessToken,
+  scriviCompleannoSuGoogle,
 } from "@/lib/agenda/google-client";
 
 export class GoogleNotConnectedError extends Error {
@@ -134,6 +137,23 @@ export async function runGoogleSync(): Promise<SyncResult> {
     }
   }
 
+  // --- Compleanni verso Google (colonna google_il, migration 045) ---
+  const { data: compleanni, error: compleanniError } = await admin
+    .from("compleanni")
+    .select("id, nome, giorno, mese, anno")
+    .is("google_il", null);
+  // Senza la migration la sync degli eventi va avanti lo stesso.
+  if (compleanniError) console.error("Agenda: compleanni non sincronizzati.", compleanniError.message);
+  const anno = Number(oggiItaliaISO().slice(0, 4));
+  for (const c of compleanni ?? []) {
+    try {
+      await scriviCompleannoSuGoogle(corpoCompleanno(c, anno), accessToken);
+      verificaScrittura(await admin.from("compleanni").update({ google_il: new Date().toISOString() }).eq("id", c.id));
+    } catch (e) {
+      pushErrori.push((e as Error).message);
+    }
+  }
+
   await admin
     .from("integrazione_google")
     .update({
@@ -150,6 +170,6 @@ export async function runGoogleSync(): Promise<SyncResult> {
 
   return {
     pull: { totale: pull.eventi.length, errori: pullErrori },
-    push: { totale: (daPushare ?? []).length, errori: pushErrori },
+    push: { totale: (daPushare ?? []).length + (compleanni ?? []).length, errori: pushErrori },
   };
 }

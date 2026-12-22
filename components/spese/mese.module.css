@@ -1,6 +1,31 @@
 /* Spese "Dove vanno i soldi" (stile life planner): si usa con giornata.module.css
    (classe .home sul contenitore, da cui prende colori e card). */
 
+/* Su telefono una colonna; da 1000px due colonne affiancate e i grafici in griglia. */
+.pagina,
+.colonna,
+.grafici {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  align-content: start;
+}
+@media (min-width: 1000px) {
+  .pagina,
+  .grafici {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* L'andamento giornaliero è il più largo: prende tutta la riga. */
+  .grafici > section:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.grafici h2 {
+  font-size: 20px;
+  color: var(--lp-ink);
+}
+
 .testa {
   display: flex;
   align-items: flex-start;

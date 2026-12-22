@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { giorniInteriDaOrari } from "@/lib/agenda/giorni-interi";
-import { useRouter } from "next/navigation";
 import * as chrono from "chrono-node";
 import { Plus } from "lucide-react";
 import { useAgendaMutations } from "@/hooks/useAgendaMutations";
@@ -15,8 +14,7 @@ import { oggiItaliaISO } from "@/lib/cron/data-italia";
 // fallisce o non trova nessuna data, si apre comunque il form di creazione
 // con il testo digitato come titolo e i campi data/ora vuoti da compilare a
 // mano — non blocca mai l'utente su un parsing fallito.
-export function QuickAddBar() {
-  const router = useRouter();
+export function QuickAddBar({ onCreato }: { onCreato: () => void }) {
   const { crea, pending, error } = useAgendaMutations();
   const [testo, setTesto] = useState("");
   const [formAperto, setFormAperto] = useState(false);
@@ -62,7 +60,7 @@ export function QuickAddBar() {
         colore: null,
       });
       setTesto("");
-      router.refresh();
+      onCreato();
     } catch {
       // errore mostrato via `error` dell'hook, il testo resta per correggere
     }
@@ -72,7 +70,7 @@ export function QuickAddBar() {
     await crea(patch);
     setFormAperto(false);
     setTesto("");
-    router.refresh();
+    onCreato();
   }
 
   return (

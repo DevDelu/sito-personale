@@ -24,7 +24,7 @@ export function SegmentedControl({ items }: { items: SegmentedItem[] }) {
             aria-selected={attivo}
             ref={attivo ? (el) => el?.scrollIntoView({ block: "nearest", inline: "nearest" }) : undefined}
             className={`shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 [@media(pointer:coarse)]:py-[11px] text-center text-[15px] font-semibold transition-all duration-150 ease-out active:scale-[0.97] ${
-              attivo ? "bg-accent text-accent-foreground" : "bg-white/[0.06] text-muted"
+              attivo ? "bg-accent text-accent-foreground" : "bg-[var(--app-velo)] text-muted"
             }`}
           >
             {item.label}

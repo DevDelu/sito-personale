@@ -15,8 +15,6 @@ const AMMESSI: Record<string, string> = {
   "app/[locale]/progetti/[slug]/page.tsx": "JSON-LD",
   // Script statico del tema, nessun dato esterno.
   "components/inline-script.tsx": "script del tema",
-  // Nota del giorno: passa sempre da pulisciNotaHtml().
-  "components/agenda/NotaInline.tsx": "nota ripulita",
 };
 
 function file(dir: string): string[] {
@@ -32,11 +30,6 @@ test("dangerouslySetInnerHTML solo nei punti controllati", () => {
     .filter((p) => readFileSync(p, "utf8").includes("dangerouslySetInnerHTML"))
     .map((p) => p.slice(RADICE.length + 1).replaceAll("\\", "/"));
   assert.deepEqual(trovati.filter((p) => !(p in AMMESSI)), []);
-});
-
-test("la nota mostrata nella pagina passa dal filtro", () => {
-  const sorgente = readFileSync(join(RADICE, "components/agenda/NotaInline.tsx"), "utf8");
-  assert.match(sorgente, /pulisciNotaHtml\(contenutoIniziale\)/);
 });
 
 test("la risposta dell'assistente è resa come testo, non come HTML", () => {

@@ -31,7 +31,7 @@ export function PromemoriaPasti({ attivi }: { attivi: Record<MomentoPromemoria, 
           <input
             type="checkbox"
             role="switch"
-            className="h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-white/15 transition-colors before:block before:h-6 before:w-6 before:translate-x-0.5 before:rounded-full before:bg-white before:transition-transform checked:bg-[#c2405c] checked:before:translate-x-[22px]"
+            className="h-7 w-12 shrink-0 cursor-pointer appearance-none rounded-full bg-[var(--app-velo-forte)] transition-colors before:block before:h-6 before:w-6 before:translate-x-0.5 before:rounded-full before:bg-white before:transition-transform checked:bg-[#c2405c] checked:before:translate-x-[1.375rem]"
             checked={stato[m.momento]}
             onChange={() => cambia(m.momento)}
           />

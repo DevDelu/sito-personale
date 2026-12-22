@@ -7,7 +7,6 @@ import {
   aggiornaPromemoriaNote,
   creaEvento,
   eliminaEvento,
-  salvaNotaGiorno,
   type EventoPatch,
 } from "@/app/(private)/agenda/actions";
 import { mostraToast } from "@/lib/toast/bus";
@@ -36,13 +35,9 @@ export function useAgendaMutations() {
     );
   }
 
-  async function salvaNota(data: string, contenuto: string) {
-    await eseguiMutazione(() => salvaNotaGiorno(data, contenuto), setPending, setError);
-  }
-
   async function impostaPromemoriaNote(attivo: boolean) {
     await eseguiMutazione(() => aggiornaPromemoriaNote(attivo), setPending, setError);
   }
 
-  return { crea, aggiorna, elimina, salvaNota, impostaPromemoriaNote, pending, error };
+  return { crea, aggiorna, elimina, impostaPromemoriaNote, pending, error };
 }

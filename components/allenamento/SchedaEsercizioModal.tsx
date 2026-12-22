@@ -12,8 +12,8 @@ const NUOVO_BLOCCO = "__nuovo_blocco__";
 const NUOVO_ESERCIZIO = "__nuovo_esercizio__";
 
 const TIPI_RIGA: { value: TipoRiga; label: string }[] = [
-  { value: "normale", label: "Normale (serie/ripetizioni o tempo)" },
-  { value: "circuito", label: "Circuito (round cronometrati)" },
+  { value: "normale", label: "A serie" },
+  { value: "circuito", label: "Circuito a tempo" },
   { value: "stretching", label: "Stretching" },
 ];
 
@@ -100,6 +100,7 @@ export function SchedaEsercizioModal({
   const [form, setForm] = useState<FormState>(() => statoIniziale(riga, bloccoPreselezionato));
   const [erroreForm, setErroreForm] = useState<string | null>(null);
 
+  const metrica = catalogo.find((e) => e.id === form.esercizioId)?.tipo_metrica ?? form.esercizioNuovoTipoMetrica;
   const mostraBloccoNuovo = form.blocco === NUOVO_BLOCCO;
   const mostraEsercizioNuovo = form.esercizioId === NUOVO_ESERCIZIO;
 
@@ -154,7 +155,7 @@ export function SchedaEsercizioModal({
     <ModalDialog onClose={onCancel}>
       <form data-fb-area="allenamenti.esercizio-scheda" onSubmit={handleSubmit} className="modal-panel flex w-full max-w-lg flex-col gap-4 overflow-y-auto p-5">
         <h2 className="font-display text-base font-semibold">
-          {riga ? `Modifica ${riga.esercizio_nome}` : "Aggiungi esercizio"}
+          {riga ? riga.esercizio_nome : "Aggiungi esercizio"}
         </h2>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -175,7 +176,7 @@ export function SchedaEsercizioModal({
               <option value={NUOVO_BLOCCO}>+ Nuovo blocco</option>
             </select>
           </Field>
-          <Field label="Tipo riga">
+          <Field label="Come si svolge">
             <select
               value={form.tipoRiga}
               onChange={(e) => setForm((f) => ({ ...f, tipoRiga: e.target.value as TipoRiga }))}
@@ -262,7 +263,7 @@ export function SchedaEsercizioModal({
         {form.tipoRiga === "normale" && (
           <>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-              <Field label="Serie target">
+              <Field label="Serie">
                 <input
                   type="number" inputMode="numeric"
                   min="0"
@@ -271,45 +272,53 @@ export function SchedaEsercizioModal({
                   className="field-input"
                 />
               </Field>
-              <Field label="Rip. min">
-                <input
-                  type="number" inputMode="numeric"
-                  min="0"
-                  value={form.targetRipMin}
-                  onChange={(e) => setForm((f) => ({ ...f, targetRipMin: e.target.value }))}
-                  className="field-input"
-                />
-              </Field>
-              <Field label="Rip. max">
-                <input
-                  type="number" inputMode="numeric"
-                  min="0"
-                  value={form.targetRipMax}
-                  onChange={(e) => setForm((f) => ({ ...f, targetRipMax: e.target.value }))}
-                  className="field-input"
-                />
-              </Field>
+              {metrica !== "tempo" && (
+                <>
+                  <Field label="Rip. min">
+                    <input
+                      type="number" inputMode="numeric"
+                      min="0"
+                      value={form.targetRipMin}
+                      onChange={(e) => setForm((f) => ({ ...f, targetRipMin: e.target.value }))}
+                      className="field-input"
+                    />
+                  </Field>
+                  <Field label="Rip. max">
+                    <input
+                      type="number" inputMode="numeric"
+                      min="0"
+                      value={form.targetRipMax}
+                      onChange={(e) => setForm((f) => ({ ...f, targetRipMax: e.target.value }))}
+                      className="field-input"
+                    />
+                  </Field>
+                </>
+              )}
             </div>
             <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-              <Field label="Peso (kg)" hint="se l'esercizio lo prevede">
-                <input
-                  type="number" inputMode="decimal"
-                  min="0"
-                  step="0.5"
-                  value={form.targetPeso}
-                  onChange={(e) => setForm((f) => ({ ...f, targetPeso: e.target.value }))}
-                  className="field-input"
-                />
-              </Field>
-              <Field label="Tempo (sec)" hint="per esercizi a tempo">
-                <input
-                  type="number" inputMode="numeric"
-                  min="0"
-                  value={form.targetTempoSec}
-                  onChange={(e) => setForm((f) => ({ ...f, targetTempoSec: e.target.value }))}
-                  className="field-input"
-                />
-              </Field>
+              {metrica !== "tempo" && (
+                <Field label="Peso (kg)" hint="anche zavorra">
+                  <input
+                    type="number" inputMode="decimal"
+                    min="0"
+                    step="0.5"
+                    value={form.targetPeso}
+                    onChange={(e) => setForm((f) => ({ ...f, targetPeso: e.target.value }))}
+                    className="field-input"
+                  />
+                </Field>
+              )}
+              {(metrica === "tempo" || form.targetTempoSec) && (
+                <Field label="Tempo (sec)" hint="per esercizi a tempo">
+                  <input
+                    type="number" inputMode="numeric"
+                    min="0"
+                    value={form.targetTempoSec}
+                    onChange={(e) => setForm((f) => ({ ...f, targetTempoSec: e.target.value }))}
+                    className="field-input"
+                  />
+                </Field>
+              )}
               <Field label="Riposo (sec)">
                 <input
                   type="number" inputMode="numeric"

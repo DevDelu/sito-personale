@@ -38,7 +38,7 @@ export default async function SpesePage({ searchParams }: { searchParams: Promis
   const salvadanaio = obiettivi.obiettivi.find((o) => o.tipo === "risparmio" && !o.completato_il) ?? null;
 
   return (
-    <div data-fb-area="spese.overview.pagina" className="flex flex-col gap-4 md:mx-auto md:w-full md:max-w-3xl">
+    <div data-fb-area="spese.overview.pagina" className="flex flex-col gap-4 md:mx-auto md:w-full md:max-w-6xl">
       {added && <Toast message="Movimento aggiunto" />}
       <PageHeader title="Dove vanno i soldi" action={<PrivacyToggle />} />
       <SegmentedControl items={SPESE_SEGMENTI} />

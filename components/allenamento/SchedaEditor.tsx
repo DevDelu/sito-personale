@@ -18,11 +18,15 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { ChevronDown, ChevronUp, GripVertical, Pencil, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronUp, Copy, GripVertical, Pencil, Plus, SlidersHorizontal, Trash2 } from "lucide-react";
 import { useSchedaMutations } from "@/hooks/useSchedaMutations";
 import { DeleteConfirmDialog } from "@/components/ui/DeleteConfirmDialog";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { CampiEsercizio } from "./CampiEsercizio";
+import { CercaEsercizio, type SceltaEsercizio } from "./CercaEsercizio";
 import { SchedaEsercizioModal } from "./SchedaEsercizioModal";
+import { mostraToast } from "@/lib/toast/bus";
+import { valoriIniziali } from "@/lib/allenamento/campi-scheda";
 import type { SchedaEsercizioFields, NuovoSchedaEsercizioInput } from "@/app/(private)/allenamenti/actions";
 import type { Esercizio, Scheda, SchedaEsercizioConNome } from "@/lib/allenamento/types";
 import { ModalDialog } from "@/components/ui/ModalDialog";
@@ -45,24 +49,22 @@ function raggruppaPerBlocco(righe: SchedaEsercizioConNome[]): Blocco[] {
   return ordine.map((nome) => ({ nome, esercizi: mappa.get(nome)! }));
 }
 
-function targetLabel(r: SchedaEsercizioConNome): string {
-  const parti: string[] = [];
-  if (r.target_serie != null) parti.push(`${r.target_serie} serie`);
-  if (r.target_rip_min != null || r.target_rip_max != null) {
-    parti.push(
-      r.target_rip_min != null && r.target_rip_max != null && r.target_rip_min !== r.target_rip_max
-        ? `${r.target_rip_min}-${r.target_rip_max} rip`
-        : `${r.target_rip_min ?? r.target_rip_max} rip`
-    );
-  }
-  if (r.target_peso != null) parti.push(`${r.target_peso}kg`);
-  if (r.target_tempo_sec != null) parti.push(`${r.target_tempo_sec}s`);
-  if (r.riposo_sec != null) parti.push(`riposo ${r.riposo_sec}s`);
-  if (r.rounds != null) parti.push(`${r.rounds} round`);
-  if (r.lavoro_sec != null) parti.push(`${r.lavoro_sec}s lavoro`);
-  if (r.pausa_sec != null) parti.push(`${r.pausa_sec}s pausa`);
-  if (r.zona_corporea) parti.push(r.zona_corporea);
-  return parti.length > 0 ? parti.join(" · ") : "—";
+function campiDi(r: SchedaEsercizioConNome): SchedaEsercizioFields {
+  return {
+    blocco: r.blocco,
+    tipo_riga: r.tipo_riga,
+    target_serie: r.target_serie,
+    target_rip_min: r.target_rip_min,
+    target_rip_max: r.target_rip_max,
+    target_peso: r.target_peso,
+    target_tempo_sec: r.target_tempo_sec,
+    riposo_sec: r.riposo_sec,
+    rounds: r.rounds,
+    lavoro_sec: r.lavoro_sec,
+    pausa_sec: r.pausa_sec,
+    zona_corporea: r.zona_corporea,
+    note: r.note,
+  };
 }
 
 export function SchedaEditor({
@@ -87,9 +89,12 @@ export function SchedaEditor({
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
 
-  const [modaleAperto, setModaleAperto] = useState<
-    { modo: "nuovo"; blocco?: string } | { modo: "modifica"; riga: SchedaEsercizioConNome } | null
-  >(null);
+  const [inModifica, setInModifica] = useState<SchedaEsercizioConNome | null>(null);
+  // Un blocco esiste solo con dentro un esercizio: quello nuovo resta qui finché
+  // non si aggiunge il primo.
+  const [bloccoNuovo, setBloccoNuovo] = useState<string | null>(null);
+  const [chiedeNome, setChiedeNome] = useState(false);
+  const [nomeBozza, setNomeBozza] = useState("");
   const [eliminandoRiga, setEliminandoRiga] = useState<SchedaEsercizioConNome | null>(null);
   const [eliminandoBlocco, setEliminandoBlocco] = useState<string | null>(null);
   const [rinominandoBlocco, setRinominandoBlocco] = useState<string | null>(null);
@@ -144,21 +149,69 @@ export function SchedaEditor({
     applicaRiordino(copia);
   }
 
-  async function handleSalvaModale(fields: CampiModale) {
-    if (modaleAperto?.modo === "modifica") {
-      if (!fields.esercizio_id) {
-        // Il modale in modifica offre comunque l'opzione "nuovo esercizio":
-        // se scelta, va creato prima dell'update come nel percorso di aggiunta.
-        await verificaEliminabile(modaleAperto.riga.id);
-        await aggiungiEsercizio({ ...fields, scheda_id: scheda.id });
-        await eliminaEsercizio(modaleAperto.riga.id);
-      } else {
-        await aggiornaEsercizio(modaleAperto.riga.id, { ...fields, esercizio_id: fields.esercizio_id });
-      }
-    } else {
-      await aggiungiEsercizio({ ...fields, scheda_id: scheda.id });
+  async function aggiungi(blocco: string, scelta: SceltaEsercizio) {
+    azzeraErrore();
+    const metrica = "esercizio" in scelta ? scelta.esercizio.tipo_metrica : scelta.metrica;
+    await aggiungiEsercizio({
+      ...valoriIniziali(metrica, righe),
+      blocco,
+      scheda_id: scheda.id,
+      ...("esercizio" in scelta
+        ? { esercizio_id: scelta.esercizio.id }
+        : { nuovo_esercizio_nome: scelta.nuovo, nuovo_esercizio_tipo_metrica: scelta.metrica }),
+    });
+    if (blocco === bloccoNuovo) setBloccoNuovo(null);
+    router.refresh();
+  }
+
+  async function duplica(r: SchedaEsercizioConNome) {
+    azzeraErrore();
+    try {
+      await aggiungiEsercizio({ ...campiDi(r), scheda_id: scheda.id, esercizio_id: r.esercizio_id });
+    } catch {
+      return; // il messaggio è già in pagina
     }
-    setModaleAperto(null);
+    mostraToast({ testo: `${r.esercizio_nome} duplicato in fondo al blocco` });
+    router.refresh();
+  }
+
+  async function salvaValori(r: SchedaEsercizioConNome, modifica: Partial<SchedaEsercizioFields>) {
+    azzeraErrore();
+    await aggiornaEsercizio(r.id, { ...campiDi(r), ...modifica, esercizio_id: r.esercizio_id });
+    router.refresh();
+  }
+
+  function apriNuovoBlocco() {
+    azzeraErrore();
+    setNomeBozza("");
+    setChiedeNome(true);
+  }
+
+  function confermaNuovoBlocco(e: React.FormEvent) {
+    e.preventDefault();
+    const nome = nomeBozza.trim();
+    if (!nome) return;
+    // Nome già usato: si aggiunge in quel blocco, non se ne crea un doppione.
+    if (!nomiBlocchi.includes(nome)) setBloccoNuovo(nome);
+    setChiedeNome(false);
+  }
+
+  async function handleSalvaModale(fields: CampiModale) {
+    if (!inModifica) return;
+    try {
+      if (!fields.esercizio_id) {
+        // Il modale offre anche "nuovo esercizio": va creato prima di togliere
+        // la riga vecchia.
+        await verificaEliminabile(inModifica.id);
+        await aggiungiEsercizio({ ...fields, scheda_id: scheda.id });
+        await eliminaEsercizio(inModifica.id);
+      } else {
+        await aggiornaEsercizio(inModifica.id, { ...fields, esercizio_id: fields.esercizio_id });
+      }
+    } catch {
+      return; // il modale resta aperto con il motivo
+    }
+    setInModifica(null);
     router.refresh();
   }
 
@@ -210,10 +263,7 @@ export function SchedaEditor({
         action={
           <button
             type="button"
-            onClick={() => {
-              azzeraErrore();
-              setModaleAperto({ modo: "nuovo" });
-            }}
+            onClick={apriNuovoBlocco}
             className="flex h-11 w-11 items-center justify-center text-accent active:opacity-60"
             aria-label="Nuovo blocco"
           >
@@ -224,15 +274,12 @@ export function SchedaEditor({
 
       <div className="hidden flex-wrap items-center justify-between gap-2 md:flex">
         <div className="flex min-w-0 flex-col gap-0.5">
-          <h1 className="font-display text-2xl font-semibold tracking-tight">Gestione scheda</h1>
-          <p className="truncate text-sm text-muted">{scheda.nome}</p>
+          <h1 className="truncate font-display text-2xl font-semibold tracking-tight">{scheda.nome}</h1>
+          <p className="text-sm text-muted">Scrivi nei campi per cambiare serie, ripetizioni e riposo: si salva da solo.</p>
         </div>
         <button
           type="button"
-          onClick={() => {
-            azzeraErrore();
-            setModaleAperto({ modo: "nuovo" });
-          }}
+          onClick={apriNuovoBlocco}
           className="btn-secondary flex shrink-0 items-center gap-1.5"
         >
           <Plus className="h-3.5 w-3.5" />
@@ -306,58 +353,46 @@ export function SchedaEditor({
                     items={blocco.esercizi.map((e) => e.id)}
                     strategy={verticalListSortingStrategy}
                   >
-                    <ul className="flex flex-col gap-1.5">
+                    <ul className="flex flex-col gap-2">
                       {blocco.esercizi.map((r, esIndex) => (
                         <SortableEsercizioRow key={r.id} id={r.id}>
-                          <div className="flex min-w-0 items-center gap-2 max-md:contents md:flex-1">
-                            <div className="flex flex-col max-md:col-start-2 max-md:row-start-2 max-md:flex-row">
-                              <button
-                                type="button"
-                                onClick={() => spostaEsercizio(bloccoIndex, esIndex, -1)}
-                                disabled={esIndex === 0}
-                                aria-label={`Sposta in su ${r.esercizio_nome}`}
-                                className="btn-icon !h-7 !w-7 disabled:opacity-30"
-                              >
+                          <div className="flex min-w-0 flex-1 flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-end lg:gap-x-6">
+                            <div className="flex min-w-0 items-start gap-1 lg:w-56 lg:self-center">
+                              <span className="min-w-0 flex-1 pt-1.5 text-[15px] font-medium break-words">{r.esercizio_nome}</span>
+                              <button type="button" onClick={() => spostaEsercizio(bloccoIndex, esIndex, -1)} disabled={esIndex === 0} aria-label={`Sposta in su ${r.esercizio_nome}`} className="btn-icon disabled:opacity-30">
                                 <ChevronUp className="h-3.5 w-3.5" />
                               </button>
-                              <button
-                                type="button"
-                                onClick={() => spostaEsercizio(bloccoIndex, esIndex, 1)}
-                                disabled={esIndex === blocco.esercizi.length - 1}
-                                aria-label={`Sposta in giù ${r.esercizio_nome}`}
-                                className="btn-icon !h-7 !w-7 disabled:opacity-30"
-                              >
+                              <button type="button" onClick={() => spostaEsercizio(bloccoIndex, esIndex, 1)} disabled={esIndex === blocco.esercizi.length - 1} aria-label={`Sposta in giù ${r.esercizio_nome}`} className="btn-icon disabled:opacity-30">
                                 <ChevronDown className="h-3.5 w-3.5" />
                               </button>
                             </div>
-                            <div className="flex min-w-0 flex-col max-md:col-span-2 max-md:col-start-2 max-md:row-start-1">
-                              <span className="line-clamp-2 font-medium break-words md:line-clamp-1">{r.esercizio_nome}</span>
-                              <span className="font-figures text-xs text-muted max-md:text-[13px] md:truncate">{targetLabel(r)}</span>
+                            <CampiEsercizio riga={r} onSalva={(m) => salvaValori(r, m)} />
+                            {(r.note || r.zona_corporea) && <p className="text-[13px] text-muted lg:order-last lg:w-full">{[r.zona_corporea, r.note].filter(Boolean).join(" · ")}</p>}
+                            <div className="flex flex-wrap gap-1.5 lg:ml-auto lg:pb-1">
+                              <button type="button" onClick={() => duplica(r)} disabled={pending} className="btn-secondary flex items-center gap-1.5 !px-3 !py-1 text-xs">
+                                <Copy className="h-3 w-3 max-md:h-4 max-md:w-4" /> <span className="max-md:sr-only">Duplica</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  azzeraErrore();
+                                  setInModifica(r);
+                                }}
+                                className="btn-secondary flex items-center gap-1.5 !px-3 !py-1 text-xs"
+                              >
+                                <SlidersHorizontal className="h-3 w-3 max-md:h-4 max-md:w-4" /> <span className="max-md:sr-only">Altre opzioni</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  azzeraErrore();
+                                  setEliminandoRiga(r);
+                                }}
+                                className="btn-secondary flex items-center gap-1.5 !px-3 !py-1 text-xs hover:!text-spesa"
+                              >
+                                <Trash2 className="h-3 w-3 max-md:h-4 max-md:w-4" /> <span className="max-md:sr-only">Togli</span>
+                              </button>
                             </div>
-                          </div>
-                          <div className="flex shrink-0 items-center gap-1 max-md:col-start-3 max-md:row-start-2">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                azzeraErrore();
-                                setModaleAperto({ modo: "modifica", riga: r });
-                              }}
-                              aria-label="Modifica esercizio"
-                              className="btn-icon"
-                            >
-                              <Pencil className="h-3.5 w-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                azzeraErrore();
-                                setEliminandoRiga(r);
-                              }}
-                              aria-label="Elimina esercizio"
-                              className="btn-icon hover:!text-spesa"
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
                           </div>
                         </SortableEsercizioRow>
                       ))}
@@ -365,35 +400,65 @@ export function SchedaEditor({
                   </SortableContext>
                 </DndContext>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    azzeraErrore();
-                    setModaleAperto({ modo: "nuovo", blocco: blocco.nome });
-                  }}
-                  className="btn-secondary flex items-center justify-center gap-1.5 border-dashed !py-2 text-xs"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  Aggiungi esercizio
-                </button>
+                <CercaEsercizio catalogo={catalogo} blocco={blocco.nome} pending={pending} onScegli={(s) => aggiungi(blocco.nome, s)} />
               </SortableBlocco>
             ))}
           </div>
         </SortableContext>
       </DndContext>
 
-      {modaleAperto && (
+      {bloccoNuovo && (
+        <div className="card flex flex-col gap-3 p-4">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-display text-sm font-semibold">{bloccoNuovo}</span>
+            <button type="button" onClick={() => setBloccoNuovo(null)} className="btn-secondary !px-3 !py-1 text-xs">
+              Annulla
+            </button>
+          </div>
+          <CercaEsercizio autoFocus catalogo={catalogo} blocco={bloccoNuovo} pending={pending} onScegli={(s) => aggiungi(bloccoNuovo, s)} />
+        </div>
+      )}
+
+      {blocchi.length === 0 && !bloccoNuovo && (
+        <div className="card flex flex-col items-center gap-3 p-8 text-center text-sm text-muted">
+          La scheda è vuota. Crea il primo blocco, per esempio &ldquo;Riscaldamento&rdquo;, e aggiungi gli esercizi.
+          <button type="button" onClick={apriNuovoBlocco} className="btn-primary">
+            Nuovo blocco
+          </button>
+        </div>
+      )}
+
+      {chiedeNome && (
+        <ModalDialog onClose={() => setChiedeNome(false)}>
+          <form data-fb-area="allenamenti.nuovo-blocco" onSubmit={confermaNuovoBlocco} className="modal-panel flex w-full max-w-sm flex-col gap-4 p-5">
+            <h2 className="font-display text-base font-semibold">Nuovo blocco</h2>
+            <label className="flex flex-col gap-1.5">
+              <span className="text-sm font-medium text-muted">Nome</span>
+              <input autoFocus value={nomeBozza} onChange={(e) => setNomeBozza(e.target.value)} placeholder="es. Trazioni e dip" className="field-input" />
+            </label>
+            <div className="flex justify-end gap-3">
+              <button type="button" onClick={() => setChiedeNome(false)} className="btn-secondary">
+                Annulla
+              </button>
+              <button type="submit" disabled={!nomeBozza.trim()} className="btn-primary">
+                Continua
+              </button>
+            </div>
+          </form>
+        </ModalDialog>
+      )}
+
+      {inModifica && (
         <SchedaEsercizioModal
-          riga={modaleAperto.modo === "modifica" ? modaleAperto.riga : null}
+          riga={inModifica}
           blocchiEsistenti={nomiBlocchi}
           catalogo={catalogo}
-          bloccoPreselezionato={modaleAperto.modo === "nuovo" ? modaleAperto.blocco : undefined}
           pending={pending}
           error={error}
           onSave={handleSalvaModale}
           onCancel={() => {
             azzeraErrore();
-            setModaleAperto(null);
+            setInModifica(null);
           }}
         />
       )}
@@ -489,7 +554,7 @@ function SortableBlocco({ id, children }: { id: string; children: React.ReactNod
           {...attributes}
           {...listeners}
           aria-label="Trascina per riordinare il blocco"
-          className="btn-icon !h-6 !w-6 shrink-0 cursor-grab touch-none active:cursor-grabbing"
+          className="btn-icon !h-6 !w-6 shrink-0 cursor-grab touch-none max-md:!hidden active:cursor-grabbing"
         >
           <GripVertical className="h-3.5 w-3.5" />
         </button>
@@ -505,7 +570,7 @@ function SortableEsercizioRow({ id, children }: { id: string; children: React.Re
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition, opacity: isDragging ? 0.5 : 1 }}
-      className="flex items-center justify-between gap-3 rounded-lg border border-border px-3 py-2 text-sm max-md:grid max-md:grid-cols-[auto_minmax(0,1fr)_auto] max-md:gap-x-2 max-md:gap-y-1"
+      className="flex items-start gap-2 rounded-xl border border-border p-3 text-sm"
     >
       <div className="flex min-w-0 items-center gap-2">
         <button
@@ -513,7 +578,7 @@ function SortableEsercizioRow({ id, children }: { id: string; children: React.Re
           {...attributes}
           {...listeners}
           aria-label="Trascina per riordinare l'esercizio"
-          className="btn-icon !h-5 !w-5 shrink-0 cursor-grab touch-none active:cursor-grabbing"
+          className="btn-icon !h-5 !w-5 shrink-0 cursor-grab touch-none max-md:!hidden active:cursor-grabbing"
         >
           <GripVertical className="h-3 w-3" />
         </button>

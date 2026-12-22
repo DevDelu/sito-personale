@@ -31,7 +31,7 @@ Non aprire una issue pubblica: scrivi a Lorenzo dal modulo contatti del sito.
 | 17 | Cron rifiutati senza CRON_SECRET (fail-closed) | ✅ fatto | lib/cron/auth.ts, test su ogni route di vercel.json | `cron-protetti` |
 | 18 | Input validato sul server, importi e date ricontrollati | ✅ fatto | lib/validazione/, parser degli import, controlli nelle route | `validazione-server` |
 | 19 | Testo di AI, utenti e import mostrato come testo | ✅ fatto | lib/sicurezza/html-grezzo.test.ts | `output-testo` |
-| 20 | HTML della nota ripulito prima di salvarlo e mostrarlo | ✅ fatto | lib/agenda/nota-html.ts | `html-ripulito` |
+| 20 | HTML scritto dall'utente ripulito prima di mostrarlo | ➖ non applicabile | Note del giorno tolte il 22/12/2026: nessun HTML dell'utente resta nell'app | `html-ripulito` |
 | 21 | HSTS, nosniff, frame-ancestors, Referrer e Permissions-Policy | ✅ fatto | next.config.ts | `header-sicurezza` |
 | 22 | CSP con script-src e nonce | ⏳ da fare | Rimandata: il nonce rende dinamiche le pagine pubbliche e annulla la cache CDN (Budget Vercel) | `csp-script` |
 | 23 | Solo HTTPS | ✅ fatto | Vercel + HSTS preload | `https` |

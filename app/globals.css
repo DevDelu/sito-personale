@@ -42,11 +42,11 @@
   --invest-stock: #3b6e91;
   --invest-indice: #7c5c9e;
 
-  /* Solo per il grafico a torta di allocazione: dedicati, lontani da accent
-     e dai colori semantici plus/minus (verde/rosso). */
-  --invest-pie-etf: #5b7fde;
-  --invest-pie-etc: #3fae6b;
-  --invest-pie-crypto: #d6528f;
+  /* Allocazione e andamento del portafoglio: bordeaux, oro e viola tenue, come il
+     resto dell'area privata (niente blu, scelta di Lorenzo). */
+  --invest-pie-etf: #a8324c;
+  --invest-pie-etc: #b5791f;
+  --invest-pie-crypto: #80629a;
 
   /* Agenda: una per categoria evento (ferie/visita/scadenza/personale),
      prese dalla palette del sito (entrata, blu investimenti, spesa, accento
@@ -108,9 +108,9 @@
   --invest-stock: #5b9bc4;
   --invest-indice: #a98fc9;
 
-  --invest-pie-etf: #5b7fde;
-  --invest-pie-etc: #3fae6b;
-  --invest-pie-crypto: #d6528f;
+  --invest-pie-etf: #d4546d;
+  --invest-pie-etc: #e8b04f;
+  --invest-pie-crypto: #b397cf;
 
   --agenda-ferie: #3fa87a;
   --agenda-visita: #5b9bc4;
@@ -663,6 +663,8 @@ p {
   --fc-list-event-hover-bg-color: var(--surface-hover);
   --fc-today-bg-color: color-mix(in srgb, var(--accent) 10%, transparent);
   --fc-event-border-color: transparent;
+  --fc-event-bg-color: var(--accent);
+  --fc-highlight-color: color-mix(in srgb, var(--accent) 16%, transparent);
   --fc-event-text-color: var(--accent-foreground);
   --fc-button-bg-color: var(--surface);
   --fc-button-border-color: var(--border);
@@ -1065,12 +1067,41 @@ html[data-privacy="on"] .grafico-importi .recharts-yAxis-tick-labels {
 }
 
 /* ==========================================================================
-   Area privata "nero glass" con riflessi bordeaux (dic 2026, scelta di Lorenzo):
-   fondo quasi nero con aloni bordeaux fissi, card di vetro (trasparenza, sfocatura,
-   bordo sottile), accento bordeaux, titoli in serif di sistema. Vale in chiaro e in
-   scuro; il sito pubblico resta panna/bordeaux.
+   Area privata di vetro con riflessi bordeaux (dic 2026, scelte di Lorenzo):
+   di giorno color panna, di notte quasi nero con aloni bordeaux fissi. Card di
+   vetro, accento bordeaux, titoli in serif di sistema. I colori cambiano SOLO
+   qui (token) e in components/oggi/giornata.module.css (--lp-*).
    ========================================================================== */
-.app-shell,
+.app-shell {
+  color-scheme: light;
+  --background: #f7f0e3;
+  --surface: #fffdf8;
+  --surface-hover: #efe6d5;
+  --border: #e0d4bd;
+  --foreground: #1d1714;
+  --muted: #665d4e;
+  --accent: #8a2a3e;
+  --accent-foreground: #ffffff;
+  --spesa: #a3333f;
+  --entrata: #1f7253;
+  --app-hairline: rgba(74, 48, 32, 0.14);
+  --app-card-radius: 22px;
+  --app-card-shadow: inset 0 0 0 1px rgba(126, 80, 55, 0.12), 0 22px 44px -30px rgba(110, 50, 45, 0.45);
+  --app-glass: rgba(255, 253, 248, 0.72);
+  --app-pannello: rgba(255, 252, 245, 0.97);
+  /* Velo sopra il vetro (campi, pillole, interruttori spenti). */
+  --app-velo: rgba(74, 48, 32, 0.07);
+  --app-velo-forte: rgba(74, 48, 32, 0.2);
+  --app-aloni:
+    radial-gradient(60% 45% at 15% -5%, rgba(194, 64, 92, 0.13), transparent 70%),
+    radial-gradient(50% 40% at 105% 35%, rgba(214, 150, 90, 0.16), transparent 70%),
+    radial-gradient(55% 40% at 30% 105%, rgba(194, 64, 92, 0.08), transparent 70%);
+  --app-serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+  position: relative;
+  isolation: isolate;
+  background: var(--background);
+  color: var(--foreground);
+}
 [data-theme="dark"] .app-shell {
   color-scheme: dark;
   --background: #0a0a0a;
@@ -1080,35 +1111,47 @@ html[data-privacy="on"] .grafico-importi .recharts-yAxis-tick-labels {
   --foreground: #f5f5f5;
   --muted: #a3a3a3;
   --accent: #d4546d;
-  --accent-foreground: #ffffff;
   --spesa: #ff7686;
   --entrata: #45c99a;
   --app-hairline: rgba(255, 255, 255, 0.08);
-  --app-card-radius: 22px;
   --app-card-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 24px 48px -28px rgba(126, 37, 55, 0.75);
   --app-glass: rgba(255, 255, 255, 0.055);
-  --app-serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
-  position: relative;
-  isolation: isolate;
-  background: var(--background);
-  color: var(--foreground);
+  --app-pannello: rgba(22, 22, 22, 0.94);
+  --app-velo: rgba(255, 255, 255, 0.06);
+  --app-velo-forte: rgba(255, 255, 255, 0.15);
+  --app-aloni:
+    radial-gradient(60% 45% at 15% -5%, rgba(126, 37, 55, 0.55), transparent 70%),
+    radial-gradient(50% 40% at 105% 35%, rgba(126, 37, 55, 0.32), transparent 70%),
+    radial-gradient(55% 40% at 30% 105%, rgba(90, 22, 40, 0.4), transparent 70%);
 }
-/* Aloni bordeaux fermi dietro il contenuto (background-attachment: fixed non va su iOS). */
+/* Aloni fermi dietro il contenuto (background-attachment: fixed non va su iOS). */
 .app-shell::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    radial-gradient(60% 45% at 15% -5%, rgba(126, 37, 55, 0.55), transparent 70%),
-    radial-gradient(50% 40% at 105% 35%, rgba(126, 37, 55, 0.32), transparent 70%),
-    radial-gradient(55% 40% at 30% 105%, rgba(90, 22, 40, 0.4), transparent 70%),
-    #0a0a0a;
+  background: var(--app-aloni), var(--background);
+}
+/* App installata su iPhone: ora e batteria sono sempre bianche
+   (statusBarStyle "black-translucent"), sul panna non si leggerebbero. */
+@media (max-width: 767px) {
+  html:not([data-theme="dark"]) .app-shell::after {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    height: env(safe-area-inset-top);
+    z-index: 45;
+    pointer-events: none;
+    background: #7e2537;
+  }
 }
 html:has(.app-shell),
-html[data-theme="dark"]:has(.app-shell),
 body:has(.app-shell) {
+  background: #f7f0e3;
+}
+html[data-theme="dark"]:has(.app-shell),
+html[data-theme="dark"] body:has(.app-shell) {
   background: #0a0a0a;
 }
 
@@ -1125,7 +1168,7 @@ body:has(.app-shell) {
 }
 /* I pannelli dei modali restano leggibili: vetro più pieno. */
 .app-shell .modal-panel {
-  background: rgba(22, 22, 22, 0.94);
+  background: var(--app-pannello);
 }
 
 /* Titoli di sezione in serif (le etichette maiuscole restano). */
@@ -1144,14 +1187,14 @@ body:has(.app-shell) {
     box-shadow: 0 10px 24px -12px rgba(194, 64, 92, 0.8);
   }
   .app-shell .btn-secondary {
-    border-color: rgba(255, 255, 255, 0.1);
-    background: rgba(255, 255, 255, 0.06);
+    border-color: var(--app-hairline);
+    background: var(--app-velo);
     color: var(--foreground);
     font-weight: 600;
   }
   .app-shell .field-input {
-    border-color: rgba(255, 255, 255, 0.1);
-    background: rgba(255, 255, 255, 0.05);
+    border-color: var(--app-hairline);
+    background: var(--app-velo);
     border-radius: 14px;
   }
 }

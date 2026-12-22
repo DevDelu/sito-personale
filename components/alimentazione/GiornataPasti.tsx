@@ -47,7 +47,7 @@ export function GiornataPasti({
         <div className={a.testa}>
           <div className={a.anello}>
             <svg viewBox="0 0 160 160" aria-hidden="true">
-              <circle cx="80" cy="80" r={R} fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="14" />
+              <circle cx="80" cy="80" r={R} fill="none" stroke="var(--lp-card2)" strokeWidth="14" />
               <circle
                 cx="80"
                 cy="80"

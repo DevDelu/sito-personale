@@ -187,8 +187,9 @@ function Riassunto({ dati, adesso }: { dati: DatiHome; adesso: ReturnType<typeof
   );
 }
 
-// Orologio di 24 ore: mezzogiorno in alto, archi colorati per ogni blocco.
-const angolo = (h: number) => ((h - 12) / 24) * 360;
+// Orologio di 24 ore: mezzanotte in alto e senso orario (6 a destra, 12 in
+// basso, 18 a sinistra), archi colorati per ogni blocco.
+const angolo = (h: number) => (h / 24) * 360;
 const punto = (r: number, a: number): [number, number] => [150 + r * Math.sin((a * Math.PI) / 180), 150 - r * Math.cos((a * Math.PI) / 180)];
 function arco(r: number, h1: number, h2: number) {
   const a1 = angolo(h1);
@@ -227,10 +228,10 @@ function Anello({
         <circle cx="150" cy="150" r="128" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.5)" />
         {tacche}
         {[
+          [0, "0"],
+          [6, "6"],
           [12, "12"],
           [18, "18"],
-          [0, "00"],
-          [6, "06"],
         ].map(([h, t]) => {
           const [x, y] = punto(156, angolo(Number(h)));
           return (

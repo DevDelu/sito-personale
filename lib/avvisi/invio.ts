@@ -1,19 +1,23 @@
 import "server-only";
+import { Resend } from "resend";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getPesoCorporeoTraDate } from "@/lib/alimentazione/queries";
 import { giorniPrimaISO, oggiItaliaISO } from "@/lib/cron/data-italia";
 import { aggiornaPrezzi } from "@/lib/investimenti/aggiorna-prezzi";
 import { getPosizioniCorrenti } from "@/lib/investimenti/queries";
+import { variazioneTotale } from "@/lib/investimenti/variazione-giorno";
+import { esitoInvio } from "@/lib/email/esito-invio";
 import { sendPushToOwner } from "@/lib/push/send";
-import { ritmoBudget } from "@/lib/spese/budget";
-import { getBudgetMensile, getSpesePerRicorrenti, getTotaliPeriodo } from "@/lib/spese/queries";
-import { aggiungiMesi, normalizzaTitolo, trovaRicorrenti } from "@/lib/spese/ricorrenti";
+import { getSpesePerRicorrenti } from "@/lib/spese/queries";
+import { normalizzaTitolo } from "@/lib/spese/ricorrenti";
 import { messaggioCompleanni } from "./compleanni";
 import {
-  consigli, giornoPesata, messaggioBudget, messaggioEvento, messaggioInsolite, messaggioPrezzi,
-  movimentiForti, sogliaBudget, speseInsolite, type SpesaNota,
+  giornoPesata, messaggioApertura, messaggioEvento, messaggioInsolite, messaggioPrezzi,
+  movimentiForti, speseInsolite, type SpesaNota,
 } from "./messaggi";
 import { getCompleanni, getImpostazioniAvvisi, liberaAvviso, prenotaAvviso } from "./queries";
+import { emailSettimana } from "./settimana";
+import { raccogliSettimana } from "./settimana-dati";
 import type { Messaggio } from "./tipi";
 
 // Invia un avviso una volta sola per chiave. Restituisce true se è partito.
@@ -39,16 +43,6 @@ export async function avvisaEventi(ids: string[]): Promise<number> {
   return inviati;
 }
 
-async function avvisaBudget(oggi: string): Promise<boolean> {
-  const { importo } = await getBudgetMensile();
-  if (!importo) return false;
-  const { uscite } = await getTotaliPeriodo(`${oggi.slice(0, 8)}01`, oggi);
-  const soglia = sogliaBudget(importo, uscite);
-  if (!soglia) return false;
-  const r = ritmoBudget(importo, uscite, oggi);
-  return invia(`budget:${oggi.slice(0, 7)}:${soglia}`, messaggioBudget(soglia, r.residuo, r.giorniRimasti), "/spese");
-}
-
 // Giro delle 9: ogni pezzo è indipendente, un errore non ferma gli altri.
 export async function avvisaGiornata(): Promise<string[]> {
   const { impostazioni: imp } = await getImpostazioniAvvisi();
@@ -57,16 +51,17 @@ export async function avvisaGiornata(): Promise<string[]> {
   const pezzi: [string, boolean, () => Promise<boolean>][] = [
     ["compleanni", imp.compleanni, async () => {
       const { compleanni } = await getCompleanni();
-      const a = await invia(`compleanni:oggi:${oggi}`, messaggioCompleanni(compleanni, oggi, "oggi"), "/agenda/compleanni");
-      const b = await invia(`compleanni:domani:${oggi}`, messaggioCompleanni(compleanni, oggi, "domani"), "/agenda/compleanni");
-      return a || b;
+      let partito = false;
+      for (const quando of ["oggi", "due-settimane", "mese"] as const) {
+        if (await invia(`compleanni:${quando}:${oggi}`, messaggioCompleanni(compleanni, oggi, quando), "/agenda/compleanni")) partito = true;
+      }
+      return partito;
     }],
     ["peso", imp.peso && giornoPesata(oggi), async () => {
       const pesate = await getPesoCorporeoTraDate(`${oggi.slice(0, 8)}01`, oggi);
       if (pesate.length) return false;
       return invia(`peso:${oggi}`, { title: "⚖️ È ora della pesata del mese", body: "Bastano dieci secondi: tocca e scrivi il peso." }, "/alimentazione/profilo");
     }],
-    ["budget", imp.budget, () => avvisaBudget(oggi)],
   ];
   for (const [nome, acceso, fai] of pezzi) {
     if (!acceso) continue;
@@ -90,7 +85,7 @@ export async function avvisaPrezzi(): Promise<number> {
     ),
     imp.soglia_pct
   );
-  // Un titolo già segnalato alle 17:45 non torna alle 22:15.
+  // Un titolo già segnalato oggi non torna al controllo dopo.
   const nuovi = [];
   for (const m of forti) if (await prenotaAvviso(`prezzo:${m.id}:${oggi}`)) nuovi.push(m);
   const messaggio = messaggioPrezzi(nuovi);
@@ -101,40 +96,41 @@ export async function avvisaPrezzi(): Promise<number> {
   return 0;
 }
 
-// Uscite per categoria nel mese fino a oggi e media, negli stessi giorni, dei tre mesi prima.
-async function confrontoCategorie(oggi: string) {
-  const mesi = [0, -1, -2, -3].map((n) => ({ da: aggiungiMesi(`${oggi.slice(0, 8)}01`, n), a: aggiungiMesi(oggi, n) }));
-  const admin = createAdminClient();
-  const somme = await Promise.all(
-    mesi.map(async ({ da, a }) => {
-      const per = new Map<string, number>();
-      for (let from = 0; ; from += 1000) {
-        const { data, error } = await admin
-          .from("spese_con_categoria")
-          .select("categoria_nome, importo")
-          .gte("data", da)
-          .lte("data", a)
-          .order("id")
-          .range(from, from + 999);
-        if (error) throw new Error(error.message);
-        for (const r of data ?? []) if (r.categoria_nome) per.set(r.categoria_nome, (per.get(r.categoria_nome) ?? 0) + Number(r.importo));
-        if (!data || data.length < 1000) return per;
-      }
-    })
-  );
-  return [...somme[0]].map(([nome, mese]) => ({ nome, mese, media: somme.slice(1).reduce((t, s) => t + (s.get(nome) ?? 0), 0) / 3 }));
+// Apertura di Wall Street (orario e festività li decide avvisi_tick()).
+export async function avvisaApertura(): Promise<boolean> {
+  const { impostazioni: imp } = await getImpostazioniAvvisi();
+  if (!imp.prezzi) return false;
+  await aggiornaPrezzi();
+  const posizioni = (await getPosizioniCorrenti()).filter((p) => p.quantitaValore > 0);
+  const mossi = posizioni.flatMap((p) => (p.variazioneOggi ? [{ id: p.asset.id, nome: p.asset.nome, percentuale: p.variazioneOggi.percentuale }] : []));
+  const totale = variazioneTotale(posizioni.map((p) => ({ variazione: p.variazioneOggi, valoreAttuale: p.valoreAttuale })));
+  return invia(`apertura:${oggiItaliaISO()}`, messaggioApertura(mossi, totale), "/investimenti");
 }
 
-export async function avvisaConsiglio(): Promise<boolean> {
+// Recap della domenica: solo email, niente notifica (scelta di Lorenzo). Se
+// l'invio fallisce si libera il giro: avvisi_tick() ci riprova entro le 20.
+export async function inviaRecapSettimana(): Promise<boolean> {
   const { impostazioni: imp } = await getImpostazioniAvvisi();
   if (!imp.consiglio) return false;
   const oggi = oggiItaliaISO();
-  const [spese, categorie] = await Promise.all([getSpesePerRicorrenti(oggi), confrontoCategorie(oggi)]);
-  // Uno solo a settimana: il primo che non ha già ricevuto.
-  for (const c of consigli({ oggi, ricorrenti: trovaRicorrenti(spese, oggi), categorie })) {
-    if (await invia(c.chiave, { title: c.title, body: c.body }, c.url)) return true;
+  const chiave = `recap:${oggi}`;
+  if (!(await prenotaAvviso(chiave))) return false;
+  try {
+    const apiKey = process.env.RESEND_API_KEY;
+    const destinatario = process.env.AGENDA_ALERT_EMAIL;
+    if (!apiKey || !destinatario) throw new Error("RESEND_API_KEY o AGENDA_ALERT_EMAIL mancante");
+    const sito = process.env.NEXT_PUBLIC_SITE_URL || "https://lorenzo-de-luca.com";
+    const email = emailSettimana(await raccogliSettimana(oggi), sito.replace(/\/$/, ""));
+    const esito = await esitoInvio(() =>
+      new Resend(apiKey).emails.send({ from: process.env.RESEND_FROM_EMAIL || "Radar <onboarding@resend.dev>", to: destinatario, ...email })
+    );
+    if (!esito.ok) throw new Error(esito.motivo);
+    return true;
+  } catch (e) {
+    await liberaAvviso(chiave);
+    await liberaAvviso(`giro:settimana:domenica:${oggi}`);
+    throw e;
   }
-  return false;
 }
 
 // Storico dei movimenti da leggere PRIMA dell'inserimento di un import, così le
@@ -158,7 +154,6 @@ export async function avvisaDopoImport(nuove: SpesaNota[], storico: SpesaNota[] 
       const m = messaggioInsolite(speseInsolite(nuove, storico, normalizzaTitolo, giorniPrimaISO(oggi, 21)));
       if (m) await sendPushToOwner({ ...m, url: "/spese/gestione", tag: "spese-insolite" });
     }
-    if (imp.budget) await avvisaBudget(oggi);
   } catch (e) {
     console.error("Avvisi dopo l'import non riusciti.", (e as Error).message);
   }

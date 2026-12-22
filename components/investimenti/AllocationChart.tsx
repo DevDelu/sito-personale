@@ -1,7 +1,6 @@
 "use client";
 
 import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
-import type { PieLabelRenderProps } from "recharts";
 import { formatCurrency } from "@/lib/investimenti/format";
 import type { Posizione } from "@/lib/investimenti/types";
 
@@ -39,47 +38,6 @@ function allocationByGruppo(posizioni: Posizione[]): Fetta[] {
     .sort((a, b) => b.totale - a.totale);
 }
 
-// Etichetta percentuale nella fascia della ciambella (non fuori, per non
-// dover gestire label line su fette anche molto piccole dopo il FIX 4): sotto
-// il 4% si nasconde, resterebbe illeggibile/sovrapposta. Stroke scuro dietro
-// il fill bianco (paintOrder="stroke") per restare leggibile su qualsiasi
-// colore di fetta, non solo sui più scuri.
-function renderPercentLabel(props: PieLabelRenderProps) {
-  const { cx, cy, midAngle, innerRadius, outerRadius, percent } = props;
-  if (
-    typeof cx !== "number" ||
-    typeof cy !== "number" ||
-    typeof midAngle !== "number" ||
-    typeof innerRadius !== "number" ||
-    typeof outerRadius !== "number" ||
-    typeof percent !== "number" ||
-    percent < 0.04
-  ) {
-    return null;
-  }
-  const RADIAN = Math.PI / 180;
-  const radius = innerRadius + (outerRadius - innerRadius) * 0.5;
-  const x = cx + radius * Math.cos(-midAngle * RADIAN);
-  const y = cy + radius * Math.sin(-midAngle * RADIAN);
-  return (
-    <text
-      x={x}
-      y={y}
-      textAnchor="middle"
-      dominantBaseline="central"
-      fill="#fff"
-      stroke="rgba(0,0,0,0.35)"
-      strokeWidth={3}
-      paintOrder="stroke"
-      fontSize={13}
-      fontWeight={700}
-      className="font-figures pointer-events-none"
-    >
-      {`${Math.round(percent * 100)}%`}
-    </text>
-  );
-}
-
 export function AllocationChart({ posizioni }: { posizioni: Posizione[] }) {
   const data = allocationByGruppo(posizioni);
 
@@ -94,14 +52,25 @@ export function AllocationChart({ posizioni }: { posizioni: Posizione[] }) {
   const totaleValore = data.reduce((s, d) => s + d.totale, 0);
 
   return (
-    <div className="card flex w-full flex-col gap-3 p-4">
+    <div className="card flex w-full flex-1 flex-col justify-center gap-6 p-5">
       <div
-        className="h-60 md:h-64"
+        className="relative mx-auto h-52 w-52 max-w-full"
         role="img"
         aria-label={`Ciambella dell'allocazione per tipo: ${data.map((d) => `${d.nome} ${d.percentuale.toFixed(1).replace(".", ",")}%`).join(", ")}`}
       >
+        {/* Alone bordeaux dietro l'anello, come le altre card di vetro. */}
+        <div className="absolute inset-3 rounded-full bg-accent opacity-20 blur-2xl" aria-hidden="true" />
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
+            <Pie
+              data={[{ v: 1 }]}
+              dataKey="v"
+              innerRadius="80%"
+              outerRadius="96%"
+              isAnimationActive={false}
+              fill="var(--app-velo)"
+              stroke="none"
+            />
             <Pie
               data={data}
               dataKey="totale"
@@ -109,54 +78,40 @@ export function AllocationChart({ posizioni }: { posizioni: Posizione[] }) {
               isAnimationActive
               animationDuration={600}
               animationEasing="ease-out"
-              innerRadius={66}
-              outerRadius={108}
-              paddingAngle={2}
-              stroke="var(--surface)"
-              strokeWidth={2}
-              label={renderPercentLabel}
-              labelLine={false}
+              startAngle={90}
+              endAngle={-270}
+              innerRadius="80%"
+              outerRadius="96%"
+              cornerRadius={8}
+              paddingAngle={data.length > 1 ? 3 : 0}
+              stroke="none"
             >
               {data.map((entry) => (
                 <Cell key={entry.gruppo} fill={`var(${GRUPPO_COLOR_VAR[entry.gruppo]})`} />
               ))}
             </Pie>
-            <text
-              x="50%"
-              y="47%"
-              textAnchor="middle"
-              dominantBaseline="middle"
-              fill="currentColor"
-              className="importo font-figures text-foreground text-base font-bold tracking-tight"
-            >
-              {formatCurrency(totaleValore)}
-            </text>
-            <text
-              x="50%"
-              y="58%"
-              textAnchor="middle"
-              dominantBaseline="middle"
-              fill="currentColor"
-              className="text-muted text-[12px]"
-            >
-              Valore attuale
-            </text>
           </PieChart>
         </ResponsiveContainer>
+        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+          <span className="importo text-[26px] leading-none" style={{ fontFamily: "var(--app-serif)" }}>
+            {formatCurrency(totaleValore)}
+          </span>
+          <span className="mt-1 text-[12px] text-muted">Valore attuale</span>
+        </div>
       </div>
-      {/* Legenda leggibile: nome, quota e valore per ogni tipo (le etichette
-          nella ciambella spariscono sotto il 4% e non danno gli importi). */}
-      <ul className="flex flex-col divide-y divide-border" aria-label="Allocazione per tipo">
+      {/* Nome, quota e valore per ogni tipo, con la barra per confrontarli a colpo d'occhio. */}
+      <ul className="flex flex-col gap-3" aria-label="Allocazione per tipo">
         {data.map((d) => (
-          <li key={d.gruppo} className="flex min-h-11 items-center gap-2 py-2 text-sm">
-            <span
-              className="h-3 w-3 shrink-0 rounded-full"
-              style={{ backgroundColor: `var(${GRUPPO_COLOR_VAR[d.gruppo]})` }}
-              aria-hidden="true"
-            />
-            <span className="font-medium">{d.nome}</span>
-            <span className="font-figures ml-auto text-muted">{d.percentuale.toFixed(1).replace(".", ",")}%</span>
-            <span className="importo font-figures w-28 text-right">{formatCurrency(d.totale)}</span>
+          <li key={d.gruppo} className="flex flex-col gap-1.5 text-sm">
+            <span className="flex items-baseline gap-2">
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: `var(${GRUPPO_COLOR_VAR[d.gruppo]})` }} aria-hidden="true" />
+              <span className="font-medium">{d.nome}</span>
+              <span className="importo font-figures ml-auto">{formatCurrency(d.totale)}</span>
+              <span className="font-figures w-14 text-right text-muted">{d.percentuale.toFixed(1).replace(".", ",")}%</span>
+            </span>
+            <span className="h-1.5 overflow-hidden rounded-full bg-[var(--app-velo)]" aria-hidden="true">
+              <span className="block h-full rounded-full" style={{ width: `${d.percentuale}%`, backgroundColor: `var(${GRUPPO_COLOR_VAR[d.gruppo]})` }} />
+            </span>
           </li>
         ))}
       </ul>

@@ -2,9 +2,28 @@
    Colori vivaci su card bianche, numeri grandi in serif di sistema (nessun font da
    scaricare), cielo che cambia con l'ora. Tema chiaro e scuro dal data-theme del sito. */
 
-/* Nero glass con riflessi bordeaux: stesso aspetto in chiaro e in scuro. */
+/* Vetro color panna di giorno, nero con riflessi bordeaux di notte (data-theme). */
 .home,
 .tema {
+  --lp-bg: #f7f0e3;
+  --lp-card: rgba(255, 253, 248, 0.72);
+  --lp-card2: rgba(74, 48, 32, 0.08);
+  --lp-ink: #1d1714;
+  --lp-mute: #665d4e;
+  --lp-line: rgba(74, 48, 32, 0.14);
+  --lp-accent: #8a2a3e;
+  --lp-blue: #9c3049;
+  --lp-green: #1f7253;
+  --lp-amber: #8f5a00;
+  --lp-red: #b02f47;
+  --lp-violet: #87486c;
+  --lp-sky: #6b6470;
+  --lp-orange: #a84e14;
+  --lp-serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
+  --lp-shadow: inset 0 0 0 1px rgba(126, 80, 55, 0.12), 0 22px 44px -30px rgba(110, 50, 45, 0.45);
+}
+:global([data-theme="dark"]) .home,
+:global([data-theme="dark"]) .tema {
   --lp-bg: #0a0a0a;
   --lp-card: rgba(255, 255, 255, 0.055);
   --lp-card2: rgba(255, 255, 255, 0.08);
@@ -19,7 +38,6 @@
   --lp-violet: #c27aa0;
   --lp-sky: #b9b9c0;
   --lp-orange: #ff9a52;
-  --lp-serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
   --lp-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 24px 48px -28px rgba(126, 37, 55, 0.75);
 }
 .home {
@@ -68,16 +86,6 @@
 }
 .scena * {
   transition: fill 1.1s ease, stop-color 1.1s ease, opacity 1.1s ease;
-}
-.pala {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: gira 9s linear infinite;
-}
-@keyframes gira {
-  to {
-    transform: rotate(360deg);
-  }
 }
 .heroIn {
   display: grid;
@@ -543,8 +551,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .entra,
-  .barra i,
-  .pala {
+  .barra i {
     animation: none;
   }
   .scena *,

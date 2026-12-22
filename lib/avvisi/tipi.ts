@@ -10,12 +10,11 @@ export const SOGLIE = [3, 5, 8, 10] as const;
 
 export const AVVISI = [
   { chiave: "eventi", etichetta: "Prima degli eventi", nota: "Solo quelli con un orario" },
-  { chiave: "compleanni", etichetta: "Compleanni", nota: "Il giorno prima e il giorno stesso, alle 9" },
+  { chiave: "compleanni", etichetta: "Compleanni", nota: "Un mese prima, due settimane prima per il regalo e il giorno stesso, alle 9" },
   { chiave: "peso", etichetta: "Pesata del mese", nota: "Il primo del mese; se la salti, anche il 3 e il 7" },
-  { chiave: "prezzi", etichetta: "Movimenti forti", nota: "Investimenti, alle 17:45 e alle 22:15" },
-  { chiave: "spese_insolite", etichetta: "Spese insolite", nota: "Dopo un caricamento, se qualcosa è fuori dal solito" },
-  { chiave: "budget", etichetta: "Budget quasi finito", nota: "All'80% e quando lo superi" },
-  { chiave: "consiglio", etichetta: "Consiglio della settimana", nota: "La domenica alle 19, dai tuoi dati" },
+  { chiave: "prezzi", etichetta: "Borsa e movimenti forti", nota: "All'apertura di Wall Street e ogni ora finché è aperta, se un titolo si muove tanto" },
+  { chiave: "spese_insolite", etichetta: "Spese insolite", nota: "Dopo un caricamento, se in un negozio hai speso almeno il doppio del solito" },
+  { chiave: "consiglio", etichetta: "Recap della settimana", nota: "La domenica alle 19, per email, con consigli e impegni in arrivo" },
 ] as const;
 export type ChiaveAvviso = (typeof AVVISI)[number]["chiave"];
 
@@ -27,7 +26,6 @@ export const IMPOSTAZIONI_BASE: ImpostazioniAvvisi = {
   peso: true,
   prezzi: true,
   spese_insolite: true,
-  budget: true,
   consiglio: true,
   anticipo_min: 30,
   soglia_pct: 5,

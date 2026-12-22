@@ -4,7 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SIDEBAR_SECTIONS } from "@/lib/sidebar-config";
 import { interceptSessionNav } from "@/lib/allenamento/session-guard";
-import { FeedbackLinkSidebar, FeedbackVoceSidebar } from "@/components/feedback/FeedbackAccessi";
+import { PrivacyToggle } from "@/components/privacy-toggle";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 function isSectionActive(sectionHref: string, pathname: string): boolean {
   if (sectionHref === "#") return false;
@@ -22,7 +23,7 @@ function SidebarContent() {
         </Link>
       </div>
 
-      {SIDEBAR_SECTIONS.map((section) => {
+      {SIDEBAR_SECTIONS.filter((s) => !s.nascosta).map((section) => {
         const attivo = isSectionActive(section.href, pathname);
         const Icon = section.icon;
 
@@ -98,19 +99,20 @@ function SidebarContent() {
   );
 }
 
-// Solo desktop: sotto md la navigazione dell'area privata è la tab bar in
-// basso (components/shell/TabBar.tsx) più la pagina /altro, non più un
-// drawer con hamburger.
-export function Sidebar({ logoutSlot }: { logoutSlot: React.ReactNode }) {
+// Solo desktop: sotto md si naviga dalle pillole in alto (NavGiornata) e da
+// /altro. In fondo: nascondi importi, giorno/notte, area pubblica ed esci.
+export function Sidebar({ azioni }: { azioni: React.ReactNode }) {
   return (
     <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r border-border bg-surface md:flex md:flex-col">
       <div className="flex-1 overflow-y-auto">
         <SidebarContent />
       </div>
       <div className="border-t border-border p-3">
-        <FeedbackVoceSidebar />
-        <FeedbackLinkSidebar />
-        {logoutSlot}
+        <div className="mb-3 flex items-center gap-2">
+          <PrivacyToggle />
+          <ThemeToggle />
+        </div>
+        <div className="flex items-center gap-2">{azioni}</div>
       </div>
     </aside>
   );

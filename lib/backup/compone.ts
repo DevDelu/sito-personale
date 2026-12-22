@@ -50,6 +50,8 @@ export const TABELLE_BACKUP = [
 
 // Mai nel backup: credenziali e dati di altri utenti.
 export const TABELLE_ESCLUSE = [
+  // Calendario della borsa di New York: lo riscrive la migration 045.
+  "borsa_usa_giorni",
   "integrazione_google",
   "push_subscriptions",
   "profiles",

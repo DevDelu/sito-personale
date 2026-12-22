@@ -10,7 +10,6 @@ const FILE = [
   "components/oggi/HomeGiornata.tsx",
   "components/ui/SegmentedControl.tsx",
   "components/sidebar.tsx",
-  "components/feedback/FeedbackAccessi.tsx",
   "components/ui/PageHeader.tsx",
   "app/(private)/layout.tsx",
   "app/(private)/alimentazione/page.tsx",
