@@ -2,6 +2,7 @@ import "server-only";
 import { completa, type MessaggioChat } from "./groq";
 import { DEFINIZIONI, eseguiStrumento, type Contesto } from "./strumenti";
 import { giornoSettimana } from "./date";
+import { spostaGiorno } from "@/lib/agenda/giorni-interi";
 import type { Turno } from "./storia";
 
 export type Canale = "telegram" | "voce";
@@ -17,15 +18,23 @@ const STILE: Record<Canale, string> = {
     "Stai parlando a voce: la risposta viene letta ad alta voce. Frasi brevi e naturali, massimo tre o quattro, come in una telefonata. Niente elenchi, simboli, emoji o Markdown. Importi arrotondati e detti come si direbbero (\"circa trecentoventi euro\"). Se l'elenco sarebbe lungo, riassumi i punti principali e offri di approfondire.",
 };
 
+// Il modello sbaglia facilmente "venerdì prossimo": le date gliele diamo noi.
+function prossimiGiorni(oggi: string): string {
+  return Array.from({ length: 7 }, (_, i) => spostaGiorno(oggi, i + 1))
+    .map((g) => `${giornoSettimana(g)} ${g}`)
+    .join(", ");
+}
+
 function promptDiSistema(ctx: Contesto, canale: Canale): string {
   const spese = ctx.categorie.filter((c) => c.tipo === "spesa").map((c) => c.nome);
   const entrate = ctx.categorie.filter((c) => c.tipo === "entrata").map((c) => c.nome);
   return [
-    "Sei l'assistente personale di Lorenzo dentro Radar, la sua app privata (spese, investimenti, alimentazione).",
+    "Sei l'assistente personale di Lorenzo dentro Radar, la sua app privata (spese, investimenti, alimentazione, agenda).",
     STILE[canale],
-    `Oggi è ${giornoSettimana(ctx.oggi)} ${ctx.oggi} (fuso Europe/Rome). Converti tu le date relative ("ieri", "sabato scorso", "questo mese").`,
+    `Oggi è ${giornoSettimana(ctx.oggi)} ${ctx.oggi} (fuso Europe/Rome). Converti tu le date relative ("ieri", "sabato scorso", "questo mese"). Prossimi giorni: ${prossimiGiorni(ctx.oggi)}.`,
     "Quando Lorenzo dice di aver speso o incassato qualcosa, chiama proponi_movimento (una volta per movimento). Non dire che è salvato: comparirà un bottone di conferma, oppure Lorenzo può dire \"conferma\" e allora usi gestisci_bozze_in_attesa.",
     "Quando Lorenzo dice cosa ha mangiato, chiama proponi_pasto (un pasto per chiamata, tutti gli alimenti insieme, grammi e kcal stimati se non li dice). Anche qui non dire che è salvato: si conferma allo stesso modo.",
+    "Quando Lorenzo vuole segnare un appuntamento, un impegno o un evento in agenda o a calendario, chiama proponi_evento (una volta per evento). Se manca il giorno chiedilo; se manca l'ora non chiederla. Si conferma come i movimenti: non dire che è già salvato.",
     `Categorie spesa: ${spese.join(", ") || "nessuna"}. Categorie entrata: ${entrate.join(", ") || "nessuna"}. Scegli la più adatta tra queste; se nessuna va bene ometti la categoria.`,
     "Per domande sui suoi dati usa SEMPRE gli strumenti: non inventare cifre. Se i dati non bastano dillo.",
     "Puoi dare consigli e analisi (andamento spese, portafoglio, alimentazione), ma non sei un consulente finanziario autorizzato: niente ordini di comprare/vendere, ragiona su dati e rischi.",

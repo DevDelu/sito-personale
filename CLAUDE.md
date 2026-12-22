@@ -522,6 +522,10 @@ Due ingressi sullo stesso cervello (`lib/assistente/`): il bot Telegram privato 
 - **Pasti a voce**: `proponi_pasto` crea una bozza `tipo = 'pasto'` (voci in `pasto` jsonb, importo vuoto, migration 043);
   i valori vengono dal catalogo `alimenti` se l'alimento c'è (`trovaNelCatalogo()`), altrimenti dalle stime del modello
   (segnate "stima"). Alla conferma `chiudiBozza()` scrive le righe in `pasti` con nota "Dall'assistente".
+- **Eventi a voce**: `proponi_evento` crea una bozza `tipo = 'evento'` (dati in `evento` jsonb, migration 047; ora italiana → UTC in
+  `lib/assistente/evento.ts`, testato). Alla conferma `chiudiBozza()` scrive in `eventi` e, dopo la risposta, `inviaEventoAGoogle()`.
+  La sync con Google scrive a gruppi e solo ciò che cambia (`lib/agenda/pianifica-pull.ts`): una query per evento superava i 5 minuti
+  della funzione e la sync non finiva mai (ago–dic 2026).
 - **Richieste di modifica all'app**: `segnala_modifica` → `inserisciFeedback()` con
   `origine = 'telegram'`, stesso ciclo notturno dei feedback.
 - **Memoria breve**: ultimi `MAX_TURNI` scambi di solo testo (`storia.ts`). Telegram la salva in
