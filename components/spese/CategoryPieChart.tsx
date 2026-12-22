@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Cell, Legend, Pie, PieChart, ResponsiveContainer } from "recharts";
+import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
 import { resolveCategoryColor } from "@/lib/category-style";
 import { mappaColoriCategorie } from "@/lib/category-palette";
 import { useColoriCategorie } from "@/hooks/useColoriCategorie";
@@ -223,7 +223,7 @@ export function CategoryPieChart({
         </div>
       </div>
 
-      <div className="card relative h-72 w-full p-4">
+      <div className="card relative h-60 w-full p-4">
         {data.length === 0 ? (
           <p className="flex h-full items-center justify-center text-sm text-muted">
             Nessun movimento nel periodo selezionato.
@@ -239,8 +239,12 @@ export function CategoryPieChart({
                   isAnimationActive
                   animationDuration={600}
                   animationEasing="ease-out"
-                  innerRadius={60}
-                  outerRadius={100}
+                  // In percentuale: la ciambella resta dentro la card a ogni larghezza.
+                  // I nomi stanno nella tabella sotto, non in una legenda che la schiacciava.
+                  innerRadius="66%"
+                  outerRadius="94%"
+                  cornerRadius={5}
+                  stroke="none"
                   paddingAngle={2}
                   onClick={(_, index) => handleSliceClick(index)}
                   style={{ cursor: "pointer" }}
@@ -255,15 +259,14 @@ export function CategoryPieChart({
                     />
                   ))}
                 </Pie>
-                <Legend wrapperStyle={{ color: "var(--muted)", fontSize: 12 }} />
               </PieChart>
             </ResponsiveContainer>
             <div
               key={etichettaCentro}
-              className="animate-pop-in pointer-events-none absolute inset-0 flex flex-col items-center justify-center pb-10"
+              className="animate-pop-in pointer-events-none absolute inset-0 flex flex-col items-center justify-center"
             >
               <span className="importo font-figures text-lg font-bold">{formatCurrency(totaleCentro)}</span>
-              <span className="max-w-[70%] truncate text-xs text-muted">{etichettaCentro}</span>
+              <span className="max-w-[120px] truncate text-xs text-muted">{etichettaCentro}</span>
             </div>
           </>
         )}

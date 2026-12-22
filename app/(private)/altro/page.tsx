@@ -1,23 +1,16 @@
 import type { Metadata } from "next";
-import { Upload, ListFilter, ReceiptText, ExternalLink, Layers, LogOut, Dumbbell, Apple, AudioLines, Bell, Cake, Inbox, ChartCandlestick, WandSparkles } from "lucide-react";
-import { contaPerTe } from "@/lib/feedback/queries";
+import { Upload, ListFilter, ReceiptText, ExternalLink, Layers, LogOut, Dumbbell, Apple, AudioLines, Bell, Cake, WandSparkles } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { PrivacyToggle } from "@/components/privacy-toggle";
 import { ListGroup, ListRow, ListRowLink } from "@/components/ui/ListGroup";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { FeedbackRigaAltro } from "@/components/feedback/FeedbackAccessi";
 
 export const metadata: Metadata = { title: "Altro" };
 
 // Rotta raggiunta solo dalla tab bar mobile (md:hidden altrove): contiene i
 // moduli senza slot dedicato nella tab bar, più le stesse azioni che su
 // desktop vivono nella topbar/sidebar (tema, area pubblica, esci).
-export default async function AltroPage() {
-  // Contatore dei feedback che aspettano Lorenzo (domanda, PR da approvare,
-  // verifica) a destra della riga "I miei feedback"; 0 se la migration 033
-  // non è ancora applicata.
-  const perTe = await contaPerTe().catch(() => 0);
-
+export default function AltroPage() {
   return (
     <div className="flex flex-1 flex-col md:hidden">
       <PageHeader title="Altro" />
@@ -46,7 +39,7 @@ export default async function AltroPage() {
             href="/agenda/compleanni"
             icon={<Cake className="h-5 w-5" strokeWidth={1.75} />}
             title="Compleanni"
-            subtitle="Con avviso il giorno prima"
+            subtitle="Con avvisi per il regalo"
             chevron
           />
           <ListRowLink href="/carte" icon={<Layers className="h-5 w-5" strokeWidth={1.75} />} title="Carte" chevron />
@@ -66,28 +59,10 @@ export default async function AltroPage() {
           />
           <ListRowLink
             prefetch={false}
-            href="/trading"
-            icon={<ChartCandlestick className="h-5 w-5" strokeWidth={1.75} />}
-            title="Scuola di mercati"
-            subtitle="Corso, glossario, ripasso"
-            chevron
-          />
-          <ListRowLink
-            prefetch={false}
             href="/prompt"
             icon={<WandSparkles className="h-5 w-5" strokeWidth={1.75} />}
             title="Prompt Builder"
             subtitle="Prompt per Gemini e Claude"
-            chevron
-          />
-          <FeedbackRigaAltro />
-          <ListRowLink
-            prefetch={false}
-            href="/feedback"
-            icon={<Inbox className="h-5 w-5" strokeWidth={1.75} />}
-            title="I miei feedback"
-            subtitle={perTe > 0 ? "Aspettano te" : undefined}
-            value={perTe > 0 ? String(perTe) : undefined}
             chevron
           />
         </ListGroup>

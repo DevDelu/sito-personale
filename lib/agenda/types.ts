@@ -20,13 +20,6 @@ export type Evento = {
   updated_at: string;
 };
 
-export type NotaGiorno = {
-  id: string;
-  data: string;
-  contenuto: string;
-  updated_at: string;
-};
-
 export type IntegrazioneGoogle = {
   id: string;
   refresh_token_enc: string | null;

@@ -23,27 +23,23 @@ function ev(parziale: Partial<Evento>): Evento {
   };
 }
 
-test("nessun evento e nessuna nota: nessun push", () => {
-  assert.equal(componiPushAgenda([], "2026-10-27", false), null);
-});
-
-test("solo nota: lo dice", () => {
-  assert.match(componiPushAgenda([], "2026-10-27", true)?.body ?? "", /nota/);
+test("nessun evento: nessun push", () => {
+  assert.equal(componiPushAgenda([], "2026-10-27"), null);
 });
 
 test("un evento con orario (fuso di Roma)", () => {
-  const r = componiPushAgenda([ev({ titolo: "Dentista" })], "2026-10-27", false);
+  const r = componiPushAgenda([ev({ titolo: "Dentista" })], "2026-10-27");
   assert.equal(r?.body, "Oggi hai 1 evento. Dentista, alle 09:00.");
 });
 
-test("più eventi: conta e primo per orario, con nota", () => {
+test("più eventi: conta e primo per orario", () => {
   const eventi = [
     ev({ titolo: "Cena", data_inizio: "2026-10-27T20:00:00+01:00", data_fine: "2026-10-27T22:00:00+01:00" }),
     ev({ titolo: "Call", data_inizio: "2026-10-27T10:30:00+01:00", data_fine: "2026-10-27T11:00:00+01:00" }),
   ];
   assert.equal(
-    componiPushAgenda(eventi, "2026-10-27", true)?.body,
-    "Oggi hai 2 eventi. Il primo: Call, alle 10:30. C'è anche la nota del giorno."
+    componiPushAgenda(eventi, "2026-10-27")?.body,
+    "Oggi hai 2 eventi. Il primo: Call, alle 10:30."
   );
 });
 
@@ -53,11 +49,11 @@ test("giornata intera prima degli altri, e fine inclusiva", () => {
     ev({ titolo: "Call" }),
   ];
   assert.equal(eventiDiOggi(eventi, "2026-10-27")[0].titolo, "Ferie");
-  assert.match(componiPushAgenda(eventi, "2026-10-27", false)?.body ?? "", /tutto il giorno/);
+  assert.match(componiPushAgenda(eventi, "2026-10-27")?.body ?? "", /tutto il giorno/);
 });
 
 test("eventi di altri giorni esclusi", () => {
-  assert.equal(componiPushAgenda([ev({ data_inizio: "2026-10-28T09:00:00+01:00", data_fine: "2026-10-28T10:00:00+01:00" })], "2026-10-27", false), null);
+  assert.equal(componiPushAgenda([ev({ data_inizio: "2026-10-28T09:00:00+01:00", data_fine: "2026-10-28T10:00:00+01:00" })], "2026-10-27"), null);
 });
 
 test("evento che finisce a mezzanotte in punto: non è un impegno del giorno dopo", () => {

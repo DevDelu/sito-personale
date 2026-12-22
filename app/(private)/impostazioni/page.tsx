@@ -77,7 +77,7 @@ export default async function ImpostazioniPage() {
           </div>
         </ListGroup>
         <p className="-mt-4 px-1 text-[13px] text-muted md:text-sm">
-          Un tocco leggero quando completi una serie o apri il feedback con la pressione lunga.
+          Un tocco leggero quando completi una serie o registri un pasto.
         </p>
       </div>
 

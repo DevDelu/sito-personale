@@ -276,20 +276,6 @@ export function FeedbackProvider({ owner }: { owner: boolean }) {
     return () => clearTimeout(timer);
   }, [suggerimento]);
 
-  // Scorciatoia desktop F, solo senza campi a fuoco. Funziona anche con un
-  // modale aperto: il feedback ne cattura l'area.
-  useEffect(() => {
-    function onKeyDown(e: KeyboardEvent) {
-      if (e.key !== "f" && e.key !== "F") return;
-      if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
-      if (campoConFocus() || aperturaRef.current) return;
-      e.preventDefault();
-      apriFeedback({ origine: "desktop" });
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
-
   // Coda offline: reinvio all'avvio e al ritorno della connessione.
   useEffect(() => {
     async function svuota() {

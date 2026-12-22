@@ -1,21 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { CalendarDays, ExternalLink, Mail, Pencil, Plus, StickyNote, Trash2, X } from "lucide-react";
-import { useAgendaMutations } from "@/hooks/useAgendaMutations";
-import { EventoFormModal } from "./EventoFormModal";
-import { NotaInline } from "./NotaInline";
-import { DeleteConfirmDialog } from "@/components/ui/DeleteConfirmDialog";
+import { CalendarDays, ExternalLink, Mail, Plus, X } from "lucide-react";
 import { coloreEvento } from "@/lib/agenda/colori";
-import type { EventoPatch } from "@/app/(private)/agenda/actions";
-import type { Evento, NotaGiorno } from "@/lib/agenda/types";
+import type { Evento } from "@/lib/agenda/types";
 
-type Tab = "eventi" | "note" | "posta";
+type Tab = "eventi" | "posta";
 type MailMessage = { id: string; da: string; a: string; oggetto: string; snippet: string; data: string };
 type MailRisposta = { ricevute: MailMessage[]; inviate: MailMessage[] };
 
-const ICONA_TAB = { eventi: CalendarDays, note: StickyNote, posta: Mail } as const;
+const ICONA_TAB = { eventi: CalendarDays, posta: Mail } as const;
 
 function formatDataLunga(data: string): string {
   return new Date(`${data}T00:00:00Z`).toLocaleDateString("it-IT", {
@@ -46,29 +40,17 @@ function parseIndirizzo(header: string): { nome: string | null; email: string } 
 export function DayPanel({
   data,
   eventi,
-  notaIniziale,
+  onNuovo,
+  onEvento,
   onClose,
 }: {
   data: string;
   eventi: Evento[];
-  notaIniziale: NotaGiorno | null;
+  onNuovo: () => void;
+  onEvento: (evento: Evento) => void;
   onClose: () => void;
 }) {
-  const router = useRouter();
-  const { crea, aggiorna, elimina, salvaNota, pending, error } = useAgendaMutations();
   const [tab, setTab] = useState<Tab>("eventi");
-
-  const [formAperto, setFormAperto] = useState(false);
-  const [eventoInModifica, setEventoInModifica] = useState<Evento | null>(null);
-  const [eventoDaEliminare, setEventoDaEliminare] = useState<Evento | null>(null);
-  // L'errore dell'hook è condiviso: il dialog lo mostra solo se è fallita l'eliminazione.
-  const [eliminazioneFallita, setEliminazioneFallita] = useState(false);
-
-  const [nota, setNota] = useState(notaIniziale?.contenuto ?? "");
-  // Il contenuto è HTML (editor rich-text): "vuoto" può comunque contenere
-  // markup residuo (es. "<br>"), quindi si spoglia dai tag prima di decidere
-  // se mostrare badge/anteprima.
-  const notaHaContenuto = nota.replace(/<[^>]*>/g, "").trim().length > 0;
 
   const [mail, setMail] = useState<MailRisposta | null>(null);
   const [mailCaricamento, setMailCaricamento] = useState(false);
@@ -76,11 +58,10 @@ export function DayPanel({
   const [mailCaricata, setMailCaricata] = useState(false);
 
   // Cambio giorno selezionato (nuove props dal calendario): riallinea lo
-  // stato locale invece di lasciare la nota/mail del giorno precedente.
+  // stato locale invece di lasciare la posta del giorno precedente.
   const [dataCorrente, setDataCorrente] = useState(data);
   if (data !== dataCorrente) {
     setDataCorrente(data);
-    setNota(notaIniziale?.contenuto ?? "");
     setMail(null);
     setMailCaricata(false);
     setMailCaricamento(false);
@@ -88,18 +69,12 @@ export function DayPanel({
     setTab("eventi");
   }
 
-  // Salvataggio e posta sono asincroni: se nel frattempo si cambia giorno, la
-  // loro risposta non deve finire nel pannello del giorno nuovo.
+  // La posta è asincrona: se nel frattempo si cambia giorno, la sua risposta
+  // non deve finire nel pannello del giorno nuovo.
   const giornoMostrato = useRef(dataCorrente);
   useEffect(() => {
     giornoMostrato.current = dataCorrente;
   }, [dataCorrente]);
-
-  async function handleSalvaNota(contenutoHtml: string) {
-    const giorno = dataCorrente;
-    await salvaNota(giorno, contenutoHtml);
-    if (giornoMostrato.current === giorno) setNota(contenutoHtml);
-  }
 
   async function caricaMail() {
     if (mailCaricata || mailCaricamento) return;
@@ -129,27 +104,6 @@ export function DayPanel({
     if (t === "posta") caricaMail();
   }
 
-  async function handleSalvaEvento(patch: EventoPatch) {
-    if (eventoInModifica) await aggiorna(eventoInModifica.id, patch);
-    else await crea(patch);
-    setFormAperto(false);
-    setEventoInModifica(null);
-    router.refresh();
-  }
-
-  async function handleEliminaEvento() {
-    if (!eventoDaEliminare) return;
-    setEliminazioneFallita(false);
-    try {
-      await elimina(eventoDaEliminare.id);
-    } catch {
-      setEliminazioneFallita(true);
-      return;
-    }
-    setEventoDaEliminare(null);
-    router.refresh();
-  }
-
   return (
     <div className="card flex h-full flex-col gap-3 p-4">
       <div className="flex items-center justify-between">
@@ -163,7 +117,6 @@ export function DayPanel({
         {(
           [
             { value: "eventi", label: "Eventi", conteggio: eventi.length },
-            { value: "note", label: "Note", conteggio: notaHaContenuto ? 1 : 0 },
             { value: "posta", label: "Posta", conteggio: mail ? mail.ricevute.length + mail.inviate.length : null },
           ] as const
         ).map((t) => {
@@ -197,10 +150,7 @@ export function DayPanel({
         <div className="flex flex-col gap-3">
           <button
             type="button"
-            onClick={() => {
-              setEventoInModifica(null);
-              setFormAperto(true);
-            }}
+            onClick={onNuovo}
             className="btn-secondary flex w-fit items-center gap-1.5"
           >
             <Plus className="h-3.5 w-3.5" />
@@ -212,55 +162,23 @@ export function DayPanel({
           ) : (
             <ul className="flex flex-col gap-2">
               {eventi.map((e) => (
-                <li key={e.id} data-fb-entita={`evento:${e.id}`} className="flex items-start justify-between gap-2 rounded-xl border border-border p-3">
-                  <div className="flex min-w-0 items-start gap-2">
-                    <span
-                      className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full"
-                      style={{ backgroundColor: coloreEvento(e) }}
-                    />
-                    <div className="flex min-w-0 flex-col gap-0.5">
+                <li key={e.id} data-fb-entita={`evento:${e.id}`}>
+                  <button
+                    type="button"
+                    onClick={() => onEvento(e)}
+                    className="flex min-h-11 w-full min-w-0 items-start gap-2 rounded-xl border border-border p-3 text-left transition-colors hover:bg-surface-hover"
+                  >
+                    <span className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full" style={{ backgroundColor: coloreEvento(e) }} />
+                    <span className="flex min-w-0 flex-col gap-0.5">
                       <span className="font-medium">{e.titolo}</span>
-                      <span className="font-figures text-xs text-muted">
-                        {formatOra(e.data_inizio, e.tutto_il_giorno)}
-                      </span>
+                      <span className="font-figures text-xs text-muted">{formatOra(e.data_inizio, e.tutto_il_giorno)}</span>
                       {e.luogo && <span className="text-xs text-muted">{e.luogo}</span>}
-                    </div>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEventoInModifica(e);
-                        setFormAperto(true);
-                      }}
-                      aria-label="Modifica evento"
-                      className="btn-icon"
-                    >
-                      <Pencil className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setEventoDaEliminare(e)}
-                      aria-label="Elimina evento"
-                      className="btn-icon hover:!text-spesa"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
+                    </span>
+                  </button>
                 </li>
               ))}
             </ul>
           )}
-        </div>
-      )}
-
-      {tab === "note" && (
-        <div className="flex flex-col gap-3">
-          <NotaInline
-            key={dataCorrente}
-            contenutoIniziale={nota}
-            onSave={handleSalvaNota}
-          />
         </div>
       )}
 
@@ -278,46 +196,6 @@ export function DayPanel({
             </>
           )}
         </div>
-      )}
-
-      {error && (
-        <p className="text-sm text-spesa" role="alert">
-          {error}
-        </p>
-      )}
-
-      {formAperto && (
-        <EventoFormModal
-          evento={eventoInModifica}
-          dataIniziale={{ data: dataCorrente }}
-          pending={pending}
-          error={error}
-          onSave={handleSalvaEvento}
-          onCancel={() => {
-            setFormAperto(false);
-            setEventoInModifica(null);
-          }}
-        />
-      )}
-
-      {eventoDaEliminare && (
-        <DeleteConfirmDialog
-          titolo={eventoDaEliminare.titolo}
-          title="Eliminare questo evento?"
-          description={
-            <>
-              &ldquo;{eventoDaEliminare.titolo}&rdquo; verrà rimosso definitivamente
-              {eventoDaEliminare.google_event_id ? " (anche da Google Calendar, se raggiungibile)" : ""}.
-            </>
-          }
-          pending={pending}
-          error={eliminazioneFallita ? error : null}
-          onConfirm={handleEliminaEvento}
-          onCancel={() => {
-            setEventoDaEliminare(null);
-            setEliminazioneFallita(false);
-          }}
-        />
       )}
     </div>
   );

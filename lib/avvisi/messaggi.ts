@@ -7,7 +7,6 @@ const FUSO = "Europe/Rome";
 const giornoRoma = (d: Date) => new Intl.DateTimeFormat("en-CA", { timeZone: FUSO, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
 const oraRoma = (d: Date) => new Intl.DateTimeFormat("it-IT", { timeZone: FUSO, hour: "2-digit", minute: "2-digit", hour12: false }).format(d);
 const euro = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", useGrouping: "always" });
-const euroTondi = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0, useGrouping: "always" });
 
 export function messaggioEvento(e: Pick<Evento, "titolo" | "luogo" | "data_inizio">, adesso: Date): Messaggio | null {
   const inizio = new Date(e.data_inizio);
@@ -46,21 +45,13 @@ export function messaggioPrezzi(forti: Movimento[]): Messaggio | null {
   };
 }
 
-// Soglia di budget raggiunta: 100 vince su 80, null se siamo sotto.
-export function sogliaBudget(budget: number, speso: number): 80 | 100 | null {
-  if (!(budget > 0)) return null;
-  if (speso >= budget) return 100;
-  return speso >= budget * 0.8 ? 80 : null;
-}
-
-export function messaggioBudget(soglia: 80 | 100, residuo: number, giorniRimasti: number): Messaggio {
-  if (soglia === 100) {
-    return { title: "Budget del mese finito", body: residuo < 0 ? `Sei sopra di ${euroTondi.format(-residuo)}.` : "Da qui a fine mese ogni spesa è in più." };
-  }
-  return {
-    title: "Hai usato l'80% del budget",
-    body: `Restano ${euroTondi.format(residuo)} per ${giorniRimasti === 1 ? "l'ultimo giorno" : `${giorniRimasti} giorni`}.`,
-  };
+// All'apertura di Wall Street: quanto si muove quello che ha in portafoglio.
+export function messaggioApertura(tutti: Movimento[], totale: { importo: number; percentuale: number | null } | null): Messaggio {
+  const title = "🔔 Wall Street è aperta";
+  const mossi = [...tutti].filter((m) => Number.isFinite(m.percentuale)).sort((a, b) => Math.abs(b.percentuale) - Math.abs(a.percentuale));
+  if (!mossi.length || !totale) return { title, body: "I prezzi di oggi dei tuoi titoli non sono ancora arrivati." };
+  const insieme = totale.percentuale === null ? "" : `Portafoglio ${percento(totale.percentuale)}. `;
+  return { title, body: `${insieme}${mossi.slice(0, 3).map((m) => `${m.nome} ${percento(m.percentuale)}`).join(", ")}.` };
 }
 
 // Spese insolite: confronto con lo storico dello stesso negozio. Serve uno
@@ -93,48 +84,4 @@ export function messaggioInsolite(lista: Insolita[]): Messaggio | null {
   const [p] = lista;
   if (lista.length === 1) return { title: "Una spesa da guardare", body: `${p.titolo}: ${euro.format(p.importo)}, di solito ${euro.format(p.solito)}.` };
   return { title: `${lista.length} spese da guardare`, body: `La più alta: ${p.titolo}, ${euro.format(p.importo)} invece di ${euro.format(p.solito)}.` };
-}
-
-// Consiglio della settimana: candidati in ordine di utilità, ognuno con una
-// chiave che impedisce di ripeterlo. Solo dai suoi numeri, niente consigli
-// su cosa comprare o vendere.
-export type Consiglio = Messaggio & { chiave: string; url: string };
-export type DatiConsiglio = {
-  oggi: string;
-  ricorrenti: { titolo: string; importoTipico: number; costoAnnuo: number; importoAumentato: boolean; ultimaData: string }[];
-  // Uscite per categoria: dal 1 del mese a oggi, e media negli stessi giorni dei 3 mesi prima.
-  categorie: { nome: string; mese: number; media: number }[];
-};
-
-export function consigli(d: DatiConsiglio): Consiglio[] {
-  const lista: Consiglio[] = [];
-  for (const r of d.ricorrenti.filter((x) => x.importoAumentato)) {
-    lista.push({
-      chiave: `consiglio:aumento:${r.titolo.toLowerCase()}:${r.ultimaData}`,
-      title: `${r.titolo} è aumentato`,
-      body: `Ora costa ${euro.format(r.importoTipico)}, cioè ${euroTondi.format(r.costoAnnuo)} all'anno. Ti serve ancora?`,
-      url: "/spese/attesi",
-    });
-  }
-  const sopra = d.categorie
-    .filter((c) => c.media > 0 && c.mese - c.media >= 30 && c.mese >= c.media * 1.3)
-    .sort((a, b) => b.mese - b.media - (a.mese - a.media));
-  for (const c of sopra) {
-    lista.push({
-      chiave: `consiglio:categoria:${c.nome.toLowerCase()}:${d.oggi.slice(0, 7)}`,
-      title: `${c.nome}: ${euroTondi.format(c.mese - c.media)} più del solito`,
-      body: `Questo mese sei a ${euroTondi.format(c.mese)}. Negli ultimi tre mesi, a questo punto, eri a ${euroTondi.format(c.media)}.`,
-      url: "/spese",
-    });
-  }
-  const annuo = d.ricorrenti.reduce((t, r) => t + r.costoAnnuo, 0);
-  if (d.ricorrenti.length >= 3) {
-    lista.push({
-      chiave: `consiglio:ricorrenti:${d.oggi.slice(0, 4)}-${Math.ceil(Number(d.oggi.slice(5, 7)) / 3)}`,
-      title: `${d.ricorrenti.length} spese fisse, ${euroTondi.format(annuo)} all'anno`,
-      body: "Dai un'occhiata: ce n'è una che non usi più?",
-      url: "/spese/attesi",
-    });
-  }
-  return lista;
 }

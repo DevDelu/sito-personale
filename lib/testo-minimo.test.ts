@@ -7,7 +7,6 @@ import { join } from "node:path";
 // etichette della tab bar. Le eccezioni sono elencate qui, esplicite.
 const ECCEZIONI = new Set([
   "components/sidebar.tsx", // solo desktop
-  "components/feedback/FeedbackAccessi.tsx", // solo desktop (tasto F)
 ]);
 
 function file(dir: string): string[] {

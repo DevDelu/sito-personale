@@ -29,7 +29,7 @@ export function Compleanni({ oggi, lista }: { oggi: string; lista: Riga[] }) {
   function togli(id: string) {
     avvia(async () => {
       const r = await eliminaCompleanno(id);
-      setErrore(r.error ?? "");
+      setErrore(r.error ?? r.avviso ?? "");
     });
   }
 

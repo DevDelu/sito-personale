@@ -11,8 +11,15 @@ test("le animazioni d'ingresso non restano applicate a fine corsa", () => {
   for (const [, nome, valore] of ingressi) assert.match(valore, / backwards$/, nome);
 });
 
-// Senza quello stacking context, i contenuti z-20 di <main> passerebbero sopra una barra di pari livello.
-test("la barra in alto da desktop sta sopra i contenuti z-20 della pagina", () => {
-  const layout = readFileSync(new URL("../app/(private)/layout.tsx", import.meta.url), "utf8");
-  assert.match(layout, /sticky top-0 z-30 hidden/);
+// Le regole dei moduli CSS battono le classi di Tailwind: con md:hidden le pillole
+// restavano visibili su desktop, sopra la pagina (22/12/2026).
+test("le pillole di navigazione spariscono su desktop dal loro modulo CSS", () => {
+  const nav = readFileSync(new URL("../components/oggi/vita.module.css", import.meta.url), "utf8");
+  assert.match(nav, /@media \(min-width: 768px\) \{\s*\.nav \{\s*display: none;/);
+});
+
+// Il tema giorno non faceva nulla: i colori scuri valevano in entrambi i temi.
+test("area privata: panna di giorno, nero solo con data-theme=dark", () => {
+  assert.match(css, /\n\.app-shell \{\n  color-scheme: light;\n  --background: #f7f0e3;/);
+  assert.match(css, /\n\[data-theme="dark"\] \.app-shell \{\n  color-scheme: dark;\n  --background: #0a0a0a;/);
 });

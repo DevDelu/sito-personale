@@ -1,25 +1,30 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import timeGridPlugin from "@fullcalendar/timegrid";
 import listPlugin from "@fullcalendar/list";
 import interactionPlugin from "@fullcalendar/interaction";
-import type { EventClickArg, EventDropArg } from "@fullcalendar/core";
+import type { DateSelectArg, DatesSetArg, EventClickArg, EventDropArg } from "@fullcalendar/core";
 import type { DateClickArg, EventResizeDoneArg } from "@fullcalendar/interaction";
 import { Undo2 } from "lucide-react";
 import { useAgendaMutations } from "@/hooks/useAgendaMutations";
 import { coloreEvento } from "@/lib/agenda/colori";
-import { dateDaCalendario, giorno, giornoDopoLaFine } from "@/lib/agenda/giorni-interi";
+import { eCompleanno } from "@/lib/agenda/compleanni-calendario";
+import { dateDaCalendario, giorno, giornoDopoLaFine, spostaGiorno } from "@/lib/agenda/giorni-interi";
 import type { Evento } from "@/lib/agenda/types";
+import type { BozzaEvento, Punto } from "./NuovoEventoRapido";
+import type { Periodo } from "./AgendaBoard";
 
 // Stesso formato di FullCalendar per dateStr/dateClick (data locale, non
 // UTC): usato per confrontare la cella del giorno col giorno selezionato.
 function dataLocale(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
+
+const oraLocale = (d: Date) => `${dataLocale(d)}T${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+const punto = (e: { clientX: number; clientY: number } | null): Punto | null => (e ? { x: e.clientX, y: e.clientY } : null);
 
 // Sotto 768px la vista Mese ha celle da ~50px: tetto di 3 eventi per cella (il
 // resto in "+N"); l'aspetto a pallini è in app/globals.css (.agenda-calendar).
@@ -54,18 +59,24 @@ function dateEvento(e: EventDropArg["event"]) {
 export function CalendarView({
   eventi,
   selezionata,
-  onSelectDate,
-  onSelectEvent,
+  onRiquadro,
+  onEvento,
+  onPeriodo,
+  onCambiato,
 }: {
   eventi: Evento[];
   selezionata: string | null;
-  onSelectDate: (data: string) => void;
-  onSelectEvent: (evento: Evento) => void;
+  // Clic (o trascinamento) su giorni od orari vuoti.
+  onRiquadro: (bozza: BozzaEvento) => void;
+  onEvento: (evento: Evento, punto: Punto | null) => void;
+  onPeriodo: (periodo: Periodo) => void;
+  onCambiato: () => void;
 }) {
-  const router = useRouter();
   const { aggiorna } = useAgendaMutations();
   const [undo, setUndo] = useState<SpostamentoUndo | null>(null);
   const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [aOre, setAOre] = useState(false);
+  const calendario = useRef<FullCalendar>(null);
   const stretto = useSyncExternalStore(iscrivitiSchermoStretto, schermoStretto, () => false);
 
   const fcEvents = eventi.map((e) => ({
@@ -77,9 +88,42 @@ export function CalendarView({
     allDay: e.tutto_il_giorno,
     backgroundColor: coloreEvento(e),
     borderColor: coloreEvento(e),
+    // I compleanni si gestiscono dalla loro pagina: qui non si spostano.
+    editable: !eCompleanno(e.id),
     // Su più giorni: in vista Mese su telefono resta una barretta, non un pallino.
     classNames: e.data_inizio.slice(0, 10) !== e.data_fine.slice(0, 10) ? ["agenda-evento-lungo"] : [],
   }));
+
+  // Appena salvato o chiuso il riquadro la selezione trascinata sparisce.
+  useEffect(() => {
+    calendario.current?.getApi().unselect();
+  }, [eventi]);
+
+  // Un riquadro cliccato vale il giorno intero in vista Mese, un'ora nelle viste
+  // a ore; trascinando si sceglie la durata, come in Google Calendar.
+  function handleClick(info: DateClickArg) {
+    const p = punto(info.jsEvent);
+    if (info.allDay) onRiquadro({ inizio: `${info.dateStr}T09:00`, fine: `${info.dateStr}T10:00`, tuttoIlGiorno: true, punto: p });
+    else {
+      const fine = new Date(info.date.getTime() + 60 * 60 * 1000);
+      onRiquadro({ inizio: oraLocale(info.date), fine: oraLocale(fine), tuttoIlGiorno: false, punto: p });
+    }
+  }
+  function handleSelezione(info: DateSelectArg) {
+    const p = punto(info.jsEvent);
+    if (!info.allDay) {
+      // Mezz'ora sola è un clic: lo gestisce handleClick.
+      if (info.end.getTime() - info.start.getTime() <= 30 * 60 * 1000) return;
+      return onRiquadro({ inizio: oraLocale(info.start), fine: oraLocale(info.end), tuttoIlGiorno: false, punto: p });
+    }
+    const ultimo = spostaGiorno(giorno(info.endStr), -1);
+    if (ultimo <= giorno(info.startStr)) return;
+    onRiquadro({ inizio: `${giorno(info.startStr)}T09:00`, fine: `${ultimo}T10:00`, tuttoIlGiorno: true, punto: p });
+  }
+  function handlePeriodo(info: DatesSetArg) {
+    setAOre(info.view.type.startsWith("timeGrid"));
+    onPeriodo({ da: dataLocale(info.start), a: dataLocale(info.end) });
+  }
 
   function mostraUndo(id: string, titolo: string, precedente: { data_inizio: string; data_fine: string; tutto_il_giorno: boolean }) {
     if (undoTimer.current) clearTimeout(undoTimer.current);
@@ -100,7 +144,7 @@ export function CalendarView({
     try {
       await aggiorna(evento.id, nuove);
       mostraUndo(evento.id, evento.title, precedente);
-      router.refresh();
+      onCambiato();
     } catch {
       arg.revert();
     }
@@ -111,24 +155,39 @@ export function CalendarView({
     if (undoTimer.current) clearTimeout(undoTimer.current);
     const daRipristinare = undo;
     setUndo(null);
-    await aggiorna(daRipristinare.id, daRipristinare.precedente);
-    router.refresh();
+    try {
+      await aggiorna(daRipristinare.id, daRipristinare.precedente);
+    } finally {
+      onCambiato();
+    }
   }
 
   return (
     <div className="relative">
       <div className="agenda-calendar card p-3">
         <FullCalendar
+          ref={calendario}
           plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
           initialView="dayGridMonth"
-          headerToolbar={{ left: "prev,next today", center: "title", right: "dayGridMonth,timeGridWeek,listWeek" }}
+          headerToolbar={{ left: "prev,next today", center: "title", right: stretto ? "dayGridMonth,timeGridWeek,listWeek" : "timeGridDay,timeGridWeek,dayGridMonth,listWeek" }}
+          datesSet={handlePeriodo}
+          selectable
+          selectMirror
+          unselectCancel='[role="dialog"]'
+          selectLongPressDelay={400}
+          select={handleSelezione}
+          nowIndicator
+          scrollTime="07:00:00"
+          slotLabelFormat={{ hour: "2-digit", minute: "2-digit" }}
+          allDayText="giorno"
+          moreLinkText={(n) => (stretto ? `+${n}` : `altri ${n}`)}
           events={fcEvents}
           editable
           eventStartEditable
           eventDurationEditable
           dayMaxEvents={stretto ? 3 : true}
           eventDisplay="block"
-          height="auto"
+          height={aOre ? 720 : "auto"}
           locale="it"
           // Le frecce della toolbar hanno già il nome dal pulsante (buttonHints): l'icona
           // role="img" senza testo alternativo è decorativa.
@@ -136,12 +195,13 @@ export function CalendarView({
             arg.el.closest(".fc")?.querySelectorAll(".fc-icon[role='img']").forEach((el) => el.setAttribute("aria-hidden", "true"));
           }}
           firstDay={1}
-          buttonText={{ today: "Oggi", month: "Mese", week: "Settimana", list: "Lista" }}
+          buttonText={{ today: "Oggi", day: "Giorno", month: "Mese", week: "Settimana", list: "Lista" }}
           dayCellClassNames={(arg) => (dataLocale(arg.date) === selezionata ? ["agenda-day-selezionato"] : [])}
-          dateClick={(info: DateClickArg) => onSelectDate(info.dateStr)}
+          dateClick={handleClick}
           eventClick={(info: EventClickArg) => {
             const evento = eventi.find((e) => e.id === info.event.id);
-            if (evento) onSelectEvent(evento);
+            info.jsEvent.preventDefault();
+            if (evento) onEvento(evento, punto(info.jsEvent));
           }}
           eventDrop={handleSposta}
           eventResize={handleSposta}

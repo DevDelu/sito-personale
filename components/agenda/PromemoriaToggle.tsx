@@ -6,10 +6,8 @@ import { Bell, BellOff } from "lucide-react";
 import { useAgendaMutations } from "@/hooks/useAgendaMutations";
 import { mostraToast } from "@/lib/toast/bus";
 
-// Interruttore compatto per il promemoria email delle 9:00 (solo nei giorni
-// in cui esiste una nota, vedi app/api/agenda/note-reminder/route.ts):
-// icona sola con stato riflesso dal colore, nessun testo permanente per non
-// aggiungere ingombro accanto al badge di sync.
+// Interruttore compatto per la notifica "Buongiorno" con gli impegni di oggi
+// (app/api/agenda/note-reminder/route.ts): icona sola, stato dato dal colore.
 export function PromemoriaToggle({ attivoIniziale }: { attivoIniziale: boolean }) {
   const router = useRouter();
   const { impostaPromemoriaNote } = useAgendaMutations();
@@ -23,7 +21,7 @@ export function PromemoriaToggle({ attivoIniziale }: { attivoIniziale: boolean }
       await impostaPromemoriaNote(nuovo);
       setAttivo(nuovo);
       // Su telefono non c'è il tooltip: la sola icona non dice cosa è cambiato.
-      mostraToast({ testo: nuovo ? "Promemoria note delle 9 attivo" : "Promemoria note delle 9 disattivato" });
+      mostraToast({ testo: nuovo ? "Riepilogo del mattino attivo" : "Riepilogo del mattino disattivato" });
       router.refresh();
     } catch {
       // Lo stato locale non cambia: si può riprovare.
@@ -38,8 +36,8 @@ export function PromemoriaToggle({ attivoIniziale }: { attivoIniziale: boolean }
       type="button"
       onClick={toggle}
       disabled={pending}
-      aria-label={attivo ? "Disattiva promemoria note ore 9" : "Attiva promemoria note ore 9"}
-      title={attivo ? "Promemoria note (ore 9) attivo" : "Promemoria note (ore 9) disattivato"}
+      aria-label={attivo ? "Disattiva il riepilogo del mattino" : "Attiva il riepilogo del mattino"}
+      title={attivo ? "Riepilogo del mattino attivo" : "Riepilogo del mattino disattivato"}
       className="btn-icon"
     >
       {attivo ? <Bell className="h-3.5 w-3.5" /> : <BellOff className="h-3.5 w-3.5 text-muted" />}

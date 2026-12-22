@@ -68,7 +68,7 @@ In breve: gitleaks blocca le PR con segreti (`.github/workflows/gitleaks.yml`); 
 blocca la CI (`.github/scripts/audit.mjs`, eccezioni motivate lì); rate limit **condiviso** su Supabase
 (`limiteCondiviso()` in `lib/rate-limit-condiviso.ts`, tabella e funzione in `036_rate_limit.sql`, chiave
 hashata, ripiego in memoria se Supabase non risponde) per login, reset, contatti, assistente e Telegram;
-la nota del giorno passa da `pulisciNotaHtml()`; `dangerouslySetInnerHTML` solo nei punti di
+`dangerouslySetInnerHTML` solo nei punti di
 `lib/sicurezza/html-grezzo.test.ts`; conferme di import e azioni in blocco validate in `lib/validazione/`.
 I ruoli `anon`/`authenticated` non hanno accesso a nulla tranne `quiz_leaderboard` (`037_accessi_ruoli_api.sql`):
 viste nuove con `security_invoker = true` (test `migration-viste`), funzioni nuove con `revoke execute ... from public, anon, authenticated`.
@@ -164,6 +164,14 @@ Supabase vivono in `lib/<dominio>/queries.ts`, mai inline nei componenti.
   allenamento dalle sessioni, peso), `/oggi/collezione` (vetrina delle carte più care, immagini senza ottimizzazione Vercel) e
   `/oggi/diario` (anno in pixel colorato dall'umore 1-5, nota, serie e giorni senza spese). Tabelle `obiettivi`,
   `obiettivi_tappe`, `diario`, `acqua_giorni` (`042_vita.sql`); logica pura in `lib/oggi/vita.ts`. In home "Chiudi la giornata".
+- **Agenda** (22/12/2026) sul modello di Google Calendar: clic su un riquadro = `NuovoEventoRapido`, trascinando si sceglie la
+  durata, clic su un evento = `DettaglioEvento`; su telefono il primo tocco sceglie il giorno, il secondo crea. I mesi fuori da
+  quello corrente arrivano da `GET /api/agenda/eventi`. I compleanni sono eventi calcolati (`lib/agenda/compleanni-calendario.ts`,
+  id `compleanno:…`) e la sync li copia su Google come eventi annuali con id deciso da Radar (`compleanni-google.ts`, colonna
+  `google_il`); al ritorno si riconoscono da `extendedProperties.private.radarCompleanno` e si saltano.
+- **Scheda di allenamento**: serie, ripetizioni e riposo si cambiano nella riga (`CampiEsercizio`), gli esercizi si aggiungono
+  cercandoli (`CercaEsercizio`); quali campi mostrare lo decide `lib/allenamento/campi-scheda.ts` (testato).
+- Una sezione tolta dai menu si segna `nascosta` in `lib/sidebar-config.ts` (Scuola mercati): le sue pagine leggono ancora da lì.
 - Allenamenti: il countdown di preparazione è configurabile e c'è un indicatore wake lock; gli elenchi
   non scaricano `scheda_snapshot`. Alimentazione: scanner barcode dentro uno `Sheet`.
 
@@ -179,7 +187,7 @@ una route cron nuova deve chiamarlo; senza `CRON_SECRET` in Production i cron sm
   di 15 minuti (il piano Hobby permette un solo cron al giorno, troppo poco da solo)
 - `/api/agenda/cron-sync` — sync agenda Google, notifica via email (Resend) se il refresh token
   è scaduto
-- `/api/agenda/note-reminder` — reminder note agenda (email se c'è una nota) e push "Buongiorno" che apre `/oggi`: agenda
+- `/api/agenda/note-reminder` — push "Buongiorno" che apre `/oggi` (le note del giorno sono state tolte il 22/12/2026, la tabella `note_giorno` resta): agenda
   di oggi (`lib/agenda/digest.ts`) più budget al giorno e pagamenti attesi in scadenza entro 3 giorni o non trovati
   (`lib/oggi/buongiorno.ts`, testato); ogni parte che fallisce resta fuori, nessun push se non c'è nulla
 
@@ -255,10 +263,15 @@ chiave generata nel database (`avvisi_chiave`) oppure `CRON_SECRET` per le prove
 
 - `eventi`: eventi con orario entro l'anticipo scelto (15/30/60 minuti o un giorno). Quelli aggiunti da Google contano
   solo dopo una sincronizzazione (di notte o aprendo l'Agenda).
-- `giornata` (9:00): compleanni di oggi e domani (`/agenda/compleanni`), pesata del mese il 1, 3 e 7 se manca, budget
-  all'80% e al 100%.
-- `prezzi` (17:45 e 22:15): aggiorna i prezzi e segnala i movimenti oltre la soglia, una volta al giorno per titolo.
-- `consiglio` (domenica 19:00): uno solo, da ricorrenti e categorie; mai lo stesso due volte.
+- `giornata` (9:00): compleanni un mese prima, due settimane prima (regalo) e il giorno stesso; pesata del mese il 1, 3 e
+  7 se manca. L'avviso "budget quasi finito" è stato tolto (22/12/2026), il budget resta.
+- `apertura` e `prezzi` (migration `045_borsa_regali_recap.sql`): seguono l'orario di **New York** (`America/New_York`, quindi
+  15:35 italiane, 14:35 quando l'ora legale non coincide) e la tabella `borsa_usa_giorni` (festività e chiusure anticipate
+  NYSE fino al 2028: **aggiungere gli anni nuovi**). A borsa aperta un controllo all'ora più uno alla chiusura; a borsa chiusa
+  restano 17:45 e 22:15 per le cripto. Ogni titolo si segnala una volta al giorno.
+- `settimana` (domenica 19:00): recap **solo per email** (Resend, `AGENDA_ALERT_EMAIL`), mai push. Testi e consigli puri in
+  `lib/avvisi/settimana.ts` (testati), dati in `settimana-dati.ts`; sfondo nero su ogni tabella e cella. Se l'invio fallisce
+  si libera la chiave e il giro riprova entro le 20. L'interruttore usa la colonna `consiglio`.
 - Spese insolite: non hanno un orario, partono in `after()` dalla conferma dell'import.
 
 Testi e regole puri in `lib/avvisi/messaggi.ts` e `compleanni.ts` (testati), invio in `lib/avvisi/invio.ts`. Se cambia il
@@ -291,13 +304,13 @@ layout desktop dell'area privata non cambiano.
   scale-in, slide-down, count-up, twinkle) e le animazioni dei grafici; una animazione nuova deve rispettarlo.
 - **Modalità discreta** (`components/privacy-toggle.tsx`): sfoca importi di riepiloghi, liste movimenti
   e posizioni; un nuovo importo mostrato in UI va incluso.
-- **Nero glass con riflessi bordeaux** (dic 2026, scelta di Lorenzo, sostituisce il lilla della sera prima): in fondo a
-  `app/globals.css` `.app-shell` ridefinisce i token (fondo nero neutro `#0a0a0a`, card grigio vetro, aloni bordeaux fissi in `.app-shell::before`,
-  card di vetro trasparenti con `backdrop-filter` e bordo sottile, accento `#d4546d`, pulsante primario a gradiente
-  bordeaux), uguale in chiaro e in scuro; gli `h2` sono in serif di sistema (`--app-serif`). La home e le sue sezioni usano
-  le stesse scelte in `components/oggi/giornata.module.css` (`--lp-*`); il cielo di notte è bordeaux. `PageHeader` ha la
-  barra trasparente con "Radar" o il chevron e il **titolo grande in serif** sotto; `SegmentedControl` è una fila di
-  pillole. Il sito pubblico resta panna/bordeaux.
+- **Vetro con riflessi bordeaux, due temi** (22/12/2026, scelta di Lorenzo): giorno color panna (`#f7f0e3`), notte quasi nera
+  con aloni bordeaux. I colori stanno **solo** nei token di `.app-shell` in fondo a `app/globals.css` (compresi `--app-velo`,
+  `--app-velo-forte`, `--app-pannello`) e in `--lp-*` di `components/oggi/giornata.module.css`: mai `rgba(255,255,255,…)` o
+  `#0a0a0a` nei componenti, in tema giorno spariscono. Su iPhone la barra di stato è sempre bianca, quindi di giorno c'è una
+  fascia bordeaux sotto l'ora. Gli `h2` sono in serif di sistema (`--app-serif`). Il sito pubblico non cambia.
+- **Desktop**: niente barra in alto né pillole. Nascondi importi, giorno/notte, area pubblica ed esci sono in fondo alla
+  barra laterale. Le classi `md:hidden` non bastano su elementi con uno stile dei moduli CSS (vincono i moduli).
 - **Font di sistema** (`-apple-system, "SF Pro Text", system-ui`) sostituisce
   Fraunces/Space Grotesk/JetBrains Mono solo dentro `.app-shell`: scelta voluta per il
   feeling nativo, non estenderla al sito pubblico o al desktop.
@@ -339,13 +352,13 @@ tutti verso lo stesso sheet (`components/feedback/FeedbackSheet.tsx`, ospitato d
   "Parla" della tab bar apre l'assistente sopra la pagina corrente; quello che Lorenzo segnala diventa un
   feedback con quella pagina come `route` (origine `pulsante`; `suggerimento` se nasce da un errore).
   Vedi "Assistente". Il vecchio pulsante flottante in basso a sinistra (`FeedbackPulsante`) è stato tolto.
-- **Riserva**: riga in `/altro` (allega l'ultima pagina visitata prima di Altro), voce "Feedback"
-  in fondo alla sidebar desktop, scorciatoia `F` senza campi a fuoco.
+- **Riserva**: tolta il 22/12/2026 su richiesta di Lorenzo (riga in `/altro`, voci nella sidebar, tasto `F`); `/feedback`
+  resta raggiungibile dal suo indirizzo.
 
 Su mobile lo sheet scende **dall'alto** (`<Sheet posizione="alto">`): ancorato in basso veniva
 coperto dalla tastiera iOS, che si apre subito.
 
-Su desktop la scorciatoia `F` funziona anche con un modale aperto (ne cattura l'area). Su iPhone i
+Su iPhone i
 modali coprono la tab bar (overlay `z-50` sopra la tab bar `z-30`): con un modale aperto la
 pressione lunga sulla tab non è raggiungibile.
 
@@ -409,8 +422,7 @@ ancora?" (facoltativo, diventa nota). Regole in `lib/feedback/regole-verifica.ts
 sessione, mai in `/allenamenti/sessione/*`, con un campo in focus o sopra uno Sheet; sparisce
 dopo 6 s. Solo owner (il tester non lo vede). Nessuna chiusura automatica.
 
-Pagina **`/feedback`** (da `/altro`, con contatore di quelli che aspettano Lorenzo, e dalla sidebar
-desktop): schede **Per te** (domanda dell'agente, PR da approvare = `in-lavorazione` con PR, da
+Pagina **`/feedback`** (non è più nei menu): schede **Per te** (domanda dell'agente, PR da approvare = `in-lavorazione` con PR, da
 verificare) / In corso / Chiusi, percorso a 5 passi e frase "Adesso" per ogni feedback
 (`lib/feedback/fasi.ts`, testata), testo integrale, card con area leggibile ed età, Sheet di
 dettaglio con contesto, "Vai al punto", timeline, link issue/PR e azioni; card riepilogo (contatori,

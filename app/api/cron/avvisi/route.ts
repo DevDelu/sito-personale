@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { avvisaConsiglio, avvisaEventi, avvisaGiornata, avvisaPrezzi } from "@/lib/avvisi/invio";
+import { avvisaApertura, avvisaEventi, avvisaGiornata, avvisaPrezzi, inviaRecapSettimana } from "@/lib/avvisi/invio";
 import { rifiutaSeNonAvvisi } from "@/lib/avvisi/queries";
 
-// La chiama Supabase (avvisi_tick(), migration 044) solo quando c'è qualcosa da
+// La chiama Supabase (avvisi_tick(), migration 044 e 045) solo quando c'è qualcosa da
 // mandare: non è un cron di vercel.json. Vedi "Avvisi" in CLAUDE.md.
 export const runtime = "nodejs";
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -24,8 +24,12 @@ export async function POST(request: Request) {
         return NextResponse.json({ ok: true, inviati: await avvisaGiornata() });
       case "prezzi":
         return NextResponse.json({ ok: true, inviati: await avvisaPrezzi() });
+      case "apertura":
+        return NextResponse.json({ ok: true, inviato: await avvisaApertura() });
+      // "consiglio": nome del giro della migration 044, finché non gira la 045.
+      case "settimana":
       case "consiglio":
-        return NextResponse.json({ ok: true, inviato: await avvisaConsiglio() });
+        return NextResponse.json({ ok: true, inviato: await inviaRecapSettimana() });
       default:
         return NextResponse.json({ error: "Tipo di avviso sconosciuto." }, { status: 400 });
     }

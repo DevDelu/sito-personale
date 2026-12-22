@@ -2,8 +2,6 @@ import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { requireUser } from "@/lib/supabase/dal";
 import { isOwner, isTester } from "@/lib/supabase/owner";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { PrivacyToggle } from "@/components/privacy-toggle";
 import { Sidebar } from "@/components/sidebar";
 import { ParlaFlottante } from "@/components/shell/ParlaFlottante";
 import { AvvioSullaHome } from "@/components/shell/AvvioSullaHome";
@@ -54,15 +52,15 @@ export default async function PrivateLayout({
     // bar. 100dvh è ancorato al viewport reale, stesso pattern già usato in
     // app/login/page.tsx e affini.
     <div className="app-shell flex min-h-[100dvh] flex-1 flex-col md:flex-row">
-      <Sidebar logoutSlot={logoutForm} />
+      <Sidebar
+        azioni={
+          <>
+            {areaPubblicaLink}
+            {logoutForm}
+          </>
+        }
+      />
       <div className="flex flex-1 flex-col">
-        {/* z-30: senza stacking context su <main>, a pari z-20 le barre dei form
-            (flex item, z-index valido anche con md:static) le passavano sopra. */}
-        <div className="sticky top-0 z-30 hidden items-center justify-end gap-2 border-b border-border bg-surface/80 px-4 py-3 backdrop-blur-md sm:px-6 md:flex">
-          <PrivacyToggle />
-          <ThemeToggle />
-          {areaPubblicaLink}
-        </div>
         {isTester(user.email) && (
           <div role="status" className="border-b border-border bg-surface px-4 py-2 text-sm text-muted sm:px-6">
             Sei collegato come <span className="font-medium text-foreground">{user.email}</span>, l&apos;account tester in

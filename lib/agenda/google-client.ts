@@ -88,6 +88,7 @@ type GoogleEvent = {
   location?: string;
   start?: GoogleEventTime;
   end?: GoogleEventTime;
+  extendedProperties?: { private?: Record<string, string> };
 };
 
 export type EventoPushInput = {
@@ -149,6 +150,15 @@ export async function deleteEventFromGoogle(googleEventId: string, accessToken: 
   }
 }
 
+// Evento annuale di un compleanno, con id scelto da Radar: 409 vuol dire che
+// c'è già (o che era stato cancellato), quindi si riscrive.
+export async function scriviCompleannoSuGoogle(corpo: { id: string }, accessToken: string): Promise<void> {
+  const headers = { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" };
+  let res = await fetch(CALENDAR_BASE, { method: "POST", headers, body: JSON.stringify(corpo) });
+  if (res.status === 409) res = await fetch(`${CALENDAR_BASE}/${corpo.id}`, { method: "PUT", headers, body: JSON.stringify(corpo) });
+  if (!res.ok) throw new Error(`Google Calendar: compleanno non scritto (HTTP ${res.status}).`);
+}
+
 export type PulledGoogleEvent = {
   google_event_id: string;
   cancellato: boolean;
@@ -203,7 +213,11 @@ export async function pullGoogleEvents(accessToken: string, syncToken?: string |
     const json = await res.json();
     if (!res.ok) throw new Error(`Google Calendar: pull eventi fallito (${json.error?.message ?? res.status}).`);
 
-    for (const ev of (json.items ?? []) as GoogleEvent[]) eventi.push(fromGoogleEvent(ev));
+    for (const ev of (json.items ?? []) as GoogleEvent[]) {
+      // I compleanni li ha scritti Radar e li mostra già da solo.
+      if (ev.extendedProperties?.private?.radarCompleanno) continue;
+      eventi.push(fromGoogleEvent(ev));
+    }
     pageToken = json.nextPageToken;
     if (json.nextSyncToken) nextSyncToken = json.nextSyncToken;
   } while (pageToken);

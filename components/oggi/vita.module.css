@@ -12,6 +12,13 @@
 .nav::-webkit-scrollbar {
   display: none;
 }
+/* Su desktop si naviga dalla barra laterale. Qui e non con md:hidden: le regole
+   dei moduli CSS vincono sempre sulle classi di Tailwind. */
+@media (min-width: 768px) {
+  .nav {
+    display: none;
+  }
+}
 .nav a {
   flex: none;
   display: inline-flex;

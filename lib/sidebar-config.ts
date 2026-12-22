@@ -8,6 +8,8 @@ export type SidebarSection = {
   icon: LucideIcon;
   href: string;
   disabled?: boolean;
+  // Fuori dai menu, ma le sue pagine funzionano ancora.
+  nascosta?: boolean;
   badge?: string;
   subsections?: SidebarSubsection[];
   // Sezioni con uno slot dedicato nella tab bar mobile (5 al massimo: le
@@ -93,11 +95,14 @@ export const SIDEBAR_SECTIONS: SidebarSection[] = [
       { href: "/agenda/compleanni", label: "Compleanni" },
     ],
   },
+  // Tolta dai menu il 22/12/2026 su richiesta di Lorenzo: pagine e progressi
+  // restano, per rimetterla basta levare `nascosta` (e la riga in /altro).
   {
     id: "trading",
     label: "Scuola mercati",
     icon: ChartCandlestick,
     href: "/trading",
+    nascosta: true,
     subsections: [
       { href: "/trading", label: "Corso" },
       { href: "/trading/glossario", label: "Glossario" },

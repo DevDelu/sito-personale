@@ -1,7 +1,7 @@
 import type { Evento } from "./types";
 
 // Testo della notifica push del mattino: quanti eventi ci sono oggi, titolo e
-// ora del primo, cenno alla nota del giorno. Puro (fuso Europe/Rome passato
+// ora del primo. Puro (fuso Europe/Rome passato
 // dal chiamante come `oggi`), così si testa con node:test.
 
 const FUSO = "Europe/Rome";
@@ -48,18 +48,14 @@ export function eventiDiOggi(eventi: Evento[], oggi: string): Evento[] {
 
 export function componiPushAgenda(
   eventi: Evento[],
-  oggi: string,
-  haNota: boolean
+  oggi: string
 ): { title: string; body: string } | null {
   const doggi = eventiDiOggi(eventi, oggi);
-  if (doggi.length === 0 && !haNota) return null;
-
-  const nota = haNota ? " C'è anche la nota del giorno." : "";
-  if (doggi.length === 0) return { title: "Agenda di oggi", body: `Nessun evento, ma hai una nota per oggi.` };
+  if (doggi.length === 0) return null;
 
   const primo = doggi[0];
   const quando = primo.tutto_il_giorno ? "tutto il giorno" : `alle ${oraRoma(primo.data_inizio)}`;
   const conteggio = doggi.length === 1 ? "Oggi hai 1 evento" : `Oggi hai ${doggi.length} eventi`;
   const dettaglio = doggi.length === 1 ? `${primo.titolo}, ${quando}.` : `Il primo: ${primo.titolo}, ${quando}.`;
-  return { title: "Agenda di oggi", body: `${conteggio}. ${dettaglio}${nota}` };
+  return { title: "Agenda di oggi", body: `${conteggio}. ${dettaglio}` };
 }

@@ -36,7 +36,7 @@ export function NavGiornata() {
     if (el && nav.current) nav.current.scrollLeft = el.offsetLeft - 16;
   }, [path]);
   return (
-    <nav ref={nav} className={`${s.tema} ${v.nav} md:hidden`} aria-label="Navigazione principale">
+    <nav ref={nav} className={`${s.tema} ${v.nav}`} aria-label="Navigazione principale">
       {VOCI.map((x) => (
         <Link prefetch={false} key={x.href} href={x.href} aria-current={attiva(x.href, path) ? "page" : undefined}>
           {x.etichetta}

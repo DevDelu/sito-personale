@@ -2,8 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { leggiRiga, leggiRighe, messaggioCompleanni, prossimo } from "./compleanni.ts";
 import {
-  consigli, giornoPesata, messaggioBudget, messaggioEvento, messaggioInsolite, messaggioPrezzi,
-  movimentiForti, sogliaBudget, speseInsolite,
+  giornoPesata, messaggioApertura, messaggioEvento, messaggioInsolite, messaggioPrezzi, movimentiForti, speseInsolite,
 } from "./messaggi.ts";
 
 const OGGI = "2026-12-22";
@@ -34,16 +33,6 @@ test("prossimo compleanno: anno dopo, oggi, 29 febbraio", () => {
   assert.equal(prossimo(c("A", 29, 2), "2028-01-01").data, "2028-02-29");
 });
 
-test("messaggi dei compleanni", () => {
-  const lista = [c("Giulia", 23, 12, 1999), c("Marco", 22, 12), c("Fra", 22, 12)];
-  assert.deepEqual(messaggioCompleanni(lista, OGGI, "domani"), {
-    title: "🎂 Domani è il compleanno di Giulia",
-    body: "Compie 27 anni. Hai un giorno per pensare agli auguri.",
-  });
-  assert.deepEqual(messaggioCompleanni(lista, OGGI, "oggi"), { title: "🎂 Oggi 2 compleanni", body: "Fra e Marco." });
-  assert.equal(messaggioCompleanni([], OGGI, "oggi"), null);
-  assert.equal(messaggioCompleanni([c("Leo", 1, 1)], "2026-12-31", "domani")?.title, "🎂 Domani è il compleanno di Leo");
-});
 
 test("eventi: quanto manca, ora di Roma, luogo", () => {
   const e = { titolo: "Riunione", luogo: "online", data_inizio: "2026-12-22T09:00:00Z" };
@@ -65,11 +54,6 @@ test("prezzi: solo oltre la soglia, dal più forte", () => {
   assert.equal(messaggioPrezzi([]), null);
 });
 
-test("budget: 80 e 100", () => {
-  assert.deepEqual([0, 799, 800, 999, 1000].map((s) => sogliaBudget(1000, s)), [null, null, 80, 80, 100]);
-  assert.match(messaggioBudget(80, 180, 9).body, /180\s€ per 9 giorni/);
-  assert.match(messaggioBudget(100, -25, 3).body, /sopra di 25/);
-});
 
 test("spese insolite: solo negozi noti, doppio del solito e recenti", () => {
   const storico = [10, 12, 14].map((importo) => ({ titolo: "Trattoria", importo, data: "2026-11-01" }));
@@ -81,17 +65,23 @@ test("spese insolite: solo negozi noti, doppio del solito e recenti", () => {
   assert.equal(messaggioInsolite([]), null);
 });
 
-test("consigli: prima gli aumenti, poi le categorie, poi il totale fisso", () => {
-  const r = (titolo: string, importoAumentato = false) => ({ titolo, importoTipico: 10, costoAnnuo: 120, importoAumentato, ultimaData: "2026-12-01" });
-  const lista = consigli({
-    oggi: OGGI,
-    ricorrenti: [r("Musica"), r("Video", true), r("Cloud")],
-    categorie: [{ nome: "Ristoranti", mese: 200, media: 100 }, { nome: "Benzina", mese: 60, media: 55 }, { nome: "Nuova", mese: 90, media: 0 }],
+test("compleanni: un mese prima, due settimane prima e il giorno stesso", () => {
+  const lista = [c("Giulia", 5, 1, 1999), c("Marco", 22, 12), c("Fra", 22, 12), c("Anna", 22, 1)];
+  assert.deepEqual(messaggioCompleanni(lista, OGGI, "oggi"), { title: "🎂 Oggi 2 compleanni", body: "Fra e Marco. Manda gli auguri!" });
+  assert.deepEqual(messaggioCompleanni(lista, OGGI, "due-settimane"), {
+    title: "🎁 Regalo per Giulia",
+    body: "Mancano due settimane, è il 5 gennaio. È il momento di prenderlo.",
   });
-  assert.deepEqual(lista.map((x) => x.chiave), [
-    "consiglio:aumento:video:2026-12-01",
-    "consiglio:categoria:ristoranti:2026-12",
-    "consiglio:ricorrenti:2026-4",
-  ]);
-  assert.deepEqual(consigli({ oggi: OGGI, ricorrenti: [], categorie: [] }), []);
+  assert.equal(messaggioCompleanni(lista, OGGI, "mese")?.title, "🎂 Tra un mese: Anna");
+  assert.equal(messaggioCompleanni([], OGGI, "oggi"), null);
+  // Il 31 marzo, visto da febbraio, si annuncia l'ultimo del mese: una volta sola.
+  const leo = [c("Leo", 31, 3)];
+  const giorni = ["2027-02-27", "2027-02-28", "2027-03-01"].map((g) => messaggioCompleanni(leo, g, "mese") !== null);
+  assert.deepEqual(giorni, [false, true, false]);
+});
+
+test("apertura della borsa: portafoglio e i tre titoli più mossi", () => {
+  const m = [["ETF", 0.2], ["NVIDIA", -3.14], ["Bitcoin", 1.5], ["Oro", 0.1]].map(([nome, p], i) => ({ id: String(i), nome: String(nome), percentuale: Number(p) }));
+  assert.equal(messaggioApertura(m, { importo: -20, percentuale: -0.8 }).body, "Portafoglio −0,8%. NVIDIA −3,1%, Bitcoin +1,5%, ETF +0,2%.");
+  assert.match(messaggioApertura([], null).body, /non sono ancora arrivati/);
 });
