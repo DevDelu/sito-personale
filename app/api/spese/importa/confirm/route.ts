@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { avvisaDopoImport, storicoPerAvvisi } from "@/lib/avvisi/invio";
 import { getUser } from "@/lib/supabase/dal";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { ImportRow } from "@/lib/parsers/import-excel";
@@ -72,6 +73,9 @@ export async function POST(request: Request) {
     else depositiInsert.push(row);
   }
 
+  // Va letto prima dell'inserimento: serve a riconoscere le spese fuori dal solito.
+  const storico = speseInsert.length > 0 ? await storicoPerAvvisi() : null;
+
   if (speseInsert.length > 0) {
     const { error } = await admin.from("spese").insert(speseInsert);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
@@ -79,6 +83,11 @@ export async function POST(request: Request) {
   if (depositiInsert.length > 0) {
     const { error } = await admin.from("depositi").insert(depositiInsert);
     if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+
+  if (speseInsert.length > 0) {
+    const nuove = speseInsert.map((r) => ({ titolo: r.titolo, importo: Number(r.importo), data: r.data }));
+    after(() => avvisaDopoImport(nuove, storico));
   }
 
   return NextResponse.json({

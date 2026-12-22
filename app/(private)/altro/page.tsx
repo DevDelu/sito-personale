@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Upload, ListFilter, ReceiptText, ExternalLink, Layers, LogOut, Dumbbell, Apple, AudioLines, Bell, Inbox, ChartCandlestick, WandSparkles } from "lucide-react";
+import { Upload, ListFilter, ReceiptText, ExternalLink, Layers, LogOut, Dumbbell, Apple, AudioLines, Bell, Cake, Inbox, ChartCandlestick, WandSparkles } from "lucide-react";
 import { contaPerTe } from "@/lib/feedback/queries";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { PrivacyToggle } from "@/components/privacy-toggle";
@@ -41,6 +41,14 @@ export default async function AltroPage() {
         </ListGroup>
 
         <ListGroup>
+          <ListRowLink
+            prefetch={false}
+            href="/agenda/compleanni"
+            icon={<Cake className="h-5 w-5" strokeWidth={1.75} />}
+            title="Compleanni"
+            subtitle="Con avviso il giorno prima"
+            chevron
+          />
           <ListRowLink href="/carte" icon={<Layers className="h-5 w-5" strokeWidth={1.75} />} title="Carte" chevron />
           <ListRowLink
             prefetch={false}
@@ -90,7 +98,7 @@ export default async function AltroPage() {
             href="/impostazioni"
             icon={<Bell className="h-5 w-5" strokeWidth={1.75} />}
             title="Impostazioni"
-            subtitle="Notifiche push"
+            subtitle="Notifiche e avvisi"
             chevron
           />
           <ListRow title="Aspetto" subtitle="Tema chiaro o scuro" trailing={<ThemeToggle />} />
