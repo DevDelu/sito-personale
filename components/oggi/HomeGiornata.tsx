@@ -140,7 +140,7 @@ export function HomeGiornata({ dati }: { dati: DatiHome }) {
 }
 
 function Riassunto({ dati, adesso }: { dati: DatiHome; adesso: ReturnType<typeof calcolaAdesso> }) {
-  const { spese, portafoglio } = dati;
+  const { spese } = dati;
   return (
     <>
       <p className={s.riassunto}>
@@ -161,11 +161,6 @@ function Riassunto({ dati, adesso }: { dati: DatiHome; adesso: ReturnType<typeof
           )
         ) : (
           <>Spese non disponibili.</>
-        )}{" "}
-        {portafoglio?.plusPct != null && (
-          <>
-            Portafoglio <b>{pct(portafoglio.plusPct)}</b> sul caricato.
-          </>
         )}
       </p>
       {spese?.budget && (

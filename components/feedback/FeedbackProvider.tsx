@@ -410,6 +410,8 @@ export function FeedbackProvider({ owner }: { owner: boolean }) {
 
   // --- Ciclo di verifica (solo owner: il tester non può rispondere) -------
 
+const AVVISO_VERIFICA_ATTIVO = false;
+
   const caricaDaVerificare = useCallback(() => {
     void leggiJson<{ feedback: FeedbackDaVerificare[] }>("/api/feedback?stato=da-verificare", { feedback: [] }).then(
       ({ feedback }) => setDaVerificare(feedback)
@@ -417,7 +419,9 @@ export function FeedbackProvider({ owner }: { owner: boolean }) {
   }, []);
 
   useEffect(() => {
-    if (!owner) return;
+    // Avviso "È sistemato?" all'apertura delle pagine spento su richiesta di
+    // Lorenzo (dic 2026): la verifica si fa da /feedback (scheda "Per te").
+    if (!owner || !AVVISO_VERIFICA_ATTIVO) return;
     caricaDaVerificare();
     registraDaVerificareCambiati(caricaDaVerificare);
     return () => registraDaVerificareCambiati(null);
