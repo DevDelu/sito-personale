@@ -143,8 +143,8 @@ Supabase vivono in `lib/<dominio>/queries.ts`, mai inline nei componenti.
   `PullToRefresh` nel layout privato; `app/(private)/error.tsx` è l'errore dell'area privata. Un nuovo
   importo o prezzo va nascosto anche nelle etichette `aria-label` in modalità discreta.
 - Pagine pubbliche: niente cookie né `cookies()` (HTML cacheabile dalla CDN): la classifica usa
-  `lib/supabase/anon.ts`, `NEXT_LOCALE` è disattivato. Header in `next.config.ts`: CSP senza `script-src`
-  di proposito (servirebbero nonce), COOP, camera alla stessa origine.
+  `lib/supabase/anon.ts`, `NEXT_LOCALE` è disattivato. Header in `next.config.ts`: CSP con `script-src`
+  dal solo sito e da Turnstile (uno script esterno nuovo va aggiunto lì; inline ammessi, servirebbero nonce), COOP, camera alla stessa origine.
 - Una lettura va fatta con GET: il tester in sola lettura riceve 403 su ogni POST (lo storico prezzi
   delle carte era un POST).
 - Quiz: le domande estratte rispondono `Cache-Control: no-store`; il tempo inviato è normalizzato

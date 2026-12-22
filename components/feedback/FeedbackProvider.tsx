@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import dynamic from "next/dynamic";
 import { flushSync } from "react-dom";
 import { usePathname, unstable_rethrow } from "next/navigation";
 import { CheckCircle2, MessageCircle } from "lucide-react";
 import { Toast } from "@/components/toast";
-import { FeedbackSheet, type BozzaFeedback } from "@/components/feedback/FeedbackSheet";
+import type { BozzaFeedback } from "@/components/feedback/FeedbackSheet";
 import { apriAssistente } from "@/lib/assistente/bus";
 import { avvisoFeedback, barraAzioni, toastAperto } from "@/lib/feedback/avviso-in-basso";
 import { segnaNonRisolto, segnaVerificato } from "@/app/(private)/feedback/actions";
@@ -46,6 +47,10 @@ import {
 } from "@/lib/feedback/regole-verifica";
 import type { FeedbackBreve, FeedbackDaVerificare } from "@/lib/feedback/queries";
 import type { AttritoEvento, AttritoTipo, FeedbackPayload } from "@/lib/feedback/types";
+
+// Porta con sé la libreria delle animazioni (~34 KB compressi): si scarica solo aprendo lo sheet,
+// non in ogni pagina privata.
+const FeedbackSheet = dynamic(() => import("@/components/feedback/FeedbackSheet").then((m) => m.FeedbackSheet), { ssr: false });
 
 const CHIAVE_SUGGERIMENTO = "radar.feedback.suggerimento";
 const CHIAVE_VERIFICHE_SESSIONE = "radar.feedback.verificheMostrate";
