@@ -1,19 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256"><defs>
-  <radialGradient id="vetro" cx="36%" cy="28%" r="85%"><stop offset="0%" stop-color="#ffffff"/><stop offset="70%" stop-color="#fffaf4"/><stop offset="100%" stop-color="#f6e7e4"/></radialGradient>
-  <linearGradient id="riflesso" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/><stop offset="100%" stop-color="#ffffff" stop-opacity="0"/></linearGradient>
-  <radialGradient id="blip" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#c2405c" stop-opacity="0.9"/><stop offset="100%" stop-color="#c2405c" stop-opacity="0"/></radialGradient>
-  <linearGradient id="rosso" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#c2405c"/><stop offset="100%" stop-color="#8a2338"/></linearGradient>
-  <clipPath id="disco"><circle cx="128" cy="128" r="88"/></clipPath>
+  <radialGradient id="blip"><stop offset="0%" stop-color="#ff8fa5" stop-opacity="0.85"/><stop offset="100%" stop-color="#ff8fa5" stop-opacity="0"/></radialGradient>
+  <linearGradient id="rosso" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e8637d"/><stop offset="100%" stop-color="#b5344f"/></linearGradient>
+  <clipPath id="disco"><circle cx="128" cy="128" r="86"/></clipPath>
   <radialGradient id="a1" cx="18%" cy="4%" r="75%"><stop offset="0%" stop-color="#9c2f47" stop-opacity="0.95"/><stop offset="100%" stop-color="#9c2f47" stop-opacity="0"/></radialGradient>
   <radialGradient id="a2" cx="100%" cy="96%" r="70%"><stop offset="0%" stop-color="#7e2537" stop-opacity="0.8"/><stop offset="100%" stop-color="#7e2537" stop-opacity="0"/></radialGradient>
 </defs><g transform="translate(128 128) scale(1.18) translate(-128 -128)">
-  <line x1="128" y1="22" x2="128" y2="34" stroke="#c2405c" stroke-width="9" stroke-linecap="round"/><line x1="128" y1="222" x2="128" y2="234" stroke="#c2405c" stroke-width="9" stroke-linecap="round"/><line x1="22" y1="128" x2="34" y2="128" stroke="#c2405c" stroke-width="9" stroke-linecap="round"/><line x1="222" y1="128" x2="234" y2="128" stroke="#c2405c" stroke-width="9" stroke-linecap="round"/>
-  <circle cx="128" cy="128" r="92" fill="url(#vetro)"/>
-  <g clip-path="url(#disco)"><g transform="rotate(38 128 128)"><path d="M128 128 L128 0 A128 128 0 0 0 110.19 1.25 Z" fill="#7e2537" opacity="0.34" transform="rotate(0 128 128)"/><path d="M128 128 L128 0 A128 128 0 0 0 110.19 1.25 Z" fill="#7e2537" opacity="0.26" transform="rotate(-8 128 128)"/><path d="M128 128 L128 0 A128 128 0 0 0 110.19 1.25 Z" fill="#7e2537" opacity="0.19" transform="rotate(-16 128 128)"/><path d="M128 128 L128 0 A128 128 0 0 0 110.19 1.25 Z" fill="#7e2537" opacity="0.13" transform="rotate(-24 128 128)"/><path d="M128 128 L128 0 A128 128 0 0 0 110.19 1.25 Z" fill="#7e2537" opacity="0.08" transform="rotate(-32 128 128)"/><path d="M128 128 L128 0 A128 128 0 0 0 110.19 1.25 Z" fill="#7e2537" opacity="0.04" transform="rotate(-40 128 128)"/><line x1="128" y1="128" x2="128" y2="40" stroke="#7e2537" stroke-width="5" stroke-linecap="round" opacity="0.9"/></g></g>
-  <path d="M52 112a78 78 0 0 1 152 0c-36-20-116-20-152 0z" fill="url(#riflesso)" opacity="0.55"/>
+  <line x1="128" y1="22" x2="128" y2="34" stroke="#e05a75" stroke-width="9" stroke-linecap="round"/><line x1="128" y1="222" x2="128" y2="234" stroke="#e05a75" stroke-width="9" stroke-linecap="round"/><line x1="22" y1="128" x2="34" y2="128" stroke="#e05a75" stroke-width="9" stroke-linecap="round"/><line x1="222" y1="128" x2="234" y2="128" stroke="#e05a75" stroke-width="9" stroke-linecap="round"/>
+  <g clip-path="url(#disco)"><g transform="rotate(38 128 128)"><path d="M128 128 L128 0 A128 128 0 0 0 110.19 1.25 Z" fill="#e8718a" opacity="0.5" transform="rotate(0 128 128)"/><path d="M128 128 L128 0 A128 128 0 0 0 110.19 1.25 Z" fill="#e8718a" opacity="0.39" transform="rotate(-8 128 128)"/><path d="M128 128 L128 0 A128 128 0 0 0 110.19 1.25 Z" fill="#e8718a" opacity="0.29" transform="rotate(-16 128 128)"/><path d="M128 128 L128 0 A128 128 0 0 0 110.19 1.25 Z" fill="#e8718a" opacity="0.2" transform="rotate(-24 128 128)"/><path d="M128 128 L128 0 A128 128 0 0 0 110.19 1.25 Z" fill="#e8718a" opacity="0.12" transform="rotate(-32 128 128)"/><path d="M128 128 L128 0 A128 128 0 0 0 110.19 1.25 Z" fill="#e8718a" opacity="0.06" transform="rotate(-40 128 128)"/><line x1="128" y1="128" x2="128" y2="42" stroke="#f08aa0" stroke-width="5" stroke-linecap="round"/></g></g>
   <circle cx="128" cy="128" r="91" fill="none" stroke="url(#rosso)" stroke-width="11"/>
-  <circle cx="128" cy="128" r="52" fill="none" stroke="#a8394f" stroke-width="7" opacity="0.6"/>
+  <circle cx="128" cy="128" r="52" fill="none" stroke="#e8718a" stroke-width="7" opacity="0.6"/>
   <circle cx="168" cy="88" r="26" fill="url(#blip)"/>
-  <circle cx="168" cy="88" r="11.5" fill="#b02f47"/>
-  <circle cx="128" cy="128" r="9" fill="#fffaf4" stroke="#8a2338" stroke-width="6"/>
+  <circle cx="168" cy="88" r="11.5" fill="#c2405c"/>
+  <circle cx="128" cy="128" r="11" fill="#c2405c"/>
 </g></svg>

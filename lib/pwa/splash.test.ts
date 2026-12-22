@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { SCRIPT_CENTRO_AVVIO, SPLASH_IPHONE, percorsoSplash, mediaSplash } from "./splash.ts";
 
 test("ogni schermata di avvio dichiarata ha il suo file in public/", () => {
@@ -29,4 +29,12 @@ test("l'avvio animato si centra sullo schermo, non sull'altezza della pagina", (
   assert.deepEqual(prova(true, true), { "--avvio-centro": "426px", "--avvio-altezza": "852px" });
   assert.deepEqual(prova(false, true), {});
   assert.deepEqual(prova(true, false), {});
+});
+
+// 22/12/2026: iOS allunga la pagina a metà dissolvenza e dalla fascia in basso
+// spuntava per un istante il contenuto già pronto (si vedeva il pulsante Parla).
+test("durante l'avvio il contenuto sotto resta nascosto, ma torna anche senza JS", () => {
+  const css = readFileSync("app/globals.css", "utf8");
+  assert.match(css, /\.app-shell:has\(> \.avvio-radar:not\(\.avvio-radar--uscita\)\) \{\s*animation: avvio-contenuto 6s;/);
+  assert.match(css, /@keyframes avvio-contenuto \{\s*from, to \{ visibility: hidden; \}/);
 });
