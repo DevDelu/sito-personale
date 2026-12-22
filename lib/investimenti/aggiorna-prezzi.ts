@@ -1,6 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { fetchCoinGeckoPrices, fetchYahooPrice } from "@/lib/investimenti/price-providers";
+import { fetchCoinGeckoPrices, fetchYahooHistory, fetchYahooPrice } from "@/lib/investimenti/price-providers";
 import { getPosizioniCorrenti } from "@/lib/investimenti/queries";
 
 export type EsitoAggiornamentoPrezzi = {
@@ -8,6 +8,37 @@ export type EsitoAggiornamentoPrezzi = {
   errori: { asset_id: string; messaggio: string }[];
   snapshot: { data: string; valore_totale: number } | null;
 };
+
+// Titolo appena aggiunto: senza prezzi vicino al primo acquisto l'andamento
+// partirebbe da oggi, quindi si scarica una volta lo storico. Un errore qui non
+// ferma il prezzo di oggi.
+async function completaStorico(admin: ReturnType<typeof createAdminClient>, assetId: string, simbolo: string) {
+  try {
+    const { data: prima } = await admin
+      .from("transazioni")
+      .select("data")
+      .eq("asset_id", assetId)
+      .order("data")
+      .limit(1)
+      .maybeSingle();
+    if (!prima) return;
+    const entro = new Date(Date.parse(`${prima.data}T00:00:00Z`) + 7 * 86_400_000).toISOString().slice(0, 10);
+    const { data: vicini, error } = await admin
+      .from("prezzi_storico")
+      .select("data")
+      .eq("asset_id", assetId)
+      .lte("data", entro)
+      .limit(1);
+    if (error || vicini?.length) return;
+    const quote = await fetchYahooHistory(simbolo, prima.data);
+    const { error: scrittura } = await admin
+      .from("prezzi_storico")
+      .upsert(quote.map((q) => ({ asset_id: assetId, data: q.data, prezzo: q.prezzo, fonte: "yahoo" })), { onConflict: "asset_id,data" });
+    if (scrittura) throw new Error(scrittura.message);
+  } catch (e) {
+    console.error(`Investimenti: storico di ${simbolo} non scaricato.`, (e as Error).message);
+  }
+}
 
 // Aggiorna prezzi_storico per gli asset con una fonte prezzi collegata, poi
 // scrive uno snapshot del valore totale del portafoglio. Va avanti asset per
@@ -47,6 +78,7 @@ export async function aggiornaPrezzi(): Promise<EsitoAggiornamentoPrezzi> {
           if (!quote) throw new Error(`CoinGecko: risposta senza prezzo valido per ${asset.coingecko_id}`);
           fonte = "coingecko";
         } else if (asset.price_symbol) {
+          await completaStorico(admin, asset.id, asset.price_symbol);
           quote = await fetchYahooPrice(asset.price_symbol);
           fonte = "yahoo";
         }

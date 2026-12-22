@@ -11,6 +11,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { GRUPPI, type GruppoPortafoglio } from "@/lib/investimenti/gruppi";
 import type { TooltipContentProps } from "recharts";
 import { formatCurrency } from "@/lib/investimenti/format";
 import type { GruppoStorico, PuntoPortafoglio } from "@/lib/investimenti/queries";
@@ -30,14 +31,10 @@ const GRANULARITA: { value: Granularita; label: string }[] = [
   { value: "mese", label: "Mese" },
 ];
 
-// Stessi colori del grafico a torta (AllocationChart): "etf"/"etc" fissi,
-// ogni gruppo crypto (oggi solo BTC) sull'unica var crypto disponibile — se
-// in futuro serviranno più crypto separate, aggiungere nuove var
-// --invest-pie-* seguendo la stessa convenzione, non colori improvvisati.
+// Stessi colori della ciambella (lib/investimenti/gruppi.ts); le chiavi che non
+// sono un gruppo sono le singole cripto.
 function colorePerGruppo(chiave: string): string {
-  if (chiave === "etf") return "var(--invest-pie-etf)";
-  if (chiave === "etc") return "var(--invest-pie-etc)";
-  return "var(--invest-pie-crypto)";
+  return (chiave in GRUPPI ? GRUPPI[chiave as GruppoPortafoglio] : GRUPPI.crypto).colore;
 }
 
 function chiaveAggregazione(dataIso: string, granularita: Granularita): string {
