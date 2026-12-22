@@ -12,7 +12,7 @@ import {
 } from "@/lib/alimentazione/queries";
 import { aderenzaMedia, getTemplatePasti } from "@/lib/alimentazione/template";
 import { MacroProgressBars, stimaTargetMacro } from "@/components/alimentazione/MacroProgressBars";
-import { TodayMealsList } from "@/components/alimentazione/TodayMealsList";
+import { GiornataPasti } from "@/components/alimentazione/GiornataPasti";
 import { Toast } from "@/components/toast";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
@@ -70,7 +70,7 @@ export default async function AlimentazionePage({
   const aderenzaMese = aderenzaMedia(pastiMese, templates, alimenti, daysAgoIso(30), oggi);
 
   return (
-    <div className="flex flex-col gap-6">
+    <div data-fb-area="alimentazione.overview.pagina" className="flex flex-col gap-6">
       {added && <Toast message="Pasto aggiunto" />}
       <PageHeader title="Alimentazione" />
       <SegmentedControl items={ALIMENTAZIONE_SEGMENTI} />
@@ -80,15 +80,16 @@ export default async function AlimentazionePage({
         <p className="text-sm text-muted">TDEE stimato, consumo di oggi e trend settimanale.</p>
       </div>
 
-      <section data-fb-area="alimentazione.overview.pasti-oggi" className="flex flex-col gap-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-[22px] font-semibold md:font-display md:text-sm md:font-medium md:text-muted">Pasti di oggi</h2>
-          <Link prefetch={false} href="/alimentazione/aggiungi" className="btn-primary inline-flex min-h-[44px] items-center !px-3 !py-1.5">
-            + Aggiungi pasto
-          </Link>
-        </div>
-        <TodayMealsList pasti={pastiOggi} />
-      </section>
+      <GiornataPasti
+        pasti={pastiOggi}
+        targetKcal={targetKcal}
+        macro={{
+          proteine: consumoOggi.proteine_g,
+          carboidrati: consumoOggi.carboidrati_g,
+          grassi: consumoOggi.grassi_g,
+          target: targetMacro ? { proteine: targetMacro.proteine_g, carboidrati: targetMacro.carboidrati_g, grassi: targetMacro.grassi_g } : null,
+        }}
+      />
 
       {!riepilogo.ok && (
         <div data-fb-area="alimentazione.overview.tdee" className="card flex flex-col gap-2 p-4 text-sm">

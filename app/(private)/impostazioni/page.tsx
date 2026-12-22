@@ -3,6 +3,8 @@ import { PushSettings } from "@/components/push/PushSettings";
 import { VibrazioneSettings } from "@/components/impostazioni/VibrazioneSettings";
 import { BackupSettings } from "@/components/impostazioni/BackupSettings";
 import { BudgetSettings } from "@/components/impostazioni/BudgetSettings";
+import { PromemoriaPasti } from "@/components/impostazioni/PromemoriaPasti";
+import { promemoriaAttivi } from "@/lib/alimentazione/promemoria";
 import { getBudgetMensile } from "@/lib/spese/queries";
 import { ListGroup } from "@/components/ui/ListGroup";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -10,7 +12,10 @@ import { PageHeader } from "@/components/ui/PageHeader";
 export const metadata: Metadata = { title: "Impostazioni" };
 
 export default async function ImpostazioniPage() {
-  const budget = await getBudgetMensile().catch(() => ({ importo: null, mancaTabella: false }));
+  const [budget, promemoria] = await Promise.all([
+    getBudgetMensile().catch(() => ({ importo: null, mancaTabella: false })),
+    promemoriaAttivi(),
+  ]);
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="Impostazioni" parent={{ href: "/altro", label: "Altro" }} />
@@ -28,6 +33,12 @@ export default async function ImpostazioniPage() {
         <p className="-mt-4 px-1 text-[13px] text-muted md:text-sm">
           Quanto vuoi spendere al mese: la home Oggi ti dice quanto resta al giorno e se stai andando più veloce del previsto.
         </p>
+      </div>
+
+      <div data-fb-area="impostazioni.promemoria-pasti" className="contents">
+        <ListGroup title="Promemoria dei pasti">
+          <PromemoriaPasti attivi={promemoria} />
+        </ListGroup>
       </div>
 
       <div data-fb-area="impostazioni.notifiche" className="contents">

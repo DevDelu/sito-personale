@@ -1,0 +1,128 @@
+/* Giornata dei pasti (Alimentazione) nello stile della home: si usa insieme a
+   components/oggi/giornata.module.css. */
+.testa {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.anello {
+  position: relative;
+  width: 150px;
+  flex: none;
+  aspect-ratio: 1;
+}
+.anello svg {
+  width: 100%;
+  height: 100%;
+}
+.arco {
+  transition: stroke-dasharray 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+  filter: drop-shadow(0 0 8px rgba(212, 84, 109, 0.55));
+}
+.centro {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+.lato {
+  min-width: 0;
+  flex: 1;
+}
+.macro {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--lp-mute);
+}
+.macro b {
+  color: var(--lp-ink);
+  font-weight: 600;
+}
+.voce {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  margin-top: 16px;
+  padding: 10px 16px;
+  border-radius: 18px;
+  text-align: left;
+  color: #fff;
+  background: linear-gradient(135deg, rgba(126, 37, 55, 0.85), rgba(194, 64, 92, 0.85));
+  box-shadow: 0 12px 28px -14px rgba(194, 64, 92, 0.9);
+}
+.voce b {
+  display: block;
+  font-size: 16px;
+}
+.voce small {
+  display: block;
+  font-size: 13px;
+  opacity: 0.85;
+}
+.momenti {
+  display: grid;
+  gap: 12px;
+}
+@media (min-width: 700px) {
+  .momenti {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.momento {
+  padding: 14px 16px;
+}
+.momentoTesta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.emoji {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--c) 22%, transparent);
+}
+.piu {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 16%, transparent);
+}
+.voci {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.voci li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 15px;
+  padding-top: 6px;
+  border-top: 1px solid var(--lp-line);
+}
+@media (max-width: 380px) {
+  .anello {
+    width: 124px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arco {
+    transition: none;
+  }
+}

@@ -25,6 +25,7 @@ function promptDiSistema(ctx: Contesto, canale: Canale): string {
     STILE[canale],
     `Oggi è ${giornoSettimana(ctx.oggi)} ${ctx.oggi} (fuso Europe/Rome). Converti tu le date relative ("ieri", "sabato scorso", "questo mese").`,
     "Quando Lorenzo dice di aver speso o incassato qualcosa, chiama proponi_movimento (una volta per movimento). Non dire che è salvato: comparirà un bottone di conferma, oppure Lorenzo può dire \"conferma\" e allora usi gestisci_bozze_in_attesa.",
+    "Quando Lorenzo dice cosa ha mangiato, chiama proponi_pasto (un pasto per chiamata, tutti gli alimenti insieme, grammi e kcal stimati se non li dice). Anche qui non dire che è salvato: si conferma allo stesso modo.",
     `Categorie spesa: ${spese.join(", ") || "nessuna"}. Categorie entrata: ${entrate.join(", ") || "nessuna"}. Scegli la più adatta tra queste; se nessuna va bene ometti la categoria.`,
     "Per domande sui suoi dati usa SEMPRE gli strumenti: non inventare cifre. Se i dati non bastano dillo.",
     "Puoi dare consigli e analisi (andamento spese, portafoglio, alimentazione), ma non sei un consulente finanziario autorizzato: niente ordini di comprare/vendere, ragiona su dati e rischi.",

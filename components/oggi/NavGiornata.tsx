@@ -13,6 +13,8 @@ const VOCI = [
   { href: "/spese", etichetta: "Spese" },
   { href: "/investimenti", etichetta: "Investimenti" },
   { href: "/agenda", etichetta: "Agenda" },
+  { href: "/alimentazione", etichetta: "Alimentazione" },
+  { href: "/allenamenti", etichetta: "Allenamenti" },
   { href: "/oggi/obiettivi", etichetta: "Obiettivi" },
   { href: "/oggi/salute", etichetta: "Salute" },
   { href: "/oggi/diario", etichetta: "Diario" },

@@ -2,7 +2,9 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getTotaliPeriodo } from "@/lib/spese/queries";
 import { getPosizioniCorrenti } from "@/lib/investimenti/queries";
-import { getPastiByData, getRiepilogoTdee } from "@/lib/alimentazione/queries";
+import { getAlimenti, getPastiByData, getRiepilogoTdee } from "@/lib/alimentazione/queries";
+import { calcolaVoce, riepilogoPasto, tipoDallOra, type TipoPasto, type VoceDetta, type VocePasto } from "@/lib/alimentazione/pasto-assistente";
+import { oraItalia } from "@/lib/oggi/giornata";
 import { inserisciFeedback } from "@/lib/feedback/queries";
 import { FEEDBACK_TIPI, type AttritoEvento, type FeedbackTipo } from "@/lib/feedback/types";
 import { categoriaPerNome } from "./categorie";
@@ -119,6 +121,38 @@ export const DEFINIZIONI: DefinizioneStrumento[] = opzionaliNullabili([
   {
     type: "function",
     function: {
+      name: "proponi_pasto",
+      description:
+        "Prepara un pasto da registrare quando Lorenzo dice cosa ha mangiato. Non lo salva: Lorenzo lo conferma con un bottone o dicendo \"conferma\". Una chiamata per pasto, con tutti gli alimenti. Stima i grammi se non li dice (porzione normale) e dai SEMPRE anche kcal e macro stimati per la porzione: se l'alimento è nel catalogo valgono i valori del catalogo.",
+      parameters: {
+        type: "object",
+        properties: {
+          tipo_pasto: { type: "string", enum: ["colazione", "pranzo", "cena", "spuntino"], description: "Ometti se non lo dice: si deduce dall'ora" },
+          data: { type: "string", description: "YYYY-MM-DD. Ometti se è oggi" },
+          voci: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: {
+                alimento: { type: "string" },
+                grammi: { type: "number" },
+                kcal: { type: "number", description: "kcal della porzione" },
+                // Opzionali dentro l'array: nullabili a mano (opzionaliNullabili guarda solo il primo livello).
+                proteine: { type: ["number", "null"], description: "grammi di proteine della porzione" },
+                carboidrati: { type: ["number", "null"] },
+                grassi: { type: ["number", "null"] },
+              },
+              required: ["alimento", "grammi", "kcal"],
+            },
+          },
+        },
+        required: ["voci"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
       name: "alimentazione_giorno",
       description: "Pasti registrati in un giorno con kcal e macro, confrontati col target kcal.",
       parameters: { type: "object", properties: { data: { type: "string", description: "YYYY-MM-DD, default oggi" } } },
@@ -175,6 +209,39 @@ async function proponiMovimento(args: Args, ctx: Contesto) {
   return { bozza_creata: true, riepilogo, nota: "Lorenzo vedrà i bottoni Conferma/Annulla: non chiedere altra conferma." };
 }
 
+const TIPI_PASTO: TipoPasto[] = ["colazione", "pranzo", "cena", "spuntino"];
+
+async function proponiPasto(args: Args, ctx: Contesto) {
+  const tipo: TipoPasto = TIPI_PASTO.includes(args.tipo_pasto as TipoPasto)
+    ? (args.tipo_pasto as TipoPasto)
+    : tipoDallOra(oraItalia(new Date()));
+  const data = args.data === undefined || args.data === "" ? ctx.oggi : args.data;
+  if (!dataValida(data, ctx.oggi)) return { errore: `Data non valida: ${String(args.data)}` };
+  const grezze = Array.isArray(args.voci) ? (args.voci as VoceDetta[]).slice(0, 15) : [];
+  if (!grezze.length) return { errore: "Dimmi almeno un alimento." };
+  const catalogo = await getAlimenti();
+  const voci: VocePasto[] = [];
+  for (const g of grezze) {
+    const v = calcolaVoce(g, catalogo);
+    if ("errore" in v) return v;
+    voci.push(v);
+  }
+  const kcal = voci.reduce((s, v) => s + v.kcal, 0);
+  const admin = createAdminClient();
+  const { data: riga, error } = await admin
+    .from("assistente_bozze")
+    .insert({ tipo: "pasto", titolo: `${tipo}: ${voci.map((v) => v.alimento_nome).join(", ")}`.slice(0, 200), importo: null, data, pasto: { tipo_pasto: tipo, voci } })
+    .select("id")
+    .single();
+  if (error) throw new Error(/importo|pasto|check/i.test(error.message) ? "Manca la migration 043 su Supabase per registrare i pasti a voce." : error.message);
+  const riepilogo = riepilogoPasto(tipo, data as string, voci);
+  ctx.bozze.push({ id: riga.id, riepilogo });
+  return { bozza_creata: true, kcal_totali: kcal, riepilogo, nota: "Lorenzo vedrà Conferma/Annulla: non chiedere altra conferma." };
+}
+
+const etichettaBozza = (b: { titolo: string; importo: number | null; tipo?: string }) =>
+  b.tipo === "pasto" || b.importo === null ? b.titolo : `${b.titolo} ${formattaEuro(Number(b.importo))}`;
+
 async function gestisciBozze(args: Args, ctx: Contesto) {
   const azione = args.azione === "annulla" ? "annulla" : args.azione === "conferma" ? "conferma" : null;
   if (!azione) return { errore: "Azione non valida." };
@@ -182,7 +249,7 @@ async function gestisciBozze(args: Args, ctx: Contesto) {
   const da = new Date(Date.now() - FINESTRA_CONFERMA_MIN * 60_000).toISOString();
   const { data, error } = await admin
     .from("assistente_bozze")
-    .select("id, titolo, importo")
+    .select("id, titolo, importo, tipo")
     .eq("stato", "in_attesa")
     .gte("created_at", da)
     .order("created_at");
@@ -195,12 +262,12 @@ async function gestisciBozze(args: Args, ctx: Contesto) {
   if (daVerificare.length) {
     const { data: chiuse, error: errChiuse } = await admin
       .from("assistente_bozze")
-      .select("id, titolo, importo, stato")
+      .select("id, titolo, importo, stato, tipo")
       .in("id", daVerificare)
       .neq("stato", "in_attesa");
     if (errChiuse) throw new Error(errChiuse.message);
     for (const b of chiuse ?? []) {
-      giaGestite.push(`${b.titolo} ${formattaEuro(Number(b.importo))}: ${b.stato}`);
+      giaGestite.push(`${etichettaBozza(b)}: ${b.stato}`);
       ctx.bozzeChiuse.push({ id: b.id, stato: b.stato });
     }
   }
@@ -212,7 +279,7 @@ async function gestisciBozze(args: Args, ctx: Contesto) {
   for (const b of scelte) {
     const esito = await chiudiBozza(b.id, azione);
     if (esito.ok) {
-      fatte.push(`${b.titolo} ${formattaEuro(Number(b.importo))}`);
+      fatte.push(etichettaBozza(b));
       ctx.bozzeChiuse.push({ id: b.id, stato: esito.stato });
     }
   }
@@ -341,6 +408,8 @@ export async function eseguiStrumento(nome: string, argomenti: string, ctx: Cont
   switch (nome) {
     case "proponi_movimento":
       return proponiMovimento(args, ctx);
+    case "proponi_pasto":
+      return proponiPasto(args, ctx);
     case "gestisci_bozze_in_attesa":
       return gestisciBozze(args, ctx);
     case "riepilogo_movimenti":

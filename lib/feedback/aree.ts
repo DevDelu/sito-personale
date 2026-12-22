@@ -56,6 +56,8 @@ export const AREE_FEEDBACK = {
   "collezione.modifica-carta": "Carte › Modifica carta",
 
   // Allenamenti
+  "allenamenti.overview.pagina": "Allenamento",
+  "allenamenti.overview.oggi": "Allenamento › Oggi e settimana",
   "allenamenti.overview.metriche": "Allenamento › Overview › Riepilogo",
   "allenamenti.overview.schede": "Allenamento › Overview › Avvia allenamento",
   "allenamenti.schede.lista": "Allenamento › Le mie schede",
@@ -80,6 +82,8 @@ export const AREE_FEEDBACK = {
   "alimentazione.overview.tdee": "Alimentazione › Overview › TDEE",
   "alimentazione.overview.macro-trend": "Alimentazione › Overview › Macro e trend",
   "alimentazione.overview.aderenza": "Alimentazione › Overview › Aderenza",
+  "alimentazione.overview.pagina": "Alimentazione",
+  "alimentazione.overview.giornata": "Alimentazione › Oggi hai mangiato",
   "alimentazione.overview.pasti-oggi": "Alimentazione › Overview › Pasti di oggi",
   "alimentazione.gestione.filtri": "Alimentazione › Gestione › Filtri",
   "alimentazione.gestione.tabella": "Alimentazione › Gestione › Tabella pasti",
@@ -105,6 +109,7 @@ export const AREE_FEEDBACK = {
 
   // Impostazioni, Altro, shell
   "impostazioni.budget": "Impostazioni › Budget del mese",
+  "impostazioni.promemoria-pasti": "Impostazioni › Promemoria dei pasti",
   "impostazioni.notifiche": "Impostazioni › Notifiche",
   "impostazioni.vibrazione": "Impostazioni › Vibrazione",
   "impostazioni.backup": "Impostazioni › Backup",
@@ -139,7 +144,7 @@ export const AREE_FEEDBACK = {
   "assistente.conversazione": "Assistente › Conversazione",
   "assistente.controlli": "Assistente › Microfono e controlli",
   "assistente.bozza": "Assistente › Movimento da confermare",
-  "shell.assistente": "Assistente (pulsante centrale)",
+  "shell.assistente": "Assistente (pulsante Parla)",
   "comune.conferma-eliminazione": "Conferma eliminazione",
 
   // Feedback
