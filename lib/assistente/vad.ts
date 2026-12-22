@@ -12,16 +12,18 @@ export type OpzioniVad = {
   minParlatoMs: number; // sotto questa durata è un rumore, non una frase
   maxParlatoMs: number; // frase troppo lunga: si chiude comunque
   calibrazioneMs: number; // all'avvio si misura solo il rumore di fondo
+  rumoreMassimo: number; // tetto della stima: se si parla subito, la voce non diventa "rumore"
 };
 
 export const OPZIONI_VAD: OpzioniVad = {
   sogliaMinima: 0.012,
   fattoreRumore: 3,
   inizioMs: 180,
-  fineMs: 900,
+  fineMs: 650,
   minParlatoMs: 450,
   maxParlatoMs: 60_000,
-  calibrazioneMs: 600,
+  calibrazioneMs: 200,
+  rumoreMassimo: 0.02,
 };
 
 export type StatoVad = {
@@ -32,6 +34,12 @@ export type StatoVad = {
   rumore: number;
   msTotali: number;
 };
+
+// Riapertura del microfono nella stessa conversazione: il rumore di fondo si
+// conosce già, si ascolta subito senza rifare la calibrazione.
+export function statoRiapertura(s: StatoVad, o: OpzioniVad = OPZIONI_VAD): StatoVad {
+  return { ...statoIniziale(), rumore: s.rumore, msTotali: s.msTotali > 0 ? o.calibrazioneMs : 0 };
+}
 
 export type EventoVad = "inizio" | "fine" | "scarta" | null;
 
@@ -51,10 +59,11 @@ export function passoVad(
   moltiplicatore = 1
 ): { stato: StatoVad; evento: EventoVad } {
   const n = { ...s, msTotali: s.msTotali + dtMs };
-  // Calibrazione: il primo mezzo secondo serve solo a stimare il rumore di
-  // fondo, così in strada la soglia parte già alta.
+  // Calibrazione: i primi istanti servono solo a stimare il rumore di
+  // fondo, così in strada la soglia parte già alta. Con un tetto: chi parla
+  // appena apre il microfono va sentito lo stesso.
   if (s.msTotali < o.calibrazioneMs) {
-    n.rumore = s.msTotali === 0 ? rms : n.rumore * 0.7 + rms * 0.3;
+    n.rumore = Math.min(o.rumoreMassimo, s.msTotali === 0 ? rms : n.rumore * 0.7 + rms * 0.3);
     return { stato: n, evento: null };
   }
   const sopra = rms > soglia(s, o, moltiplicatore);

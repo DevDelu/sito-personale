@@ -550,6 +550,11 @@ browser tranne trascrizione e LLM: microfono → VAD a energia (`vad.ts`, puro e
 adattiva al rumore, calibrazione iniziale) → `MediaRecorder` della frase → `POST
 /api/assistente/parla` → risposta letta con `speechSynthesis` (voce di sistema, una frase alla
 volta, `frasiPerVoce()`) → di nuovo in ascolto. Gotcha:
+- si muove **solo la sfera** (grande al centro a chat vuota, nella testata dopo il primo messaggio): il volume va
+  sull'elemento via `onLivello`, mai nello stato React; niente aloni o puntini aggiunti (scelta di Lorenzo, 22/12/2026);
+- con la tastiera aperta il pannello segue `visualViewport` (`hooks/useSopraLaTastiera.ts`), altrimenti iOS lo manda fuori schermo;
+- velocità: il microfono si chiede nel tap (`preparaMicrofono()`), le funzioni Vercel girano a Dublino (`regions` in
+  `vercel.json`) perché il database è in Irlanda: non spostarle lontano da Supabase;
 - serve `microphone=(self)` nel `Permissions-Policy` di `next.config.ts`;
 - l'avvio va fatto dentro un tap (iOS sblocca microfono e sintesi vocale solo da un gesto);
 - su iPhone il microfono si chiude mentre Radar parla (con il microfono aperto iOS manda l'audio

@@ -34,6 +34,15 @@
   transform-origin: calc(100% - 30px) calc(100% - 30px);
   animation: apri 0.46s cubic-bezier(0.2, 0.9, 0.2, 1) both;
 }
+/* Tastiera aperta: posizione e altezza le dà useSopraLaTastiera (viewport
+   visibile), qui solo margini più stretti e meno contenuto. */
+.pannello[data-tastiera="true"] {
+  border-radius: 22px;
+}
+.pannello[data-tastiera="true"] .vuoto > .sfera,
+.pannello[data-tastiera="true"] .vuoto > .invito {
+  display: none;
+}
 .pannello[data-chiusura="true"] {
   animation: chiudi 0.26s cubic-bezier(0.4, 0, 1, 1) both;
 }
@@ -93,6 +102,9 @@
   margin-top: 3px;
   font-size: 13px;
   color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .icona {
   width: 44px;
@@ -113,6 +125,7 @@
   position: relative;
   flex: none;
   border-radius: 50%;
+  will-change: transform;
   background: conic-gradient(from 0deg, #7e2537, #d4546d, #f3c1cb, #c2405c, #4a1626, #7e2537);
   box-shadow: 0 0 30px -4px rgba(212, 84, 109, 0.8);
   animation: gira 8s linear infinite;
@@ -236,31 +249,6 @@
   background: var(--app-velo);
   box-shadow: inset 0 0 0 1px rgba(212, 84, 109, 0.35);
 }
-.puntini {
-  display: flex;
-  gap: 5px;
-  padding: 6px 4px;
-}
-.puntini span {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #d4546d;
-  animation: puntino 1s ease-in-out infinite;
-}
-.puntini span:nth-child(2) {
-  animation-delay: 0.15s;
-}
-.puntini span:nth-child(3) {
-  animation-delay: 0.3s;
-}
-@keyframes puntino {
-  50% {
-    transform: translateY(-4px);
-    opacity: 0.5;
-  }
-}
-
 /* barra in basso, come le chat */
 .barra {
   flex: none;
@@ -303,14 +291,6 @@
 .microfono[data-attivo="true"] {
   background: #e04a5c;
 }
-.alone {
-  position: absolute;
-  inset: -4px;
-  border-radius: 50%;
-  border: 2px solid rgba(212, 84, 109, 0.6);
-  transition: transform 0.08s linear;
-  pointer-events: none;
-}
 .invia {
   width: 44px;
   height: 44px;
@@ -334,8 +314,7 @@
   .chip,
   .mio,
   .suo,
-  .sfera,
-  .puntini span {
+  .sfera {
     animation: none;
   }
 }
