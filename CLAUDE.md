@@ -312,6 +312,9 @@ layout desktop dell'area privata non cambiano.
   `--app-velo-forte`, `--app-pannello`) e in `--lp-*` di `components/oggi/giornata.module.css`: mai `rgba(255,255,255,…)` o
   `#0a0a0a` nei componenti, in tema giorno spariscono. Su iPhone la barra di stato è sempre bianca, quindi di giorno c'è una
   fascia bordeaux sotto l'ora. Gli `h2` sono in serif di sistema (`--app-serif`). Il sito pubblico non cambia.
+- **Avvio dell'app** (`AvvioRadar`, `lib/pwa/splash.ts`): iOS sfuma dall'immagine statica alla pagina e nei primi istanti le dà
+  un'altezza più corta di 59pt. Per questo il logo si centra su `screen.height` (script in testa) e resta fermo 0,4 s, identico
+  all'immagine statica, prima di animarsi. Se cambi icona, scritta o colori, cambia **insieme** immagini statiche e animazione.
 - **Desktop**: niente barra in alto né pillole. Nascondi importi, giorno/notte, area pubblica ed esci sono in fondo alla
   barra laterale. Le classi `md:hidden` non bastano su elementi con uno stile dei moduli CSS (vincono i moduli).
 - **Font di sistema** (`-apple-system, "SF Pro Text", system-ui`) sostituisce

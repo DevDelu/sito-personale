@@ -175,7 +175,7 @@ export function AvvioRadar() {
               a turno; a riposo la scritta è identica a quella delle
               schermate statiche di iOS. */}
           {"Radar".split("").map((lettera, i) => (
-            <span key={i} style={{ animationDelay: `${i * 0.09}s` }}>
+            <span key={i} style={{ animationDelay: `calc(var(--avvio-attesa) + ${i * 0.09}s)` }}>
               {lettera}
             </span>
           ))}

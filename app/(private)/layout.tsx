@@ -52,6 +52,8 @@ export default async function PrivateLayout({
     // bar. 100dvh è ancorato al viewport reale, stesso pattern già usato in
     // app/login/page.tsx e affini.
     <div className="app-shell flex min-h-[100dvh] flex-1 flex-col md:flex-row">
+      {/* Per primo: l'HTML arriva a pezzi, in fondo la pagina poteva comparire un attimo prima dell'avvio. */}
+      <AvvioRadar />
       <Sidebar
         azioni={
           <>
@@ -78,7 +80,6 @@ export default async function PrivateLayout({
       <ToastHost />
       <FeedbackProvider owner={isOwner(user.email)} />
       <AssistenteHost />
-      <AvvioRadar />
     </div>
   );
 }

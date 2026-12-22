@@ -22,3 +22,11 @@ export function percorsoSplash(s: { w: number; h: number; dpr: number }): string
 export function mediaSplash(s: { w: number; h: number; dpr: number }): string {
   return `screen and (device-width: ${s.w}px) and (device-height: ${s.h}px) and (-webkit-device-pixel-ratio: ${s.dpr}) and (orientation: portrait)`;
 }
+
+// Nei primi istanti dell'app installata iOS dà alla pagina un'altezza più corta
+// (manca la barra di stato, 59pt sui modelli con Dynamic Island) e poi la corregge:
+// il logo centrato sulla pagina partiva ~30pt più in alto dell'immagine statica e
+// scendeva, mentre iOS sfumava dall'una all'altro. Il centro si prende quindi dallo
+// schermo, che non cambia. Va nello script in testa: serve dal primo fotogramma.
+export const SCRIPT_CENTRO_AVVIO =
+  'if(navigator.standalone===true&&matchMedia("(orientation: portrait)").matches){var s=document.documentElement.style;s.setProperty("--avvio-centro",screen.height/2+"px");s.setProperty("--avvio-altezza",screen.height+"px")}';
