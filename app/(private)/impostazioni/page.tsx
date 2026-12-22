@@ -4,6 +4,8 @@ import { VibrazioneSettings } from "@/components/impostazioni/VibrazioneSettings
 import { BackupSettings } from "@/components/impostazioni/BackupSettings";
 import { BudgetSettings } from "@/components/impostazioni/BudgetSettings";
 import { PromemoriaPasti } from "@/components/impostazioni/PromemoriaPasti";
+import { AvvisiSettings } from "@/components/avvisi/AvvisiSettings";
+import { getImpostazioniAvvisi } from "@/lib/avvisi/queries";
 import { promemoriaAttivi } from "@/lib/alimentazione/promemoria";
 import { getBudgetMensile } from "@/lib/spese/queries";
 import { ListGroup } from "@/components/ui/ListGroup";
@@ -12,9 +14,10 @@ import { PageHeader } from "@/components/ui/PageHeader";
 export const metadata: Metadata = { title: "Impostazioni" };
 
 export default async function ImpostazioniPage() {
-  const [budget, promemoria] = await Promise.all([
+  const [budget, promemoria, avvisi] = await Promise.all([
     getBudgetMensile().catch(() => ({ importo: null, mancaTabella: false })),
     promemoriaAttivi(),
+    getImpostazioniAvvisi().catch(() => null),
   ]);
   return (
     <div className="flex flex-col gap-6">
@@ -38,6 +41,20 @@ export default async function ImpostazioniPage() {
       <div data-fb-area="impostazioni.promemoria-pasti" className="contents">
         <ListGroup title="Promemoria dei pasti">
           <PromemoriaPasti attivi={promemoria} />
+        </ListGroup>
+      </div>
+
+      <div data-fb-area="impostazioni.avvisi" className="contents">
+        <ListGroup title="Altri avvisi">
+          {avvisi && !avvisi.mancaTabella ? (
+            <AvvisiSettings iniziali={avvisi.impostazioni} />
+          ) : (
+            <p className="py-3 pr-4 text-[15px]">
+              {avvisi
+                ? "Manca la migration 044 su Supabase (supabase/044_avvisi_compleanni.sql): eseguila e ricarica."
+                : "Non riesco a leggere gli avvisi: ricarica la pagina."}
+            </p>
+          )}
         </ListGroup>
       </div>
 

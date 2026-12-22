@@ -232,8 +232,6 @@ stesso principio già usato da `sendPushToOwner()`.
   se il promemoria è acceso (tabella `promemoria_pasti`, interruttori in Impostazioni, migration 043; senza tabella tutti
   accesi) e il pasto manca (gli spuntini si distinguono dall'ora di registrazione, prima/dopo le 14). Testi in
   `MOMENTI_PROMEMORIA` (`lib/alimentazione/pasto-assistente.ts`); la notifica apre `/alimentazione`.
-- `/api/cron/alimentazione/peso-settimanale` — `0 7 * * 0`, domenica (≈09:00 Italia). Push se
-  manca una pesata nella settimana corrente (lun-dom, Europe/Rome).
 - `/api/cron/alimentazione/kcal-soglia` — `0 21 * * *` (≈23:00 Italia). Confronta le kcal
   loggate oggi con il target TDEE (`getRiepilogoTdee()`): push solo se lo scarto supera il 20%
   del target (costante `SOGLIA_SCOSTAMENTO_PERCENTUALE` in cima al file, non env). Zero pasti
@@ -246,6 +244,25 @@ stesso principio già usato da `sendPushToOwner()`.
   un cron. Quando scatta il rate-limit del login, subito dopo l'email via Resend già esistente
   parte anche `sendPushToOwner()` con lo stesso IP nel corpo. Stessa finestra/deduplica
   dell'email (una notifica ogni 15 minuti, non una per tentativo bloccato).
+
+#### Avvisi (Supabase, non Vercel)
+
+Migration `044_avvisi_compleanni.sql`, voluti da Lorenzo il 22/12/2026. `pg_cron` esegue ogni 5 minuti `avvisi_tick()`
+**dentro Supabase**; solo se c'è qualcosa da mandare chiama `POST /api/cron/avvisi` via `pg_net` (senza avvisi, zero CPU
+su Vercel). Orari italiani veri, ora legale compresa. Autenticazione: `rifiutaSeNonAvvisi()` (`lib/avvisi/queries.ts`),
+chiave generata nel database (`avvisi_chiave`) oppure `CRON_SECRET` per le prove a mano. Doppioni evitati da
+`avvisi_inviati` (chiave unica). Interruttori e soglie in Impostazioni → Altri avvisi (`avvisi_impostazioni`).
+
+- `eventi`: eventi con orario entro l'anticipo scelto (15/30/60 minuti o un giorno). Quelli aggiunti da Google contano
+  solo dopo una sincronizzazione (di notte o aprendo l'Agenda).
+- `giornata` (9:00): compleanni di oggi e domani (`/agenda/compleanni`), pesata del mese il 1, 3 e 7 se manca, budget
+  all'80% e al 100%.
+- `prezzi` (17:45 e 22:15): aggiorna i prezzi e segnala i movimenti oltre la soglia, una volta al giorno per titolo.
+- `consiglio` (domenica 19:00): uno solo, da ricorrenti e categorie; mai lo stesso due volte.
+- Spese insolite: non hanno un orario, partono in `after()` dalla conferma dell'import.
+
+Testi e regole puri in `lib/avvisi/messaggi.ts` e `compleanni.ts` (testati), invio in `lib/avvisi/invio.ts`. Se cambia il
+dominio va aggiornato l'URL in `avvisi_chiama()`.
 
 Nota sull'ora: i cron Vercel girano in UTC fisso, senza fuso — gli orari sopra sono calcolati
 sull'ora legale italiana (CEST, UTC+2); con il passaggio a UTC+1 (fine ottobre) l'orario reale

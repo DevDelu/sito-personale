@@ -1,0 +1,36 @@
+import { NextResponse } from "next/server";
+import { avvisaConsiglio, avvisaEventi, avvisaGiornata, avvisaPrezzi } from "@/lib/avvisi/invio";
+import { rifiutaSeNonAvvisi } from "@/lib/avvisi/queries";
+
+// La chiama Supabase (avvisi_tick(), migration 044) solo quando c'è qualcosa da
+// mandare: non è un cron di vercel.json. Vedi "Avvisi" in CLAUDE.md.
+export const runtime = "nodejs";
+export const maxDuration = 30;
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export async function POST(request: Request) {
+  const rifiutata = await rifiutaSeNonAvvisi(request);
+  if (rifiutata) return rifiutata;
+
+  const corpo = await request.json().catch(() => null);
+  try {
+    switch (corpo?.tipo) {
+      case "eventi": {
+        const ids = Array.isArray(corpo.ids) ? corpo.ids.filter((x: unknown) => typeof x === "string" && UUID.test(x)).slice(0, 50) : [];
+        return NextResponse.json({ ok: true, inviati: ids.length ? await avvisaEventi(ids) : 0 });
+      }
+      case "giornata":
+        return NextResponse.json({ ok: true, inviati: await avvisaGiornata() });
+      case "prezzi":
+        return NextResponse.json({ ok: true, inviati: await avvisaPrezzi() });
+      case "consiglio":
+        return NextResponse.json({ ok: true, inviato: await avvisaConsiglio() });
+      default:
+        return NextResponse.json({ error: "Tipo di avviso sconosciuto." }, { status: 400 });
+    }
+  } catch (e) {
+    console.error("Avvisi: giro non riuscito.", (e as Error).message);
+    return NextResponse.json({ error: "Avviso non riuscito." }, { status: 500 });
+  }
+}

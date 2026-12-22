@@ -24,6 +24,7 @@ const PAGINE = [
   "/allenamenti/schede",
   "/allenamenti/storico",
   "/agenda",
+  "/agenda/compleanni",
   "/alimentazione",
   "/alimentazione/gestione",
   "/alimentazione/template",

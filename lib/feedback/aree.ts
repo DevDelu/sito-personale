@@ -110,6 +110,10 @@ export const AREE_FEEDBACK = {
   // Impostazioni, Altro, shell
   "impostazioni.budget": "Impostazioni › Budget del mese",
   "impostazioni.promemoria-pasti": "Impostazioni › Promemoria dei pasti",
+  "impostazioni.avvisi": "Impostazioni › Altri avvisi",
+  "agenda.compleanni.pagina": "Agenda › Compleanni",
+  "agenda.compleanni.aggiungi": "Agenda › Compleanni › Aggiungi",
+  "agenda.compleanni.elenco": "Agenda › Compleanni › I prossimi",
   "impostazioni.notifiche": "Impostazioni › Notifiche",
   "impostazioni.vibrazione": "Impostazioni › Vibrazione",
   "impostazioni.backup": "Impostazioni › Backup",

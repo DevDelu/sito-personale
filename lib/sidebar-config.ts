@@ -88,7 +88,10 @@ export const SIDEBAR_SECTIONS: SidebarSection[] = [
     icon: Calendar,
     href: "/agenda",
     mobileTab: true,
-    subsections: [{ href: "/agenda", label: "Calendario" }],
+    subsections: [
+      { href: "/agenda", label: "Calendario" },
+      { href: "/agenda/compleanni", label: "Compleanni" },
+    ],
   },
   {
     id: "trading",

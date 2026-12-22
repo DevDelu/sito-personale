@@ -44,6 +44,8 @@ export const TABELLE_BACKUP = [
   "diario",
   "acqua_giorni",
   "promemoria_pasti",
+  "compleanni",
+  "avvisi_impostazioni",
 ] as const;
 
 // Mai nel backup: credenziali e dati di altri utenti.
@@ -62,6 +64,9 @@ export const TABELLE_ESCLUSE = [
   "telegram_update_visti",
   // Contatori del rate limit: durano un minuto, nessun valore da salvare.
   "rate_limit",
+  // Registro degli avvisi già partiti e chiave con cui Supabase chiama Radar.
+  "avvisi_inviati",
+  "avvisi_chiave",
   "pb_cronologia",
 ] as const;
 
