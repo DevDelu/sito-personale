@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getBudgetMensile, getCorrezioniRicorrenti, getOverviewData, getSpesePerRicorrenti, getUltimoInserimentoImport } from "@/lib/spese/queries";
+import { getCorrezioniRicorrenti, getOverviewData, getSpesePerRicorrenti, getUltimoInserimentoImport } from "@/lib/spese/queries";
 import { caricamentoInRitardo, etichettaUltimoCaricamento, giorniDalCaricamento } from "@/lib/spese/ultimo-import";
 import { oggiItaliaISO } from "@/lib/cron/data-italia";
 import { elencoRicorrenti } from "@/lib/spese/ricorrenti";
@@ -25,12 +25,11 @@ export default async function SpesePage({ searchParams }: { searchParams: Promis
   const info = infoMese(mese);
   const fine = info.fine < oggi ? info.fine : oggi;
 
-  const [{ spese, categorie, depositi }, spesePerRicorrenti, ultimoImport, budget, { correzioni }] = await Promise.all([
+  const [{ spese, categorie, depositi }, spesePerRicorrenti, ultimoImport, { correzioni }] = await Promise.all([
     getOverviewData(info.inizio, fine),
     getSpesePerRicorrenti(oggi),
     // Un errore in queste letture secondarie non deve rompere la pagina.
     getUltimoInserimentoImport().catch(() => null),
-    getBudgetMensile().catch(() => ({ importo: null, mancaTabella: false })),
     getCorrezioniRicorrenti(),
   ]);
   const ricorrenti = elencoRicorrenti(spesePerRicorrenti, correzioni, oggi);
@@ -47,7 +46,6 @@ export default async function SpesePage({ searchParams }: { searchParams: Promis
         spese={spese}
         depositi={depositi}
         categorie={categorie}
-        budget={budget.importo}
         ricorrenti={ricorrenti.attive}
         ricorrentiProbabili={ricorrenti.probabili.length}
         ultimoCaricamento={giorni === null ? null : { testo: etichettaUltimoCaricamento(giorni), inRitardo: caricamentoInRitardo(giorni) }}

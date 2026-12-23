@@ -9,7 +9,6 @@ export const ESEMPIO: DatiSettimana = {
     totale: 312.4, entrate: 50, mediaSettimane: 240,
     categorie: [{ nome: "Ristoranti", settimana: 120, media: 60 }, { nome: "Benzina", settimana: 50, media: 48 }, { nome: "Regali & <b>", settimana: 90, media: 0 }],
     piuAlta: { titolo: "Trattoria", importo: 64, data: "2026-12-23" }, giorniDalCaricamento: 1,
-    budget: { residuo: 90, perGiorno: 22, scarto: 40 },
   },
   investimenti: { valore: 5120, mercato: -84, mercatoPct: -1.6, versato: 200, migliore: { nome: "Bitcoin", pct: 3.2 }, peggiore: { nome: "NVIDIA", pct: -5.1 } },
   allenamenti: { sessioni: [], mediaSettimane: 1 },
@@ -17,18 +16,17 @@ export const ESEMPIO: DatiSettimana = {
   agenda: { passati: 4, prossimi: [{ titolo: "Dentista", quando: "mar 29, 15:00" }], compleanni: [{ nome: "Giulia", mancano: 12, data: "2027-01-08" }] },
 };
 
-test("recap: prima le cose a cui stare attento, al massimo cinque", () => {
+test("recap: prima le cose a cui stare attento, poi le idee", () => {
   const c = consigliSettimana(ESEMPIO);
-  assert.equal(c.length, 5);
+  assert.equal(c.length, 4);
   assert.match(c[0].testo, /speso troppo in Ristoranti: 120\s€, di solito 60\s€/);
-  assert.match(c[1].testo, /più veloce del budget/);
-  assert.match(c[2].testo, /Nessun allenamento/);
-  assert.match(c[3].testo, /380 kcal al giorno sopra/);
-  assert.deepEqual([c[4].tono, c[4].testo], ["idea", "Pensa al regalo per Giulia: il compleanno è tra 12 giorni."]);
+  assert.match(c[1].testo, /Nessun allenamento/);
+  assert.match(c[2].testo, /380 kcal al giorno sopra/);
+  assert.deepEqual([c[3].tono, c[3].testo], ["idea", "Pensa al regalo per Giulia: il compleanno è tra 12 giorni."]);
 });
 
 test("recap: se gli estratti sono vecchi non fa i complimenti per aver speso poco", () => {
-  const spese = { ...ESEMPIO.spese!, totale: 10, categorie: [], budget: null, giorniDalCaricamento: 9 };
+  const spese = { ...ESEMPIO.spese!, totale: 10, categorie: [], giorniDalCaricamento: 9 };
   const c = consigliSettimana({ ...ESEMPIO, spese, allenamenti: null, alimentazione: null, agenda: null });
   assert.equal(c.length, 1);
   assert.match(c[0].testo, /9 giorni fa/);

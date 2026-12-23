@@ -7,11 +7,9 @@ import { eventiInteri,
   durata,
   hm,
   momentoDelGiorno,
-  orePianificate,
-  orePiene,
   riepilogoPortafoglio,
   saluto,
-  statsGiornata,
+  prossimiGiorni,
   stessoGiornoMesePrima,
   variazione,
 } from "./giornata.ts";
@@ -75,19 +73,27 @@ test("adesso: in corso, prossimo, libero", () => {
   assert.equal(adesso(blocchi, 21).tipo, "libero");
 });
 
-test("ore pianificate contano una volta le sovrapposizioni", () => {
-  const base = { id: "x", titolo: "x", tipo: "evento" as const, colore: "", href: "/" };
-  const b = [
-    { ...base, inizio: 9, fine: 11 },
-    { ...base, inizio: 10, fine: 12 },
-    { ...base, inizio: 14, fine: 15 },
-  ];
-  assert.equal(orePianificate(b), 4);
-  const s = statsGiornata(b, 10.5);
-  assert.equal(s.fatte, 1.5);
-  assert.equal(s.rimasti, 3);
-  assert.equal(s.libero, 13);
-  assert.equal(orePiene(b, 9, 12).join(","), "1,1,1");
+test("prossimi giorni: da domani, in ordine, senza doppioni e senza ripetere gli eventi lunghi", () => {
+  const ev = (id: string, titolo: string, a: string, b: string, intero = false) => ({ id, titolo, data_inizio: a, data_fine: b, tutto_il_giorno: intero });
+  const r = prossimiGiorni(
+    [
+      ev("0", "Oggi", "2026-12-23T15:00:00Z", "2026-12-23T16:00:00Z"),
+      ev("1", "Ferie", "2026-12-24", "2026-12-28", true),
+      ev("2", "Boxe", "2026-12-24T18:30:00Z", "2026-12-24T20:00:00Z"),
+      ev("3", "Cena", "2026-12-24T12:00:00Z", "2026-12-24T13:00:00Z"),
+      ev("4", "Lontano", "2027-01-20T12:00:00Z", "2027-01-20T13:00:00Z"),
+    ],
+    // 3 = giovedì: stessa Boxe già in agenda; 5 = sabato.
+    [{ id: "a", titolo: "boxe", orario: "19:30", giorno_settimana: 3 }, { id: "b", titolo: "Palestra", orario: "10:00", giorno_settimana: 5 }],
+    "2026-12-23",
+    (iso) => iso.slice(0, 10)
+  );
+  assert.deepEqual(r.map((x) => [x.giorno, x.ora, x.titolo]), [
+    ["Domani", null, "Ferie"],
+    ["Domani", "13:00", "Cena"],
+    ["Domani", "19:30", "Boxe"],
+    ["Sab 26", "10:00", "Palestra"],
+  ]);
 });
 
 test("riepilogo portafoglio: valore, plus %, principale e allocazione", () => {

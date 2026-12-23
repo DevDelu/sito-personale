@@ -121,9 +121,15 @@
   font-size: 24px;
   line-height: 1;
 }
+.intestazione {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: baseline;
+  gap: 10px;
+}
 .stato {
-  display: block;
-  margin-top: 3px;
+  min-width: 0;
   font-size: 13px;
   color: var(--muted);
   white-space: nowrap;
@@ -144,36 +150,27 @@
   opacity: 0.35;
 }
 
-/* sfera che respira con la voce */
+/* La sfera (Sfera.tsx) è una tela WebGL; il gradiente è la riserva se manca. */
 .sfera {
   position: relative;
+  display: block;
   flex: none;
-  border-radius: 50%;
-  will-change: transform;
-  background: conic-gradient(from 0deg, #7e2537, #d4546d, #f3c1cb, #c2405c, #4a1626, #7e2537);
-  box-shadow: 0 0 30px -4px rgba(212, 84, 109, 0.8);
-  animation: gira 8s linear infinite;
-  transition: transform 0.08s linear;
 }
-.sfera::after {
+.sfera::before {
   content: "";
   position: absolute;
-  inset: 18%;
+  inset: 8%;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 60%);
+  background: radial-gradient(circle at 34% 28%, #f6c9c4, #d4546d 34%, #8a2a3e 66%, #4a1626);
 }
-.sfera[data-fase="penso"] {
-  animation: gira 1.6s linear infinite, pulsa 1.2s ease-in-out infinite;
+.sfera:has(canvas[data-pronta="true"])::before {
+  content: none;
 }
-@keyframes gira {
-  to {
-    rotate: 360deg;
-  }
-}
-@keyframes pulsa {
-  50% {
-    filter: brightness(1.35);
-  }
+.sfera canvas {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* conversazione */
@@ -346,8 +343,7 @@
   .pannello[data-chiusura="true"]::after,
   .chip,
   .mio,
-  .suo,
-  .sfera {
+  .suo {
     animation: none;
   }
 }

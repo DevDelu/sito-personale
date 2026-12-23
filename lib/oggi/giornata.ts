@@ -146,39 +146,42 @@ export function adesso(blocchi: Blocco[], ora: number): Adesso {
   return { tipo: "libero" };
 }
 
-// Ore occupate contando una sola volta le sovrapposizioni.
-export function orePianificate(blocchi: Blocco[]): number {
-  const ordinati = [...blocchi].sort((a, b) => a.inizio - b.inizio);
-  let tot = 0;
-  let fineCorrente = -1;
-  for (const b of ordinati) {
-    const da = Math.max(b.inizio, fineCorrente);
-    if (b.fine > da) tot += b.fine - da;
-    fineCorrente = Math.max(fineCorrente, b.fine);
-  }
-  return tot;
-}
+export type ImpegnoProssimo = { id: string; giorno: string; titolo: string; ora: string | null; colore: string };
 
-export function statsGiornata(blocchi: Blocco[], ora: number) {
-  const pianificate = orePianificate(blocchi);
-  const fatte = orePianificate(
-    blocchi.filter((b) => b.inizio < ora).map((b) => ({ ...b, fine: Math.min(b.fine, ora) }))
-  );
-  const rimasti = blocchi.filter((b) => b.fine > ora).length;
-  // Ore da sveglio: dalle 7 a mezzanotte, come la timeline.
-  const libero = Math.max(0, 17 - orePianificate(blocchi.map((b) => ({ ...b, inizio: Math.max(7, b.inizio) })).filter((b) => b.fine > b.inizio)));
-  return { pianificate, fatte, rimasti, libero };
-}
-
-// Ore piene: per ogni ora dalle 6 alle 23 quanto è occupata (0..1).
-export function orePiene(blocchi: Blocco[], da = 6, a = 24): number[] {
-  const out: number[] = [];
-  for (let h = da; h < a; h++) {
-    let occ = 0;
-    for (const b of blocchi) occ += Math.max(0, Math.min(b.fine, h + 1) - Math.max(b.inizio, h));
-    out.push(Math.min(1, occ));
+// Cosa arriva nei prossimi giorni (da domani), in ordine: eventi e impegni fissi.
+// Un evento su più giorni conta solo quando comincia. `giorno` è già da mostrare.
+export function prossimiGiorni(
+  eventi: EventoMinimo[],
+  impegni: (ImpegnoMinimo & { giorno_settimana: number })[],
+  oggi: string,
+  giornoDi: (iso: string) => string,
+  massimo = 4,
+  giorni = 7
+): ImpegnoProssimo[] {
+  const trovati: (Omit<ImpegnoProssimo, "colore"> & { ordine: number })[] = [];
+  for (let n = 1; n < giorni; n++) {
+    const d = new Date(`${oggi}T12:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + n);
+    const data = d.toISOString().slice(0, 10);
+    const giorno =
+      n === 1 ? "Domani" : new Intl.DateTimeFormat("it-IT", { weekday: "short", day: "numeric", timeZone: "UTC" }).format(d).replace(/^./, (l) => l.toUpperCase());
+    const delGiorno: typeof trovati = [];
+    for (const e of eventi) {
+      const inizia = e.tutto_il_giorno ? e.data_inizio.slice(0, 10) : giornoDi(e.data_inizio);
+      if (inizia !== data) continue;
+      const h = e.tutto_il_giorno ? null : oraItalia(new Date(e.data_inizio));
+      delGiorno.push({ id: `e-${e.id}`, giorno, titolo: e.titolo, ora: h === null ? null : hm(h), ordine: h ?? -1 });
+    }
+    for (const i of impegni) {
+      const h = i.orario ? oraDaOrario(i.orario) : null;
+      if (h === null || i.giorno_settimana !== (d.getUTCDay() + 6) % 7) continue;
+      if (delGiorno.some((x) => x.titolo.toLowerCase() === i.titolo.toLowerCase() && Math.abs(x.ordine - h) < 0.5)) continue;
+      delGiorno.push({ id: `i-${i.id}-${data}`, giorno, titolo: i.titolo, ora: hm(h), ordine: h });
+    }
+    trovati.push(...delGiorno.sort((a, b) => a.ordine - b.ordine));
+    if (trovati.length >= massimo) break;
   }
-  return out;
+  return trovati.slice(0, massimo).map((x, n) => ({ id: x.id, giorno: x.giorno, titolo: x.titolo, ora: x.ora, colore: PALETTE_BLOCCHI[n % PALETTE_BLOCCHI.length] }));
 }
 
 export type PosizioneMinima = {

@@ -8,7 +8,21 @@ import { mostraToast } from "@/lib/toast/bus";
 // c'è, si controlla in silenzio che l'iscrizione esista ancora e che il server abbia
 // quella giusta: iOS a volte la perde o la cambia, e gli avvisi partivano verso
 // un'installazione vecchia. Se iOS ha tolto anche il permesso serve un tocco (regola
-// di Apple): lo si chiede con un avviso, senza passare da Impostazioni.
+// di Apple): lo si dice con un avviso, al massimo una volta a settimana e mai a ogni
+// apertura (23/12/2026); lo stato vero resta in Impostazioni.
+const CHIAVE_AVVISO = "radar-push-avviso";
+const PAUSA_AVVISO_MS = 7 * 24 * 60 * 60 * 1000;
+
+function avvisatoDaPoco(): boolean {
+  try {
+    if (Date.now() - Number(localStorage.getItem(CHIAVE_AVVISO)) < PAUSA_AVVISO_MS) return true;
+    localStorage.setItem(CHIAVE_AVVISO, String(Date.now()));
+    return false;
+  } catch {
+    return true; // senza memoria l'avviso tornerebbe a ogni apertura
+  }
+}
+
 export function PushSempreAttive() {
   useEffect(() => {
     if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) return;
@@ -23,6 +37,7 @@ export function PushSempreAttive() {
     }
     if (Notification.permission !== "default" || !volute()) return;
     const t = window.setTimeout(() => {
+      if (avvisatoDaPoco()) return;
       mostraToast({
         testo: "iPhone ha spento le notifiche",
         durataMs: 12000,

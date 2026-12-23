@@ -6,8 +6,7 @@ import { getPastiTraDate, getPesoCorporeo, getRiepilogoTdee, sommaMacro } from "
 import { getSessioni } from "@/lib/allenamento/queries";
 import { getPortfolioHistoryByAsset, getPosizioniCorrenti, getTransazioni } from "@/lib/investimenti/queries";
 import { giorniPrimaISO } from "@/lib/cron/data-italia";
-import { ritmoBudget } from "@/lib/spese/budget";
-import { getBudgetMensile, getOverviewData, getTotaliPeriodo, getUltimoInserimentoImport } from "@/lib/spese/queries";
+import { getOverviewData, getUltimoInserimentoImport } from "@/lib/spese/queries";
 import { giorniDalCaricamento } from "@/lib/spese/ultimo-import";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { ordinaPerVicinanza } from "./compleanni";
@@ -19,11 +18,9 @@ const FUSO = "Europe/Rome";
 
 async function spese(da: string, a: string): Promise<DatiSettimana["spese"]> {
   const primaDa = giorniPrimaISO(da, 7 * SETTIMANE_MEDIA);
-  const [tutto, budget, ultimo, mese] = await Promise.all([
+  const [tutto, ultimo] = await Promise.all([
     getOverviewData(primaDa, a),
-    getBudgetMensile().catch(() => ({ importo: null })),
     getUltimoInserimentoImport().catch(() => null),
-    getTotaliPeriodo(`${a.slice(0, 8)}01`, a),
   ]);
   const adesso = tutto.spese.filter((s) => s.data >= da);
   const prima = tutto.spese.filter((s) => s.data < da);
@@ -38,7 +35,6 @@ async function spese(da: string, a: string): Promise<DatiSettimana["spese"]> {
   };
   const medie = perCategoria(prima);
   const alta = [...adesso].sort((x, y) => y.importo - x.importo)[0];
-  const ritmo = budget.importo ? ritmoBudget(budget.importo, mese.uscite, a) : null;
   return {
     totale: somma(adesso),
     entrate: tutto.depositi.filter((x) => x.data >= da).reduce((t, x) => t + x.importo, 0),
@@ -46,7 +42,6 @@ async function spese(da: string, a: string): Promise<DatiSettimana["spese"]> {
     categorie: [...perCategoria(adesso)].map(([nome, settimana]) => ({ nome, settimana, media: (medie.get(nome) ?? 0) / settimane })),
     piuAlta: alta ? { titolo: alta.titolo || alta.descrizione || "Movimento", importo: alta.importo, data: alta.data } : null,
     giorniDalCaricamento: ultimo ? giorniDalCaricamento(ultimo) : null,
-    budget: ritmo && { residuo: ritmo.residuo, perGiorno: ritmo.perGiorno, scarto: ritmo.scarto },
   };
 }
 

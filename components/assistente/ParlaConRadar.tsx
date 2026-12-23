@@ -9,6 +9,7 @@ import { mostraToast } from "@/lib/toast/bus";
 import { useWakeLock } from "@/hooks/useWakeLock";
 import { MAX_TURNI, type Turno } from "@/lib/assistente/storia";
 import type { AttritoEvento } from "@/lib/feedback/types";
+import { Sfera } from "./Sfera";
 import st from "./assistente.module.css";
 
 type StatoBozza = "in_attesa" | "confermata" | "annullata" | "invio" | "gestita";
@@ -26,7 +27,7 @@ const ESEMPI = [
 ];
 
 const ETICHETTE: Record<FaseVoce, string> = {
-  spento: "Tocca per parlare",
+  spento: "Parla",
   avvio: "Apro il microfono…",
   ascolto: "Ti ascolto · tocca per fermare",
   registro: "Ti ascolto… · tocca per fermare",
@@ -43,9 +44,6 @@ type Props = {
   // Errore che ha fatto comparire l'invito "Qualcosa non va?": l'assistente
   // apre chiedendo cosa è successo.
   attrito?: AttritoEvento;
-  // Dentro lo sheet si mette in ascolto da solo (il tap sul pulsante che
-  // l'ha aperto ha già sbloccato l'audio).
-  avvioAutomatico?: boolean;
   inSheet?: boolean;
   // Nello sheet: pulsante visibile per chiudere (col contenuto lungo il
   // trascinamento è disattivato).
@@ -54,15 +52,16 @@ type Props = {
 
 const DOMANDA_ATTRITO = "Ho visto che qualcosa non è andato. Cosa stavi facendo? Raccontamelo e lo passo al team.";
 
-export function ParlaConRadar({ pagina, attrito, avvioAutomatico = false, inSheet = false, onChiudi }: Props = {}) {
+export function ParlaConRadar({ pagina, attrito, inSheet = false, onChiudi }: Props = {}) {
   const router = useRouter();
-  const [messaggi, setMessaggi] = useState<Messaggio[]>([]);
+  // Aperto dopo un errore, comincia Radar con la domanda (scritta).
+  const [messaggi, setMessaggi] = useState<Messaggio[]>(() => (attrito ? [{ id: prossimoId++, ruolo: "assistant", testo: DOMANDA_ATTRITO }] : []));
   const [errore, setErrore] = useState<string | null>(null);
   const [bozza, setBozza] = useState("");
   // Le parole di Lorenzo mentre parla, e poi mentre l'assistente pensa.
   const [dettato, setDettato] = useState("");
   const giroDettato = useRef(0); // scarta le trascrizioni arrivate a frase già chiusa
-  const storiaRef = useRef<Turno[]>([]);
+  const storiaRef = useRef<Turno[]>(attrito ? [{ role: "assistant", content: DOMANDA_ATTRITO }] : []);
   // Le bozze in attesa sullo schermo: "conferma" a voce vale solo per queste.
   const bozzeVisteRef = useRef<string[]>([]);
   useEffect(() => {
@@ -155,10 +154,10 @@ export function ParlaConRadar({ pagina, attrito, avvioAutomatico = false, inShee
     [aggiungi, aggiornaBozze, trascrivi, pagina, attrito]
   );
 
-  // Si muove una cosa sola: la sfera. Il volume va dritto sull'elemento.
-  const sferaRef = useRef<HTMLSpanElement>(null);
+  // Si muove una cosa sola: la sfera. Il volume le arriva da un ref, senza ridisegnare la chat.
+  const livelloRef = useRef(0);
   const muoviSfera = useCallback((livello: number) => {
-    if (sferaRef.current) sferaRef.current.style.transform = `scale(${1 + livello * 0.35})`;
+    livelloRef.current = livello;
   }, []);
   const voce = useConversazioneVocale({ invia, onErrore: setErrore, onLivello: muoviSfera, onParziale: mostraParziale, onScarto: scartaDettato });
   const attiva = voce.fase !== "spento";
@@ -167,23 +166,6 @@ export function ParlaConRadar({ pagina, attrito, avvioAutomatico = false, inShee
   useEffect(() => {
     fondoRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messaggi, voce.fase, dettato]);
-
-  // Avvio automatico (sheet): una volta sola, anche col doppio effetto di
-  // React in sviluppo.
-  const avviatoRef = useRef(false);
-  const { avvia, annuncia } = voce;
-  useEffect(() => {
-    if (!avvioAutomatico || avviatoRef.current) return;
-    avviatoRef.current = true;
-    async function parti() {
-      const ok = await avvia();
-      if (!attrito) return;
-      aggiungi({ ruolo: "assistant", testo: DOMANDA_ATTRITO });
-      storiaRef.current = [{ role: "assistant", content: DOMANDA_ATTRITO }];
-      if (ok) annuncia(DOMANDA_ATTRITO);
-    }
-    void parti();
-  }, [avvioAutomatico, attrito, avvia, annuncia, aggiungi]);
 
   async function gestisciBozza(id: string, azione: "conferma" | "annulla") {
     aggiornaBozze(new Map([[id, { stato: "invio" }]]));
@@ -250,13 +232,13 @@ export function ParlaConRadar({ pagina, attrito, avvioAutomatico = false, inShee
       <div className={st.testata}>
         {/* A chat vuota la sfera è quella grande al centro: mai due insieme. */}
         {messaggi.length > 0 || dettato ? (
-          <span ref={sferaRef} className={st.sfera} data-fase={voce.fase} style={{ width: 40, height: 40 }} aria-hidden />
+          <Sfera misura={44} fase={voce.fase} livello={livelloRef} />
         ) : null}
-        <div className="min-w-0 flex-1">
+        <div className={st.intestazione}>
           <span className={st.nome}>Radar</span>
+          {/* Sulla stessa riga del nome: comparendo non sposta niente. */}
           <span className={st.stato} aria-live="polite">
-            {/* Una riga sola: se andasse a capo sposterebbe tutta la chat a ogni cambio. */}
-            {voce.supportato ? ETICHETTE[voce.fase].split(" · ")[0] : "Scrivi qui sotto"}
+            {attiva ? ETICHETTE[voce.fase].split(" · ")[0] : ""}
           </span>
         </div>
         <button
@@ -285,7 +267,7 @@ export function ParlaConRadar({ pagina, attrito, avvioAutomatico = false, inShee
       >
         {messaggi.length === 0 && !dettato ? (
           <div className={st.vuoto}>
-            <span ref={sferaRef} className={st.sfera} data-fase={voce.fase} style={{ width: 96, height: 96 }} aria-hidden />
+            <Sfera misura={148} fase={voce.fase} livello={livelloRef} />
             <p className={st.saluto}>Cosa ti serve?</p>
             <p className={`${st.invito} max-w-xs text-[15px] text-muted`}>Parla o scrivi come faresti con una persona.</p>
             <div className={st.chips}>

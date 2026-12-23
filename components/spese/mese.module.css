@@ -84,48 +84,6 @@
   gap: 12px;
   flex-wrap: wrap;
 }
-.ritmo {
-  padding: 8px 12px;
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--lp-green);
-  background: color-mix(in srgb, var(--lp-green) 14%, transparent);
-}
-.ritmo[data-sopra="true"] {
-  color: var(--lp-red);
-  background: color-mix(in srgb, var(--lp-red) 14%, transparent);
-}
-.budget {
-  position: relative;
-  height: 14px;
-  margin-top: 14px;
-  border-radius: 10px;
-  background: var(--lp-card2);
-}
-.budget i {
-  display: block;
-  height: 100%;
-  border-radius: 10px;
-  background: linear-gradient(90deg, #f2b33d, #ea7a2a, #ec5a6a);
-  transform-origin: left;
-  animation: cresce 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-}
-.budget b {
-  position: absolute;
-  top: -5px;
-  bottom: -5px;
-  width: 3px;
-  border-radius: 2px;
-  background: var(--lp-ink);
-  transform: translateX(-50%);
-}
-@keyframes cresce {
-  from {
-    transform: scaleX(0);
-  }
-}
-
 /* bolle */
 .bolle {
   position: relative;
@@ -223,7 +181,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .budget i,
   .bolla {
     animation: none;
     transition: none;

@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ricordaCentroAvvio } from "@/lib/pwa/splash";
+import { LARGHEZZA_SCRITTA, LETTERE_RADAR } from "./scritta-radar";
 
 // Schermata di avvio animata dell'area privata: l'icona di Radar con il
 // fascio che ruota e il punto che si accende al passaggio, mentre l'app si
@@ -28,7 +30,10 @@ export function AvvioRadar() {
     const attesa = Math.max(0, DURATA_MINIMA_MS - performance.now());
     const t1 = window.setTimeout(() => setFase("uscita"), attesa);
     const t2 = window.setTimeout(
-      () => setFase("finita"),
+      () => {
+        setFase("finita");
+        ricordaCentroAvvio();
+      },
       attesa + DURATA_USCITA_MS,
     );
     return () => {
@@ -46,7 +51,7 @@ export function AvvioRadar() {
       aria-label="Caricamento di Radar"
     >
       <div className="avvio-radar__icona">
-        <svg width="108" height="108" viewBox="0 0 256 256" aria-hidden="true">
+        <svg className="avvio-radar__logo" width="108" height="108" viewBox="0 0 256 256" aria-hidden="true">
           <defs>
             <radialGradient id="avvio-bg" cx="35%" cy="30%" r="80%">
               <stop offset="0%" stopColor="#fffdf8" />
@@ -170,16 +175,13 @@ export function AvvioRadar() {
             strokeWidth="6"
           />
         </svg>
-        <span className="avvio-radar__scritta" aria-hidden="true">
-          {/* Lettere separate per l'onda: ognuna si solleva e si schiarisce
-              a turno; a riposo la scritta è identica a quella delle
-              schermate statiche di iOS. */}
-          {"Radar".split("").map((lettera, i) => (
-            <span key={i} style={{ animationDelay: `calc(var(--avvio-attesa) + ${i * 0.09}s)` }}>
-              {lettera}
-            </span>
+        {/* Lettere separate per l'onda: ognuna si solleva e si schiarisce a turno;
+            a riposo la scritta è identica a quella delle schermate statiche di iOS (viewBox: sovrapposizione al pixel). */}
+        <svg className="avvio-radar__scritta" width={LARGHEZZA_SCRITTA} height="30" viewBox={`-0.5 -0.1 ${LARGHEZZA_SCRITTA} 30`} aria-hidden="true">
+          {LETTERE_RADAR.map((d, i) => (
+            <path key={i} d={d} style={{ animationDelay: `calc(var(--avvio-attesa) + ${i * 0.09}s)` }} />
           ))}
-        </span>
+        </svg>
       </div>
     </div>
   );

@@ -6,11 +6,10 @@ import { oggiItaliaISO } from "@/lib/cron/data-italia";
 import { getEventiCalendario } from "@/lib/agenda/calendario";
 import { getPastiByData, getRiepilogoTdee, sommaMacro } from "@/lib/alimentazione/queries";
 import { getSaluteGarmin } from "@/lib/garmin/queries";
-import { getBudgetMensile, getMovimenti, getTotaliPeriodo } from "@/lib/spese/queries";
-import { ritmoBudget } from "@/lib/spese/budget";
+import { getMovimenti, getTotaliPeriodo } from "@/lib/spese/queries";
 import { getImpegniFissi, getSessioni } from "@/lib/allenamento/queries";
 import { getPortfolioHistoryByAsset, getPosizioniCorrenti } from "@/lib/investimenti/queries";
-import { blocchiDelGiorno, campiona, eventiInteri, oraItalia, riepilogoPortafoglio, stessoGiornoMesePrima } from "@/lib/oggi/giornata";
+import { blocchiDelGiorno, campiona, eventiInteri, oraItalia, prossimiGiorni, riepilogoPortafoglio, stessoGiornoMesePrima } from "@/lib/oggi/giornata";
 
 export const metadata: Metadata = { title: "Oggi" };
 
@@ -37,9 +36,9 @@ export default async function OggiPage() {
   const mesePrima = stessoGiornoMesePrima(oggi);
   const giornoSettimana = (new Date(`${oggi}T12:00:00Z`).getUTCDay() + 6) % 7;
 
-  const [eventiRes, impegniRes, sessioniRes, oggiRes, ieriRes, meseRes, mesePrimaRes, movimentiRes, posizioniRes, storicoRes, pastiRes, tdeeRes, budgetRes, diarioRes, saluteRes] =
+  const [eventiRes, impegniRes, sessioniRes, oggiRes, ieriRes, meseRes, mesePrimaRes, movimentiRes, posizioniRes, storicoRes, pastiRes, tdeeRes, diarioRes, saluteRes] =
     await Promise.allSettled([
-      getEventiCalendario(oggi, giornoPiu(oggi, 1)),
+      getEventiCalendario(oggi, giornoPiu(oggi, 7)),
       getImpegniFissi(),
       getSessioni(),
       getTotaliPeriodo(oggi, oggi),
@@ -51,12 +50,11 @@ export default async function OggiPage() {
       getPortfolioHistoryByAsset(giornoPiu(oggi, -90), oggi),
       getPastiByData(oggi),
       getRiepilogoTdee(),
-      getBudgetMensile(),
       getDiario(oggi, oggi),
       getSaluteGarmin(giornoPiu(oggi, -6), oggi),
     ]);
 
-  for (const r of [eventiRes, impegniRes, sessioniRes, oggiRes, ieriRes, meseRes, mesePrimaRes, movimentiRes, posizioniRes, storicoRes, pastiRes, tdeeRes, budgetRes, diarioRes, saluteRes]) {
+  for (const r of [eventiRes, impegniRes, sessioniRes, oggiRes, ieriRes, meseRes, mesePrimaRes, movimentiRes, posizioniRes, storicoRes, pastiRes, tdeeRes, diarioRes, saluteRes]) {
     if (r.status === "rejected") console.error("[oggi] lettura fallita:", r.reason);
   }
 
@@ -81,10 +79,6 @@ export default async function OggiPage() {
           mesePrima: mesePrimaRes.status === "fulfilled" ? mesePrimaRes.value.uscite : null,
           nomeMese: nomeMese(oggi),
           nomeMesePrima: nomeMese(mesePrima.inizio),
-          budget:
-            budgetRes.status === "fulfilled" && budgetRes.value.importo
-              ? ritmoBudget(budgetRes.value.importo, meseRes.value.uscite, oggi)
-              : null,
         }
       : null;
 
@@ -117,10 +111,10 @@ export default async function OggiPage() {
       storicoRes.status === "fulfilled"
         ? campiona(
             storicoRes.value.punti.map((p) => ({ data: p.data, totale: Number(p.totale) })),
-            90
+            40
           )
         : [];
-    portafoglio = posizioniRes.value.length ? { ...r, storico } : null;
+    portafoglio = posizioniRes.value.length ? { valore: r.valore, plusPct: r.plusPct, storico: storico.map((x) => x.totale) } : null;
   }
 
   const kcal: DatiHome["kcal"] =
@@ -155,6 +149,15 @@ export default async function OggiPage() {
     oraIniziale: oraItalia(ora),
     nome: "Lorenzo",
     blocchi,
+    prossimi:
+      eventiRes.status === "fulfilled"
+        ? prossimiGiorni(
+            eventiRes.value,
+            impegniRes.status === "fulfilled" ? impegniRes.value.filter((i) => i.attivo) : [],
+            oggi,
+            (iso) => oggiItaliaISO(new Date(iso))
+          )
+        : [],
     interi: eventiRes.status === "fulfilled" ? eventiInteri(eventiRes.value, oggi) : [],
     spese,
     movimenti,

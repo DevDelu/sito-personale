@@ -1034,7 +1034,7 @@ html[data-privacy="on"] .grafico-importi .recharts-yAxis-tick-labels {
   opacity: 0;
   pointer-events: none;
 }
-.avvio-radar svg {
+.avvio-radar__logo {
   animation: avvio-respiro 1.6s ease-in-out var(--avvio-attesa) infinite;
 }
 /* La scritta sta sotto l'icona in posizione assoluta: l'icona resta al
@@ -1044,9 +1044,10 @@ html[data-privacy="on"] .grafico-importi .recharts-yAxis-tick-labels {
 .avvio-radar__icona {
   /* --avvio-centro: metà dello schermo vero, da SCRIPT_CENTRO_AVVIO (lib/pwa/splash.ts). */
   position: absolute;
-  /* Con la barra di stato "default" la pagina comincia sotto l'ora: la si toglie dal centro.
-     Dove invece la pagina ci passa sotto, la safe-area annulla la differenza. */
-  top: calc(var(--avvio-centro, 50%) - max(0px, var(--avvio-sopra, 0px) - env(safe-area-inset-top)));
+  /* Un numero solo, deciso dallo script in testa prima del primo fotogramma e poi mai
+     più cambiato: con env(safe-area-inset-top), che iOS assegna un istante dopo, il
+     logo saltava di 59pt durante la dissolvenza (23/12/2026). */
+  top: calc(var(--avvio-centro, 50%) - var(--avvio-sopra, 0px));
   left: 50%;
   display: flex;
   transform: translate(-50%, -50%);
@@ -1060,27 +1061,20 @@ html:has(.avvio-radar:not(.avvio-radar--uscita)) body {
 }
 .avvio-radar__scritta {
   position: absolute;
-  top: calc(100% + 20px);
-  left: 50%;
+  /* 19,4px e -0,1px: sovrapposta alla scritta delle immagini statiche. */
+  top: calc(100% + 19.4px);
+  left: calc(50% - 0.1px);
   transform: translateX(-50%);
-  color: #7e2537;
-  /* Fraunces corsivo, il font dei titoli del portfolio (variabile da
-     next/font in app/layout.tsx, disponibile anche nell'area privata). */
-  font-family: var(--font-fraunces), Georgia, serif;
-  font-style: italic;
-  font-size: 30px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  line-height: 1;
-  white-space: nowrap;
+  max-width: none;
+  overflow: visible;
+  fill: #7e2537;
 }
-.avvio-radar__scritta > span {
-  display: inline-block;
+.avvio-radar__scritta > path {
   animation: avvio-lettera 1.6s ease-in-out infinite backwards;
 }
 @keyframes avvio-lettera {
-  0%, 45%, 100% { transform: translateY(0); color: #7e2537; }
-  18% { transform: translateY(-4px); color: #b4475d; }
+  0%, 45%, 100% { transform: translateY(0); fill: #7e2537; }
+  18% { transform: translateY(-4px); fill: #b4475d; }
 }
 .avvio-radar__fascio {
   transform-box: view-box;
@@ -1122,11 +1116,11 @@ html:has(.avvio-radar:not(.avvio-radar--uscita)) body {
   to { opacity: 0; visibility: hidden; pointer-events: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .avvio-radar svg,
+  .avvio-radar__logo,
   .avvio-radar__fascio,
   .avvio-radar__blip,
   .avvio-radar__onda,
-  .avvio-radar__scritta > span {
+  .avvio-radar__scritta > path {
     animation: none;
   }
   .avvio-radar__fascio,

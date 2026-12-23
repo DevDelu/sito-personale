@@ -8,7 +8,7 @@ import { inSessioneAllenamento } from "@/lib/feedback/regole-suggerimento";
 // Pulsante rotondo in basso a destra (solo telefono) che apre l'assistente a
 // voce sopra la pagina corrente. Ha preso il posto della tab bar (dic 2026):
 // la navigazione passa dalle pillole in alto (NavGiornata nel PageHeader).
-// apriAssistente() va chiamata nel tap: su iOS sblocca audio e sintesi vocale.
+// Il microfono non parte da solo: si scrive, oppure si tocca il microfono nella chat.
 export function ParlaFlottante() {
   const pathname = usePathname();
   if (inSessioneAllenamento(pathname)) return null;
