@@ -1,9 +1,11 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
+import { inviaSubitoAGoogle } from "@/lib/agenda/sync";
 import { createAdminClient } from "@/lib/supabase/admin";
+import type { EventoBozza } from "./evento";
 
 export type EsitoBozza =
-  | { ok: true; stato: "confermata" | "annullata"; titolo: string }
+  | { ok: true; stato: "confermata" | "annullata"; titolo: string; messaggio: string }
   | { ok: false; motivo: "gia-gestita" };
 
 // Il passaggio in_attesa → confermata/annullata è un UPDATE condizionato:
@@ -20,7 +22,38 @@ export async function chiudiBozza(id: string, azione: "conferma" | "annulla"): P
     .maybeSingle();
   if (error) throw new Error(error.message);
   if (!bozza) return { ok: false, motivo: "gia-gestita" };
-  if (azione === "annulla") return { ok: true, stato: "annullata", titolo: bozza.titolo };
+  if (azione === "annulla") return { ok: true, stato: "annullata", titolo: bozza.titolo, messaggio: "Annullato, non ho salvato niente" };
+
+  if (bozza.tipo === "evento") {
+    const e = bozza.evento as EventoBozza;
+    const { data: creato, error: errEvento } = await admin
+      .from("eventi")
+      .insert({
+        titolo: bozza.titolo,
+        luogo: e.luogo,
+        data_inizio: e.inizio,
+        data_fine: e.fine,
+        tutto_il_giorno: e.tutto_il_giorno,
+        categoria: "personale",
+        source: "manuale",
+        sync_status: "pending_push",
+      })
+      .select("id")
+      .single();
+    if (errEvento) {
+      await admin.from("assistente_bozze").update({ stato: "in_attesa" }).eq("id", id);
+      throw new Error(errEvento.message);
+    }
+    await admin.from("assistente_bozze").update({ movimento_id: creato.id }).eq("id", id);
+    const google = await inviaSubitoAGoogle(creato.id);
+    revalidatePath("/agenda");
+    revalidatePath("/oggi");
+    const messaggio =
+      google === "inviato" ? "Registrato in Agenda e su Google Calendar"
+      : google === "scollegato" ? "Registrato in Agenda. Google è scollegato: ricollegalo dall'Agenda"
+      : "Registrato in Agenda. Su Google arriva alla prossima sincronizzazione";
+    return { ok: true, stato: "confermata", titolo: bozza.titolo, messaggio };
+  }
 
   if (bozza.tipo === "pasto") {
     const p = bozza.pasto as { tipo_pasto: string; voci: { alimento_id: string | null; alimento_nome: string; quantita_g: number; kcal: number; proteine_g: number; carboidrati_g: number; grassi_g: number }[] } | null;
@@ -43,7 +76,7 @@ export async function chiudiBozza(id: string, azione: "conferma" | "annulla"): P
     }
     revalidatePath("/alimentazione");
     revalidatePath("/oggi");
-    return { ok: true, stato: "confermata", titolo: bozza.titolo };
+    return { ok: true, stato: "confermata", titolo: bozza.titolo, messaggio: "Registrato in Alimentazione" };
   }
 
   const tabella = bozza.tipo === "spesa" ? "spese" : "depositi";
@@ -66,7 +99,12 @@ export async function chiudiBozza(id: string, azione: "conferma" | "annulla"): P
   }
   await admin.from("assistente_bozze").update({ movimento_id: mov.id }).eq("id", id);
   revalidatePath("/spese");
-  return { ok: true, stato: "confermata", titolo: bozza.titolo };
+  return {
+    ok: true,
+    stato: "confermata",
+    titolo: bozza.titolo,
+    messaggio: bozza.tipo === "spesa" ? "Registrata nelle Spese" : "Registrata nelle Entrate",
+  };
 }
 
 // Annulla le proposte mai arrivate a Lorenzo. Condizionato su in_attesa: quelle

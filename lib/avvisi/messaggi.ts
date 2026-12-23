@@ -20,6 +20,16 @@ export function messaggioEvento(e: Pick<Evento, "titolo" | "luogo" | "data_inizi
   return { title: `${quando}: ${e.titolo}`, body: `Alle ${oraRoma(inizio)}${e.luogo?.trim() ? `, ${e.luogo.trim()}` : ""}.` };
 }
 
+// Alle 23: due dati sulla giornata e l'invito a scrivere. Un dato mancante resta fuori.
+export function messaggioDiario(g: { eventi: number | null; uscite: number | null; kcal: number | null }): Messaggio {
+  const pezzi: string[] = [];
+  if (g.eventi) pezzi.push(g.eventi === 1 ? "un impegno" : `${g.eventi} impegni`);
+  if (g.uscite !== null) pezzi.push(g.uscite > 0 ? `${euro.format(g.uscite)} spesi` : "zero spese registrate");
+  if (g.kcal) pezzi.push(`${Math.round(g.kcal)} kcal`);
+  const riassunto = pezzi.length ? `Oggi: ${pezzi.join(", ")}. ` : "";
+  return { title: "🌙 Com'è andata la giornata?", body: `${riassunto}Tocca e scrivi due righe nel diario.` };
+}
+
 // Pesata del mese: il primo, poi il 3 e il 7 se manca ancora.
 export function giornoPesata(oggi: string): boolean {
   return ["01", "03", "07"].includes(oggi.slice(8, 10));

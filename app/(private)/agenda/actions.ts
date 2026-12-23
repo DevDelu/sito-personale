@@ -5,6 +5,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { requireWriter } from "@/lib/supabase/dal";
 import { decryptToken } from "@/lib/agenda/crypto";
 import { deleteEventFromGoogle, refreshAccessToken } from "@/lib/agenda/google-client";
+import { inviaSubitoAGoogle, type EsitoGoogle } from "@/lib/agenda/sync";
 import type { CategoriaEvento } from "@/lib/agenda/types";
 
 export type AgendaActionResult = { error?: string; avviso?: string };
@@ -20,12 +21,18 @@ export type EventoPatch = {
   colore: string | null;
 };
 
+const AVVISO_GOOGLE: Record<EsitoGoogle, string | undefined> = {
+  inviato: undefined,
+  scollegato: "Salvato in Radar. Per averlo su Google ricollega l'account dall'Agenda.",
+  "non-riuscito": "Salvato in Radar. Google non ha risposto: riprovo alla prossima sincronizzazione.",
+};
+
 export async function creaEvento(patch: EventoPatch): Promise<AgendaActionResult> {
   await requireWriter();
   if (!patch.titolo.trim()) return { error: "Il titolo è obbligatorio." };
 
   const admin = createAdminClient();
-  const { error } = await admin.from("eventi").insert({
+  const { data, error } = await admin.from("eventi").insert({
     titolo: patch.titolo.trim(),
     descrizione: patch.descrizione?.trim() || null,
     luogo: patch.luogo?.trim() || null,
@@ -36,16 +43,17 @@ export async function creaEvento(patch: EventoPatch): Promise<AgendaActionResult
     colore: patch.colore,
     source: "manuale",
     sync_status: "pending_push",
-  });
+  }).select("id").single();
   if (error) return { error: error.message };
 
+  const google = await inviaSubitoAGoogle(data.id);
   revalidatePath("/agenda");
-  return {};
+  return { avviso: AVVISO_GOOGLE[google] ?? "Salvato, anche su Google Calendar" };
 }
 
 // Usata anche da drag&drop/resize sul calendario (solo data_inizio/data_fine
-// nel patch in quel caso). Qualunque modifica locale riporta l'evento a
-// pending_push: la prossima sync lo ripropaga a Google.
+// nel patch in quel caso). La modifica riporta l'evento a pending_push e parte
+// subito verso Google; se non riesce ci riprova la sync.
 export async function aggiornaEvento(id: string, patch: Partial<EventoPatch>): Promise<AgendaActionResult> {
   await requireWriter();
   if (patch.titolo !== undefined && !patch.titolo.trim()) return { error: "Il titolo è obbligatorio." };
@@ -64,8 +72,9 @@ export async function aggiornaEvento(id: string, patch: Partial<EventoPatch>): P
   const { error } = await admin.from("eventi").update(columnPatch).eq("id", id);
   if (error) return { error: error.message };
 
+  const google = await inviaSubitoAGoogle(id);
   revalidatePath("/agenda");
-  return {};
+  return { avviso: AVVISO_GOOGLE[google] };
 }
 
 export async function eliminaEvento(id: string): Promise<AgendaActionResult> {

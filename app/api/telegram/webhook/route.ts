@@ -164,7 +164,7 @@ async function gestisciBottone(cb: NonNullable<Update["callback_query"]>) {
   }
   await rispondiBottone(cb.id, esito.stato === "confermata" ? "Salvata" : "Annullata");
   if (cb.message) {
-    const esitoTesto = esito.stato === "confermata" ? "✅ Salvata in Radar" : "❌ Annullata";
+    const esitoTesto = esito.stato === "confermata" ? `✅ ${esito.messaggio}` : "❌ Annullata";
     await modificaMessaggio(cb.message.chat.id, cb.message.message_id, `${cb.message.text ?? esito.titolo}\n\n${esitoTesto}`);
   }
 }

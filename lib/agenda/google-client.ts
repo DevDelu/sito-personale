@@ -92,6 +92,7 @@ type GoogleEvent = {
 };
 
 export type EventoPushInput = {
+  id: string;
   google_event_id: string | null;
   titolo: string;
   descrizione: string | null;
@@ -121,6 +122,8 @@ function toGoogleEventBody(originale: EventoPushInput) {
 }
 
 // Insert se l'evento non ha ancora un google_event_id, update altrimenti.
+// Il nuovo evento ha un id deciso da Radar (l'uuid senza trattini, formato valido
+// per Google): se l'invio si ripete, 409 dice che c'è già e lo si aggiorna, mai doppio.
 // Ritorna l'id evento Google (nuovo o esistente) da salvare su
 // `eventi.google_event_id`.
 export async function pushEventToGoogle(evento: EventoPushInput, accessToken: string): Promise<string> {
@@ -128,11 +131,12 @@ export async function pushEventToGoogle(evento: EventoPushInput, accessToken: st
   const url = evento.google_event_id ? `${CALENDAR_BASE}/${evento.google_event_id}` : CALENDAR_BASE;
   const method = evento.google_event_id ? "PATCH" : "POST";
 
-  const res = await fetch(url, {
-    method,
-    headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
+  const headers = { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" };
+  const idRadar = evento.id.replace(/-/g, "").toLowerCase();
+  let res = await fetch(url, { method, headers, body: JSON.stringify(evento.google_event_id ? body : { ...body, id: idRadar }) });
+  if (!evento.google_event_id && res.status === 409) {
+    res = await fetch(`${CALENDAR_BASE}/${idRadar}`, { method: "PATCH", headers, body: JSON.stringify({ ...body, status: "confirmed" }) });
+  }
   const json = await res.json();
   if (!res.ok) throw new Error(`Google Calendar: push evento fallito (${json.error?.message ?? res.status}).`);
   return json.id as string;

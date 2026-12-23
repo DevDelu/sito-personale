@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { getBudgetMensile, getOverviewData, getSpesePerRicorrenti, getUltimoInserimentoImport } from "@/lib/spese/queries";
+import { getBudgetMensile, getCorrezioniRicorrenti, getOverviewData, getSpesePerRicorrenti, getUltimoInserimentoImport } from "@/lib/spese/queries";
 import { caricamentoInRitardo, etichettaUltimoCaricamento, giorniDalCaricamento } from "@/lib/spese/ultimo-import";
 import { oggiItaliaISO } from "@/lib/cron/data-italia";
-import { trovaRicorrenti } from "@/lib/spese/ricorrenti";
+import { applicaCorrezioni, trovaRicorrenti } from "@/lib/spese/ricorrenti";
 import { infoMese, meseValido } from "@/lib/spese/mese";
 import { getObiettivi } from "@/lib/oggi/queries";
 import { SpeseMese } from "@/components/spese/SpeseMese";
@@ -26,13 +26,14 @@ export default async function SpesePage({ searchParams }: { searchParams: Promis
   const info = infoMese(mese);
   const fine = info.fine < oggi ? info.fine : oggi;
 
-  const [{ spese, categorie, depositi }, spesePerRicorrenti, ultimoImport, budget, obiettivi] = await Promise.all([
+  const [{ spese, categorie, depositi }, spesePerRicorrenti, ultimoImport, budget, obiettivi, { correzioni, mancaTabella }] = await Promise.all([
     getOverviewData(info.inizio, fine),
     getSpesePerRicorrenti(oggi),
     // Un errore in queste letture secondarie non deve rompere la pagina.
     getUltimoInserimentoImport().catch(() => null),
     getBudgetMensile().catch(() => ({ importo: null, mancaTabella: false })),
     getObiettivi().catch(() => ({ obiettivi: [], mancaTabella: false })),
+    getCorrezioniRicorrenti(),
   ]);
   const giorni = ultimoImport ? giorniDalCaricamento(ultimoImport) : null;
   const salvadanaio = obiettivi.obiettivi.find((o) => o.tipo === "risparmio" && !o.completato_il) ?? null;
@@ -50,7 +51,7 @@ export default async function SpesePage({ searchParams }: { searchParams: Promis
         categorie={categorie}
         budget={budget.importo}
         salvadanaio={salvadanaio}
-        ricorrenti={trovaRicorrenti(spesePerRicorrenti, oggi)}
+        ricorrenti={{ ...applicaCorrezioni(trovaRicorrenti(spesePerRicorrenti, oggi), correzioni), modificabili: !mancaTabella }}
         ultimoCaricamento={giorni === null ? null : { testo: etichettaUltimoCaricamento(giorni), inRitardo: caricamentoInRitardo(giorni) }}
       />
     </div>

@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { corpoCompleanno } from "@/lib/agenda/compleanni-google";
 import { oggiItaliaISO } from "@/lib/cron/data-italia";
 import { decryptToken, encryptToken } from "@/lib/agenda/crypto";
+import type { Evento } from "@/lib/agenda/types";
 import { tokenDaSalvare, verificaScrittura } from "@/lib/agenda/sync-token";
 import {
   GoogleReauthRequiredError,
@@ -23,6 +24,56 @@ export type SyncResult = {
   pull: { totale: number; errori: string[] };
   push: { totale: number; errori: string[] };
 };
+
+// Gli eventi creati da Radar hanno come id Google l'uuid senza trattini.
+function uuidDaIdGoogle(id: string): string {
+  const m = /^([0-9a-f]{8})([0-9a-f]{4})([0-9a-f]{4})([0-9a-f]{4})([0-9a-f]{12})$/.exec(id);
+  return m ? `,id.eq.${m.slice(1).join("-")}` : "";
+}
+
+// Manda un evento a Google e lo segna sincronizzato. Se nel frattempo è stato
+// modificato (updated_at diverso) resta in attesa, così la modifica non si perde.
+async function inviaEvento(admin: ReturnType<typeof createAdminClient>, evento: Evento, accessToken: string): Promise<void> {
+  const googleId = await pushEventToGoogle(evento, accessToken);
+  const { data, error } = await admin
+    .from("eventi")
+    .update({ google_event_id: googleId, sync_status: "synced" })
+    .eq("id", evento.id)
+    .eq("updated_at", evento.updated_at)
+    .select("id");
+  if (error) throw new Error(error.message);
+  if (!data?.length) verificaScrittura(await admin.from("eventi").update({ google_event_id: googleId }).eq("id", evento.id));
+}
+
+export type EsitoGoogle = "inviato" | "scollegato" | "non-riuscito";
+
+// Subito dopo aver creato o modificato un evento: solo quell'evento, senza
+// aspettare la sync notturna. Non lancia mai: se non riesce l'evento resta
+// pending_push e ci riprova la sync.
+export async function inviaSubitoAGoogle(id: string): Promise<EsitoGoogle> {
+  try {
+    const admin = createAdminClient();
+    const [evento, integrazione] = await Promise.all([
+      admin.from("eventi").select("*").eq("id", id).maybeSingle(),
+      admin.from("integrazione_google").select("id, stato, refresh_token_enc").limit(1).maybeSingle(),
+    ]);
+    if (evento.error || !evento.data) return "non-riuscito";
+    if (integrazione.data?.stato !== "connesso" || !integrazione.data.refresh_token_enc) return "scollegato";
+    let accessToken: string;
+    try {
+      accessToken = (await refreshAccessToken(decryptToken(integrazione.data.refresh_token_enc))).access_token;
+    } catch (e) {
+      if (!(e instanceof GoogleReauthRequiredError)) throw e;
+      await admin.from("integrazione_google").update({ stato: "scaduto" }).eq("id", integrazione.data.id);
+      return "scollegato";
+    }
+    await inviaEvento(admin, evento.data as Evento, accessToken);
+    return "inviato";
+  } catch (e) {
+    console.error("Agenda: invio immediato a Google non riuscito.", (e as Error).message);
+    return "non-riuscito";
+  }
+}
 
 // Motore di sync condiviso da POST /api/agenda/sync (on-demand, autenticato
 // da sessione utente) e GET /api/agenda/cron-sync (notturno, autenticato da
@@ -72,7 +123,10 @@ export async function runGoogleSync(): Promise<SyncResult> {
       const lettura = await admin
         .from("eventi")
         .select("id, sync_status")
-        .eq("google_event_id", ev.google_event_id)
+        // Anche per id: un evento appena creato da Radar può arrivare qui prima
+        // che la riga abbia il suo google_event_id, e nascerebbe un doppione.
+        .or(`google_event_id.eq.${ev.google_event_id}${uuidDaIdGoogle(ev.google_event_id)}`)
+        .limit(1)
         .maybeSingle();
       // Se la lettura fallisce non si sa se l'evento esiste (né se ha
       // modifiche in attesa di invio): meglio riprovare al giro dopo.
@@ -117,21 +171,7 @@ export async function runGoogleSync(): Promise<SyncResult> {
   const pushErrori: string[] = [];
   for (const evento of daPushare ?? []) {
     try {
-      const googleId = await pushEventToGoogle(
-        {
-          google_event_id: evento.google_event_id,
-          titolo: evento.titolo,
-          descrizione: evento.descrizione,
-          luogo: evento.luogo,
-          data_inizio: evento.data_inizio,
-          data_fine: evento.data_fine,
-          tutto_il_giorno: evento.tutto_il_giorno,
-        },
-        accessToken
-      );
-      verificaScrittura(
-        await admin.from("eventi").update({ google_event_id: googleId, sync_status: "synced" }).eq("id", evento.id)
-      );
+      await inviaEvento(admin, evento, accessToken);
     } catch (e) {
       pushErrori.push((e as Error).message);
     }

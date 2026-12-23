@@ -10,6 +10,7 @@ import { FEEDBACK_TIPI, type AttritoEvento, type FeedbackTipo } from "@/lib/feed
 import { categoriaPerNome } from "./categorie";
 import { routeModello } from "./pagina";
 import { chiudiBozza } from "./bozze";
+import { leggiEvento, riepilogoEvento } from "./evento";
 import { bozzeDaChiudere, esitoSenzaBozze } from "./bozze-visibili";
 import { dataValida, formattaEuro } from "./date";
 import type { DefinizioneStrumento } from "./groq";
@@ -27,7 +28,7 @@ export type Contesto = {
   categorie: Categoria[];
   bozze: { id: string; riepilogo: string }[];
   // Bozze chiuse a voce in questo messaggio: la UI aggiorna le card.
-  bozzeChiuse: { id: string; stato: "confermata" | "annullata" }[];
+  bozzeChiuse: { id: string; stato: "confermata" | "annullata"; messaggio?: string }[];
   canale?: "telegram" | "voce";
   // Solo voce: bozze in attesa che Lorenzo ha sullo schermo.
   bozzeViste?: string[];
@@ -72,7 +73,7 @@ export const DEFINIZIONI: DefinizioneStrumento[] = opzionaliNullabili([
     function: {
       name: "gestisci_bozze_in_attesa",
       description:
-        "Conferma o annulla i movimenti proposti negli ultimi minuti e non ancora confermati. Usala SOLO se Lorenzo lo chiede esplicitamente (\"sì, conferma\", \"salvale\", \"annulla\").",
+        "Conferma o annulla spese, pasti ed eventi proposti negli ultimi minuti e non ancora confermati. Usala SOLO se Lorenzo lo chiede esplicitamente (\"sì, conferma\", \"salvale\", \"annulla\").",
       parameters: {
         type: "object",
         properties: { azione: { type: "string", enum: ["conferma", "annulla"] } },
@@ -147,6 +148,26 @@ export const DEFINIZIONI: DefinizioneStrumento[] = opzionaliNullabili([
           },
         },
         required: ["voci"],
+      },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "proponi_evento",
+      description:
+        "Prepara un evento o appuntamento da mettere in agenda (e su Google Calendar). Non lo salva: Lorenzo lo conferma con un bottone o dicendo \"conferma\". Una chiamata per evento. Se manca il giorno chiedilo prima.",
+      parameters: {
+        type: "object",
+        properties: {
+          titolo: { type: "string", description: "Titolo breve, es. 'Dentista', 'Cena con Marco'" },
+          data: { type: "string", description: "Giorno di inizio, YYYY-MM-DD" },
+          ora_inizio: { type: "string", description: "HH:MM ora italiana. Ometti se dura tutto il giorno o se non dice l'ora" },
+          ora_fine: { type: "string", description: "HH:MM. Ometti se non la dice: vale un'ora" },
+          data_fine: { type: "string", description: "YYYY-MM-DD, solo se finisce in un altro giorno" },
+          luogo: { type: "string" },
+        },
+        required: ["titolo", "data"],
       },
     },
   },
@@ -239,8 +260,24 @@ async function proponiPasto(args: Args, ctx: Contesto) {
   return { bozza_creata: true, kcal_totali: kcal, riepilogo, nota: "Lorenzo vedrà Conferma/Annulla: non chiedere altra conferma." };
 }
 
+async function proponiEvento(args: Args, ctx: Contesto) {
+  const titolo = testo(args.titolo);
+  if (!titolo) return { errore: "Manca il titolo." };
+  const evento = leggiEvento(args, ctx.oggi);
+  if ("errore" in evento) return evento;
+  const { data: riga, error } = await createAdminClient()
+    .from("assistente_bozze")
+    .insert({ tipo: "evento", titolo, importo: null, data: evento.inizio.slice(0, 10), evento })
+    .select("id")
+    .single();
+  if (error) throw new Error(error.message);
+  const riepilogo = riepilogoEvento(titolo, evento);
+  ctx.bozze.push({ id: riga.id, riepilogo });
+  return { bozza_creata: true, riepilogo, nota: "Lorenzo vedrà Conferma/Annulla: non chiedere altra conferma." };
+}
+
 const etichettaBozza = (b: { titolo: string; importo: number | null; tipo?: string }) =>
-  b.tipo === "pasto" || b.importo === null ? b.titolo : `${b.titolo} ${formattaEuro(Number(b.importo))}`;
+  b.importo === null ? b.titolo : `${b.titolo} ${formattaEuro(Number(b.importo))}`;
 
 async function gestisciBozze(args: Args, ctx: Contesto) {
   const azione = args.azione === "annulla" ? "annulla" : args.azione === "conferma" ? "conferma" : null;
@@ -280,10 +317,10 @@ async function gestisciBozze(args: Args, ctx: Contesto) {
     const esito = await chiudiBozza(b.id, azione);
     if (esito.ok) {
       fatte.push(etichettaBozza(b));
-      ctx.bozzeChiuse.push({ id: b.id, stato: esito.stato });
+      ctx.bozzeChiuse.push({ id: b.id, stato: esito.stato, messaggio: esito.messaggio });
     }
   }
-  return { azione, movimenti: fatte, ...(giaGestite.length ? { gia_gestite: giaGestite } : {}) };
+  return { azione, fatte, ...(giaGestite.length ? { gia_gestite: giaGestite } : {}) };
 }
 
 async function riepilogoMovimenti(args: Args, ctx: Contesto) {
@@ -410,6 +447,8 @@ export async function eseguiStrumento(nome: string, argomenti: string, ctx: Cont
       return proponiMovimento(args, ctx);
     case "proponi_pasto":
       return proponiPasto(args, ctx);
+    case "proponi_evento":
+      return proponiEvento(args, ctx);
     case "gestisci_bozze_in_attesa":
       return gestisciBozze(args, ctx);
     case "riepilogo_movimenti":

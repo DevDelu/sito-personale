@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Interruttore } from "@/components/impostazioni/Interruttore";
+import { iscrivi, segnaVolute, VAPID_PUBLIC_KEY } from "@/lib/push/iscrizione";
 
 type Stato =
   | "loading"
@@ -10,17 +11,6 @@ type Stato =
   | "server_non_configurato"
   | "permesso_negato"
   | "pronto";
-
-// applicationServerKey vuole un Uint8Array, PushManager.subscribe() non
-// accetta la chiave pubblica VAPID (base64url) come stringa.
-function urlBase64ToUint8Array(base64String: string) {
-  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
-  const rawData = atob(base64);
-  const output = new Uint8Array(rawData.length);
-  for (let i = 0; i < rawData.length; i++) output[i] = rawData.charCodeAt(i);
-  return output;
-}
 
 function isIos() {
   if (typeof navigator === "undefined") return false;
@@ -34,12 +24,6 @@ function isStandalone() {
     (navigator as Navigator & { standalone?: boolean }).standalone === true
   );
 }
-
-// Chiave pubblica VAPID: NEXT_PUBLIC_*, inlineata a build time. Se assente
-// (VAPID non ancora configurato su Vercel, vedi CLAUDE.md) la sezione mostra
-// "non configurato" invece di rompersi — nessun'altra pagina dipende da
-// questo valore.
-const VAPID_PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
 
 function rilevaStato(): Stato {
   if (!("serviceWorker" in navigator) || !("PushManager" in window)) return "non_supportato";
@@ -92,36 +76,17 @@ export function PushSettings() {
       return false;
     }
 
-    const reg = await navigator.serviceWorker.ready;
-    const sub = await reg.pushManager.subscribe({
-      userVisibleOnly: true,
-      applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY),
-    });
-
-    // Se il server non la salva, l'iscrizione va tolta anche dal browser:
-    // altrimenti risulterebbe "attiva" senza che arrivi mai nulla.
-    let res: Response;
-    try {
-      res = await fetch("/api/push/subscribe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(sub.toJSON()),
-      });
-    } catch (error) {
-      await sub.unsubscribe();
-      throw error;
-    }
-    if (!res.ok) await sub.unsubscribe();
-
-    if (res.status === 503) {
+    if ((await iscrivi()) === "server_non_configurato") {
       setStato("server_non_configurato");
       return false;
     }
-    if (!res.ok) throw new Error("Non sono riuscito ad attivare le notifiche: riprova.");
+    segnaVolute(true);
     return true;
   }
 
   async function disattiva(): Promise<boolean> {
+    // Scelta esplicita: all'apertura dell'app non si riaccendono da sole.
+    segnaVolute(false);
     const reg = await navigator.serviceWorker.ready;
     const sub = await reg.pushManager.getSubscription();
     if (sub) {

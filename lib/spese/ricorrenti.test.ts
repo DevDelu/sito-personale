@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { aggiungiMesi, normalizzaTitolo, totaleAnnuo, trovaRicorrenti, type SpesaGrezza } from "./ricorrenti.ts";
+import { aggiungiMesi, applicaCorrezioni, normalizzaTitolo, totaleAnnuo, trovaRicorrenti, type SpesaGrezza } from "./ricorrenti.ts";
 
 function s(titolo: string, importo: number, data: string): SpesaGrezza {
   return { titolo, importo, data };
@@ -117,4 +117,21 @@ test("cifre nel titolo non separano il gruppo", () => {
 test("finestra di 25 mesi: l'annuale con 3 addebiti rientra, mesi negativi e fine mese", () => {
   assert.equal(aggiungiMesi("2026-06-20", -25), "2024-05-20");
   assert.equal(aggiungiMesi("2026-03-31", -13), "2025-02-28");
+});
+
+test("correzioni: nome, importo, cadenza e data cambiano riga e totale", () => {
+  const trovate = trovaRicorrenti(
+    [s("Palestra 1", 30, "2026-04-10"), s("Palestra 2", 30, "2026-05-10"), s("Palestra 3", 30, "2026-06-10")],
+    OGGI
+  );
+  assert.deepEqual(trovate[0].addebiti.map((a) => a.data), ["2026-06-10", "2026-05-10", "2026-04-10"]);
+  const base = { chiave: "palestra", nome: null, importo: null, cadenza: null, prossima: null, nascosta: false };
+  const [r] = applicaCorrezioni(trovate, [{ ...base, nome: "Gym", importo: 35, prossima: "2026-07-20" }]).attive;
+  assert.deepEqual([r.titolo, r.importoTipico, r.prossimaData, r.costoAnnuo], ["Gym", 35, "2026-07-20", 420]);
+  // Una data già superata dall'ultimo addebito non vale più.
+  assert.equal(applicaCorrezioni(trovate, [{ ...base, prossima: "2026-06-05" }]).attive[0].prossimaData, "2026-07-10");
+  assert.equal(applicaCorrezioni(trovate, [{ ...base, cadenza: "annuale" }]).attive[0].prossimaData, "2027-06-10");
+  const nascosta = applicaCorrezioni(trovate, [{ ...base, nascosta: true }]);
+  assert.equal(nascosta.attive.length, 0);
+  assert.equal(nascosta.nascoste.length, 1);
 });

@@ -7,6 +7,7 @@ import { ParlaFlottante } from "@/components/shell/ParlaFlottante";
 import { AvvioSullaHome } from "@/components/shell/AvvioSullaHome";
 import { RefreshAlRitorno } from "@/components/shell/RefreshAlRitorno";
 import { PullToRefresh } from "@/components/shell/PullToRefresh";
+import { PushSempreAttive } from "@/components/push/PushSempreAttive";
 import { ToastHost } from "@/components/ui/ToastHost";
 import { FeedbackProvider } from "@/components/feedback/FeedbackProvider";
 import { AssistenteHost } from "@/components/assistente/AssistenteHost";
@@ -78,6 +79,7 @@ export default async function PrivateLayout({
       <RefreshAlRitorno />
       <PullToRefresh />
       <ToastHost />
+      {isOwner(user.email) && <PushSempreAttive />}
       <FeedbackProvider owner={isOwner(user.email)} />
       <AssistenteHost />
     </div>

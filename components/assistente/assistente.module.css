@@ -227,6 +227,11 @@
   background: linear-gradient(135deg, #7e2537, #c2405c);
   animation: sale 0.25s ease both;
 }
+/* Parole ancora in arrivo mentre parla. */
+.dettato {
+  opacity: 0.7;
+  animation: none;
+}
 .suo {
   align-self: flex-start;
   max-width: 90%;

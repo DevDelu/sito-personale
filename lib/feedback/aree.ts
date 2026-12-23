@@ -21,6 +21,7 @@ export const AREE_FEEDBACK = {
   "spese.overview.calendario": "Spese › Giorno per giorno",
   "spese.overview.categorie": "Spese › Per categoria",
   "spese.overview.ricorrenti": "Spese › Overview › Ricorrenti",
+  "spese.ricorrente": "Spese › Ricorrente",
   "spese.overview.trend": "Spese › Overview › Andamento giornaliero",
   "spese.overview.categorie-trend": "Spese › Overview › Andamento per categoria",
   "spese.overview.torta": "Spese › Overview › Movimenti per categoria",

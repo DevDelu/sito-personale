@@ -1,7 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Categoria, Deposito, Movimento, Spesa } from "@/lib/types";
-import { aggiungiMesi, type SpesaGrezza } from "./ricorrenti";
+import { aggiungiMesi, type CorrezioneRicorrente, type SpesaGrezza } from "./ricorrenti";
 import type { MovimentoPerAttesi, PagamentoAtteso } from "./attesi";
 import { FONTI_NON_IMPORT } from "./ultimo-import";
 import { leggiAPagine } from "./pagine";
@@ -157,6 +157,22 @@ export async function getUltimoInserimentoImport(): Promise<string | null> {
     .limit(1);
   if (error) throw new Error(error.message);
   return data?.[0]?.created_at ?? null;
+}
+
+// Correzioni alle uscite ricorrenti (migration 047). Senza la tabella si vedono
+// comunque quelle trovate, ma non si possono modificare.
+export async function getCorrezioniRicorrenti(): Promise<{ correzioni: CorrezioneRicorrente[]; mancaTabella: boolean }> {
+  const { data, error } = await createAdminClient()
+    .from("ricorrenti_correzioni")
+    .select("chiave, nome, importo, cadenza, prossima, nascosta");
+  if (error) {
+    if (/ricorrenti_correzioni|does not exist|relation/i.test(error.message)) return { correzioni: [], mancaTabella: true };
+    throw new Error(error.message);
+  }
+  return {
+    correzioni: (data ?? []).map((r) => ({ ...r, importo: r.importo === null ? null : Number(r.importo) }) as CorrezioneRicorrente),
+    mancaTabella: false,
+  };
 }
 
 // Bollette e abbonamenti attesi (/spese/attesi, migration 040). Se la tabella

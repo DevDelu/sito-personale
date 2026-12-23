@@ -5,8 +5,8 @@ import { PrivacyToggle } from "@/components/privacy-toggle";
 import { PagamentiAttesi } from "@/components/spese/PagamentiAttesi";
 import { SIDEBAR_SECTIONS } from "@/lib/sidebar-config";
 import { oggiItaliaISO } from "@/lib/cron/data-italia";
-import { getPagamentiAttesi, getSpesePerRicorrenti, getUscitePerAttesi } from "@/lib/spese/queries";
-import { trovaRicorrenti } from "@/lib/spese/ricorrenti";
+import { getCorrezioniRicorrenti, getPagamentiAttesi, getSpesePerRicorrenti, getUscitePerAttesi } from "@/lib/spese/queries";
+import { applicaCorrezioni, trovaRicorrenti } from "@/lib/spese/ricorrenti";
 import { costoMensile, statoAttesa, suggerimenti } from "@/lib/spese/attesi";
 
 export const metadata: Metadata = { title: "Spese · Attesi" };
@@ -15,10 +15,11 @@ const SPESE_SEGMENTI = SIDEBAR_SECTIONS.find((s) => s.id === "spese")!.subsectio
 
 export default async function AttesiPage() {
   const oggi = oggiItaliaISO();
-  const [{ attesi, mancaTabella }, uscite, perRicorrenti] = await Promise.all([
+  const [{ attesi, mancaTabella }, uscite, perRicorrenti, { correzioni }] = await Promise.all([
     getPagamentiAttesi(),
     getUscitePerAttesi(oggi),
     getSpesePerRicorrenti(oggi),
+    getCorrezioniRicorrenti(),
   ]);
   const righe = attesi.map((a) => ({ attesa: a, stato: statoAttesa(a, uscite, oggi) }));
 
@@ -40,7 +41,7 @@ export default async function AttesiPage() {
             oggi={oggi}
             righe={righe}
             costoMensile={costoMensile(attesi)}
-            suggerimenti={suggerimenti(trovaRicorrenti(perRicorrenti, oggi), attesi)}
+            suggerimenti={suggerimenti(applicaCorrezioni(trovaRicorrenti(perRicorrenti, oggi), correzioni).attive, attesi)}
           />
         )}
       </div>

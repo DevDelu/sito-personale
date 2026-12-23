@@ -81,15 +81,29 @@ self.addEventListener("notificationclick", (event) => {
   }
 
   event.waitUntil(
-    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
-      for (const client of clientList) {
-        if ("focus" in client) {
-          client.focus();
-          if ("navigate" in client) client.navigate(target);
-          return;
-        }
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(async (clientList) => {
+      const client = clientList.find((c) => "focus" in c);
+      if (!client) return self.clients.openWindow?.(target);
+      // L'app è già aperta: le si chiede di cambiare pagina da sola (AvvioSullaHome),
+      // senza ricaricarsi. Ricaricando, iPhone richiederebbe il permesso del
+      // microfono. Se non risponde (pagina pubblica o versione vecchia) si naviga.
+      const presa = chiediPagina(client, target);
+      await client.focus().catch(() => {});
+      if (await presa) return;
+      try {
+        await client.navigate(target);
+      } catch {
+        await self.clients.openWindow?.(target);
       }
-      if (self.clients.openWindow) return self.clients.openWindow(target);
     })
   );
 });
+
+function chiediPagina(client, url) {
+  return new Promise((resolve) => {
+    const canale = new MessageChannel();
+    canale.port1.onmessage = () => resolve(true);
+    setTimeout(() => resolve(false), 2000);
+    client.postMessage({ tipo: "apri-pagina", url }, [canale.port2]);
+  });
+}

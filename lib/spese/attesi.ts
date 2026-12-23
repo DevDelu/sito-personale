@@ -4,7 +4,7 @@
 // corrente confrontando con i movimenti già caricati. Nessun cron: tutto si
 // calcola all'apertura della pagina.
 
-import { aggiungiMesi, normalizzaTitolo, type Ricorrente } from "./ricorrenti.ts";
+import { aggiungiMesi, type Ricorrente } from "./ricorrenti.ts";
 
 export type CadenzaAttesa = "mensile" | "bimestrale" | "trimestrale" | "semestrale" | "annuale";
 
@@ -115,10 +115,10 @@ export function costoMensile(attesi: PagamentoAtteso[]): number {
 export function suggerimenti(ricorrenti: Ricorrente[], attesi: PagamentoAtteso[]) {
   return ricorrenti
     .filter((r) => r.cadenza !== "settimanale")
-    .filter((r) => !attesi.some((a) => normalizzaTitolo(r.titolo).includes(a.contiene.trim().toLowerCase())))
+    .filter((r) => !attesi.some((a) => r.chiave.includes(a.contiene.trim().toLowerCase())))
     .map((r) => ({
       nome: r.titolo,
-      contiene: normalizzaTitolo(r.titolo).slice(0, 100),
+      contiene: r.chiave.slice(0, 100),
       importo: r.importoTipico,
       cadenza: (r.cadenza === "annuale" ? "annuale" : "mensile") as CadenzaAttesa,
       prossima: r.prossimaData,

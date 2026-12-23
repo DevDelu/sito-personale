@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { leggiRiga, leggiRighe, messaggioCompleanni, prossimo } from "./compleanni.ts";
 import {
-  giornoPesata, messaggioApertura, messaggioEvento, messaggioInsolite, messaggioPrezzi, movimentiForti, speseInsolite,
+  giornoPesata, messaggioApertura, messaggioDiario, messaggioEvento, messaggioInsolite, messaggioPrezzi, movimentiForti, speseInsolite,
 } from "./messaggi.ts";
 
 const OGGI = "2026-12-22";
@@ -84,4 +84,10 @@ test("apertura della borsa: portafoglio e i tre titoli più mossi", () => {
   const m = [["ETF", 0.2], ["NVIDIA", -3.14], ["Bitcoin", 1.5], ["Oro", 0.1]].map(([nome, p], i) => ({ id: String(i), nome: String(nome), percentuale: Number(p) }));
   assert.equal(messaggioApertura(m, { importo: -20, percentuale: -0.8 }).body, "Portafoglio −0,8%. NVIDIA −3,1%, Bitcoin +1,5%, ETF +0,2%.");
   assert.match(messaggioApertura([], null).body, /non sono ancora arrivati/);
+});
+
+test("diario delle 23: riassunto solo con i dati che ci sono", () => {
+  assert.equal(messaggioDiario({ eventi: 2, uscite: 12.5, kcal: 1850.4 }).body, "Oggi: 2 impegni, 12,50\u00a0€ spesi, 1850 kcal. Tocca e scrivi due righe nel diario.");
+  assert.equal(messaggioDiario({ eventi: 0, uscite: 0, kcal: 0 }).body, "Oggi: zero spese registrate. Tocca e scrivi due righe nel diario.");
+  assert.equal(messaggioDiario({ eventi: null, uscite: null, kcal: null }).body, "Tocca e scrivi due righe nel diario.");
 });

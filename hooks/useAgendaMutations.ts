@@ -7,29 +7,31 @@ import {
   aggiornaPromemoriaNote,
   creaEvento,
   eliminaEvento,
+  type AgendaActionResult,
   type EventoPatch,
 } from "@/app/(private)/agenda/actions";
 import { mostraToast } from "@/lib/toast/bus";
+
+function conAvviso(res: AgendaActionResult): AgendaActionResult {
+  if (res?.avviso) mostraToast({ testo: res.avviso, durataMs: 5000 });
+  return res;
+}
 
 export function useAgendaMutations() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function crea(patch: EventoPatch) {
-    await eseguiMutazione(() => creaEvento(patch), setPending, setError);
+    await eseguiMutazione(async () => conAvviso(await creaEvento(patch)), setPending, setError);
   }
 
   async function aggiorna(id: string, patch: Partial<EventoPatch>) {
-    await eseguiMutazione(() => aggiornaEvento(id, patch), setPending, setError);
+    await eseguiMutazione(async () => conAvviso(await aggiornaEvento(id, patch)), setPending, setError);
   }
 
   async function elimina(id: string) {
     await eseguiMutazione(
-      async () => {
-        const res = await eliminaEvento(id);
-        if (res?.avviso) mostraToast({ testo: res.avviso, durataMs: 8000 });
-        return res;
-      },
+      async () => conAvviso(await eliminaEvento(id)),
       setPending,
       setError,
     );
