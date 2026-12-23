@@ -1197,14 +1197,9 @@ html:has(.avvio-radar:not(.avvio-radar--uscita)) body {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: var(--app-aloni), var(--background);
-}
-/* Barra in alto (PageHeader): stesso identico sfondo della pagina, aloni compresi e
-   grandi come lo schermo. Con una tinta piatta si vedeva una fascia di colore diverso. */
-.app-shell .app-barra {
-  background: var(--app-aloni), var(--background);
-  background-size: 100vw var(--avvio-altezza, 100lvh);
-  background-repeat: no-repeat;
+  /* In cima la tinta è piena e gli aloni entrano piano: la striscia di ora e batteria, che
+     iOS colora da solo con theme-color, continua nella pagina senza stacco. */
+  background: linear-gradient(var(--background), transparent 140px), var(--app-aloni), var(--background);
 }
 html:has(.app-shell),
 body:has(.app-shell) {

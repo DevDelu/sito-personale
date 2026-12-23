@@ -4,10 +4,9 @@ import Link from "next/link";
 import { NavGiornata } from "@/components/oggi/NavGiornata";
 import { ChevronLeft } from "lucide-react";
 
-// Barra di navigazione compatta sticky, sempre visibile (non più il pattern
-// "large title" che cresce/si riduce con lo scroll: dopo tre giri di bug
-// legati proprio a quella doppia altezza — titolo grande + barra separata —
-// una sola barra è più robusta e occupa meno spazio). Solo mobile
+// Testata della pagina: scorre via col contenuto e niente resta fermo in alto
+// (scelta di Lorenzo, 23/12/2026: la barra fissa si vedeva scorrendo). Altezza
+// sempre uguale, senza titoli che si riducono con lo scroll. Solo mobile
 // (md:hidden): desktop resta il layout esistente con h1 semplice nella
 // pagina.
 export function PageHeader({
@@ -27,7 +26,7 @@ export function PageHeader({
     // sotto. Un'unica regola dichiarativa invece di calc() da tenere
     // sincronizzati in due file.
     <div className="app-page-header -mx-4 md:hidden">
-      <div className="app-barra sticky top-0 z-20 px-4 pt-[env(safe-area-inset-top)]">
+      <div className="px-4 pt-[env(safe-area-inset-top)]">
         <div className="flex h-12 items-center justify-between">
           {parent ? (
             <Link
