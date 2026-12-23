@@ -17,7 +17,7 @@ export function Cielo({ momento }: { momento: Momento }) {
         </linearGradient>
       </defs>
       <rect width="1000" height="600" fill="url(#lp-cielo)" />
-      <g style={{ opacity: notte ? 1 : 0 }}>
+      <g style={{ opacity: notte ? 0.45 : 0 }}>
         {STELLE.map((p, i) => (
           <circle key={i} cx={p.x} cy={p.y} r={p.r} fill="#fff" />
         ))}

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { PrivacyToggle } from "@/components/privacy-toggle";
+import { ComandiTesta } from "@/components/shell/ComandiTesta";
 import { PagamentiAttesi } from "@/components/spese/PagamentiAttesi";
 import { SIDEBAR_SECTIONS } from "@/lib/sidebar-config";
 import { oggiItaliaISO } from "@/lib/cron/data-italia";
@@ -25,7 +25,7 @@ export default async function AttesiPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Attesi" parent={{ href: "/spese", label: "Spese" }} action={<PrivacyToggle />} />
+      <PageHeader title="Attesi" parent={{ href: "/spese", label: "Spese" }} action={<ComandiTesta />} />
       <SegmentedControl items={SPESE_SEGMENTI} />
       <div className="hidden flex-col gap-1 md:flex">
         <h1 className="font-display text-xl font-semibold tracking-tight">Bollette e abbonamenti attesi</h1>

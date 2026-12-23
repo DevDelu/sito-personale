@@ -145,6 +145,7 @@ export default async function OggiPage() {
     oggi,
     dataLunga: new Intl.DateTimeFormat("it-IT", { timeZone: "Europe/Rome", weekday: "long", day: "numeric", month: "long" }).format(ora),
     oraIniziale: oraItalia(ora),
+    istante: ora.getTime(),
     nome: "Lorenzo",
     blocchi,
     prossimi:

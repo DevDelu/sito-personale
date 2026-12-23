@@ -76,7 +76,7 @@ export default function AltroPage() {
             subtitle="Notifiche e avvisi"
             chevron
           />
-          <ListRow title="Aspetto" subtitle="Tema chiaro o scuro" trailing={<ThemeToggle />} />
+          <ListRow title="Aspetto" subtitle="Scuro da solo la sera" trailing={<ThemeToggle app />} />
           <ListRow title="Nascondi importi" subtitle="Sfoca i totali se usi Radar in pubblico" trailing={<PrivacyToggle />} />
         </ListGroup>
 
