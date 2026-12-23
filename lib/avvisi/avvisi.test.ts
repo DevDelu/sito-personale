@@ -87,7 +87,7 @@ test("apertura della borsa: portafoglio e i tre titoli più mossi", () => {
 });
 
 test("diario delle 23: riassunto solo con i dati che ci sono", () => {
-  assert.equal(messaggioDiario({ eventi: 2, uscite: 12.5, kcal: 1850.4 }).body, "Oggi: 2 impegni, 12,50\u00a0€ spesi, 1850 kcal. Tocca e scrivi due righe nel diario.");
-  assert.equal(messaggioDiario({ eventi: 0, uscite: 0, kcal: 0 }).body, "Oggi: zero spese registrate. Tocca e scrivi due righe nel diario.");
-  assert.equal(messaggioDiario({ eventi: null, uscite: null, kcal: null }).body, "Tocca e scrivi due righe nel diario.");
+  assert.equal(messaggioDiario({ eventi: 2, uscite: 12.5, kcal: 1850.4 }).body, "Oggi: 2 impegni, 12,50\u00a0€ spesi, 1850 kcal. Tocca per aprire il diario.");
+  assert.equal(messaggioDiario({ eventi: 0, uscite: 0, kcal: 0 }).body, "Oggi: zero spese registrate. Tocca per aprire il diario.");
+  assert.equal(messaggioDiario({ eventi: null, uscite: null, kcal: null }).body, "Tocca per aprire il diario.");
 });

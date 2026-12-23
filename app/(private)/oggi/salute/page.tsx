@@ -9,7 +9,7 @@ import { media, oreSonno, type GiornoSalute } from "@/lib/garmin/dati";
 import { getSaluteGarmin } from "@/lib/garmin/queries";
 import { oggiItaliaISO } from "@/lib/cron/data-italia";
 import { getAcquaTraDate } from "@/lib/oggi/queries";
-import { getSchede, getSessioni } from "@/lib/allenamento/queries";
+import { getSchede, getSessioniFatte } from "@/lib/allenamento/queries";
 import { getPesoCorporeoTraDate } from "@/lib/alimentazione/queries";
 import { OBIETTIVO_ACQUA_ML } from "@/lib/oggi/vita";
 import s from "@/components/oggi/giornata.module.css";
@@ -33,7 +33,7 @@ export default async function SalutePage() {
 
   const [acquaRes, sessioniRes, schedeRes, pesoRes, garminRes] = await Promise.allSettled([
     getAcquaTraDate(ultimi7[0], oggi),
-    getSessioni(),
+    getSessioniFatte(),
     getSchede({ includeArchiviate: true }),
     getPesoCorporeoTraDate(piu(oggi, -90), oggi),
     getSaluteGarmin(ultimi7[0], oggi),
@@ -68,7 +68,7 @@ export default async function SalutePage() {
   return (
     <div className="flex flex-col gap-4 md:mx-auto md:w-full md:max-w-3xl">
       <BarraGiornata />
-      <div className={s.home}>
+      <div data-anima className={s.home}>
         <header data-fb-area="oggi.salute.titolo">
           <h1 className={v.titolo}>Corpo e riposo</h1>
           <p className={v.sottotitolo}>Acqua, movimento, sonno e battito in un posto solo.</p>
@@ -144,7 +144,7 @@ export default async function SalutePage() {
         </section>
 
         <section id="passi" data-fb-area="oggi.salute.passi" className={`${s.card} ${v.ancora}`} style={{ "--c": "var(--lp-green)" } as CSSProperties}>
-          <Testa icona={<Footprints size={22} aria-hidden="true" />} titolo="Passi" sotto={`Obiettivo ${obiettivoPassi.toLocaleString("it-IT")}`} />
+          <Testa icona={<Footprints size={22} className={v.cammina} aria-hidden="true" />} titolo="Passi" sotto={`Obiettivo ${obiettivoPassi.toLocaleString("it-IT")}`} />
           {ultimoCon("passi") === null ? (
             <p className={s.vuoto}>{attesa}</p>
           ) : (
@@ -159,7 +159,7 @@ export default async function SalutePage() {
         </section>
 
         <section id="sonno" data-fb-area="oggi.salute.sonno" className={`${s.card} ${v.ancora}`} style={{ "--c": "var(--lp-violet)" } as CSSProperties}>
-          <Testa icona={<Moon size={22} aria-hidden="true" />} titolo="Sonno" sotto={notte ? (notte.data === oggi ? "Stanotte" : `Notte del ${dataBreve(notte.data)}`) : "Ore dormite ogni notte"} />
+          <Testa icona={<Moon size={22} className={v.culla} aria-hidden="true" />} titolo="Sonno" sotto={notte ? (notte.data === oggi ? "Stanotte" : `Notte del ${dataBreve(notte.data)}`) : "Ore dormite ogni notte"} />
           {notte?.sonno_min == null ? (
             <p className={s.vuoto}>{attesa}</p>
           ) : (
@@ -182,7 +182,7 @@ export default async function SalutePage() {
         </section>
 
         <section id="battito" data-fb-area="oggi.salute.battito" className={`${s.card} ${v.ancora}`} style={{ "--c": "var(--lp-red)" } as CSSProperties}>
-          <Testa icona={<HeartPulse size={22} aria-hidden="true" />} titolo="Battito" sotto={cuore && cuore.data !== oggi ? `A riposo, ${dataBreve(cuore.data)}` : "A riposo"} />
+          <Testa icona={<HeartPulse size={22} className={v.batte} aria-hidden="true" />} titolo="Battito" sotto={cuore && cuore.data !== oggi ? `A riposo, ${dataBreve(cuore.data)}` : "A riposo"} />
           {cuore?.battito_riposo == null ? (
             <p className={s.vuoto}>{attesa}</p>
           ) : (

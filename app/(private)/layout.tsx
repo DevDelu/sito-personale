@@ -11,6 +11,7 @@ import { PushSempreAttive } from "@/components/push/PushSempreAttive";
 import { ToastHost } from "@/components/ui/ToastHost";
 import { FeedbackProvider } from "@/components/feedback/FeedbackProvider";
 import { AssistenteHost } from "@/components/assistente/AssistenteHost";
+import { TocchiVivi } from "@/components/shell/TocchiVivi";
 import { BloccaZoom } from "@/components/shell/BloccaZoom";
 import { AvvioRadar } from "@/components/shell/AvvioRadar";
 import { appViewport } from "@/lib/app-viewport";
@@ -78,6 +79,7 @@ export default async function PrivateLayout({
       <ParlaFlottante />
       <AvvioSullaHome />
       <BloccaZoom />
+      <TocchiVivi />
       <RefreshAlRitorno />
       <PullToRefresh />
       <ToastHost />

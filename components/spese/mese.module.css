@@ -104,10 +104,18 @@
   text-align: center;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
   box-shadow: inset 0 -8px 18px rgba(0, 0, 0, 0.12), 0 10px 20px -12px rgba(0, 0, 0, 0.4);
-  animation: bolla 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) both;
-  transition: transform 0.2s;
+  /* Entrano una dopo l'altra, poi galleggiano piano, ognuna col suo ritmo. */
+  animation:
+    bolla 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) calc(var(--i) * 50ms) both,
+    galleggia calc(4.5s + var(--i) * 0.7s) ease-in-out calc(var(--i) * -1.7s) infinite alternate;
+  animation-play-state: running, var(--vivo, running);
+  transition: scale 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.bolla:active {
+  scale: 0.88;
 }
 .bolla[aria-pressed="true"] {
+  scale: 1.06;
   outline: 3px solid var(--lp-ink);
   outline-offset: 3px;
 }
@@ -138,6 +146,15 @@
   from {
     opacity: 0;
     transform: translate(-50%, -50%) scale(0.3);
+  }
+}
+
+@keyframes galleggia {
+  from {
+    translate: -2px 3px;
+  }
+  to {
+    translate: 2px -3px;
   }
 }
 

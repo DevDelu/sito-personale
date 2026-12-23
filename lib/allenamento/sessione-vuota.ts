@@ -32,3 +32,9 @@ export function sessioneDaRiusare(
   );
   return adatta?.id ?? null;
 }
+
+// Aperta e mai iniziata: non è un allenamento fatto. Senza questo filtro bastava
+// aprire la scheda e tornare indietro per leggere "Fatto oggi" (23/12/2026).
+export function sessioneFatta(s: { durata_min: number | null; sensazione: number | null; note: string | null; serie: number }): boolean {
+  return s.serie > 0 || s.durata_min !== null || s.sensazione !== null || !!s.note?.trim();
+}

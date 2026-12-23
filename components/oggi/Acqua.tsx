@@ -13,11 +13,13 @@ export function Acqua({ oggi, mlIniziali }: { oggi: string; mlIniziali: number }
   const router = useRouter();
   const [ml, setMl] = useState(mlIniziali);
   const [errore, setErrore] = useState("");
+  const [gocce, setGocce] = useState(0);
 
   async function imposta(nuovi: number) {
     const valore = Math.max(0, Math.min(10000, nuovi));
     const prima = ml;
     setMl(valore);
+    if (valore > prima) setGocce((n) => n + 1);
     const r = await impostaAcqua(oggi, valore);
     if (r.error) {
       setMl(prima);
@@ -53,6 +55,7 @@ export function Acqua({ oggi, mlIniziali }: { oggi: string; mlIniziali: number }
           <path d="M22 22L31 146" className={v.riflesso} />
           <path d="M8 6H112L99 153Q98 164 87 164H33Q22 164 21 153Z" className={v.vetroBordo} />
         </svg>
+        {gocce > 0 && <span key={gocce} className={v.goccia} aria-hidden="true" />}
         <span className={v.acquaTesto}>
           {ml}
           <small style={{ fontSize: 13 }}>ml</small>

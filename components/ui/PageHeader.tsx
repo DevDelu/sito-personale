@@ -39,7 +39,7 @@ export function PageHeader({
               <span className="max-w-[9rem] truncate">{parent.label}</span>
             </Link>
           ) : (
-            <span className="app-static text-[17px] font-bold">Radar</span>
+            <span className="app-static app-nome">Radar</span>
           )}
           <div className="flex items-center gap-2">{action}</div>
         </div>

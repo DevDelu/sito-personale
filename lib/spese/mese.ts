@@ -85,7 +85,9 @@ export function impacchetta(valori: { id: string; valore: number }[], larghezza:
         const x = m.x + Math.cos(ang) * d;
         const y = m.y + Math.sin(ang) * d;
         if (messe.some((o) => Math.hypot(o.x - x, o.y - y) < o.r + r + spazio - 0.01)) continue;
-        if (!migliore || Math.hypot(x, y) < Math.hypot(migliore.x, migliore.y)) migliore = { id: v.id, x, y, r };
+        // A pari distanza vince la prima: con seno e coseno diversi all'ultima cifra, server e
+        // telefono sceglievano posti diversi e le bolle saltavano al caricamento.
+        if (!migliore || Math.hypot(x, y) < Math.hypot(migliore.x, migliore.y) - 0.01) migliore = { id: v.id, x, y, r };
       }
     }
     messe.push(migliore ?? { id: v.id, x: 0, y: 0, r });
@@ -97,5 +99,7 @@ export function impacchetta(valori: { id: string; valore: number }[], larghezza:
   const scala = Math.min(larghezza / (maxX - minX), altezza / (maxY - minY));
   const ox = (larghezza - (maxX - minX) * scala) / 2 - minX * scala;
   const oy = (altezza - (maxY - minY) * scala) / 2 - minY * scala;
-  return messe.map((b) => ({ id: b.id, x: b.x * scala + ox, y: b.y * scala + oy, r: b.r * scala }));
+  return messe.map((b) => ({ id: b.id, x: due(b.x * scala + ox), y: due(b.y * scala + oy), r: due(b.r * scala) }));
 }
+
+const due = (n: number) => Math.round(n * 100) / 100;

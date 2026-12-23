@@ -6,7 +6,7 @@ export function BarraGiornata() {
   return (
     <>
       <div data-fb-area="oggi.giornata.barra" className="flex items-center justify-between pt-1 md:hidden">
-        <span className="text-[17px] font-bold">Radar</span>
+        <span className="app-nome">Radar</span>
         <span className="flex items-center gap-2">
           <PrivacyToggle />
         </span>

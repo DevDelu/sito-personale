@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { oggiItaliaISO } from "@/lib/cron/data-italia";
-import { getImpegniFissi, getSchedeConMeta, getSessioni } from "@/lib/allenamento/queries";
+import { getImpegniFissi, getSchedeConMeta, getSessioniFatte } from "@/lib/allenamento/queries";
 import { impegnoDiOggi, numeriMese, serieSettimane, settimana } from "@/lib/allenamento/panoramica";
 import { PanoramicaAllenamento } from "@/components/allenamento/PanoramicaAllenamento";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Allenamento" };
 // del mese e schede da avviare. Le funzioni sono quelle di prima.
 export default async function AllenamentoPage() {
   const oggi = oggiItaliaISO();
-  const [schede, sessioni, impegni] = await Promise.all([getSchedeConMeta(), getSessioni(), getImpegniFissi().catch(() => [])]);
+  const [schede, sessioni, impegni] = await Promise.all([getSchedeConMeta(), getSessioniFatte(), getImpegniFissi().catch(() => [])]);
   // Scheda proposta per oggi: quella con l'impegno di oggi nel nome, altrimenti la meno recente avviabile.
   const impegno = impegnoDiOggi(oggi, impegni);
   const avviabili = schede.filter((x) => x.numEsercizi > 0);

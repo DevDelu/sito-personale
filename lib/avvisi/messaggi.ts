@@ -27,7 +27,7 @@ export function messaggioDiario(g: { eventi: number | null; uscite: number | nul
   if (g.uscite !== null) pezzi.push(g.uscite > 0 ? `${euro.format(g.uscite)} spesi` : "zero spese registrate");
   if (g.kcal) pezzi.push(`${Math.round(g.kcal)} kcal`);
   const riassunto = pezzi.length ? `Oggi: ${pezzi.join(", ")}. ` : "";
-  return { title: "🌙 Com'è andata la giornata?", body: `${riassunto}Tocca e scrivi due righe nel diario.` };
+  return { title: "🌙 Segna com'è andata la tua giornata", body: `${riassunto}Tocca per aprire il diario.` };
 }
 
 // Pesata del mese: il primo, poi il 3 e il 7 se manca ancora.

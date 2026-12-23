@@ -1258,3 +1258,46 @@ html[data-theme="dark"] body:has(.app-shell) {
     border-radius: 14px;
   }
 }
+
+/* Movimento leggero in tutta l'area privata: solo transform, opacity e scale, che il
+   telefono muove senza ridipingere la pagina. */
+.tocco-vivo {
+  position: fixed;
+  z-index: 90;
+  top: 0;
+  left: 0;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+}
+.app-shell .card {
+  animation: app-entra 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+@keyframes app-entra {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+.app-shell :is(.btn-primary, .btn-secondary, .btn-danger) {
+  transition: scale 0.25s cubic-bezier(0.3, 1.8, 0.5, 1), background-color 0.15s, opacity 0.15s;
+}
+.app-shell :is(.btn-primary, .btn-secondary, .btn-danger):active {
+  scale: 0.95;
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell .card {
+    animation: none;
+  }
+}
+
+/* La scritta "Radar": uguale nella barra in alto, nella barra laterale e nell'assistente. */
+.app-nome {
+  font-family: var(--app-serif);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+}

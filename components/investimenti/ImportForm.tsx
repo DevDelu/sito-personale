@@ -94,7 +94,7 @@ export function ImportForm() {
           accept=".xlsx"
           onChange={handleFileChange}
           disabled={stato === "parsing" || stato === "importing"}
-          className="w-fit rounded-xl border border-border bg-surface px-3 py-2 text-sm text-foreground transition-all duration-150 file:mr-3 file:rounded-full file:border-0 file:bg-accent file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-accent-foreground file:transition-opacity hover:file:opacity-90"
+          className="w-fit max-w-full rounded-xl border border-border bg-surface px-3 py-2 text-sm text-foreground transition-all duration-150 file:mr-3 file:rounded-full file:border-0 file:bg-accent file:px-3 file:py-1.5 file:text-sm file:font-medium file:text-accent-foreground file:transition-opacity hover:file:opacity-90"
         />
         <p className="text-xs text-muted">
           Formato atteso: export Fineco &ldquo;Movimenti Dossier Titoli&rdquo; (.xlsx), così com&apos;è

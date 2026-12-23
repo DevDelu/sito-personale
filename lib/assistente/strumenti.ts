@@ -6,7 +6,7 @@ import { getAlimenti, getPastiByData, getPastiTraDate, getPesoCorporeoTraDate, g
 import { trovaAlimento } from "@/lib/alimentazione/fonti-alimenti";
 import { colonneMomento, etichettaMomento, leggiMomento, momentoDi, type Momento } from "@/lib/alimentazione/momenti";
 import { calcolaVoce, cercaVoce, kcal100, momentoDallOra, riepilogoPasto, titoloPasto, type VoceDetta, type VocePasto } from "@/lib/alimentazione/pasto-assistente";
-import { getSessioni } from "@/lib/allenamento/queries";
+import { getSessioniFatte } from "@/lib/allenamento/queries";
 import { giorniPrimaISO } from "@/lib/cron/data-italia";
 import { media, oreSonno } from "@/lib/garmin/dati";
 import { getSaluteGarmin } from "@/lib/garmin/queries";
@@ -439,7 +439,7 @@ async function salutePeriodo(args: Args, ctx: Contesto) {
   const [garmin, acqua, sessioni, pesi, pasti] = await Promise.allSettled([
     getSaluteGarmin(da, ctx.oggi),
     getAcquaTraDate(da, ctx.oggi),
-    getSessioni(),
+    getSessioniFatte(),
     getPesoCorporeoTraDate(giorniPrimaISO(ctx.oggi, 90), ctx.oggi),
     getPastiTraDate(da, ctx.oggi),
   ]);

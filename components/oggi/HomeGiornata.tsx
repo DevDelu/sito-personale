@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import {
   adesso as calcolaAdesso,
+  corsie,
   durata,
   hm,
   momentoDelGiorno,
@@ -23,7 +24,6 @@ import {
   type ImpegnoProssimo,
 } from "@/lib/oggi/giornata";
 import { oreSonno } from "@/lib/garmin/dati";
-import { UMORI } from "@/lib/oggi/vita";
 import { Cielo } from "./Cielo";
 import s from "./giornata.module.css";
 
@@ -52,8 +52,6 @@ export type DatiHome = {
   salute: { sonnoMin: number | null; passi: number | null; obiettivoPassi: number; collegato: boolean } | null;
   kcal: { mangiate: number; target: number | null } | null;
   allenamento: { titolo: string | null; orario: string | null; fatto: boolean } | null;
-  // undefined = diario non disponibile (migration 042 mancante o errore)
-  umoreOggi?: number | null;
 };
 
 const euro = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" });
@@ -90,9 +88,11 @@ export function HomeGiornata({ dati }: { dati: DatiHome }) {
 
   return (
     <div className={s.home}>
-      <section data-fb-area="oggi.giornata.hero" className={`${s.hero} ${s.entra}`} data-momento={momento}>
+      <section data-anima data-fb-area="oggi.giornata.hero" className={`${s.hero} ${s.entra}`} data-momento={momento}>
         <Cielo momento={momento} />
         <span className={s.astro} data-momento={momento} aria-hidden="true" />
+        <span className={s.nuvola} data-momento={momento} aria-hidden="true" />
+        <span className={s.nuvola} data-momento={momento} aria-hidden="true" />
         <div className={s.heroIn}>
           <div>
             <span className={s.chip}>
@@ -107,7 +107,7 @@ export function HomeGiornata({ dati }: { dati: DatiHome }) {
         </div>
       </section>
 
-      <section data-fb-area="oggi.giornata.tessere" className={`${s.tessere} ${s.entra}`} style={{ animationDelay: "80ms" }}>
+      <section data-anima data-fb-area="oggi.giornata.tessere" className={`${s.tessere} ${s.entra}`} style={{ animationDelay: "80ms" }}>
         <Tessere dati={dati} />
       </section>
 
@@ -119,12 +119,6 @@ export function HomeGiornata({ dati }: { dati: DatiHome }) {
           <LaGiornata blocchi={dati.blocchi} interi={dati.interi} prossimi={dati.prossimi} ora={ora} />
         </section>
       </div>
-
-      {dati.umoreOggi !== undefined && (
-        <section data-fb-area="oggi.giornata.chiudi" className={`${s.card} ${s.entra}`} style={{ "--c": "var(--lp-green)", animationDelay: "220ms" } as CSSProperties}>
-          <ChiudiGiornata umore={dati.umoreOggi} oggi={dati.oggi} />
-        </section>
-      )}
     </div>
   );
 }
@@ -490,6 +484,7 @@ function LaGiornata({ blocchi, interi, prossimi, ora }: { blocchi: Blocco[] | nu
   const adesso = calcolaAdesso(tutti, ora);
   const primo = adesso.tipo === "libero" ? null : adesso.blocco;
   const visibili = tutti.filter((b) => b.fine > INIZIO_LINEA);
+  const { corsia, totale } = corsie(visibili);
   const dopo = [
     ...tutti.filter((b) => b.inizio > ora && b.id !== primo?.id).map((b) => ({ id: b.id, giorno: "Oggi", ora: hm(b.inizio), titolo: b.titolo, colore: b.colore })),
     ...prossimi,
@@ -537,7 +532,7 @@ function LaGiornata({ blocchi, interi, prossimi, ora }: { blocchi: Blocco[] | nu
 
       {visibili.length > 0 && (
         <span className={s.scorri} ref={scorri}>
-          <span className={s.linea} style={{ width: (FINE_LINEA - INIZIO_LINEA) * larghezzaOra }}>
+          <span className={s.linea} style={{ width: (FINE_LINEA - INIZIO_LINEA) * larghezzaOra, "--corsie": totale } as CSSProperties}>
             {Array.from({ length: FINE_LINEA - INIZIO_LINEA }, (_, i) => (
               <span key={i} className={s.ora} style={{ left: i * larghezzaOra }}>
                 {INIZIO_LINEA + i}
@@ -550,7 +545,7 @@ function LaGiornata({ blocchi, interi, prossimi, ora }: { blocchi: Blocco[] | nu
                   key={b.id}
                   className={s.blocco}
                   data-passato={b.fine <= ora}
-                  style={{ "--c": b.colore, left: (da - INIZIO_LINEA) * larghezzaOra + 2, width: Math.max(40, (b.fine - da) * larghezzaOra - 4) } as CSSProperties}
+                  style={{ "--c": b.colore, "--corsia": corsia.get(b.id), left: (da - INIZIO_LINEA) * larghezzaOra + 2, width: Math.max(40, (b.fine - da) * larghezzaOra - 4) } as CSSProperties}
                 >
                   <span>{b.titolo}</span>
                 </span>
@@ -575,23 +570,5 @@ function LaGiornata({ blocchi, interi, prossimi, ora }: { blocchi: Blocco[] | nu
         </span>
       )}
     </Link>
-  );
-}
-
-function ChiudiGiornata({ umore, oggi }: { umore: number | null; oggi: string }) {
-  const u = umore ? UMORI[umore - 1] : null;
-  return (
-    <div className={s.cardTesta} style={{ marginBottom: 0, alignItems: "center" }}>
-      <span className={s.icona} style={u ? { background: u.colore, color: "#fff" } : undefined}>
-        <Moon size={22} aria-hidden="true" />
-      </span>
-      <div>
-        <h2 className={s.cardTitolo}>{u ? `Giornata: ${u.etichetta.toLowerCase()}` : "Chiudi la giornata"}</h2>
-        <p className={s.cardSotto}>{u ? "Segnata nel diario. Puoi cambiarla quando vuoi." : "Un colore per com'è andata, due righe se ti va."}</p>
-      </div>
-      <Link prefetch={false} href={`/oggi/diario?giorno=${oggi}#giorno`} className={s.cardAzione} style={{ color: "var(--lp-green)" }}>
-        {u ? "Apri" : "Segna"}
-      </Link>
-    </div>
   );
 }

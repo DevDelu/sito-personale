@@ -188,6 +188,66 @@
   background: #f7bd4c;
   box-shadow: 0 0 34px 8px rgba(247, 189, 76, 0.4);
 }
+/* L'alone respira: un anello a parte, così non si ridisegna l'ombra. */
+.astro::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: inherit;
+  opacity: 0.35;
+  animation: alone 3.2s ease-out infinite;
+  animation-play-state: var(--vivo, running);
+}
+@keyframes alone {
+  to {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+.nuvola {
+  position: absolute;
+  z-index: -1;
+  top: 27%;
+  right: 4%;
+  width: 92px;
+  height: 22px;
+  border-radius: 99px;
+  background: #fff;
+  opacity: 0.6;
+  animation: nuvola 16s ease-in-out infinite alternate;
+  animation-play-state: var(--vivo, running);
+}
+.nuvola::before {
+  content: "";
+  position: absolute;
+  left: 24px;
+  bottom: 8px;
+  width: 40px;
+  height: 26px;
+  border-radius: 99px;
+  background: inherit;
+}
+.nuvola + .nuvola {
+  top: 39%;
+  right: 46%;
+  opacity: 0.45;
+  scale: 0.7;
+  animation-duration: 22s;
+  animation-direction: alternate-reverse;
+}
+.nuvola[data-momento="notte"],
+:global([data-theme="dark"]) .nuvola {
+  opacity: 0.1;
+}
+@keyframes nuvola {
+  from {
+    transform: translateX(26px);
+  }
+  to {
+    transform: translateX(-34px);
+  }
+}
 .astro[data-momento="tramonto"] {
   background: #ee8a4a;
   box-shadow: 0 0 34px 8px rgba(238, 138, 74, 0.4);
@@ -355,8 +415,9 @@
   padding: 14px;
   border-radius: 22px;
   background: var(--lp-card);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  backdrop-filter: blur(18px) saturate(140%);
+  /* Niente backdrop-filter: dietro c'è solo una sfumatura, quindi la sfocatura non si
+     vede, ma con i cerchi in movimento faceva saltare fotogrammi (45 → 60 al secondo). */
+  isolation: isolate;
   box-shadow: var(--lp-shadow);
   color: var(--lp-ink);
   transition: transform 0.2s;
@@ -383,6 +444,36 @@
   background: var(--c);
   opacity: 0.14;
   pointer-events: none;
+  /* Il cerchio si muove piano, ognuno col suo ritmo; al tocco si allarga. */
+  animation: vaga 7s ease-in-out infinite alternate;
+  animation-play-state: var(--vivo, running);
+  transition: scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.tessera:nth-child(2n)::after {
+  animation-duration: 9s;
+  animation-delay: -4s;
+}
+.tessera:nth-child(3n)::after {
+  animation-duration: 8s;
+  animation-delay: -2.5s;
+}
+.tessera:active::after {
+  scale: 2.6;
+}
+@keyframes vaga {
+  from {
+    transform: translate(6px, -6px) scale(0.94);
+  }
+  to {
+    transform: translate(-16px, 14px) scale(1.12);
+  }
+}
+.tessera .icona {
+  transition: rotate 0.35s cubic-bezier(0.3, 2, 0.5, 1), scale 0.35s cubic-bezier(0.3, 2, 0.5, 1);
+}
+.tessera:active .icona {
+  rotate: -10deg;
+  scale: 1.15;
 }
 .tesseraTesta {
   display: flex;
@@ -456,8 +547,9 @@
   padding: 20px;
   border-radius: 26px;
   background: var(--lp-card);
-  -webkit-backdrop-filter: blur(18px) saturate(140%);
-  backdrop-filter: blur(18px) saturate(140%);
+  /* Niente backdrop-filter: dietro c'è solo una sfumatura, quindi la sfocatura non si
+     vede, ma con i cerchi in movimento faceva saltare fotogrammi (45 → 60 al secondo). */
+  isolation: isolate;
   box-shadow: var(--lp-shadow);
 }
 .cardTesta {
@@ -527,6 +619,7 @@
   white-space: nowrap;
 }
 .pulsante {
+  transition: scale 0.25s cubic-bezier(0.3, 1.8, 0.5, 1), opacity 0.2s;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -539,6 +632,13 @@
   background: linear-gradient(135deg, #7e2537, #c2405c);
   color: #fff;
   box-shadow: 0 10px 24px -12px rgba(194, 64, 92, 0.8);
+}
+.pulsante:disabled {
+  opacity: 0.4;
+  box-shadow: none;
+}
+.pulsante:not(:disabled):active {
+  scale: 0.95;
 }
 
 .su {
@@ -563,7 +663,7 @@
 .linea {
   position: relative;
   display: block;
-  height: 92px;
+  height: calc(42px + var(--corsie, 1) * 54px);
 }
 .ora {
   position: absolute;
@@ -586,7 +686,7 @@
 .blocco {
   position: absolute;
   z-index: 1;
-  top: 28px;
+  top: calc(28px + var(--corsia, 0) * 54px);
   height: 50px;
   padding: 7px 4px 7px 10px;
   border-radius: 12px;
@@ -760,6 +860,13 @@
   height: 18px;
   margin-top: auto;
   opacity: 0.85;
+  /* La linea si disegna da sinistra. */
+  animation: disegna 1.1s cubic-bezier(0.4, 0, 0.2, 1) 0.2s backwards;
+}
+@keyframes disegna {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
 }
 .statistiche {
   display: grid;
@@ -772,7 +879,7 @@
   border-radius: 16px;
   background: color-mix(in srgb, var(--c) 12%, var(--lp-card));
 }
-.statistica span {
+.statistica > span {
   font-size: 13px;
   color: var(--lp-mute);
 }
@@ -796,7 +903,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .entra,
-  .barra i {
+  .barra i,
+  .tessera::after,
+  .lineetta,
+  .astro::after,
+  .nuvola {
     animation: none;
   }
   .scena *,

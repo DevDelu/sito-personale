@@ -9,8 +9,8 @@ import v from "@/components/oggi/vita.module.css";
 
 export const metadata: Metadata = { title: "Diario" };
 
-export default async function DiarioPage({ searchParams }: { searchParams: Promise<{ giorno?: string; scrivi?: string }> }) {
-  const { giorno, scrivi } = await searchParams;
+export default async function DiarioPage({ searchParams }: { searchParams: Promise<{ giorno?: string }> }) {
+  const { giorno } = await searchParams;
   const oggi = oggiItaliaISO();
   const anno = Number(oggi.slice(0, 4));
   const scelto = giorno && /^\d{4}-\d{2}-\d{2}$/.test(giorno) && giorno <= oggi && giorno.startsWith(String(anno)) ? giorno : oggi;
@@ -25,8 +25,7 @@ export default async function DiarioPage({ searchParams }: { searchParams: Promi
       <BarraGiornata />
       <div className={s.home}>
         <header data-fb-area="oggi.diario.titolo">
-          <h1 className={v.titolo}>{anno} in pixel</h1>
-          <p className={v.sottotitolo}>Un quadrato al giorno, colorato dall&apos;umore. Tocca un giorno per rivederlo o cambiarlo.</p>
+          <h1 className={v.titolo}>Diario</h1>
         </header>
         {diario.mancaTabella ? (
           <p className={s.card}>Manca la migration 042 su Supabase (supabase/042_vita.sql): eseguila e ricarica.</p>
@@ -37,7 +36,6 @@ export default async function DiarioPage({ searchParams }: { searchParams: Promi
             oggi={oggi}
             voci={diario.voci.filter((x) => x.data.startsWith(String(anno)))}
             sceltoIniziale={scelto}
-            scrivi={scrivi === "1"}
             statistiche={{
               serie: serie(date, oggi),
               serieMassima: serieMassima(date),
