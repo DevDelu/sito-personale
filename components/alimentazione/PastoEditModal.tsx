@@ -1,19 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import type { Pasto, TipoPasto } from "@/lib/alimentazione/types";
+import { MOMENTI, momentoDi, type Momento } from "@/lib/alimentazione/momenti";
+import { oraItalia } from "@/lib/oggi/giornata";
+import type { Alimento, Pasto } from "@/lib/alimentazione/types";
 import type { PastoPatch } from "@/hooks/usePastoMutations";
+import { AlimentoSelector } from "./AlimentoSelector";
 import { Sheet } from "@/components/ui/Sheet";
-
-const TIPI: { value: TipoPasto; label: string }[] = [
-  { value: "colazione", label: "Colazione" },
-  { value: "pranzo", label: "Pranzo" },
-  { value: "cena", label: "Cena" },
-  { value: "spuntino", label: "Spuntino" },
-];
 
 export function PastoEditModal({
   pasto,
+  alimenti,
   pending,
   error,
   onSave,
@@ -21,24 +18,41 @@ export function PastoEditModal({
   onDelete,
 }: {
   pasto: Pasto;
+  alimenti: Alimento[];
   pending: boolean;
   error: string | null;
   onSave: (patch: PastoPatch) => void;
   onCancel: () => void;
-  // Solo su telefono la lista non ha il cestino per riga: l'eliminazione sta qui.
   onDelete?: () => void;
 }) {
   const [data, setData] = useState(pasto.data);
-  const [tipoPasto, setTipoPasto] = useState<TipoPasto>(pasto.tipo_pasto);
+  const iniziale = momentoDi(pasto, (iso) => oraItalia(new Date(iso)));
+  const [momento, setMomento] = useState<Momento>(iniziale);
+  const [cambia, setCambia] = useState(false);
+  const [alimentoId, setAlimentoId] = useState("");
+  const [nuovi, setNuovi] = useState<Alimento[]>([]);
+  const elenco = nuovi.length ? [...nuovi, ...alimenti] : alimenti;
+  const scelto = elenco.find((a) => a.id === alimentoId) ?? null;
   const [quantita, setQuantita] = useState(String(pasto.quantita_g));
   const [note, setNote] = useState(pasto.note ?? "");
+
+  const grammi = Number(quantita.replace(",", "."));
+  const valori = (() => {
+    if (!Number.isFinite(grammi) || grammi <= 0) return null;
+    const f = scelto ? grammi / 100 : grammi / pasto.quantita_g;
+    const [k, p, c, g] = scelto
+      ? [scelto.kcal_100g, scelto.proteine_100g, scelto.carboidrati_100g, scelto.grassi_100g]
+      : [pasto.kcal, pasto.proteine_g, pasto.carboidrati_g, pasto.grassi_g];
+    return `${Math.round(k * f)} kcal · P ${Math.round(p * f)} · C ${Math.round(c * f)} · G ${Math.round(g * f)}`;
+  })();
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     onSave({
       data,
-      tipoPasto,
-      quantitaG: Number(quantita.replace(",", ".")),
+      ...(momento !== iniziale ? { momento } : {}),
+      ...(alimentoId ? { alimentoId } : {}),
+      quantitaG: grammi,
       note: note.trim() || null,
     });
   }
@@ -47,24 +61,34 @@ export function PastoEditModal({
     <Sheet onClose={onCancel} className="max-w-md p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]" area="alimentazione.modifica-pasto" entita={`pasto:${pasto.id}`} chiudiSuSfondo={false}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <h2 className="font-display text-base font-semibold">Modifica pasto</h2>
-        <p className="text-sm text-muted">
-          {pasto.alimento_nome} (P {Math.round(pasto.proteine_g)} · C {Math.round(pasto.carboidrati_g)} · G {Math.round(pasto.grassi_g)}) — la quantità aggiorna kcal/macro in proporzione allo snapshot originale.
-        </p>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Quale pasto">
+          {MOMENTI.map((m) => (
+            <button
+              key={m.chiave}
+              type="button"
+              aria-pressed={momento === m.chiave}
+              onClick={() => setMomento(m.chiave)}
+              className={`min-h-[44px] rounded-full border px-3 text-[15px] font-medium ${momento === m.chiave ? "border-accent bg-accent text-accent-foreground" : "border-border text-muted"}`}
+            >
+              {m.etichetta}
+            </button>
+          ))}
+        </div>
 
-        <label className="flex flex-col gap-1.5">
-          <span className="text-sm font-medium text-muted">Tipo pasto</span>
-          <select
-            value={tipoPasto}
-            onChange={(e) => setTipoPasto(e.target.value as TipoPasto)}
-            className="field-input"
-          >
-            {TIPI.map((t) => (
-              <option key={t.value} value={t.value}>
-                {t.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-sm font-medium text-muted">Alimento</span>
+          {cambia ? (
+            <AlimentoSelector alimenti={elenco} value={alimentoId} onChange={setAlimentoId} onAlimentoCreato={(a) => setNuovi((n) => [a, ...n])} />
+          ) : (
+            <div className="flex items-center justify-between gap-3">
+              <span className="min-w-0 break-words text-[17px]">{pasto.alimento_nome}</span>
+              <button type="button" onClick={() => setCambia(true)} className="btn-secondary min-h-[44px] shrink-0">
+                Cambia
+              </button>
+            </div>
+          )}
+          {valori && <span className="text-[13px] tabular-nums text-muted">{cambia && !scelto ? `Ora: ${pasto.alimento_nome}, ${valori}` : valori}</span>}
+        </div>
 
         <div className="grid grid-cols-2 gap-4">
           <label className="flex flex-col gap-1.5">
@@ -97,7 +121,7 @@ export function PastoEditModal({
 
         <div className="flex items-center justify-end gap-3">
           {onDelete && (
-            <button type="button" onClick={onDelete} className="btn-secondary mr-auto text-spesa md:hidden">
+            <button type="button" onClick={onDelete} className="btn-secondary mr-auto text-spesa">
               Elimina
             </button>
           )}

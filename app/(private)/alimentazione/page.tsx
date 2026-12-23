@@ -75,6 +75,7 @@ export default async function AlimentazionePage({
 
       <GiornataPasti
         pasti={pastiOggi}
+        alimenti={alimenti}
         targetKcal={targetKcal}
         macro={{
           proteine: consumoOggi.proteine_g,

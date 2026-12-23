@@ -153,7 +153,7 @@ Supabase vivono in `lib/<dominio>/queries.ts`, mai inline nei componenti.
   regole in `lib/shell/avvio.ts`: a ogni lancio e al ritorno dopo 30 minuti in background, tranne notifiche, che il service
   worker segna con `#da-notifica`, e sessioni di allenamento). Login, reset password, `/login` da loggato e `start_url` della PWA
   portano qui; prima pillola della navigazione) in stile life planner, dal prototipo "Radar home giornata" (20/12/2026):
-  cielo che cambia da solo con l'ora vera (nessuna scelta manuale), orologio di 24 ore con gli impegni, riquadri (spese di oggi e del mese con il
+  cielo che cambia da solo con l'ora vera (nessuna scelta manuale) e segue il tema (panna o nero, colori `--hero-*` in `giornata.module.css`); riquadri in quest'ordine: spese di oggi, mese, portafoglio, sonno, passi, kcal, allenamento (23/12/2026), orologio di 24 ore con gli impegni, riquadri (spese di oggi e del mese con il
   confronto sul mese prima, portafoglio, posizione principale, kcal, allenamento), ultimi movimenti, grafico del
   portafoglio da scorrere col dito, timeline della giornata. Solo dati veri, logica pura in `lib/oggi/giornata.ts`
   (testata), ogni lettura in `Promise.allSettled` con "non disponibile"; nessuna chiamata esterna (prezzi già
@@ -314,6 +314,8 @@ layout desktop dell'area privata non cambiano.
 - **Tap target 44px** su telefono per ogni controllo toccabile (chip, checkbox, pulsanti dei modali,
   link indietro del `PageHeader`): gli agenti li hanno portati a 44px in quasi tutti i moduli, i nuovi
   controlli partono già così. Il titolo di `PageHeader` è un `h1`.
+- **Zoom bloccato** (`components/shell/BloccaZoom.tsx`, `touch-action` su `.app-shell`, campi mai sotto 16px): se iOS ingrandisce comunque, si torna alla misura giusta.
+- **Fogli fuori dalle card**: il vetro (`backdrop-filter`) di una card tiene dentro i suoi bordi ogni elemento `fixed`; uno `Sheet` va reso accanto alla card, non dentro.
 - **Riduci movimento**: `prefers-reduced-motion` disattiva tutte le animazioni d'ingresso (pop-in,
   scale-in, slide-down, count-up, twinkle) e le animazioni dei grafici; una animazione nuova deve rispettarlo.
 - **Modalità discreta** (`components/privacy-toggle.tsx`): sfoca importi di riepiloghi, liste movimenti
@@ -533,6 +535,9 @@ Due ingressi sullo stesso cervello (`lib/assistente/`): il bot Telegram privato 
   (segnate "stima"). Tra i due c'è `trovaAlimento()` (`lib/alimentazione/fonti-alimenti.ts`): con una marca Open Food Facts, altrimenti
   5.934 alimenti generici USDA (`alimenti-base.json`, pubblico dominio, nomi inglesi dati dal modello); un risultato con kcal lontane dalla stima si
   scarta (`plausibile()`), e alla conferma l'alimento nuovo entra nel catalogo. In "Cerca un alimento" i prodotti si cercano a richiesta. Alla conferma `chiudiBozza()` scrive le righe in `pasti` con nota "Dall'assistente".
+- **Spuntino e merenda** (23/12/2026, migration `049_momento_spuntino.sql`): entrambi `tipo_pasto = 'spuntino'`, li distingue `pasti.momento`, scelto da Lorenzo (a voce, sulla
+  card della proposta, nei moduli); null = pasti vecchi, vale l'ora. Elenco e conversioni **solo** in `lib/alimentazione/momenti.ts` (testato). Toccando un alimento in
+  `/alimentazione` si cambiano pasto, alimento, quantità o si toglie (`ModificaPasto`).
 - **Eventi a voce**: `proponi_evento` crea una bozza `tipo = 'evento'` (jsonb `evento`, migration 047; date in `lib/assistente/evento.ts`, testato). Alla
   conferma si scrive in `eventi` e si manda a Google; ogni conferma dice dove ha registrato (`messaggio` di `chiudiBozza()`).
 - **Richieste di modifica all'app**: `segnala_modifica` → `inserisciFeedback()` con
@@ -563,9 +568,14 @@ browser tranne trascrizione e LLM: microfono → VAD a energia (`vad.ts`, puro e
 adattiva al rumore, calibrazione iniziale) → `MediaRecorder` della frase → `POST
 /api/assistente/parla` → risposta letta con `speechSynthesis` (voce di sistema, una frase alla
 volta, `frasiPerVoce()`) → di nuovo in ascolto. Gotcha:
-- **parole a schermo mentre parla**: `POST /api/assistente/trascrivi` con l'audio fin lì (ogni 2,5 s, massimo 4 per frase e 8 al minuto per la quota
+- **parole a schermo mentre parla**: `POST /api/assistente/trascrivi` con l'audio fin lì (ogni 2,5 s, massimo 3 per frase e 6 al minuto per la quota
   Groq); a fine frase la trascrizione completa compare subito e a `parla` va solo il testo;
+- **precisione dell'ascolto** (23/12/2026): la frase vera va a `whisper-large-v3`, le parole a schermo a `-turbo` (limiti Groq per modello, 10 al minuto e 100 al
+  giorno; il turbo è anche la riserva se il primo è esaurito). `suggerimentoTrascrizione()` (`vocabolario.ts`, testato) passa a Whisper negozi, cibi e
+  categorie dal database (cache un'ora) e l'ultima risposta; mai nomi veri nel codice. Fine frase dopo 1,1 s di silenzio;
 - il permesso del microfono a ogni avvio dell'app installata è un limite di iOS (WebKit 280394): non si può evitare dal sito, solo non ricaricare la pagina;
+- **volume spento** all'apertura (scelta di Lorenzo, 23/12/2026): risponde per iscritto finché non lo accende; numeri sempre in cifre (`conversa.ts`);
+- il pannello si apre dal pulsante Parla animando il **ritaglio** (`clip-path`), mai scala o raggio: deformavano testi e pulsanti in un ovale;
 - si muove **solo la sfera** (grande al centro a chat vuota, nella testata dopo il primo messaggio): il volume va
   sull'elemento via `onLivello`, mai nello stato React; niente aloni o puntini aggiunti (scelta di Lorenzo, 22/12/2026);
 - con la tastiera aperta il pannello segue `visualViewport` (`hooks/useSopraLaTastiera.ts`), altrimenti iOS lo manda fuori schermo;
@@ -633,7 +643,8 @@ modello Gemini a sezioni in grassetto, Claude a tag XML), ripresa dall'artefatto
   Oggi mostra quanto resta al giorno fino a fine mese (oggi compreso) e la barra del mese sul budget (`lib/spese/budget.ts`).
 - **Spese in stile life planner** (dic 2026): `/spese` mostra un mese alla volta (frecce, `?mese=AAAA-MM`): speso, entrate,
   risparmiato, ritmo sul budget, bolle per categoria, calendario giorno per giorno, movimenti filtrabili toccando bolla o
-  giorno, ricorrenti e "Altri grafici" (recharts caricato solo all'apertura). Logica in `lib/spese/mese.ts`.
+  giorno, ricorrenti dentro la loro card e `MovimentiPerCategoria` (ciambella SVG da toccare o scorrere, elenco delle categorie che si apre sulle spese,
+  `lib/spese/torta.ts` testata). I grafici a linea sono stati tolti il 23/12/2026: niente recharts in Spese. Logica in `lib/spese/mese.ts`.
 - **Overview/Gestione separate in Spese**: Overview è sola lettura (aggregati, grafici);
   Gestione è l'unico posto con CRUD. Evita di mischiare le due responsabilità nello stesso
   componente.

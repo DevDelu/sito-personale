@@ -5,7 +5,8 @@ import { messaggioErrore } from "@/lib/messaggio-errore";
 
 export type PastoPatch = {
   data?: string;
-  tipoPasto?: string;
+  momento?: string;
+  alimentoId?: string;
   quantitaG?: number;
   note?: string | null;
 };

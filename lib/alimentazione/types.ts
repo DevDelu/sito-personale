@@ -20,6 +20,8 @@ export type Pasto = {
   id: string;
   data: string;
   tipo_pasto: TipoPasto;
+  /** solo per gli spuntini: quale dei due (049); null = lo dice l'ora di registrazione */
+  momento?: string | null;
   alimento_id: string | null;
   alimento_nome: string;
   quantita_g: number;

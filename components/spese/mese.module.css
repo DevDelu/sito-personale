@@ -1,59 +1,41 @@
 /* Spese "Dove vanno i soldi" (stile life planner): si usa con giornata.module.css
    (classe .home sul contenitore, da cui prende colori e card). */
 
-/* Su telefono una colonna; da 1000px due colonne affiancate e i grafici in griglia. */
+/* Su telefono una colonna; da 1000px due colonne affiancate. */
 .pagina,
-.colonna,
-.grafici {
+.colonna {
   display: grid;
   gap: 16px;
   min-width: 0;
   align-content: start;
 }
 @media (min-width: 1000px) {
-  .pagina,
-  .grafici {
+  .pagina {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  /* L'andamento giornaliero è il più largo: prende tutta la riga. */
-  .grafici > section:first-child {
-    grid-column: 1 / -1;
-  }
 }
 
-.grafici h2 {
-  font-size: 20px;
-  color: var(--lp-ink);
-}
-
+/* Il mese che si sta guardando, grande, con le frecce ai lati. */
 .testa {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-.titolo {
-  font-family: var(--lp-serif);
-  font-size: clamp(32px, 9vw, 44px);
-  font-weight: 400;
-  line-height: 1.02;
-  margin: 4px 0 0;
-}
-.sottotitolo {
-  margin: 6px 0 0;
-  font-size: 15px;
-  color: var(--lp-mute);
+  text-align: center;
 }
 .mesi {
   display: flex;
-  gap: 6px;
-  flex: none;
-  margin-top: 6px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+@media (min-width: 768px) {
+  .mesi {
+    justify-content: center;
+    gap: 24px;
+  }
 }
 .mesi a,
-.mesi span {
-  width: 44px;
-  height: 44px;
+.fermo {
+  width: 48px;
+  height: 48px;
+  flex: none;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -61,8 +43,38 @@
   box-shadow: var(--lp-shadow);
   color: var(--lp-ink);
 }
-.mesi span {
-  opacity: 0.35;
+.mesi a:active {
+  transform: scale(0.92);
+}
+.fermo {
+  opacity: 0.3;
+}
+.mese {
+  margin: 0;
+  font-family: var(--lp-serif);
+  font-size: clamp(32px, 9.5vw, 42px);
+  font-weight: 400;
+  line-height: 1.05;
+}
+.mese span {
+  display: inline-block;
+  text-transform: capitalize;
+}
+.mese small {
+  font-size: 0.55em;
+  color: var(--lp-mute);
+}
+.sottotitolo {
+  margin: 4px 0 0;
+  font-size: 15px;
+  color: var(--lp-mute);
+}
+.sottotitolo a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--lp-blue);
 }
 
 .totali {
@@ -132,6 +144,7 @@
   padding: 4px;
   color: #fff;
   text-align: center;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
   box-shadow: inset 0 -8px 18px rgba(0, 0, 0, 0.12), 0 10px 20px -12px rgba(0, 0, 0, 0.4);
   animation: bolla 0.55s cubic-bezier(0.3, 1.5, 0.5, 1) both;
   transition: transform 0.2s;
@@ -209,58 +222,9 @@
   opacity: 0.5;
 }
 
-/* barattolo del salvadanaio */
-.barattolo {
-  position: relative;
-  height: 150px;
-  margin: 4px auto 0;
-  width: min(220px, 70%);
-  border-radius: 18px 18px 28px 28px;
-  border: 3px solid color-mix(in srgb, var(--lp-green) 45%, transparent);
-  background: color-mix(in srgb, var(--lp-green) 6%, var(--lp-card));
-  overflow: hidden;
-}
-.barattolo::before {
-  content: "";
-  position: absolute;
-  top: -3px;
-  left: 10%;
-  right: 10%;
-  height: 16px;
-  border-radius: 0 0 8px 8px;
-  background: var(--lp-green);
-}
-.barattolo i {
-  position: absolute;
-  inset: auto 0 0 0;
-  background: linear-gradient(180deg, #5fd3a6, #1a9a70);
-  transition: height 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-.etichetta {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%) rotate(-3deg);
-  padding: 6px 12px;
-  border-radius: 10px;
-  background: #fff;
-  color: #111;
-  font-weight: 700;
-  font-size: 16px;
-  text-align: center;
-  box-shadow: 0 6px 16px -8px rgba(0, 0, 0, 0.4);
-}
-.etichetta small {
-  display: block;
-  font-size: 12px;
-  font-weight: 500;
-  color: #62667d;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .budget i,
-  .bolla,
-  .barattolo i {
+  .bolla {
     animation: none;
     transition: none;
   }

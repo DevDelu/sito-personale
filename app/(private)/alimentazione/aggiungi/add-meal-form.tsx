@@ -8,7 +8,8 @@ import { useRouter } from "next/navigation";
 import { aggiungiPasto, registraPastoDaTemplate, type AggiungiPastoState } from "../actions";
 import { AlimentoSelector } from "@/components/alimentazione/AlimentoSelector";
 import { alimentiFrequenti } from "@/lib/alimentazione/frequenti";
-import type { Alimento, Pasto, TemplatePasto, TipoPasto } from "@/lib/alimentazione/types";
+import { colonneMomento, etichettaMomento, MOMENTI, type Momento } from "@/lib/alimentazione/momenti";
+import type { Alimento, Pasto, TemplatePasto } from "@/lib/alimentazione/types";
 
 const oggi = () => oggiItaliaISO();
 
@@ -20,33 +21,27 @@ function giornoSettimanaDaData(dataIso: string): number {
   return giorno === 0 ? 7 : giorno;
 }
 
-const TIPI: { value: TipoPasto; label: string }[] = [
-  { value: "colazione", label: "Colazione" },
-  { value: "pranzo", label: "Pranzo" },
-  { value: "cena", label: "Cena" },
-  { value: "spuntino", label: "Spuntino" },
-];
-
 export function AddMealForm({
   alimenti,
   pastiRecenti,
   pastiMese,
   oggi: oggiIso,
   templates,
-  tipoIniziale,
+  momentoIniziale,
 }: {
   alimenti: Alimento[];
   pastiRecenti: Pasto[];
   pastiMese: Pasto[];
   oggi: string;
   templates: TemplatePasto[];
-  tipoIniziale?: TipoPasto;
+  momentoIniziale?: Momento;
 }) {
   const router = useRouter();
   const { state, pending, formProps } = useModulo<AggiungiPastoState>(aggiungiPasto, tocca);
 
   const [alimentiList, setAlimentiList] = useState(alimenti);
-  const [tipoPasto, setTipoPasto] = useState<TipoPasto>(tipoIniziale ?? "colazione");
+  const [momento, setMomento] = useState<Momento>(momentoIniziale ?? "colazione");
+  const tipoPasto = colonneMomento(momento).tipo_pasto;
   const [alimentoId, setAlimentoId] = useState("");
   const [quantita, setQuantita] = useState("100");
   const [data, setData] = useState(oggi());
@@ -115,22 +110,22 @@ export function AddMealForm({
   return (
     <div className="flex w-full max-w-lg flex-col gap-6">
       <div className="flex flex-wrap gap-2">
-        {TIPI.map((t) => (
+        {MOMENTI.map((t) => (
           <button
-            key={t.value}
+            key={t.chiave}
             type="button"
-            aria-pressed={tipoPasto === t.value}
+            aria-pressed={momento === t.chiave}
             onClick={() => {
-              setTipoPasto(t.value);
+              setMomento(t.chiave);
               setJollyId("");
             }}
             className={`min-h-[44px] rounded-full border px-4 py-2 text-sm font-medium transition-all duration-200 ease-out active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100 ${
-              tipoPasto === t.value
+              momento === t.chiave
                 ? "border-accent bg-accent text-accent-foreground shadow-sm"
                 : "border-border text-muted hover:-translate-y-0.5 hover:text-foreground motion-reduce:hover:translate-y-0"
             }`}
           >
-            {t.label}
+            {t.etichetta}
           </button>
         ))}
       </div>
@@ -158,13 +153,13 @@ export function AddMealForm({
           key={template.id}
           template={template}
           data={data}
-          tipoPasto={tipoPasto}
+          momento={momento}
           alimenti={alimentiList}
         />
       )}
 
       <form {...formProps} className="flex flex-col gap-4 animate-slide-up">
-      <input type="hidden" name="tipo_pasto" value={tipoPasto} />
+      <input type="hidden" name="momento" value={momento} />
       <input type="hidden" name="alimento_id" value={alimentoId} />
 
       {frequenti.length > 0 && (
@@ -198,7 +193,7 @@ export function AddMealForm({
           onClick={duplicaUltimo}
           className="btn-secondary min-h-[44px] self-stretch !px-3 !py-1.5 text-left text-[15px] !whitespace-normal md:self-start"
         >
-          Duplica ultimo {TIPI.find((t) => t.value === tipoPasto)?.label.toLowerCase()} ({ultimoSimile.alimento_nome},{" "}
+          Duplica ultimo {etichettaMomento(momento).toLowerCase()} ({ultimoSimile.alimento_nome},{" "}
           {ultimoSimile.quantita_g}g)
         </button>
       )}
@@ -287,12 +282,12 @@ export function AddMealForm({
 function TemplatePanel({
   template,
   data,
-  tipoPasto,
+  momento,
   alimenti,
 }: {
   template: TemplatePasto;
   data: string;
-  tipoPasto: TipoPasto;
+  momento: Momento;
   alimenti: Alimento[];
 }) {
   const { state, pending, formProps } = useModulo(registraPastoDaTemplate, tocca);
@@ -315,7 +310,7 @@ function TemplatePanel({
         <span className="text-xs text-muted">Registra tutte le voci qui sotto come un unico pasto.</span>
       </div>
 
-      <input type="hidden" name="tipo_pasto" value={tipoPasto} />
+      <input type="hidden" name="momento" value={momento} />
       <input type="hidden" name="data" value={data} />
       <input type="hidden" name="composizione" value={composizionePayload} />
 

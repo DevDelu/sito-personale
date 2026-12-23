@@ -1,40 +1,34 @@
 "use client";
 
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import { useState, type CSSProperties } from "react";
 import { usePathname } from "next/navigation";
-import { AudioLines, Plus } from "lucide-react";
+import { AudioLines, ChevronRight, Plus } from "lucide-react";
 import { apriAssistente } from "@/lib/assistente/bus";
 import { oraItalia } from "@/lib/oggi/giornata";
-import type { Pasto } from "@/lib/alimentazione/types";
+import { MOMENTI, momentoDi } from "@/lib/alimentazione/momenti";
+import type { Alimento, Pasto } from "@/lib/alimentazione/types";
+import { ModificaPasto } from "./ModificaPasto";
 import s from "@/components/oggi/giornata.module.css";
 import a from "./giornata-pasti.module.css";
 
-const MOMENTI = [
-  { chiave: "colazione", etichetta: "Colazione", emoji: "☕", colore: "#f2b33d" },
-  { chiave: "spuntino-mattina", etichetta: "Spuntino", emoji: "🍎", colore: "#45c99a" },
-  { chiave: "pranzo", etichetta: "Pranzo", emoji: "🍝", colore: "#d4546d" },
-  { chiave: "spuntino-pomeriggio", etichetta: "Merenda", emoji: "🍌", colore: "#ff9a52" },
-  { chiave: "cena", etichetta: "Cena", emoji: "🍽️", colore: "#c27aa0" },
-] as const;
-
-function momentoDi(p: Pasto): (typeof MOMENTI)[number]["chiave"] {
-  if (p.tipo_pasto !== "spuntino") return p.tipo_pasto as "colazione" | "pranzo" | "cena";
-  return oraItalia(new Date(p.created_at)) < 14 ? "spuntino-mattina" : "spuntino-pomeriggio";
-}
+const oraDi = (iso: string) => oraItalia(new Date(iso));
 
 // Giornata dei pasti in stile home: anello delle kcal, macro, invito a dire il
 // pasto a voce e i cinque momenti della giornata.
 export function GiornataPasti({
   pasti,
+  alimenti,
   targetKcal,
   macro,
 }: {
   pasti: Pasto[];
+  alimenti: Alimento[];
   targetKcal: number | null;
   macro: { proteine: number; carboidrati: number; grassi: number; target: { proteine: number; carboidrati: number; grassi: number } | null };
 }) {
   const pathname = usePathname();
+  const [inModifica, setInModifica] = useState<Pasto | null>(null);
   const kcal = Math.round(pasti.reduce((t, p) => t + Number(p.kcal), 0));
   const quota = targetKcal ? Math.min(1, kcal / targetKcal) : 0;
   const restano = targetKcal ? targetKcal - kcal : null;
@@ -114,7 +108,7 @@ export function GiornataPasti({
 
       <section data-fb-area="alimentazione.overview.pasti-oggi" className={a.momenti}>
         {MOMENTI.map((m, i) => {
-          const qui = pasti.filter((p) => momentoDi(p) === m.chiave);
+          const qui = pasti.filter((p) => momentoDi(p, oraDi) === m.chiave);
           const k = Math.round(qui.reduce((t, p) => t + Number(p.kcal), 0));
           return (
             <div key={m.chiave} className={`${s.card} ${s.entra} ${a.momento}`} style={{ "--c": m.colore, animationDelay: `${60 + i * 40}ms` } as CSSProperties}>
@@ -128,7 +122,7 @@ export function GiornataPasti({
                 </span>
                 <Link
                   prefetch={false}
-                  href={`/alimentazione/aggiungi?tipo=${m.chiave.startsWith("spuntino") ? "spuntino" : m.chiave}`}
+                  href={`/alimentazione/aggiungi?tipo=${m.chiave}`}
                   className={a.piu}
                   aria-label={`Aggiungi a ${m.etichetta}`}
                 >
@@ -139,10 +133,13 @@ export function GiornataPasti({
                 <ul className={a.voci}>
                   {qui.map((p) => (
                     <li key={p.id} data-fb-entita={`pasto:${p.id}`}>
-                      <span className="truncate">{p.alimento_nome}</span>
-                      <span className={s.sotto}>
-                        {Math.round(Number(p.quantita_g))} g · {Math.round(Number(p.kcal))} kcal
-                      </span>
+                      <button type="button" onClick={() => setInModifica(p)} aria-label={`Modifica ${p.alimento_nome}`}>
+                        <span className="min-w-0 flex-1 truncate">{p.alimento_nome}</span>
+                        <span className={s.sotto}>
+                          {Math.round(Number(p.quantita_g))} g · {Math.round(Number(p.kcal))} kcal
+                        </span>
+                        <ChevronRight size={16} aria-hidden="true" className="shrink-0 opacity-50" />
+                      </button>
                     </li>
                   ))}
                 </ul>
@@ -151,6 +148,7 @@ export function GiornataPasti({
           );
         })}
       </section>
+      {inModifica && <ModificaPasto key={inModifica.id} pasto={inModifica} alimenti={alimenti} onChiudi={() => setInModifica(null)} />}
     </div>
   );
 }

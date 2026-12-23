@@ -2,9 +2,15 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getTotaliPeriodo } from "@/lib/spese/queries";
 import { getPosizioniCorrenti } from "@/lib/investimenti/queries";
-import { getAlimenti, getPastiByData, getRiepilogoTdee } from "@/lib/alimentazione/queries";
+import { getAlimenti, getPastiByData, getPastiTraDate, getPesoCorporeoTraDate, getRiepilogoTdee } from "@/lib/alimentazione/queries";
 import { trovaAlimento } from "@/lib/alimentazione/fonti-alimenti";
-import { calcolaVoce, cercaVoce, kcal100, riepilogoPasto, tipoDallOra, type TipoPasto, type VoceDetta, type VocePasto } from "@/lib/alimentazione/pasto-assistente";
+import { colonneMomento, etichettaMomento, leggiMomento, momentoDi, type Momento } from "@/lib/alimentazione/momenti";
+import { calcolaVoce, cercaVoce, kcal100, momentoDallOra, riepilogoPasto, titoloPasto, type VoceDetta, type VocePasto } from "@/lib/alimentazione/pasto-assistente";
+import { getSessioni } from "@/lib/allenamento/queries";
+import { giorniPrimaISO } from "@/lib/cron/data-italia";
+import { media, oreSonno } from "@/lib/garmin/dati";
+import { getSaluteGarmin } from "@/lib/garmin/queries";
+import { getAcquaTraDate } from "@/lib/oggi/queries";
 import { oraItalia } from "@/lib/oggi/giornata";
 import { inserisciFeedback } from "@/lib/feedback/queries";
 import { FEEDBACK_TIPI, type AttritoEvento, type FeedbackTipo } from "@/lib/feedback/types";
@@ -27,7 +33,8 @@ export type Categoria = { id: string; nome: string; tipo: string };
 export type Contesto = {
   oggi: string;
   categorie: Categoria[];
-  bozze: { id: string; riepilogo: string }[];
+  // momento: solo per i pasti, la card lo fa cambiare prima della conferma.
+  bozze: { id: string; riepilogo: string; momento?: Momento }[];
   // Bozze chiuse a voce in questo messaggio: la UI aggiorna le card.
   bozzeChiuse: { id: string; stato: "confermata" | "annullata"; messaggio?: string }[];
   canale?: "telegram" | "voce";
@@ -115,6 +122,14 @@ export const DEFINIZIONI: DefinizioneStrumento[] = opzionaliNullabili([
   {
     type: "function",
     function: {
+      name: "salute_periodo",
+      description: "Salute degli ultimi giorni: sonno, passi e battito dall'orologio, acqua bevuta, allenamenti fatti, peso, kcal mangiate. Un valore mancante significa non registrato, mai zero.",
+      parameters: { type: "object", properties: { giorni: { type: "number", description: "Quanti giorni fino a oggi, da 1 a 30. Default 7" } } },
+    },
+  },
+  {
+    type: "function",
+    function: {
       name: "portafoglio_investimenti",
       description: "Posizioni aperte con valore attuale, costo di carico e plusvalenza.",
       parameters: { type: "object", properties: {} },
@@ -129,7 +144,7 @@ export const DEFINIZIONI: DefinizioneStrumento[] = opzionaliNullabili([
       parameters: {
         type: "object",
         properties: {
-          tipo_pasto: { type: "string", enum: ["colazione", "pranzo", "cena", "spuntino"], description: "Ometti se non lo dice: si deduce dall'ora" },
+          tipo_pasto: { type: "string", enum: ["colazione", "spuntino", "pranzo", "merenda", "cena"], description: "Quello che dice Lorenzo: 'spuntino' è di metà mattina, 'merenda' di pomeriggio; se dice spuntino resta spuntino a qualunque ora. Ometti se non lo dice: si deduce dall'ora" },
           data: { type: "string", description: "YYYY-MM-DD. Ometti se è oggi" },
           voci: {
             type: "array",
@@ -233,12 +248,9 @@ async function proponiMovimento(args: Args, ctx: Contesto) {
   return { bozza_creata: true, riepilogo, nota: "Lorenzo vedrà i bottoni Conferma/Annulla: non chiedere altra conferma." };
 }
 
-const TIPI_PASTO: TipoPasto[] = ["colazione", "pranzo", "cena", "spuntino"];
 
 async function proponiPasto(args: Args, ctx: Contesto) {
-  const tipo: TipoPasto = TIPI_PASTO.includes(args.tipo_pasto as TipoPasto)
-    ? (args.tipo_pasto as TipoPasto)
-    : tipoDallOra(oraItalia(new Date()));
+  const momento = leggiMomento(args.tipo_pasto) ?? momentoDallOra(oraItalia(new Date()));
   const data = args.data === undefined || args.data === "" ? ctx.oggi : args.data;
   if (!dataValida(data, ctx.oggi)) return { errore: `Data non valida: ${String(args.data)}` };
   const grezze = Array.isArray(args.voci) ? (args.voci as VoceDetta[]).slice(0, 15) : [];
@@ -262,13 +274,13 @@ async function proponiPasto(args: Args, ctx: Contesto) {
   const admin = createAdminClient();
   const { data: riga, error } = await admin
     .from("assistente_bozze")
-    .insert({ tipo: "pasto", titolo: `${tipo}: ${voci.map((v) => v.alimento_nome).join(", ")}`.slice(0, 200), importo: null, data, pasto: { tipo_pasto: tipo, voci } })
+    .insert({ tipo: "pasto", titolo: titoloPasto(momento, voci), importo: null, data, pasto: { ...colonneMomento(momento), voci } })
     .select("id")
     .single();
   if (error) throw new Error(/importo|pasto|check/i.test(error.message) ? "Manca la migration 043 su Supabase per registrare i pasti a voce." : error.message);
-  const riepilogo = riepilogoPasto(tipo, data as string, voci);
-  ctx.bozze.push({ id: riga.id, riepilogo });
-  return { bozza_creata: true, kcal_totali: kcal, riepilogo, nota: "Lorenzo vedrà Conferma/Annulla: non chiedere altra conferma." };
+  const riepilogo = riepilogoPasto(momento, data as string, voci);
+  ctx.bozze.push({ id: riga.id, riepilogo, momento });
+  return { bozza_creata: true, kcal_totali: kcal, riepilogo, nota: "Lorenzo vedrà Conferma/Annulla e può cambiare il pasto dalla card: non chiedere altra conferma." };
 }
 
 async function proponiEvento(args: Args, ctx: Contesto) {
@@ -415,9 +427,39 @@ async function alimentazioneGiorno(args: Args, ctx: Contesto) {
     Math.round(pasti.reduce((s, p) => s + Number(p[k]), 0));
   return {
     data,
-    pasti: pasti.map((p) => ({ tipo: p.tipo_pasto, alimento: p.alimento_nome, grammi: p.quantita_g, kcal: Math.round(p.kcal) })),
+    pasti: pasti.map((p) => ({ tipo: etichettaMomento(momentoDi(p, (iso) => oraItalia(new Date(iso)))), alimento: p.alimento_nome, grammi: p.quantita_g, kcal: Math.round(p.kcal) })),
     totali: { kcal: somma("kcal"), proteine_g: somma("proteine_g"), carboidrati_g: somma("carboidrati_g"), grassi_g: somma("grassi_g") },
     target_kcal: tdee.ok ? Math.round(tdee.targetKcal) : null,
+  };
+}
+
+async function salutePeriodo(args: Args, ctx: Contesto) {
+  const n = Math.min(30, Math.max(1, Math.round(Number(args.giorni) || 7)));
+  const da = giorniPrimaISO(ctx.oggi, n - 1);
+  const [garmin, acqua, sessioni, pesi, pasti] = await Promise.allSettled([
+    getSaluteGarmin(da, ctx.oggi),
+    getAcquaTraDate(da, ctx.oggi),
+    getSessioni(),
+    getPesoCorporeoTraDate(giorniPrimaISO(ctx.oggi, 90), ctx.oggi),
+    getPastiTraDate(da, ctx.oggi),
+  ]);
+  const g = garmin.status === "fulfilled" ? garmin.value.giorni : [];
+  const sonno = media(g.map((x) => x.sonno_min));
+  const kcal = new Map<string, number>();
+  for (const p of pasti.status === "fulfilled" ? pasti.value : []) kcal.set(p.data, (kcal.get(p.data) ?? 0) + p.kcal);
+  const peso = pesi.status === "fulfilled" ? [...pesi.value].sort((a, b) => a.data.localeCompare(b.data)) : [];
+  return {
+    da,
+    a: ctx.oggi,
+    orologio: garmin.status === "fulfilled" && garmin.value.garmin ? "collegato" : "non collegato: niente sonno, passi e battito",
+    sonno_medio: sonno === null ? null : oreSonno(sonno),
+    passi_medi: media(g.map((x) => x.passi)),
+    battito_a_riposo_medio: media(g.map((x) => x.battito_riposo)),
+    acqua_ml_per_giorno: acqua.status === "fulfilled" ? acqua.value.giorni : null,
+    allenamenti: sessioni.status === "fulfilled" ? sessioni.value.filter((s) => s.data >= da && s.data <= ctx.oggi).length : null,
+    peso: peso.length ? { ultimo_kg: peso.at(-1)!.peso_kg, data: peso.at(-1)!.data, primo_kg: peso[0].peso_kg, dal: peso[0].data } : null,
+    kcal_medie_nei_giorni_registrati: media([...kcal.values()]),
+    giorni_con_pasti: kcal.size,
   };
 }
 
@@ -468,6 +510,8 @@ export async function eseguiStrumento(nome: string, argomenti: string, ctx: Cont
       return cercaMovimenti(args);
     case "portafoglio_investimenti":
       return portafoglio();
+    case "salute_periodo":
+      return salutePeriodo(args, ctx);
     case "alimentazione_giorno":
       return alimentazioneGiorno(args, ctx);
     case "segnala_modifica":

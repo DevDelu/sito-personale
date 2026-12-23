@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { colonneMomento, type Momento } from "./momenti";
 import { conStessoNome, modelloLetterale } from "./stesso-nome";
 import type {
   Alimento,
@@ -118,6 +119,7 @@ function mapPastoRow(row: Record<string, unknown>): Pasto {
     id: row.id as string,
     data: row.data as string,
     tipo_pasto: row.tipo_pasto as TipoPasto,
+    momento: (row.momento as string | null) ?? null,
     alimento_id: (row.alimento_id as string | null) ?? null,
     alimento_nome: row.alimento_nome as string,
     quantita_g: toNumber(row.quantita_g),
@@ -137,6 +139,7 @@ function mapPastoRow(row: Record<string, unknown>): Pasto {
 export async function creaPasto(input: {
   data: string;
   tipoPasto: TipoPasto;
+  momento?: string | null;
   alimentoId: string;
   quantitaG: number;
   note?: string | null;
@@ -162,20 +165,20 @@ export async function eliminaPasto(id: string): Promise<void> {
 
 export async function aggiornaPasto(
   id: string,
-  patch: { data?: string; tipoPasto?: TipoPasto; quantitaG?: number; note?: string | null }
+  patch: { data?: string; momento?: Momento; alimentoId?: string; quantitaG?: number; note?: string | null }
 ): Promise<void> {
   const admin = createAdminClient();
 
   const update: Record<string, unknown> = {};
   if (patch.data) update.data = patch.data;
-  if (patch.tipoPasto) update.tipo_pasto = patch.tipoPasto;
+  if (patch.momento) Object.assign(update, colonneMomento(patch.momento));
   if (patch.note !== undefined) update.note = patch.note || null;
 
   // Cambiare la quantità ricalcola lo snapshot in proporzione ai valori già
   // salvati sulla riga (non un nuovo join a `alimenti`): la correzione
   // resta coerente con l'alimento scelto in origine, senza reintrodurre una
   // dipendenza dal catalogo corrente.
-  if (patch.quantitaG !== undefined) {
+  if (patch.quantitaG !== undefined || patch.alimentoId) {
     const { data: attuale, error: fetchError } = await admin
       .from("pasti")
       .select("quantita_g, kcal, proteine_g, carboidrati_g, grassi_g")
@@ -185,13 +188,29 @@ export async function aggiornaPasto(
 
     const quantitaAttuale = toNumber(attuale.quantita_g);
     if (quantitaAttuale <= 0) throw new Error("Quantità originale non valida.");
-    const rapporto = patch.quantitaG / quantitaAttuale;
+    const quantitaG = patch.quantitaG ?? quantitaAttuale;
+    const rapporto = quantitaG / quantitaAttuale;
 
-    update.quantita_g = patch.quantitaG;
+    update.quantita_g = quantitaG;
     update.kcal = round1(toNumber(attuale.kcal) * rapporto);
     update.proteine_g = round1(toNumber(attuale.proteine_g) * rapporto);
     update.carboidrati_g = round1(toNumber(attuale.carboidrati_g) * rapporto);
     update.grassi_g = round1(toNumber(attuale.grassi_g) * rapporto);
+
+    // Alimento cambiato: la fotografia si rifà dai valori di quello nuovo.
+    if (patch.alimentoId) {
+      const alimento = await getAlimento(patch.alimentoId);
+      if (!alimento) throw new Error("Alimento non trovato.");
+      const f = quantitaG / 100;
+      Object.assign(update, {
+        alimento_id: alimento.id,
+        alimento_nome: alimento.nome,
+        kcal: round1(alimento.kcal_100g * f),
+        proteine_g: round1(alimento.proteine_100g * f),
+        carboidrati_g: round1(alimento.carboidrati_100g * f),
+        grassi_g: round1(alimento.grassi_100g * f),
+      });
+    }
   }
 
   if (Object.keys(update).length === 0) return;

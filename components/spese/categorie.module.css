@@ -1,0 +1,243 @@
+/* Movimenti per categoria in Spese: ciambella interattiva ed elenco che si apre.
+   Colori dai token --lp-* (giornata.module.css); --k = colore della categoria. */
+.comandi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tipi {
+  display: flex;
+  flex: 1 1 210px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--lp-card2);
+}
+.tipi button {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--lp-mute);
+  transition: background 0.2s, color 0.2s;
+}
+.tipi button[aria-pressed="true"] {
+  color: #fff;
+  background: linear-gradient(135deg, #7e2537, #c2405c);
+}
+.filtro {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 50px;
+  max-width: 100%;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--lp-ink);
+  background: var(--lp-card2);
+}
+.filtro[data-attivo="true"] {
+  color: var(--lp-accent);
+  box-shadow: inset 0 0 0 1.5px var(--lp-accent);
+}
+
+.torta {
+  position: relative;
+  width: min(100%, 300px);
+  margin: 14px auto 10px;
+}
+.torta svg {
+  display: block;
+  width: 100%;
+  cursor: pointer;
+  /* In verticale la pagina scorre, in orizzontale si passa da una fetta all'altra. */
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.fetta {
+  stroke-width: 22;
+  transition: stroke-width 0.22s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.22s;
+}
+.fetta[data-stato="scelta"] {
+  stroke-width: 34;
+}
+.fetta[data-stato="spenta"] {
+  opacity: 0.28;
+}
+.centro {
+  position: absolute;
+  inset: 22%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+  pointer-events: none;
+  animation: compare 0.2s ease both;
+}
+.centroNome {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  font-weight: 600;
+}
+.centroValore {
+  font-family: var(--lp-serif);
+  font-size: clamp(22px, 7vw, 28px);
+  line-height: 1.1;
+}
+@keyframes compare {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+.elenco,
+.spese,
+.scelte {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.elenco > li {
+  margin: 0 -10px;
+  padding: 0 10px;
+  border-radius: 16px;
+  transition: background 0.2s;
+}
+.elenco > li[data-aperta="true"] {
+  background: color-mix(in srgb, var(--k) 10%, transparent);
+}
+.riga {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto 52px 17px;
+  align-items: center;
+  gap: 2px 10px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 0;
+  text-align: left;
+}
+.punto {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--k);
+}
+.nome {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 16px;
+  font-weight: 600;
+}
+.importo {
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.quota {
+  font-size: 14px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--lp-mute);
+}
+.freccia {
+  color: var(--lp-mute);
+  transition: transform 0.2s;
+}
+[data-aperta="true"] .freccia {
+  transform: rotate(180deg);
+}
+.barra {
+  grid-column: 2 / -1;
+  height: 5px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--lp-card2);
+}
+.barra i {
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: var(--k);
+  transform-origin: left;
+  animation: cresce 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes cresce {
+  from {
+    transform: scaleX(0);
+  }
+}
+.spese {
+  padding: 0 0 8px 22px;
+  animation: compare 0.2s ease both;
+}
+.spese button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  text-align: left;
+  font-size: 15px;
+  border-top: 1px solid var(--lp-line);
+}
+.speseImporto {
+  display: grid;
+  justify-items: end;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.scelte {
+  color: var(--lp-ink);
+  max-height: 52dvh;
+  overflow-y: auto;
+}
+.scelte button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 50px;
+  text-align: left;
+  border-bottom: 1px solid var(--lp-line);
+}
+.scelte .nome {
+  flex: 1;
+}
+.spunta {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 50%;
+  color: #fff;
+  box-shadow: inset 0 0 0 2px var(--k);
+}
+[aria-checked="true"] > .spunta {
+  background: var(--k);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fetta,
+  .freccia,
+  .elenco > li {
+    transition: none;
+  }
+  .centro,
+  .spese,
+  .barra i {
+    animation: none;
+  }
+}

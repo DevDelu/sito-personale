@@ -26,7 +26,7 @@ export function GestioneFilters() {
         <option value="colazione">Colazione</option>
         <option value="pranzo">Pranzo</option>
         <option value="cena">Cena</option>
-        <option value="spuntino">Spuntino</option>
+        <option value="spuntino">Spuntino e merenda</option>
       </select>
       <input
         type="date"

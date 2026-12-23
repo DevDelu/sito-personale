@@ -1,23 +1,16 @@
 "use client";
 
 import { useMemo, useState, type CSSProperties } from "react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { CalendarDays, ChevronLeft, ChevronRight, LayoutGrid, Plus, ReceiptText } from "lucide-react";
+import { MovimentiPerCategoria } from "@/components/spese/MovimentiPerCategoria";
 import { RecurringCard } from "@/components/spese/RecurringCard";
 import { calendario, impacchetta, infoMese, perCategoria, type MovimentoMese } from "@/lib/spese/mese";
 import { ritmoBudget } from "@/lib/spese/budget";
 import type { Ricorrente } from "@/lib/spese/ricorrenti";
 import type { Categoria, Deposito, Spesa } from "@/lib/types";
-import type { Range } from "@/components/spese/FilterBar";
 import s from "@/components/oggi/giornata.module.css";
 import m from "./mese.module.css";
-
-// recharts pesa ~400KB: arriva dopo il resto della pagina, con lo spazio già riservato.
-const ChartsSection = dynamic(() => import("@/components/spese/ChartsSection").then((x) => x.ChartsSection), {
-  ssr: false,
-  loading: () => <div className="card h-72 animate-pulse" role="status" aria-label="Carico i grafici" />,
-});
 
 const euro = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" });
 const euro0 = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
@@ -90,37 +83,38 @@ export function SpeseMese({
   return (
     <div className={s.home}>
       <header data-fb-area="spese.overview.filtri" className={m.testa}>
-        <div>
-          <h2 className={`${m.titolo} hidden md:block`}>Dove vanno i soldi</h2>
-          <p className={m.sottotitolo}>
-            <span className="first-letter:uppercase">{info.nome}</span>: tocca una bolla o un giorno per vedere le spese.
-          </p>
-          {ultimoCaricamento && (
-            <p className={m.sottotitolo} style={{ marginTop: 2 }}>
-              {ultimoCaricamento.inRitardo ? (
-                <Link prefetch={false} href="/spese/importa" style={{ color: "var(--lp-blue)", fontWeight: 600 }}>
-                  {ultimoCaricamento.testo} · carica ora
-                </Link>
-              ) : (
-                ultimoCaricamento.testo
-              )}
-            </p>
-          )}
-        </div>
         <nav className={m.mesi} aria-label="Cambia mese">
           <Link prefetch={false} href={`/spese?mese=${info.prima}`} aria-label="Mese prima">
-            <ChevronLeft size={20} aria-hidden="true" />
+            <ChevronLeft size={22} aria-hidden="true" />
           </Link>
+          <h2 className={m.mese}>
+            <span>{info.nome.split(" ")[0]}</span> <small>{info.nome.split(" ")[1]}</small>
+          </h2>
           {corrente ? (
-            <span aria-hidden="true">
-              <ChevronRight size={20} />
+            <span className={m.fermo} aria-hidden="true">
+              <ChevronRight size={22} />
             </span>
           ) : (
             <Link prefetch={false} href={info.dopo === oggi.slice(0, 7) ? "/spese" : `/spese?mese=${info.dopo}`} aria-label="Mese dopo">
-              <ChevronRight size={20} aria-hidden="true" />
+              <ChevronRight size={22} aria-hidden="true" />
             </Link>
           )}
         </nav>
+        {(ultimoCaricamento || !corrente) && (
+          <p className={m.sottotitolo}>
+            {!corrente ? (
+              <Link prefetch={false} href="/spese">
+                Torna al mese in corso
+              </Link>
+            ) : ultimoCaricamento?.inRitardo ? (
+              <Link prefetch={false} href="/spese/importa">
+                {ultimoCaricamento.testo} · carica ora
+              </Link>
+            ) : (
+              ultimoCaricamento?.testo
+            )}
+          </p>
+        )}
       </header>
       <div className={m.pagina}>
         <div className={m.colonna}>
@@ -224,45 +218,7 @@ export function SpeseMese({
           </section>
         </div>
         <div className={m.colonna}>
-          <section data-fb-area="spese.overview.calendario" className={`${s.card} ${s.entra}`} style={{ "--c": "var(--lp-blue)", animationDelay: "100ms" } as CSSProperties}>
-            <div className={s.cardTesta}>
-              <span className={s.icona}>
-                <CalendarDays size={22} aria-hidden="true" />
-              </span>
-              <div>
-                <h2 className={s.cardTitolo}>Giorno per giorno</h2>
-                <p className={s.cardSotto}>Più rosso = più speso. Verde = zero spese.</p>
-              </div>
-            </div>
-            <div className={m.calendario}>
-              {LETTERE.map((l, i) => (
-                <b key={i}>{l}</b>
-              ))}
-              {Array.from({ length: cal.vuote }, (_, i) => (
-                <span key={`v${i}`} />
-              ))}
-              {cal.celle.map((c) => (
-                <button
-                  key={c.data}
-                  type="button"
-                  disabled={c.futuro}
-                  aria-pressed={filtro?.tipo === "giorno" && filtro.valore === c.data}
-                  data-zero={!c.futuro && c.totale === 0}
-                  data-oggi={c.data === oggi}
-                  style={c.totale > 0 ? { background: `color-mix(in srgb, var(--lp-red) ${Math.round(18 + c.intensita * 72)}%, var(--lp-card))` } : undefined}
-                  aria-label={`${c.giorno}: ${c.totale > 0 ? "spese" : "nessuna spesa"}`}
-                  onClick={() => scegli("giorno", c.data)}
-                >
-                  {c.giorno}
-                </button>
-              ))}
-            </div>
-            <p className={s.sotto} style={{ marginTop: 10 }}>
-              {cal.senzaSpese === 0 ? "Nessun giorno senza spese, per ora." : `${cal.senzaSpese} ${cal.senzaSpese === 1 ? "giorno" : "giorni"} senza spese${corrente ? " finora" : ""}.`}
-            </p>
-          </section>
-
-          <section data-fb-area="spese.overview.movimenti" className={`${s.card} ${s.entra}`} style={{ "--c": "var(--lp-amber)", animationDelay: "140ms" } as CSSProperties}>
+          <section data-fb-area="spese.overview.movimenti" className={`${s.card} ${s.entra}`} style={{ "--c": "var(--lp-amber)", animationDelay: "100ms" } as CSSProperties}>
             <div className={s.cardTesta}>
               <span className={s.icona}>
                 <ReceiptText size={22} aria-hidden="true" />
@@ -315,23 +271,60 @@ export function SpeseMese({
             </Link>
           </section>
 
+          <section data-fb-area="spese.overview.calendario" className={`${s.card} ${s.entra}`} style={{ "--c": "var(--lp-blue)", animationDelay: "140ms" } as CSSProperties}>
+            <div className={s.cardTesta}>
+              <span className={s.icona}>
+                <CalendarDays size={22} aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className={s.cardTitolo}>Giorno per giorno</h2>
+                <p className={s.cardSotto}>Più rosso = più speso. Verde = zero spese.</p>
+              </div>
+            </div>
+            <div className={m.calendario}>
+              {LETTERE.map((l, i) => (
+                <b key={i}>{l}</b>
+              ))}
+              {Array.from({ length: cal.vuote }, (_, i) => (
+                <span key={`v${i}`} />
+              ))}
+              {cal.celle.map((c) => (
+                <button
+                  key={c.data}
+                  type="button"
+                  disabled={c.futuro}
+                  aria-pressed={filtro?.tipo === "giorno" && filtro.valore === c.data}
+                  data-zero={!c.futuro && c.totale === 0}
+                  data-oggi={c.data === oggi}
+                  style={c.totale > 0 ? { background: `color-mix(in srgb, var(--lp-red) ${Math.round(18 + c.intensita * 72)}%, var(--lp-card))` } : undefined}
+                  aria-label={`${c.giorno}: ${c.totale > 0 ? "spese" : "nessuna spesa"}`}
+                  onClick={() => scegli("giorno", c.data)}
+                >
+                  {c.giorno}
+                </button>
+              ))}
+            </div>
+            <p className={s.sotto} style={{ marginTop: 10 }}>
+              {cal.senzaSpese === 0 ? "Nessun giorno senza spese, per ora." : `${cal.senzaSpese} ${cal.senzaSpese === 1 ? "giorno" : "giorni"} senza spese${corrente ? " finora" : ""}.`}
+            </p>
+          </section>
+
           <div data-fb-area="spese.overview.ricorrenti" className="contents">
             <RecurringCard ricorrenti={ricorrenti} probabili={ricorrentiProbabili} oggi={oggi} />
           </div>
         </div>
       </div>
 
-      <div data-fb-area="spese.overview.grafici" className={m.grafici}>
-        <ChartsSection
-          spese={spese}
-          categorieList={categorieList}
-          depositi={depositi}
-          range={{ from: info.inizio, to: corrente ? oggi : info.fine, preset: null } satisfies Range}
-          onCategoriaCreata={(nuova) =>
-            setCategorieList((prev) => (prev.some((c) => c.id === nuova.id) ? prev : [...prev, nuova].sort((a, b) => a.nome.localeCompare(b.nome))))
-          }
-        />
-      </div>
+      <MovimentiPerCategoria
+        // Cambiando mese si riparte senza filtri né fette scelte.
+        key={mese}
+        spese={spese}
+        depositi={depositi}
+        categorie={categorieList}
+        onCategoriaCreata={(nuova) =>
+          setCategorieList((prev) => (prev.some((c) => c.id === nuova.id) ? prev : [...prev, nuova].sort((a, b) => a.nome.localeCompare(b.nome))))
+        }
+      />
     </div>
   );
 }

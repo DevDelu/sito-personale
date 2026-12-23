@@ -6,12 +6,13 @@ export const round1 = (n: number): number => Math.round(n * 10) / 10;
 // dell'inserimento: stessa regola per il pasto singolo e per il template.
 export function rigaPasto(
   alimento: Alimento,
-  input: { data: string; tipoPasto: TipoPasto; quantitaG: number; note?: string | null }
+  input: { data: string; tipoPasto: TipoPasto; momento?: string | null; quantitaG: number; note?: string | null }
 ) {
   const fattore = input.quantitaG / 100;
   return {
     data: input.data,
     tipo_pasto: input.tipoPasto,
+    ...(input.momento ? { momento: input.momento } : {}),
     alimento_id: alimento.id,
     alimento_nome: alimento.nome,
     quantita_g: input.quantitaG,
@@ -28,7 +29,7 @@ export function rigaPasto(
 export function righeDaTemplate(
   composizione: ComposizioneItem[],
   alimenti: Alimento[],
-  input: { data: string; tipoPasto: TipoPasto },
+  input: { data: string; tipoPasto: TipoPasto; momento?: string | null },
   adesso = Date.now()
 ) {
   const perId = new Map(alimenti.map((a) => [a.id, a]));

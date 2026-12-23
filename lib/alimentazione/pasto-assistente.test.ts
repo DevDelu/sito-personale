@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { calcolaVoce, pastoMancante, riepilogoPasto, tipoDallOra, trovaNelCatalogo, type AlimentoCatalogo, type VocePasto } from "./pasto-assistente.ts";
+import { calcolaVoce, pastoMancante, riepilogoPasto, momentoDallOra, trovaNelCatalogo, type AlimentoCatalogo, type VocePasto } from "./pasto-assistente.ts";
 
 const catalogo: AlimentoCatalogo[] = [
   { id: "p", nome: "Pasta di semola", kcal_100g: 350, proteine_100g: 12, carboidrati_100g: 72, grassi_100g: 1.5 },
@@ -26,11 +26,11 @@ test("dal catalogo calcola dai valori per 100 g, fuori catalogo usa le stime", (
 test("riepilogo e tipo dall'ora", () => {
   const v = calcolaVoce({ alimento: "Uova", grammi: 100 }, catalogo) as VocePasto;
   assert.match(riepilogoPasto("pranzo", "2026-12-22", [v]), /^🍽️ Pranzo: 143 kcal\n• Uova 100 g — 143 kcal\n📅 2026-12-22$/);
-  assert.equal(tipoDallOra(8), "colazione");
-  assert.equal(tipoDallOra(11), "spuntino");
-  assert.equal(tipoDallOra(13), "pranzo");
-  assert.equal(tipoDallOra(16.5), "spuntino");
-  assert.equal(tipoDallOra(20), "cena");
+  assert.equal(momentoDallOra(8), "colazione");
+  assert.equal(momentoDallOra(11), "spuntino-mattina");
+  assert.equal(momentoDallOra(13), "pranzo");
+  assert.equal(momentoDallOra(16.5), "spuntino-pomeriggio");
+  assert.equal(momentoDallOra(20), "cena");
 });
 
 test("pasto mancante: spuntini distinti dall'ora di registrazione", () => {

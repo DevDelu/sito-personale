@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { OPZIONI_VAD, passoVad, rmsDa, statoIniziale, statoRiapertura, type StatoVad } from "@/lib/assistente/vad";
 import { frasiPerVoce } from "@/lib/assistente/voce";
+import type { Momento } from "@/lib/alimentazione/momenti";
 import { contestoAudio, ritiraMicrofono, sbloccaAudio } from "@/lib/assistente/audio";
 
 // Motore della conversazione a voce di /assistente, tutto nel browser:
@@ -22,7 +23,7 @@ export type RispostaTurno = {
   trascrizione: string | null;
   richiesta: string;
   risposta: string;
-  bozze: { id: string; riepilogo: string }[];
+  bozze: { id: string; riepilogo: string; momento?: Momento }[];
   bozzeChiuse: { id: string; stato: "confermata" | "annullata"; messaggio?: string }[];
 };
 
@@ -42,17 +43,17 @@ type Opzioni = {
 };
 
 const TICK_MS = 50;
-// La voce non ha bisogno di più: file piccoli, caricamento più rapido in 4G.
-const BIT_AUDIO = 32_000;
+// A 32 kbit l'AAC di iPhone mangiava le consonanti; una frase resta sotto i 100 KB.
+const BIT_AUDIO = 64_000;
 // In ascolto senza parlare: la registrazione riparte ogni tanto per non
 // inviare minuti di silenzio quando finalmente si parla.
 const RIAVVIO_SILENZIO_MS = 15_000;
 const MOLTIPLICATORE_ECO = 3;
-// Parole a schermo mentre si parla: un giro ogni 2,5 s, al massimo 4 per frase e 8
-// al minuto, per lasciare la quota gratuita di Groq (20 richieste al minuto) ai turni.
+// Parole a schermo mentre si parla: un giro ogni 2,5 s, al massimo 3 per frase e 6
+// al minuto (quota gratuita di Groq: 10 richieste al minuto e 100 al giorno per modello).
 const PARZIALE_MS = 2500;
-const PARZIALI_PER_FRASE = 4;
-const PARZIALI_AL_MINUTO = 8;
+const PARZIALI_PER_FRASE = 3;
+const PARZIALI_AL_MINUTO = 6;
 
 function scegliMime(): { mime: string; estensione: string } {
   const candidati: [string, string][] = [
@@ -86,7 +87,8 @@ function vocePreferita(): SpeechSynthesisVoice | null {
 
 export function useConversazioneVocale({ invia, onErrore, onParziale, onScarto, onLivello }: Opzioni) {
   const [fase, setFase] = useState<FaseVoce>("spento");
-  const [voceAttiva, setVoceAttiva] = useState(true);
+  // Risposte solo scritte finché Lorenzo non accende il volume (23/12/2026).
+  const [voceAttiva, setVoceAttiva] = useState(false);
   // Il server non sa cosa supporta il browser: rende "supportato" e il
   // client corregge dopo l'idratazione, senza mismatch.
   const supportato = useSyncExternalStore(
@@ -96,7 +98,7 @@ export function useConversazioneVocale({ invia, onErrore, onParziale, onScarto, 
   );
 
   const faseRef = useRef<FaseVoce>("spento");
-  const voceAttivaRef = useRef(true);
+  const voceAttivaRef = useRef(false);
   const streamRef = useRef<MediaStream | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
@@ -355,7 +357,8 @@ export function useConversazioneVocale({ invia, onErrore, onParziale, onScarto, 
         vuoleParzialeRef.current = true;
         recorderRef.current.requestData();
       }
-    } else if (f === "ascolto" && ora - inizioRegistrazioneRef.current > RIAVVIO_SILENZIO_MS) {
+    } else if (f === "ascolto" && stato.msSopra === 0 && ora - inizioRegistrazioneRef.current > RIAVVIO_SILENZIO_MS) {
+      // Mai mentre sta iniziando a parlare: si perderebbe la prima parola.
       avviaRegistrazione();
     }
   }, [avviaRegistrazione, cambiaFase, chiudiFrase, segnaLivello, zittisci]);

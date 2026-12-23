@@ -7,6 +7,7 @@ import {
   CalendarDays,
   ChartPie,
   Dumbbell,
+  Footprints,
   Moon,
   Plus,
   Sun,
@@ -24,6 +25,7 @@ import {
   type Blocco,
   type GruppoAllocazione,
 } from "@/lib/oggi/giornata";
+import { oreSonno } from "@/lib/garmin/dati";
 import type { RitmoBudget } from "@/lib/spese/budget";
 import { UMORI } from "@/lib/oggi/vita";
 import { Cielo } from "./Cielo";
@@ -56,6 +58,8 @@ export type DatiHome = {
     allocazione: GruppoAllocazione[];
     storico: { data: string; totale: number }[];
   } | null;
+  // null = lettura fallita; collegato = c'è un orologio Garmin.
+  salute: { sonnoMin: number | null; passi: number | null; obiettivoPassi: number; collegato: boolean } | null;
   kcal: { mangiate: number; target: number | null } | null;
   allenamento: { titolo: string | null; orario: string | null; fatto: boolean } | null;
   // undefined = diario non disponibile (migration 042 mancante o errore)
@@ -99,13 +103,13 @@ export function HomeGiornata({ dati }: { dati: DatiHome }) {
 
   return (
     <div className={s.home}>
-      <section data-fb-area="oggi.giornata.hero" className={`${s.hero} ${s.entra}`}>
+      <section data-fb-area="oggi.giornata.hero" className={`${s.hero} ${s.entra}`} data-momento={momento}>
         <Cielo momento={momento} />
         <span className={s.astro} data-momento={momento} aria-hidden="true" />
         <div className={s.heroIn}>
           <div>
             <span className={s.chip}>
-              <Sun size={16} aria-hidden="true" /> {hm(ora)} · <span className="first-letter:uppercase">{dati.dataLunga}</span>
+              {momento === "notte" ? <Moon size={16} aria-hidden="true" /> : <Sun size={16} aria-hidden="true" />} {hm(ora)} · <span className="first-letter:uppercase">{dati.dataLunga}</span>
             </span>
             <h1 className={s.saluto}>
               {saluto(momento)},<em>{dati.nome}</em>
@@ -193,7 +197,9 @@ function Riassunto({ dati, adesso }: { dati: DatiHome; adesso: ReturnType<typeof
 // Orologio di 24 ore: mezzanotte in alto e senso orario (6 a destra, 12 in
 // basso, 18 a sinistra), archi colorati per ogni blocco.
 const angolo = (h: number) => (h / 24) * 360;
-const punto = (r: number, a: number): [number, number] => [150 + r * Math.sin((a * Math.PI) / 180), 150 - r * Math.cos((a * Math.PI) / 180)];
+// Arrotondati: le ultime cifre di seno e coseno cambiano tra server e telefono, e React segnalava la differenza.
+const cent = (n: number) => Math.round(n * 100) / 100;
+const punto = (r: number, a: number): [number, number] => [cent(150 + r * Math.sin((a * Math.PI) / 180)), cent(150 - r * Math.cos((a * Math.PI) / 180))];
 function arco(r: number, h1: number, h2: number) {
   const a1 = angolo(h1);
   const a2 = angolo(h2);
@@ -218,7 +224,7 @@ function Anello({
       Array.from({ length: 24 }, (_, h) => {
         const [a, b] = punto(132, angolo(h));
         const [c, d] = punto(h % 6 ? 137 : 142, angolo(h));
-        return <line key={h} x1={a} y1={b} x2={c} y2={d} stroke="rgba(255,255,255,.7)" strokeWidth={h % 6 ? 1 : 2} />;
+        return <line key={h} x1={a} y1={b} x2={c} y2={d} stroke="var(--hero-tratto)" strokeWidth={h % 6 ? 1 : 2} />;
       }),
     []
   );
@@ -228,7 +234,7 @@ function Anello({
   return (
     <div className={s.anello}>
       <svg viewBox="0 0 300 300" role="img" aria-label="Orologio della giornata con gli impegni di oggi">
-        <circle cx="150" cy="150" r="128" fill="rgba(255,255,255,.16)" stroke="rgba(255,255,255,.5)" />
+        <circle cx="150" cy="150" r="128" fill="var(--hero-disco)" stroke="var(--hero-tratto)" />
         {tacche}
         {[
           [0, "0"],
@@ -238,12 +244,12 @@ function Anello({
         ].map(([h, t]) => {
           const [x, y] = punto(156, angolo(Number(h)));
           return (
-            <text key={t} x={x} y={y + 4} textAnchor="middle" fontSize="12" fontWeight="700" fill="rgba(255,255,255,.9)">
+            <text key={t} x={x} y={y + 4} textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--hero-ink)">
               {t}
             </text>
           );
         })}
-        {ora > 0.2 && <path d={arco(112, 0, fineArco(ora))} stroke="rgba(20,22,43,.22)" strokeWidth="16" fill="none" />}
+        {ora > 0.2 && <path d={arco(112, 0, fineArco(ora))} stroke="var(--hero-passato)" strokeWidth="16" fill="none" />}
         {blocchi.map((b) => (
           <path
             key={b.id}
@@ -255,7 +261,7 @@ function Anello({
             opacity={b.fine <= ora ? 0.45 : 1}
           />
         ))}
-        <circle cx={nx} cy={ny} r="9" fill="#fff" stroke="#e04a5c" strokeWidth="4" />
+        <circle cx={nx} cy={ny} r="9" fill="#fff" stroke="var(--hero-adesso)" strokeWidth="4" />
       </svg>
       <div className={s.anelloCentro}>
         {!disponibile ? (
@@ -272,7 +278,7 @@ function Anello({
           </>
         ) : adesso.tipo === "prossimo" ? (
           <>
-            <span className={s.anelloStato} style={{ color: "#7e2537" }}>
+            <span className={s.anelloStato} style={{ color: "var(--hero-stato)" }}>
               TRA
             </span>
             <div className={s.anelloNumero}>{durata(adesso.manca)}</div>
@@ -298,6 +304,7 @@ function Tessera({
   valore,
   sotto,
   quota,
+  larga,
 }: {
   href: string;
   colore: string;
@@ -306,9 +313,10 @@ function Tessera({
   valore: ReactNode;
   sotto: ReactNode;
   quota?: number;
+  larga?: boolean;
 }) {
   return (
-    <Link prefetch={false} href={href} className={s.tessera} style={{ "--c": colore } as CSSProperties}>
+    <Link prefetch={false} href={href} className={s.tessera} data-larga={larga} style={{ "--c": colore } as CSSProperties}>
       <span className={s.tesseraTesta}>
         <span className={s.icona}>{icona}</span>
         {etichetta}
@@ -325,7 +333,8 @@ function Tessera({
 }
 
 function Tessere({ dati }: { dati: DatiHome }) {
-  const { spese, portafoglio, kcal, allenamento } = dati;
+  const { spese, portafoglio, salute, kcal, allenamento } = dati;
+  const attesaOrologio = !salute ? "non disponibile" : salute.collegato ? "in arrivo dall'orologio" : "collega il Garmin";
   const confronto = spese && spese.mesePrima !== null && spese.mesePrima > 0 ? spese.mese / spese.mesePrima : null;
   return (
     <>
@@ -333,7 +342,7 @@ function Tessere({ dati }: { dati: DatiHome }) {
         href="/spese"
         colore="var(--lp-amber)"
         icona={<Wallet size={18} aria-hidden="true" />}
-        etichetta="Oggi"
+        etichetta="Spese di oggi"
         valore={spese ? <Importo>{euro.format(spese.oggi)}</Importo> : "—"}
         sotto={spese ? <>ieri <Importo>{euro.format(spese.ieri)}</Importo></> : "spese non disponibili"}
       />
@@ -382,6 +391,24 @@ function Tessere({ dati }: { dati: DatiHome }) {
         }
       />
       <Tessera
+        href="/oggi/salute"
+        colore="var(--lp-blue)"
+        icona={<Moon size={18} aria-hidden="true" />}
+        etichetta="Sonno"
+        valore={salute?.sonnoMin != null ? oreSonno(salute.sonnoMin) : "—"}
+        sotto={salute?.sonnoMin != null ? "stanotte" : attesaOrologio}
+        quota={salute?.sonnoMin != null ? salute.sonnoMin / 480 : undefined}
+      />
+      <Tessera
+        href="/oggi/salute"
+        colore="var(--lp-green)"
+        icona={<Footprints size={18} aria-hidden="true" />}
+        etichetta="Passi"
+        valore={salute?.passi != null ? salute.passi.toLocaleString("it-IT") : "—"}
+        sotto={salute?.passi != null ? `di ${salute.obiettivoPassi.toLocaleString("it-IT")}` : attesaOrologio}
+        quota={salute?.passi != null ? salute.passi / salute.obiettivoPassi : undefined}
+      />
+      <Tessera
         href="/alimentazione"
         colore="var(--lp-sky)"
         icona={<Apple size={18} aria-hidden="true" />}
@@ -391,6 +418,7 @@ function Tessere({ dati }: { dati: DatiHome }) {
         quota={kcal?.target ? kcal.mangiate / kcal.target : undefined}
       />
       <Tessera
+        larga
         href="/allenamenti"
         colore="var(--lp-orange)"
         icona={<Dumbbell size={18} aria-hidden="true" />}

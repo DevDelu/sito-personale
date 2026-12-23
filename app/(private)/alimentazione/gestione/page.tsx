@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getPasti } from "@/lib/alimentazione/queries";
+import { getAlimenti, getPasti } from "@/lib/alimentazione/queries";
 import type { TipoPasto } from "@/lib/alimentazione/types";
 import { PastoTable } from "@/components/alimentazione/PastoTable";
 import { GestioneFilters } from "./gestione-filters";
@@ -39,7 +39,7 @@ export default async function GestioneAlimentazionePage({
   const pageSize = parsePageSize(pageSizeRaw);
   const tipoPasto = TIPI_VALIDI.includes(tipo as TipoPasto) ? (tipo as TipoPasto) : undefined;
 
-  const { rows, total } = await getPasti({ tipoPasto, from, to, page: currentPage, pageSize });
+  const [{ rows, total }, alimenti] = await Promise.all([getPasti({ tipoPasto, from, to, page: currentPage, pageSize }), getAlimenti()]);
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   return (
@@ -56,7 +56,7 @@ export default async function GestioneAlimentazionePage({
         <GestioneFilters />
       </div>
       <div data-fb-area="alimentazione.gestione.tabella" className="contents">
-        <PastoTable rows={rows} />
+        <PastoTable rows={rows} alimenti={alimenti} />
       </div>
       <div data-fb-area="alimentazione.gestione.paginazione" className="contents">
         <Pagination page={currentPage} totalPages={totalPages} pageSize={pageSize} />

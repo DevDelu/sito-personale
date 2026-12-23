@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { getUser } from "@/lib/supabase/dal";
 import { aggiornaPasto, eliminaPasto } from "@/lib/alimentazione/queries";
-import type { TipoPasto } from "@/lib/alimentazione/types";
+import { leggiMomento, type Momento } from "@/lib/alimentazione/momenti";
 
-const TIPI_PASTO: TipoPasto[] = ["colazione", "pranzo", "cena", "spuntino"];
+const UUID = /^[0-9a-f-]{36}$/i;
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   const user = await getUser();
@@ -17,15 +17,16 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
   const patch: {
     data?: string;
-    tipoPasto?: TipoPasto;
+    momento?: Momento;
+    alimentoId?: string;
     quantitaG?: number;
     note?: string | null;
   } = {};
 
   if (typeof body.data === "string" && body.data) patch.data = body.data;
-  if (typeof body.tipoPasto === "string" && TIPI_PASTO.includes(body.tipoPasto as TipoPasto)) {
-    patch.tipoPasto = body.tipoPasto as TipoPasto;
-  }
+  const momento = leggiMomento(body.momento);
+  if (momento) patch.momento = momento;
+  if (typeof body.alimentoId === "string" && UUID.test(body.alimentoId)) patch.alimentoId = body.alimentoId;
   if (body.quantitaG !== undefined) {
     const quantita = Number(body.quantitaG);
     if (!Number.isFinite(quantita) || quantita <= 0) {

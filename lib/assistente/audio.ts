@@ -33,7 +33,7 @@ export function contestoAudio(): AudioContext | null {
 }
 
 export const VINCOLI_MICROFONO: MediaStreamConstraints = {
-  audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+  audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
 };
 
 // Microfono chiesto già nel tap, mentre il pannello si sta ancora aprendo: è la

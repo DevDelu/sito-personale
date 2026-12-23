@@ -74,8 +74,94 @@
   isolation: isolate;
   overflow: hidden;
   border-radius: 30px;
-  color: #fff;
+  color: var(--hero-ink);
   min-height: 460px;
+  /* tema chiaro: panna e rosa, scritte scure */
+  --hero-ink: #2b1218;
+  --hero-ombra: none;
+  --hero-chip: rgba(255, 255, 255, 0.5);
+  --hero-tratto: rgba(74, 24, 36, 0.55);
+  --hero-disco: rgba(255, 255, 255, 0.38);
+  --hero-passato: rgba(122, 38, 56, 0.16);
+  --hero-centro: #fffdf8;
+  --hero-centro-ink: #1d1714;
+  --hero-centro-mute: #665d4e;
+  --hero-stato: #7e2537;
+  --hero-adesso: #b02f47;
+  --s1: #fef6e6;
+  --s2: #f9ddd0;
+  --h1: #f4cfc4;
+  --h2: #edbcb4;
+  --h3: #e3a7a4;
+  --h4: #d99598;
+}
+.hero[data-momento="alba"] {
+  --s1: #fdebdc;
+  --s2: #f9cfba;
+  --h1: #f3c2b0;
+  --h2: #ebb0a5;
+  --h3: #e09d99;
+  --h4: #d58c8f;
+}
+.hero[data-momento="tramonto"] {
+  --s1: #fde2c6;
+  --s2: #f5b3a0;
+  --h1: #eda698;
+  --h2: #e39693;
+  --h3: #d88a8d;
+  --h4: #cc8088;
+}
+.hero[data-momento="notte"] {
+  --s1: #e9dde4;
+  --s2: #dcc5d0;
+  --h1: #d2b4c1;
+  --h2: #c6a3b2;
+  --h3: #ba94a4;
+  --h4: #b08898;
+}
+/* tema scuro: quasi nero con colline bordeaux, scritte chiare */
+:global([data-theme="dark"]) .hero {
+  --hero-ink: #fff;
+  --hero-ombra: 0 1px 14px rgba(0, 0, 0, 0.25);
+  --hero-chip: rgba(255, 255, 255, 0.18);
+  --hero-tratto: rgba(255, 255, 255, 0.7);
+  --hero-disco: rgba(255, 255, 255, 0.12);
+  --hero-passato: rgba(10, 8, 12, 0.35);
+  --hero-centro: #17120f;
+  --hero-centro-ink: #f5f5f5;
+  --hero-centro-mute: #b3a9a4;
+  --hero-stato: #ff8a9a;
+  --hero-adesso: #e04a5c;
+  --s1: #2a2a30;
+  --s2: #6a4a55;
+  --h1: #8a3a50;
+  --h2: #5a2a3a;
+  --h3: #3a1a26;
+  --h4: #1c1c20;
+}
+:global([data-theme="dark"]) .hero[data-momento="alba"] {
+  --s1: #2a1a20;
+  --s2: #a0566a;
+  --h1: #7e3a4c;
+  --h2: #4e2232;
+  --h3: #2e141e;
+  --h4: #18181c;
+}
+:global([data-theme="dark"]) .hero[data-momento="tramonto"] {
+  --s1: #1a0c12;
+  --s2: #c2405c;
+  --h1: #8a2e44;
+  --h2: #5a1f30;
+  --h3: #36121e;
+  --h4: #141416;
+}
+:global([data-theme="dark"]) .hero[data-momento="notte"] {
+  --s1: #050505;
+  --s2: #2a0f18;
+  --h1: #3a1622;
+  --h2: #24121a;
+  --h3: #181014;
+  --h4: #0e0e10;
 }
 .scena {
   position: absolute;
@@ -96,13 +182,22 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
+  background: #f7bd4c;
+  box-shadow: 0 0 34px 8px rgba(247, 189, 76, 0.4);
+}
+.astro[data-momento="tramonto"] {
+  background: #ee8a4a;
+  box-shadow: 0 0 34px 8px rgba(238, 138, 74, 0.4);
+}
+.astro[data-momento="notte"] {
+  background: #fffaf2;
+  box-shadow: 0 0 26px 6px rgba(255, 250, 242, 0.6);
+}
+:global([data-theme="dark"]) .astro {
   background: #fff6d0;
   box-shadow: 0 0 34px 6px rgba(255, 246, 208, 0.35);
 }
-.astro[data-momento="tramonto"] {
-  background: #ffe0a0;
-}
-.astro[data-momento="notte"] {
+:global([data-theme="dark"]) .astro[data-momento="notte"] {
   background: #f6e7ec;
   box-shadow: 0 0 26px 4px rgba(246, 231, 236, 0.22);
 }
@@ -124,11 +219,12 @@
   }
 }
 /* Su telefono il saluto riempie lo schermo all'apertura: sopra restano titolo e pillole
-   (circa 142px), spese e il resto stanno sotto. */
+   (130px), sotto un margine di 16px. --avvio-altezza è l'altezza vera dello schermo
+   (lib/pwa/splash.ts): nell'app installata iOS dà a svh 59px in meno e la card restava corta. */
 @media (max-width: 767px) {
   .hero,
   .heroIn {
-    min-height: max(460px, calc(100svh - env(safe-area-inset-top) - 142px - 20px));
+    min-height: max(460px, calc(var(--avvio-altezza, 100svh) - env(safe-area-inset-top) - 146px));
   }
 }
 .chip {
@@ -141,25 +237,25 @@
   padding: 6px 12px;
   font-size: 13px;
   font-weight: 600;
-  background: rgba(255, 255, 255, 0.22);
+  background: var(--hero-chip);
   border: 1px solid rgba(255, 255, 255, 0.4);
 }
 .saluto {
   font-family: var(--lp-serif);
-  font-size: clamp(40px, 11vw, 62px);
+  font-size: clamp(40px, 13vw, 64px);
   line-height: 0.95;
   margin: 12px 0 0;
   font-weight: 400;
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.2);
+  text-shadow: var(--hero-ombra);
 }
 .saluto em {
   display: block;
 }
 .riassunto {
-  margin: 12px 0 0;
-  font-size: 16px;
+  margin: 14px 0 0;
+  font-size: 17px;
   line-height: 1.45;
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.18);
+  text-shadow: var(--hero-ombra);
 }
 .riassunto b {
   font-weight: 700;
@@ -173,7 +269,7 @@
 .anello {
   position: relative;
   margin-top: 28px;
-  width: min(290px, 76vw);
+  width: min(316px, 80vw);
   aspect-ratio: 1;
   justify-self: center;
 }
@@ -186,8 +282,8 @@
   position: absolute;
   inset: 23%;
   border-radius: 50%;
-  background: #fff;
-  color: #111;
+  background: var(--hero-centro);
+  color: var(--hero-centro-ink);
   display: grid;
   place-content: center;
   text-align: center;
@@ -202,7 +298,7 @@
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
-  color: #e04a5c;
+  color: var(--hero-adesso);
 }
 .anelloStato::before {
   content: "";
@@ -227,7 +323,7 @@
 }
 .anelloNota {
   font-size: 12px;
-  color: #5d6178;
+  color: var(--hero-centro-mute);
 }
 
 .interi {
@@ -246,12 +342,6 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-/* Cinque riquadri: su telefono il primo, le spese di oggi, prende tutta la riga. */
-@media (max-width: 699px) {
-  .tessere > :first-child {
-    grid-column: 1 / -1;
-  }
-}
 .tessera {
   position: relative;
   overflow: hidden;
@@ -267,6 +357,14 @@
   box-shadow: var(--lp-shadow);
   color: var(--lp-ink);
   transition: transform 0.2s;
+}
+/* L'ultimo, l'allenamento, chiude la griglia su tutta la riga. */
+.tessera[data-larga="true"] {
+  grid-column: 1 / -1;
+  min-height: 0;
+}
+.tessera[data-larga="true"] .barra {
+  margin-top: 8px;
 }
 .tessera:active {
   transform: scale(0.97);

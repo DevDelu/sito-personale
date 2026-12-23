@@ -1,9 +1,8 @@
 // Pasti detti a voce all'assistente e promemoria dei pasti. Logica pura,
 // testata in pasto-assistente.test.ts.
 
+import { etichettaMomento, momentoDi, type Momento } from "./momenti.ts";
 import { plausibile, type AlimentoTrovato } from "./ricerca-alimenti.ts";
-
-export type TipoPasto = "colazione" | "pranzo" | "cena" | "spuntino";
 
 export type VoceDetta = {
   alimento: string;
@@ -130,31 +129,28 @@ export function calcolaVoce(v: VoceDetta, catalogo: AlimentoCatalogo[], fuori: A
   };
 }
 
-export const ETICHETTA_PASTO: Record<TipoPasto, string> = {
-  colazione: "Colazione",
-  pranzo: "Pranzo",
-  cena: "Cena",
-  spuntino: "Spuntino",
-};
-
-export function riepilogoPasto(tipo: TipoPasto, data: string, voci: VocePasto[]): string {
-  const tot = voci.reduce((t, v) => t + v.kcal, 0);
-  const righe = voci.map((v) => `• ${v.alimento_nome} ${v.quantita_g} g — ${v.kcal} kcal${v.stimata ? " (stima)" : v.nuovo ? (v.nuovo.fonte === "off" ? " (Open Food Facts)" : " (tabelle USDA)") : ""}`);
-  return `🍽️ ${ETICHETTA_PASTO[tipo]}: ${tot} kcal\n${righe.join("\n")}\n📅 ${data}`;
+export function titoloPasto(momento: Momento, voci: VocePasto[]): string {
+  return `${etichettaMomento(momento).toLowerCase()}: ${voci.map((v) => v.alimento_nome).join(", ")}`.slice(0, 200);
 }
 
-// Tipo di pasto dall'ora, se Lorenzo non lo dice ("ho mangiato una mela").
-export function tipoDallOra(ora: number): TipoPasto {
+export function riepilogoPasto(momento: Momento, data: string, voci: VocePasto[]): string {
+  const tot = voci.reduce((t, v) => t + v.kcal, 0);
+  const righe = voci.map((v) => `• ${v.alimento_nome} ${v.quantita_g} g — ${v.kcal} kcal${v.stimata ? " (stima)" : v.nuovo ? (v.nuovo.fonte === "off" ? " (Open Food Facts)" : " (tabelle USDA)") : ""}`);
+  return `🍽️ ${etichettaMomento(momento)}: ${tot} kcal\n${righe.join("\n")}\n📅 ${data}`;
+}
+
+// Pasto dall'ora, se Lorenzo non lo dice ("ho mangiato una mela").
+export function momentoDallOra(ora: number): Momento {
   if (ora < 10.5) return "colazione";
-  if (ora < 12) return "spuntino";
+  if (ora < 12) return "spuntino-mattina";
   if (ora < 15) return "pranzo";
-  if (ora < 18.5) return "spuntino";
+  if (ora < 18.5) return "spuntino-pomeriggio";
   return "cena";
 }
 
 // --- Promemoria ---------------------------------------------------------
 
-export type MomentoPromemoria = "colazione" | "spuntino-mattina" | "pranzo" | "spuntino-pomeriggio" | "cena";
+export type MomentoPromemoria = Momento;
 
 export const MOMENTI_PROMEMORIA: {
   momento: MomentoPromemoria;
@@ -170,12 +166,8 @@ export const MOMENTI_PROMEMORIA: {
   { momento: "cena", etichetta: "Cena", orario: "20:30", titolo: "🍽️ Registra la cena", corpo: "Ricordati di registrare la cena per chiudere bene la giornata." },
 ];
 
-type PastoMinimo = { tipo_pasto: string; created_at: string };
+type PastoMinimo = { tipo_pasto: string; momento?: string | null; created_at: string };
 
-// true se il pasto di quel momento manca: gli spuntini si distinguono dall'ora
-// in cui sono stati registrati (prima o dopo le 14 italiane).
 export function pastoMancante(momento: MomentoPromemoria, pasti: PastoMinimo[], oraItaliaDi: (iso: string) => number): boolean {
-  if (momento === "colazione" || momento === "pranzo" || momento === "cena") return !pasti.some((p) => p.tipo_pasto === momento);
-  const mattina = momento === "spuntino-mattina";
-  return !pasti.some((p) => p.tipo_pasto === "spuntino" && (oraItaliaDi(p.created_at) < 14) === mattina);
+  return !pasti.some((p) => momentoDi(p, oraItaliaDi) === momento);
 }

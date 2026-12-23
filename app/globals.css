@@ -343,6 +343,11 @@ html:has(.app-shell) {
      e JetBrains Mono restano caricati per il sito pubblico e il desktop. */
   .app-shell {
     --font-sans: -apple-system, "SF Pro Text", system-ui, sans-serif;
+    /* Il body ha già risolto la sua variabile: senza ripeterlo qui i testi senza
+       classe ereditavano Space Grotesk del sito pubblico. */
+    font-family: var(--font-sans);
+    /* Niente zoom con due dita o doppio tap (vedi BloccaZoom). */
+    touch-action: pan-x pan-y;
   }
 
   .app-shell .font-display {
@@ -381,6 +386,10 @@ html:has(.app-shell) {
 
   /* Campi: mai sotto i 16px (altrimenti iOS zooma la pagina al focus),
      altezza minima comoda al tocco. */
+  .app-shell :where(select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"])) {
+    font-size: 16px;
+  }
+
   .app-shell .field-input {
     font-size: 17px;
     min-height: 48px;

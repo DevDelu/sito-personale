@@ -1,5 +1,9 @@
+"use client";
+
+import { useState, type CSSProperties } from "react";
 import Link from "next/link";
-import { ListGroup, ListRowLink } from "@/components/ui/ListGroup";
+import { Repeat } from "lucide-react";
+import s from "@/components/oggi/giornata.module.css";
 import { formatCurrency } from "@/lib/spese-utils";
 import { totaleAnnuo, type Cadenza, type Ricorrente } from "@/lib/spese/ricorrenti";
 
@@ -30,44 +34,61 @@ export function ImportoRicorrente({ r }: { r: Ricorrente }) {
   );
 }
 
-// Riassunto in Spese: il totale e le prime voci. Tutto il resto (vederle tutte,
-// aggiungerne, modificarle) sta in /spese/ricorrenti, a un tocco da qui.
-const PRIME = 4;
+// In Spese: il totale e le voci, tutto in una card. Aggiungere e modificare sta in
+// /spese/ricorrenti, a un tocco da qui.
+const PRIME = 5;
 
 export function RecurringCard({ ricorrenti, probabili, oggi }: { ricorrenti: Ricorrente[]; probabili: number; oggi: string }) {
+  const [tutte, setTutte] = useState(false);
+  const visibili = tutte ? ricorrenti : ricorrenti.slice(0, PRIME);
   return (
-    <section className="flex flex-col gap-3">
-      <Link prefetch={false} href="/spese/ricorrenti" className="card flex flex-col gap-0.5 px-4 py-4">
-        <span className="flex items-baseline justify-between gap-3">
-          <h2 className="text-[22px] font-semibold md:text-lg">Ricorrenti</h2>
-          <span className="text-[15px] font-semibold text-accent">Vedi e modifica</span>
+    <section className={`${s.card} ${s.entra}`} style={{ "--c": "var(--lp-red)", animationDelay: "180ms" } as CSSProperties}>
+      <div className={s.cardTesta} style={{ marginBottom: 6 }}>
+        <span className={s.icona}>
+          <Repeat size={22} aria-hidden="true" />
         </span>
-        <span className="text-[13px] text-muted">
-          {ricorrenti.length ? `${ricorrenti.length} ${ricorrenti.length === 1 ? "attiva" : "attive"}, in media al mese` : "Nessuna ancora: scegli tu quali tenere d'occhio"}
-        </span>
-        {ricorrenti.length > 0 && (
-          <span className="importo font-figures text-[32px] font-bold text-spesa md:text-2xl">{formatCurrency(totaleAnnuo(ricorrenti) / 12)}</span>
-        )}
-        {probabili > 0 && (
-          <span className="text-[13px] text-muted">
-            {probabili === 1 ? "Un'altra spesa si ripete" : `Altre ${probabili} spese si ripetono`}: decidi se contarle.
-          </span>
-        )}
-      </Link>
-      {ricorrenti.length > 0 && (
-        <ListGroup>
-          {ricorrenti.slice(0, PRIME).map((r) => (
-            <ListRowLink
-              key={r.chiave}
-              prefetch={false}
-              href={`/spese/ricorrenti?apri=${encodeURIComponent(r.chiave)}`}
-              title={r.titolo}
-              subtitle={sottotitoloRicorrente(r, oggi)}
-              value={<ImportoRicorrente r={r} />}
-              chevron
-            />
+        <div className="min-w-0">
+          <h2 className={s.cardTitolo}>Ricorrenti</h2>
+          <p className={s.cardSotto}>
+            {ricorrenti.length ? (
+              <>
+                {ricorrenti.length} · circa <span className="importo">{formatCurrency(totaleAnnuo(ricorrenti) / 12)}</span> al mese
+              </>
+            ) : (
+              "Scegli tu quali tenere d'occhio."
+            )}
+          </p>
+        </div>
+        <Link prefetch={false} href="/spese/ricorrenti" className={s.cardAzione} style={{ color: "var(--lp-red)" }}>
+          Modifica
+        </Link>
+      </div>
+      {visibili.length > 0 && (
+        <ul className={s.movimenti}>
+          {visibili.map((r) => (
+            <li key={r.chiave}>
+              <Link prefetch={false} href={`/spese/ricorrenti?apri=${encodeURIComponent(r.chiave)}`} className={s.movimento} style={{ gridTemplateColumns: "minmax(0, 1fr) auto" }}>
+                <span className="min-w-0">
+                  <span className={`${s.movimentoTitolo} block`}>{r.titolo}</span>
+                  <span className={s.sotto}>{sottotitoloRicorrente(r, oggi)}</span>
+                </span>
+                <span className={s.movimentoImporto}>
+                  <ImportoRicorrente r={r} />
+                </span>
+              </Link>
+            </li>
           ))}
-        </ListGroup>
+        </ul>
+      )}
+      {ricorrenti.length > PRIME && (
+        <button type="button" className="mt-1 min-h-[44px] text-[15px] font-semibold" style={{ color: "var(--lp-red)" }} aria-expanded={tutte} onClick={() => setTutte((t) => !t)}>
+          {tutte ? "Mostra meno" : `Mostra tutte (${ricorrenti.length})`}
+        </button>
+      )}
+      {probabili > 0 && (
+        <Link prefetch={false} href="/spese/ricorrenti" className={`${s.sotto} flex min-h-[44px] items-center`}>
+          {probabili === 1 ? "Un'altra spesa si ripete" : `Altre ${probabili} spese si ripetono`}: decidi se contarle.
+        </Link>
       )}
     </section>
   );

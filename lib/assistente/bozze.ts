@@ -3,7 +3,8 @@ import { revalidatePath } from "next/cache";
 import { inviaSubitoAGoogle } from "@/lib/agenda/sync";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { creaAlimento } from "@/lib/alimentazione/queries";
-import type { VocePasto } from "@/lib/alimentazione/pasto-assistente";
+import { riepilogoPasto, titoloPasto, type VocePasto } from "@/lib/alimentazione/pasto-assistente";
+import { colonneMomento, type Momento } from "@/lib/alimentazione/momenti";
 import type { EventoBozza } from "./evento";
 
 export type EsitoBozza =
@@ -58,7 +59,7 @@ export async function chiudiBozza(id: string, azione: "conferma" | "annulla"): P
   }
 
   if (bozza.tipo === "pasto") {
-    const p = bozza.pasto as { tipo_pasto: string; voci: VocePasto[] } | null;
+    const p = bozza.pasto as { tipo_pasto: string; momento?: string | null; voci: VocePasto[] } | null;
     // Gli alimenti nuovi entrano nel catalogo: la volta dopo si trovano subito.
     const idNuovi = await Promise.all(
       (p?.voci ?? []).map((v) =>
@@ -78,6 +79,7 @@ export async function chiudiBozza(id: string, azione: "conferma" | "annulla"): P
     const righe = (p?.voci ?? []).map((v, i) => ({
       data: bozza.data,
       tipo_pasto: p!.tipo_pasto,
+      ...(p!.momento ? { momento: p!.momento } : {}),
       alimento_id: v.alimento_id ?? idNuovi[i],
       alimento_nome: v.alimento_nome,
       quantita_g: v.quantita_g,
@@ -123,6 +125,25 @@ export async function chiudiBozza(id: string, azione: "conferma" | "annulla"): P
     titolo: bozza.titolo,
     messaggio: bozza.tipo === "spesa" ? "Registrata nelle Spese" : "Registrata nelle Entrate",
   };
+}
+
+// Cambia il pasto (spuntino, merenda…) di una proposta ancora da confermare.
+// null se nel frattempo è stata chiusa.
+export async function cambiaMomentoBozza(id: string, momento: Momento): Promise<string | null> {
+  const admin = createAdminClient();
+  const { data: b, error } = await admin.from("assistente_bozze").select("data, pasto").eq("id", id).eq("tipo", "pasto").maybeSingle();
+  if (error) throw new Error(error.message);
+  const voci = (b?.pasto as { voci?: VocePasto[] } | null)?.voci;
+  if (!b || !voci) return null;
+  const { data: fatta, error: errore } = await admin
+    .from("assistente_bozze")
+    .update({ pasto: { ...colonneMomento(momento), voci }, titolo: titoloPasto(momento, voci) })
+    .eq("id", id)
+    .eq("stato", "in_attesa")
+    .select("id")
+    .maybeSingle();
+  if (errore) throw new Error(errore.message);
+  return fatta ? riepilogoPasto(momento, b.data, voci) : null;
 }
 
 // Annulla le proposte mai arrivate a Lorenzo. Condizionato su in_attesa: quelle

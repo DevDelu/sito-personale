@@ -106,15 +106,18 @@
   margin: 10px 0 0;
   padding: 0;
   display: grid;
-  gap: 6px;
 }
 .voci li {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 15px;
-  padding-top: 6px;
   border-top: 1px solid var(--lp-line);
+}
+.voci button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  text-align: left;
+  font-size: 15px;
 }
 @media (max-width: 380px) {
   .anello {
