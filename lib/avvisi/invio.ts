@@ -1,18 +1,21 @@
 import "server-only";
 import { Resend } from "resend";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getPesoCorporeoTraDate } from "@/lib/alimentazione/queries";
+import { eventiDiOggi } from "@/lib/agenda/digest";
+import { getEventiRange } from "@/lib/agenda/queries";
+import { getPastiByData, getPesoCorporeoTraDate } from "@/lib/alimentazione/queries";
 import { giorniPrimaISO, oggiItaliaISO } from "@/lib/cron/data-italia";
 import { aggiornaPrezzi } from "@/lib/investimenti/aggiorna-prezzi";
 import { getPosizioniCorrenti } from "@/lib/investimenti/queries";
 import { variazioneTotale } from "@/lib/investimenti/variazione-giorno";
 import { esitoInvio } from "@/lib/email/esito-invio";
 import { sendPushToOwner } from "@/lib/push/send";
-import { getSpesePerRicorrenti } from "@/lib/spese/queries";
+import { getDiario } from "@/lib/oggi/queries";
+import { getSpesePerRicorrenti, getTotaliPeriodo } from "@/lib/spese/queries";
 import { normalizzaTitolo } from "@/lib/spese/ricorrenti";
 import { messaggioCompleanni } from "./compleanni";
 import {
-  giornoPesata, messaggioApertura, messaggioEvento, messaggioInsolite, messaggioPrezzi,
+  giornoPesata, messaggioApertura, messaggioDiario, messaggioEvento, messaggioInsolite, messaggioPrezzi,
   movimentiForti, speseInsolite, type SpesaNota,
 } from "./messaggi";
 import { getCompleanni, getImpostazioniAvvisi, liberaAvviso, prenotaAvviso } from "./queries";
@@ -105,6 +108,21 @@ export async function avvisaApertura(): Promise<boolean> {
   const mossi = posizioni.flatMap((p) => (p.variazioneOggi ? [{ id: p.asset.id, nome: p.asset.nome, percentuale: p.variazioneOggi.percentuale }] : []));
   const totale = variazioneTotale(posizioni.map((p) => ({ variazione: p.variazioneOggi, valoreAttuale: p.valoreAttuale })));
   return invia(`apertura:${oggiItaliaISO()}`, messaggioApertura(mossi, totale), "/investimenti");
+}
+
+// Alle 23: apre il Diario sul giorno di oggi. Se la giornata è già segnata non parte.
+export async function avvisaDiario(): Promise<boolean> {
+  const { impostazioni: imp } = await getImpostazioniAvvisi();
+  if (!imp.diario) return false;
+  const oggi = oggiItaliaISO();
+  const { voci } = await getDiario(oggi, oggi).catch(() => ({ voci: [] }));
+  if (voci.length) return false;
+  const [eventi, uscite, kcal] = await Promise.all([
+    getEventiRange(giorniPrimaISO(oggi, 1), giorniPrimaISO(oggi, -2)).then((e) => eventiDiOggi(e, oggi).length).catch(() => null),
+    getTotaliPeriodo(oggi, oggi).then((t) => t.uscite).catch(() => null),
+    getPastiByData(oggi).then((p) => p.reduce((s, x) => s + Number(x.kcal), 0)).catch(() => null),
+  ]);
+  return invia(`diario:${oggi}`, messaggioDiario({ eventi, uscite, kcal }), `/oggi/diario?giorno=${oggi}&scrivi=1`);
 }
 
 // Recap della domenica: solo email, niente notifica (scelta di Lorenzo). Se

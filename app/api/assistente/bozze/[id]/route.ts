@@ -15,7 +15,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   try {
     const esito = await chiudiBozza(id, azione);
     if (!esito.ok) return Response.json({ error: "Già gestita." }, { status: 409 });
-    return Response.json({ stato: esito.stato });
+    return Response.json({ stato: esito.stato, messaggio: esito.messaggio });
   } catch (e) {
     console.error("[assistente] bozza", id, e);
     return Response.json({ error: "Non sono riuscito a salvarla, riprova." }, { status: 500 });

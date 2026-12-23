@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { eliminaDiario, salvaDiario } from "@/app/(private)/oggi/actions";
 import { UMORI, conteggiUmori, grigliaAnno, type VoceDiario } from "@/lib/oggi/vita";
 import s from "./giornata.module.css";
@@ -15,12 +15,15 @@ export function Diario({
   oggi,
   voci,
   sceltoIniziale,
+  scrivi = false,
   statistiche,
 }: {
   anno: number;
   oggi: string;
   voci: VoceDiario[];
   sceltoIniziale: string;
+  // Dalla notifica delle 23: si parte dal riquadro in cui scrivere, non dall'anno.
+  scrivi?: boolean;
   statistiche: { serie: number; serieMassima: number; senzaSpese: number | null };
 }) {
   const router = useRouter();
@@ -30,6 +33,10 @@ export function Diario({
   const [nota, setNota] = useState(voce?.nota ?? "");
   const [msg, setMsg] = useState("");
   const [inCorso, setInCorso] = useState(false);
+  const riquadro = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (scrivi) riquadro.current?.scrollIntoView({ block: "center" });
+  }, [scrivi]);
   const griglia = grigliaAnno(anno, voci, oggi);
   const conteggi = conteggiUmori(voci, anno);
 
@@ -84,7 +91,7 @@ export function Diario({
         </div>
       </section>
 
-      <section data-fb-area="oggi.diario.giorno" className={s.card}>
+      <section ref={riquadro} data-fb-area="oggi.diario.giorno" className={s.card}>
         <span id="giorno" aria-hidden="true" />
         <h2 className={s.cardTitolo} style={{ fontSize: 22 }}>
           {scelto === oggi ? "Com'è andata oggi?" : <span className="first-letter:uppercase">{giornoLungo.format(new Date(`${scelto}T00:00:00Z`))}</span>}

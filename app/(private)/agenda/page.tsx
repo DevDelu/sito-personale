@@ -3,6 +3,7 @@ import { getImpostazioniAgenda, getIntegrazioneGoogle } from "@/lib/agenda/queri
 import { getEventiCalendario } from "@/lib/agenda/calendario";
 import { spostaGiorno } from "@/lib/agenda/giorni-interi";
 import { AgendaBoard } from "@/components/agenda/AgendaBoard";
+import { SyncAllApertura } from "@/components/agenda/SyncAllApertura";
 import { SyncStatusBadge } from "@/components/agenda/SyncStatusBadge";
 import { PromemoriaToggle } from "@/components/agenda/PromemoriaToggle";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -34,6 +35,7 @@ export default async function AgendaPage({
 
   return (
     <div className="flex flex-col gap-4">
+      {integrazione?.stato === "connesso" && <SyncAllApertura ultimoSync={integrazione.ultimo_sync} />}
       <PageHeader title="Agenda" action={<SyncStatusBadge integrazione={integrazione} />} />
 
       <div className="hidden flex-wrap items-center justify-between gap-2 md:flex">

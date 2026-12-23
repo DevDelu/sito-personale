@@ -20,6 +20,12 @@ export function Riquadro({
 }) {
   const pannello = useRef<HTMLDivElement>(null);
   const chiudi = useRef(onChiudi);
+  // Su telefono il riquadro si apre al sollevamento del dito, e subito dopo il
+  // browser manda i clic "di compatibilità" dello stesso tocco nello stesso punto:
+  // cadevano sullo sfondo e lo richiudevano (lampo nero). Vale solo ciò che
+  // comincia (pointerdown) dopo l'apertura.
+  const toccato = useRef(false);
+  const iniziatoFuori = useRef(false);
   // useLayoutEffect posiziona prima del disegno: niente visibility:hidden, che
   // impedirebbe al campo del titolo di prendere il focus.
   const [posizione, setPosizione] = useState<{ left: number; top: number } | null>(null);
@@ -59,8 +65,21 @@ export function Riquadro({
   return (
     <div
       className="fixed inset-0 z-50 max-md:bg-black/40"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onChiudi();
+      onPointerDownCapture={(e) => {
+        toccato.current = true;
+        iniziatoFuori.current = e.target === e.currentTarget;
+      }}
+      onMouseDownCapture={(e) => {
+        if (!toccato.current) e.preventDefault();
+      }}
+      onClickCapture={(e) => {
+        // detail 0 = clic da tastiera (Invio nel form).
+        if (toccato.current || e.detail === 0) return;
+        e.preventDefault();
+        e.stopPropagation();
+      }}
+      onClick={(e) => {
+        if (iniziatoFuori.current && e.target === e.currentTarget) onChiudi();
       }}
     >
       <div

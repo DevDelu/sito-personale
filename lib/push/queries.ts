@@ -24,6 +24,18 @@ export async function salvaSubscription(payload: PushSubscriptionPayload, userAg
     { onConflict: "endpoint" }
   );
   if (error) throw error;
+
+  // Lorenzo ha un solo iPhone: reinstallando Radar nasce un'iscrizione nuova, ma
+  // Apple continua ad accettare gli invii alla vecchia, che non mostra più nulla e
+  // faceva risultare l'avviso "arrivato". Resta solo l'ultima.
+  if (userAgent?.includes("iPhone")) {
+    const { error: errVecchie } = await admin
+      .from("push_subscriptions")
+      .delete()
+      .like("user_agent", "%iPhone%")
+      .neq("endpoint", payload.endpoint);
+    if (errVecchie) console.error("Push: vecchie iscrizioni non tolte.", errVecchie.message);
+  }
 }
 
 export async function rimuoviSubscription(endpoint: string) {

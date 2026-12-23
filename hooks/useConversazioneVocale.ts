@@ -23,7 +23,7 @@ export type RispostaTurno = {
   richiesta: string;
   risposta: string;
   bozze: { id: string; riepilogo: string }[];
-  bozzeChiuse: { id: string; stato: "confermata" | "annullata" }[];
+  bozzeChiuse: { id: string; stato: "confermata" | "annullata"; messaggio?: string }[];
 };
 
 type Opzioni = {
@@ -31,6 +31,11 @@ type Opzioni = {
   // non c'era niente da capire. Fornita dal componente (gestisce la storia).
   invia: (dati: { audio?: Blob; nomeFile?: string; testo?: string }) => Promise<RispostaTurno | null>;
   onErrore: (messaggio: string) => void;
+  // Mentre si parla, ogni tanto arriva l'audio registrato fin lì: serve a mostrare
+  // le parole già dette. Solo per lo schermo, il turno vero parte a fine frase.
+  onParziale?: (dati: { audio: Blob; nomeFile: string }) => void;
+  // La frase in corso è stata scartata (era un rumore) o il microfono si è chiuso.
+  onScarto?: () => void;
   // Volume del microfono 0..1, 20 volte al secondo: fuori dallo stato React, così
   // la chat non si ridisegna a ogni campione (sul telefono rallentava tutto).
   onLivello?: (livello: number) => void;
@@ -43,6 +48,11 @@ const BIT_AUDIO = 32_000;
 // inviare minuti di silenzio quando finalmente si parla.
 const RIAVVIO_SILENZIO_MS = 15_000;
 const MOLTIPLICATORE_ECO = 3;
+// Parole a schermo mentre si parla: un giro ogni 2,5 s, al massimo 4 per frase e 8
+// al minuto, per lasciare la quota gratuita di Groq (20 richieste al minuto) ai turni.
+const PARZIALE_MS = 2500;
+const PARZIALI_PER_FRASE = 4;
+const PARZIALI_AL_MINUTO = 8;
 
 function scegliMime(): { mime: string; estensione: string } {
   const candidati: [string, string][] = [
@@ -74,7 +84,7 @@ function vocePreferita(): SpeechSynthesisVoice | null {
   );
 }
 
-export function useConversazioneVocale({ invia, onErrore, onLivello }: Opzioni) {
+export function useConversazioneVocale({ invia, onErrore, onParziale, onScarto, onLivello }: Opzioni) {
   const [fase, setFase] = useState<FaseVoce>("spento");
   const [voceAttiva, setVoceAttiva] = useState(true);
   // Il server non sa cosa supporta il browser: rende "supportato" e il
@@ -105,12 +115,20 @@ export function useConversazioneVocale({ invia, onErrore, onLivello }: Opzioni) 
   const inviaRef = useRef(invia);
   const onErroreRef = useRef(onErrore);
   const onLivelloRef = useRef(onLivello);
+  const onParzialeRef = useRef(onParziale);
+  const onScartoRef = useRef(onScarto);
+  const ultimaParzialeRef = useRef(0);
+  const parzialiFraseRef = useRef(0);
+  const parzialiRef = useRef<number[]>([]);
+  const vuoleParzialeRef = useRef(false);
 
   useEffect(() => {
     inviaRef.current = invia;
     onErroreRef.current = onErrore;
     onLivelloRef.current = onLivello;
-  }, [invia, onErrore, onLivello]);
+    onParzialeRef.current = onParziale;
+    onScartoRef.current = onScarto;
+  }, [invia, onErrore, onLivello, onParziale, onScarto]);
 
   const segnaLivello = useCallback((l: number) => onLivelloRef.current?.(l), []);
 
@@ -135,6 +153,10 @@ export function useConversazioneVocale({ invia, onErrore, onLivello }: Opzioni) 
     const rec = new MediaRecorder(stream, { audioBitsPerSecond: BIT_AUDIO, ...(mime ? { mimeType: mime } : {}) });
     rec.ondataavailable = (e) => {
       if (e.data.size > 0) chunksRef.current.push(e.data);
+      if (!vuoleParzialeRef.current || recorderRef.current !== rec) return;
+      vuoleParzialeRef.current = false;
+      const audio = new Blob(chunksRef.current, { type: rec.mimeType || mimeRef.current.mime });
+      onParzialeRef.current?.({ audio, nomeFile: `voce.${mimeRef.current.estensione}` });
     };
     rec.start();
     recorderRef.current = rec;
@@ -144,6 +166,7 @@ export function useConversazioneVocale({ invia, onErrore, onLivello }: Opzioni) 
   const fermaRegistrazione = useCallback((): Promise<Blob | null> => {
     const rec = recorderRef.current;
     recorderRef.current = null;
+    vuoleParzialeRef.current = false;
     if (!rec || rec.state === "inactive") return Promise.resolve(null);
     return new Promise((resolve) => {
       rec.onstop = () => resolve(new Blob(chunksRef.current, { type: rec.mimeType || mimeRef.current.mime }));
@@ -314,12 +337,24 @@ export function useConversazioneVocale({ invia, onErrore, onLivello }: Opzioni) 
         zittisci();
         avviaRegistrazione();
       }
+      ultimaParzialeRef.current = ora;
+      parzialiFraseRef.current = 0;
       cambiaFase("registro");
     } else if (evento === "fine" && f === "registro") {
       void chiudiFrase();
     } else if (evento === "scarta" && f === "registro") {
       avviaRegistrazione();
       cambiaFase("ascolto");
+      onScartoRef.current?.();
+    } else if (f === "registro" && ora - ultimaParzialeRef.current > PARZIALE_MS && parzialiFraseRef.current < PARZIALI_PER_FRASE) {
+      ultimaParzialeRef.current = ora;
+      parzialiRef.current = parzialiRef.current.filter((t) => ora - t < 60_000);
+      if (onParzialeRef.current && parzialiRef.current.length < PARZIALI_AL_MINUTO && recorderRef.current?.state === "recording") {
+        parzialiFraseRef.current++;
+        parzialiRef.current.push(ora);
+        vuoleParzialeRef.current = true;
+        recorderRef.current.requestData();
+      }
     } else if (f === "ascolto" && ora - inizioRegistrazioneRef.current > RIAVVIO_SILENZIO_MS) {
       avviaRegistrazione();
     }
@@ -334,6 +369,7 @@ export function useConversazioneVocale({ invia, onErrore, onLivello }: Opzioni) 
     timerRef.current = null;
     chiudiMicrofono();
     segnaLivello(0);
+    onScartoRef.current?.();
   }, [cambiaFase, chiudiMicrofono, segnaLivello, zittisci]);
 
   // Va chiamata dentro un tap: iOS sblocca microfono, audio e sintesi

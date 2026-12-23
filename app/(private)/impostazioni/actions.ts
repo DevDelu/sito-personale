@@ -53,7 +53,7 @@ export async function salvaAvvisi(modifica: Partial<ImpostazioniAvvisi>): Promis
   const { error } = await createAdminClient()
     .from("avvisi_impostazioni")
     .upsert({ id: 1, ...riga, aggiornato_il: new Date().toISOString() });
-  if (error) return { error: /avvisi_impostazioni|does not exist|relation/i.test(error.message) ? "Manca la migration 044 su Supabase." : error.message };
+  if (error) return { error: "diario" in riga && /diario/i.test(error.message) ? "Manca la migration 047 su Supabase." : /avvisi_impostazioni|does not exist|relation/i.test(error.message) ? "Manca la migration 044 su Supabase." : error.message };
   revalidatePath("/impostazioni");
   return {};
 }

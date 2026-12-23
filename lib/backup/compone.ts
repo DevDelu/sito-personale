@@ -38,6 +38,7 @@ export const TABELLE_BACKUP = [
   // Regole di categorizzazione scritte dall'app.
   "regole_categorie",
   "pagamenti_attesi",
+  "ricorrenti_correzioni",
   "budget_spese",
   "obiettivi",
   "obiettivi_tappe",

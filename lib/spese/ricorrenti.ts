@@ -8,6 +8,8 @@ export type Cadenza = "settimanale" | "mensile" | "annuale";
 export type SpesaGrezza = { titolo: string | null; importo: number; data: string };
 
 export type Ricorrente = {
+  /** titolo normalizzato: identifica il gruppo e le correzioni di Lorenzo */
+  chiave: string;
   titolo: string;
   cadenza: Cadenza;
   importoTipico: number;
@@ -16,6 +18,20 @@ export type Ricorrente = {
   costoAnnuo: number;
   importoAumentato: boolean;
   occorrenze: number;
+  /** ultimi addebiti trovati, dal più recente */
+  addebiti: { data: string; importo: number }[];
+  correzione?: CorrezioneRicorrente;
+};
+
+// Correzioni di Lorenzo (tabella ricorrenti_correzioni, migration 047): null = vale
+// quello che Radar ha trovato nei movimenti.
+export type CorrezioneRicorrente = {
+  chiave: string;
+  nome: string | null;
+  importo: number | null;
+  cadenza: Cadenza | null;
+  prossima: string | null;
+  nascosta: boolean;
 };
 
 type Regola = {
@@ -141,6 +157,7 @@ export function trovaRicorrenti(spese: SpesaGrezza[], oggiIso: string): Ricorren
     if (giorni(prossimaData) + regola.grazia < oggi) continue;
 
     risultati.push({
+      chiave: normalizzaTitolo(g.titolo),
       titolo: g.titolo,
       cadenza,
       importoTipico,
@@ -149,12 +166,47 @@ export function trovaRicorrenti(spese: SpesaGrezza[], oggiIso: string): Ricorren
       costoAnnuo: arrotonda(importoTipico * regola.perAnno),
       importoAumentato,
       occorrenze: righe.length,
+      addebiti: righe.slice(-6).reverse(),
     });
   }
 
   return risultati.sort((a, b) =>
     a.prossimaData < b.prossimaData ? -1 : a.prossimaData > b.prossimaData ? 1 : a.titolo.localeCompare(b.titolo)
   );
+}
+
+// Applica le correzioni: le nascoste escono dall'elenco (e dal totale). La data
+// corretta a mano vale finché non arriva un addebito uguale o successivo, poi si
+// torna a quella calcolata.
+export function applicaCorrezioni(
+  trovate: Ricorrente[],
+  correzioni: CorrezioneRicorrente[]
+): { attive: Ricorrente[]; nascoste: Ricorrente[] } {
+  const per = new Map(correzioni.map((c) => [c.chiave, c]));
+  const attive: Ricorrente[] = [];
+  const nascoste: Ricorrente[] = [];
+  for (const r of trovate) {
+    const c = per.get(r.chiave);
+    if (!c) {
+      attive.push(r);
+      continue;
+    }
+    const cadenza = c.cadenza ?? r.cadenza;
+    const importoTipico = c.importo ?? r.importoTipico;
+    const nuova: Ricorrente = {
+      ...r,
+      titolo: c.nome ?? r.titolo,
+      cadenza,
+      importoTipico,
+      prossimaData: c.prossima && c.prossima > r.ultimaData ? c.prossima : prossimaDopo(r.ultimaData, cadenza),
+      costoAnnuo: arrotonda(importoTipico * REGOLE[cadenza].perAnno),
+      importoAumentato: c.importo === null && r.importoAumentato,
+      correzione: c,
+    };
+    (c.nascosta ? nascoste : attive).push(nuova);
+  }
+  attive.sort((a, b) => a.prossimaData.localeCompare(b.prossimaData) || a.titolo.localeCompare(b.titolo));
+  return { attive, nascoste };
 }
 
 export function totaleAnnuo(ricorrenti: Ricorrente[]): number {

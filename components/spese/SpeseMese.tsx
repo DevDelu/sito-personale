@@ -45,7 +45,7 @@ export function SpeseMese({
   categorie: Categoria[];
   budget: number | null;
   salvadanaio: Obiettivo | null;
-  ricorrenti: Ricorrente[];
+  ricorrenti: { attive: Ricorrente[]; nascoste: Ricorrente[]; modificabili: boolean };
   ultimoCaricamento: { testo: string; inRitardo: boolean } | null;
 }) {
   const info = infoMese(mese);
@@ -323,7 +323,7 @@ export function SpeseMese({
           </section>
 
           <div data-fb-area="spese.overview.ricorrenti" className="contents">
-            <RecurringCard ricorrenti={ricorrenti} />
+            <RecurringCard ricorrenti={ricorrenti.attive} nascoste={ricorrenti.nascoste} modificabili={ricorrenti.modificabili} />
           </div>
         </div>
       </div>

@@ -33,14 +33,12 @@ function oggiLocale(): string {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
-const suTelefono = () => window.matchMedia("(max-width: 767px)").matches;
 
 export type Periodo = { da: string; a: string };
 
 // Orchestratore client, sul modello di Google Calendar: clic su un riquadro =
-// nuovo evento lì, clic su un evento = dettaglio con modifica ed eliminazione.
-// Su telefono il primo tocco sceglie il giorno (gli eventi in vista Mese sono
-// pallini), il secondo sullo stesso giorno apre il nuovo evento.
+// nuovo evento lì (anche su telefono, al primo tocco), clic su un evento =
+// dettaglio con modifica ed eliminazione.
 export function AgendaBoard({ eventi, periodo }: { eventi: Evento[]; periodo: Periodo }) {
   const router = useRouter();
   const { crea, aggiorna, elimina, pending, error } = useAgendaMutations();
@@ -50,7 +48,6 @@ export function AgendaBoard({ eventi, periodo }: { eventi: Evento[]; periodo: Pe
   const [scelta, setScelta] = useState<string | null | undefined>(undefined);
   const oggi = useSyncExternalStore(nessunaSottoscrizione, oggiLocale, () => null);
   const giornoSelezionato = scelta === undefined ? oggi : scelta;
-  const pannello = useRef<HTMLDivElement>(null);
 
   // Mesi fuori da quelli arrivati con la pagina: si chiede solo quello a schermo.
   const [altri, setAltri] = useState<Evento[]>([]);
@@ -92,23 +89,8 @@ export function AgendaBoard({ eventi, periodo }: { eventi: Evento[]; periodo: Pe
   const [daEliminare, setDaEliminare] = useState<Evento | null>(null);
   const [eliminazioneFallita, setEliminazioneFallita] = useState(false);
 
-  function mostraGiorno(data: string) {
-    setScelta(data);
-    // Su telefono il pannello sta sotto il calendario, fuori schermo: dopo il
-    // tocco su un giorno lo si porta in vista (senza animazione se richiesto).
-    if (suTelefono()) {
-      const ridotto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      requestAnimationFrame(() => pannello.current?.scrollIntoView({ block: "start", behavior: ridotto ? "auto" : "smooth" }));
-    }
-  }
-
   function cliccaRiquadro(nuova: BozzaEvento) {
-    const giornoCliccato = nuova.inizio.slice(0, 10);
-    if (suTelefono() && nuova.tuttoIlGiorno && giornoCliccato !== giornoSelezionato) {
-      mostraGiorno(giornoCliccato);
-      return;
-    }
-    setScelta(giornoCliccato);
+    setScelta(nuova.inizio.slice(0, 10));
     setBozza(nuova);
   }
 
@@ -142,10 +124,6 @@ export function AgendaBoard({ eventi, periodo }: { eventi: Evento[]; periodo: Pe
   return (
     // Su schermi larghi il calendario è al centro e "Da fare" gli sta a fianco.
     <div className="flex flex-col gap-4 xl:grid xl:grid-cols-[minmax(0,1fr)_300px] xl:items-start">
-      <div className="xl:col-start-2 xl:row-span-4 xl:row-start-1">
-        <ProssimiImpegni eventi={eventi} onSelectEvent={(evento) => setDettaglio({ evento, punto: null })} />
-      </div>
-
       <QuickAddBar onCreato={ricarica} />
 
       <CalendarView
@@ -169,7 +147,7 @@ export function AgendaBoard({ eventi, periodo }: { eventi: Evento[]; periodo: Pe
       )}
 
       {giornoSelezionato ? (
-        <div ref={pannello} className="scroll-mt-16 xl:col-start-1">
+        <div className="xl:col-start-1">
           <DayPanel
             data={giornoSelezionato}
             eventi={tutti.filter((e) => eventoNelGiorno(e, giornoSelezionato))}
@@ -184,6 +162,11 @@ export function AgendaBoard({ eventi, periodo }: { eventi: Evento[]; periodo: Pe
           Seleziona un giorno nel calendario per vedere eventi e posta.
         </div>
       )}
+
+      {/* Dopo il calendario (23/12/2026); su schermi larghi gli sta a fianco. */}
+      <div className="xl:col-start-2 xl:row-span-4 xl:row-start-1">
+        <ProssimiImpegni eventi={eventi} onSelectEvent={(evento) => setDettaglio({ evento, punto: null })} />
+      </div>
 
       {bozza && (
         <NuovoEventoRapido

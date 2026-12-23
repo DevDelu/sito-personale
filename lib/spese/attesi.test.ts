@@ -48,9 +48,9 @@ test("costo mensile e suggerimenti", () => {
   assert.equal(costoMensile([base, { ...base, importo: 120, cadenza: "annuale" }, { ...base, attivo: false }]), 40);
   const s = suggerimenti(
     [
-      { titolo: "Netflix 12", cadenza: "mensile", importoTipico: 13.99, ultimaData: "2026-12-01", prossimaData: "2027-01-01", costoAnnuo: 168, importoAumentato: false, occorrenze: 6 },
-      { titolo: "ENEL ENERGIA", cadenza: "mensile", importoTipico: 60, ultimaData: "2026-12-01", prossimaData: "2027-01-01", costoAnnuo: 720, importoAumentato: false, occorrenze: 6 },
-      { titolo: "Caffè", cadenza: "settimanale", importoTipico: 5, ultimaData: "2026-12-01", prossimaData: "2026-12-08", costoAnnuo: 260, importoAumentato: false, occorrenze: 9 },
+      { chiave: "netflix", addebiti: [], titolo: "Netflix 12", cadenza: "mensile", importoTipico: 13.99, ultimaData: "2026-12-01", prossimaData: "2027-01-01", costoAnnuo: 168, importoAumentato: false, occorrenze: 6 },
+      { chiave: "enel energia", addebiti: [], titolo: "ENEL ENERGIA", cadenza: "mensile", importoTipico: 60, ultimaData: "2026-12-01", prossimaData: "2027-01-01", costoAnnuo: 720, importoAumentato: false, occorrenze: 6 },
+      { chiave: "caffè", addebiti: [], titolo: "Caffè", cadenza: "settimanale", importoTipico: 5, ultimaData: "2026-12-01", prossimaData: "2026-12-08", costoAnnuo: 260, importoAumentato: false, occorrenze: 9 },
     ],
     [base]
   );

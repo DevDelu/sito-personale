@@ -10,8 +10,7 @@ function formatOrario(e: Evento): string {
   return new Date(e.data_inizio).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" });
 }
 
-// Primo blocco della pagina Agenda: cosa c'è da fare oggi e nei prossimi
-// giorni, prima del calendario. Tap su un impegno = apre il suo giorno nel
+// Cosa c'è da fare oggi e nei prossimi giorni, sotto il calendario. Tap su un impegno = apre il suo giorno nel
 // pannello sotto il calendario.
 export function ProssimiImpegni({
   eventi,

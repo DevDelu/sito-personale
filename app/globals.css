@@ -1150,8 +1150,9 @@ html:has(.avvio-radar:not(.avvio-radar--uscita)) body {
   pointer-events: none;
   background: var(--app-aloni), var(--background);
 }
-/* App installata su iPhone: ora e batteria sono sempre bianche
-   (statusBarStyle "black-translucent"), sul panna non si leggerebbero. */
+/* App installata su iPhone: ora e batteria sono sempre bianche (statusBarStyle
+   "black-translucent"), sul panna non si leggerebbero. Niente fascia colorata (tolta il
+   23/12/2026): solo un'ombra calda che sfuma nella pagina. */
 @media (max-width: 767px) {
   html:not([data-theme="dark"]) .app-shell::after {
     content: "";
@@ -1160,7 +1161,7 @@ html:has(.avvio-radar:not(.avvio-radar--uscita)) body {
     height: env(safe-area-inset-top);
     z-index: 45;
     pointer-events: none;
-    background: #7e2537;
+    background: linear-gradient(to bottom, rgba(58, 48, 40, 0.62), rgba(58, 48, 40, 0.42) 62%, transparent);
   }
 }
 html:has(.app-shell),

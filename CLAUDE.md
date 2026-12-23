@@ -165,7 +165,7 @@ Supabase vivono in `lib/<dominio>/queries.ts`, mai inline nei componenti.
   `/oggi/diario` (anno in pixel colorato dall'umore 1-5, nota, serie e giorni senza spese). Tabelle `obiettivi`,
   `obiettivi_tappe`, `diario`, `acqua_giorni` (`042_vita.sql`); logica pura in `lib/oggi/vita.ts`. In home "Chiudi la giornata".
 - **Agenda** (22/12/2026) sul modello di Google Calendar: clic su un riquadro = `NuovoEventoRapido`, trascinando si sceglie la
-  durata, clic su un evento = `DettaglioEvento`; su telefono il primo tocco sceglie il giorno, il secondo crea. I mesi fuori da
+  durata, clic su un evento = `DettaglioEvento`; anche su telefono il primo tocco su un giorno crea. **Gotcha iOS**: dopo il tocco arrivano i clic di compatibilità nello stesso punto, `Riquadro` li ignora (altrimenti si richiude subito). Calendario prima, "Da fare" sotto. Creando o modificando, l'evento parte **subito** per Google (`inviaSubitoAGoogle()`, id Google = uuid senza trattini, quindi mai doppio); aprendo l'Agenda si scaricano le novità se l'ultima sync ha più di 15 minuti (`SyncAllApertura`). I mesi fuori da
   quello corrente arrivano da `GET /api/agenda/eventi`. I compleanni sono eventi calcolati (`lib/agenda/compleanni-calendario.ts`,
   id `compleanno:…`) e la sync li copia su Google come eventi annuali con id deciso da Radar (`compleanni-google.ts`, colonna
   `google_il`); al ritorno si riconoscono da `extendedProperties.private.radarCompleanno` e si saltano.
@@ -214,6 +214,10 @@ Punti da tenere a mente:
   — Safari/iOS lo bloccherebbero.
 - **Titolo mai "Radar"**: iOS scrive da solo "from Radar" sotto il titolo e non si può togliere; il titolo dice di cosa si
   tratta (`lib/push/titoli.test.ts`).
+- **Iscrizione che si ripara da sola** (`components/push/PushSempreAttive.tsx`, `lib/push/iscrizione.ts`): a ogni apertura, se il permesso c'è, si
+  ricontrolla l'iscrizione e la si rimanda al server (al massimo una volta al giorno). Una nuova da iPhone cancella le vecchie da iPhone: Apple accetta
+  gli invii anche a installazioni tolte, e gli avvisi risultavano arrivati senza vedersi (23/12/2026).
+- **Notifica con l'app aperta**: `sw.js` chiede la pagina con `postMessage` (`AvvioSullaHome` risponde), senza ricaricare; `navigate()` è la riserva.
 - **Ogni push deve mostrare una notifica**: su iOS un push che non chiama
   `showNotification()` porta il sistema a revocare la subscription. Il handler `push` in
   `public/sw.js` chiama sempre `showNotification()`, anche a scopo di test.
@@ -274,6 +278,8 @@ chiave generata nel database (`avvisi_chiave`) oppure `CRON_SECRET` per le prove
   15:35 italiane, 14:35 quando l'ora legale non coincide) e la tabella `borsa_usa_giorni` (festività e chiusure anticipate
   NYSE fino al 2028: **aggiungere gli anni nuovi**). A borsa aperta un controllo all'ora più uno alla chiusura; a borsa chiusa
   restano 17:45 e 22:15 per le cripto. Ogni titolo si segnala una volta al giorno.
+- `diario` (23:00, migration `047_ricorrenti_eventi_diario.sql`): "Com'è andata la giornata?" con impegni, spese e kcal di oggi; apre
+  `/oggi/diario?giorno=…&scrivi=1`. Non parte se la giornata è già segnata.
 - `settimana` (domenica 19:00): recap **solo per email** (Resend, `AGENDA_ALERT_EMAIL`), mai push. Testi e consigli puri in
   `lib/avvisi/settimana.ts` (testati), dati in `settimana-dati.ts`; sfondo nero su ogni tabella e cella. Se l'invio fallisce
   si libera la chiave e il giro riprova entro le 20. L'interruttore usa la colonna `consiglio`.
@@ -312,8 +318,8 @@ layout desktop dell'area privata non cambiano.
 - **Vetro con riflessi bordeaux, due temi** (22/12/2026, scelta di Lorenzo): giorno color panna (`#f7f0e3`), notte quasi nera
   con aloni bordeaux. I colori stanno **solo** nei token di `.app-shell` in fondo a `app/globals.css` (compresi `--app-velo`,
   `--app-velo-forte`, `--app-pannello`) e in `--lp-*` di `components/oggi/giornata.module.css`: mai `rgba(255,255,255,…)` o
-  `#0a0a0a` nei componenti, in tema giorno spariscono. Su iPhone la barra di stato è sempre bianca, quindi di giorno c'è una
-  fascia bordeaux sotto l'ora. Gli `h2` sono in serif di sistema (`--app-serif`). Il sito pubblico non cambia.
+  `#0a0a0a` nei componenti, in tema giorno spariscono. Su iPhone l'ora e la batteria sono sempre bianche, quindi di giorno c'è
+  un'ombra calda che sfuma dietro (niente fascia bordeaux: tolta il 23/12/2026). Gli `h2` sono in serif di sistema (`--app-serif`). Il sito pubblico non cambia.
 - **Avvio dell'app** (`AvvioRadar`, `lib/pwa/splash.ts`): iOS sfuma dall'immagine statica alla pagina e nei primi istanti le dà
   un'altezza più corta di 59pt. Per questo il logo si centra su `screen.height` (script in testa) e resta fermo 0,4 s, identico
   all'immagine statica, prima di animarsi. Se cambi icona, scritta o colori, cambia **insieme** immagini statiche e animazione.
@@ -522,6 +528,8 @@ Due ingressi sullo stesso cervello (`lib/assistente/`): il bot Telegram privato 
 - **Pasti a voce**: `proponi_pasto` crea una bozza `tipo = 'pasto'` (voci in `pasto` jsonb, importo vuoto, migration 043);
   i valori vengono dal catalogo `alimenti` se l'alimento c'è (`trovaNelCatalogo()`), altrimenti dalle stime del modello
   (segnate "stima"). Alla conferma `chiudiBozza()` scrive le righe in `pasti` con nota "Dall'assistente".
+- **Eventi a voce**: `proponi_evento` crea una bozza `tipo = 'evento'` (jsonb `evento`, migration 047; date in `lib/assistente/evento.ts`, testato). Alla
+  conferma si scrive in `eventi` e si manda a Google; ogni conferma dice dove ha registrato (`messaggio` di `chiudiBozza()`).
 - **Richieste di modifica all'app**: `segnala_modifica` → `inserisciFeedback()` con
   `origine = 'telegram'`, stesso ciclo notturno dei feedback.
 - **Memoria breve**: ultimi `MAX_TURNI` scambi di solo testo (`storia.ts`). Telegram la salva in
@@ -550,6 +558,9 @@ browser tranne trascrizione e LLM: microfono → VAD a energia (`vad.ts`, puro e
 adattiva al rumore, calibrazione iniziale) → `MediaRecorder` della frase → `POST
 /api/assistente/parla` → risposta letta con `speechSynthesis` (voce di sistema, una frase alla
 volta, `frasiPerVoce()`) → di nuovo in ascolto. Gotcha:
+- **parole a schermo mentre parla**: `POST /api/assistente/trascrivi` con l'audio fin lì (ogni 2,5 s, massimo 4 per frase e 8 al minuto per la quota
+  Groq); a fine frase la trascrizione completa compare subito e a `parla` va solo il testo;
+- il permesso del microfono a ogni avvio dell'app installata è un limite di iOS (WebKit 280394): non si può evitare dal sito, solo non ricaricare la pagina;
 - si muove **solo la sfera** (grande al centro a chat vuota, nella testata dopo il primo messaggio): il volume va
   sull'elemento via `onLivello`, mai nello stato React; niente aloni o puntini aggiunti (scelta di Lorenzo, 22/12/2026);
 - con la tastiera aperta il pannello segue `visualViewport` (`hooks/useSopraLaTastiera.ts`), altrimenti iOS lo manda fuori schermo;
@@ -610,6 +621,9 @@ modello Gemini a sezioni in grassetto, Claude a tag XML), ripresa dall'artefatto
   (`040_pagamenti_attesi.sql`). Lorenzo dice cosa aspetta (testo da cercare, importo, cadenza, una scadenza); lo stato del
   periodo (pagato, importo cambiato oltre la tolleranza, in arrivo, non trovato) si calcola all'apertura confrontando i
   movimenti caricati (`lib/spese/attesi.ts`, testata): nessun cron. Suggerimenti dalle uscite ricorrenti già trovate.
+- **Ricorrenti modificabili** (23/12/2026): la card in `/spese` elenca le uscite trovate da `trovaRicorrenti()`; toccandone una si vedono gli addebiti e si
+  cambiano nome, importo, cadenza e prossima data, o la si toglie. Le correzioni stanno in `ricorrenti_correzioni` (047), i movimenti non si toccano;
+  `applicaCorrezioni()` è pura e testata.
 - **Budget mensile** (dic 2026): una riga in `budget_spese` (`041_budget_spese.sql`), si imposta da `/impostazioni`. La home
   Oggi mostra quanto resta al giorno fino a fine mese (oggi compreso) e la barra del mese sul budget (`lib/spese/budget.ts`).
 - **Spese in stile life planner** (dic 2026): `/spese` mostra un mese alla volta (frecce, `?mese=AAAA-MM`): speso, entrate,
