@@ -533,6 +533,9 @@ Due ingressi sullo stesso cervello (`lib/assistente/`): il bot Telegram privato 
   (segnate "stima"). Tra i due c'è `trovaAlimento()` (`lib/alimentazione/fonti-alimenti.ts`): con una marca Open Food Facts, altrimenti
   5.934 alimenti generici USDA (`alimenti-base.json`, pubblico dominio, nomi inglesi dati dal modello); un risultato con kcal lontane dalla stima si
   scarta (`plausibile()`), e alla conferma l'alimento nuovo entra nel catalogo. In "Cerca un alimento" i prodotti si cercano a richiesta. Alla conferma `chiudiBozza()` scrive le righe in `pasti` con nota "Dall'assistente".
+- **Spuntino e merenda** (23/12/2026, migration `049_momento_spuntino.sql`): entrambi `tipo_pasto = 'spuntino'`, li distingue `pasti.momento`, scelto da Lorenzo (a voce, sulla
+  card della proposta, nei moduli); null = pasti vecchi, vale l'ora. Elenco e conversioni **solo** in `lib/alimentazione/momenti.ts` (testato). Toccando un alimento in
+  `/alimentazione` si cambiano pasto, alimento, quantità o si toglie (`ModificaPasto`).
 - **Eventi a voce**: `proponi_evento` crea una bozza `tipo = 'evento'` (jsonb `evento`, migration 047; date in `lib/assistente/evento.ts`, testato). Alla
   conferma si scrive in `eventi` e si manda a Google; ogni conferma dice dove ha registrato (`messaggio` di `chiudiBozza()`).
 - **Richieste di modifica all'app**: `segnala_modifica` → `inserisciFeedback()` con
@@ -563,8 +566,11 @@ browser tranne trascrizione e LLM: microfono → VAD a energia (`vad.ts`, puro e
 adattiva al rumore, calibrazione iniziale) → `MediaRecorder` della frase → `POST
 /api/assistente/parla` → risposta letta con `speechSynthesis` (voce di sistema, una frase alla
 volta, `frasiPerVoce()`) → di nuovo in ascolto. Gotcha:
-- **parole a schermo mentre parla**: `POST /api/assistente/trascrivi` con l'audio fin lì (ogni 2,5 s, massimo 4 per frase e 8 al minuto per la quota
+- **parole a schermo mentre parla**: `POST /api/assistente/trascrivi` con l'audio fin lì (ogni 2,5 s, massimo 3 per frase e 6 al minuto per la quota
   Groq); a fine frase la trascrizione completa compare subito e a `parla` va solo il testo;
+- **precisione dell'ascolto** (23/12/2026): la frase vera va a `whisper-large-v3`, le parole a schermo a `-turbo` (limiti Groq per modello, 10 al minuto e 100 al
+  giorno; il turbo è anche la riserva se il primo è esaurito). `suggerimentoTrascrizione()` (`vocabolario.ts`, testato) passa a Whisper negozi, cibi e
+  categorie dal database (cache un'ora) e l'ultima risposta; mai nomi veri nel codice. Fine frase dopo 1,1 s di silenzio;
 - il permesso del microfono a ogni avvio dell'app installata è un limite di iOS (WebKit 280394): non si può evitare dal sito, solo non ricaricare la pagina;
 - si muove **solo la sfera** (grande al centro a chat vuota, nella testata dopo il primo messaggio): il volume va
   sull'elemento via `onLivello`, mai nello stato React; niente aloni o puntini aggiunti (scelta di Lorenzo, 22/12/2026);

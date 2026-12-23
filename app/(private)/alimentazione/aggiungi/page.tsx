@@ -2,16 +2,15 @@ import type { Metadata } from "next";
 import { oggiItaliaISO } from "@/lib/cron/data-italia";
 import { getAlimenti, getPasti, getPastiTraDate } from "@/lib/alimentazione/queries";
 import { getTemplatePasti } from "@/lib/alimentazione/template";
+import { leggiMomento } from "@/lib/alimentazione/momenti";
 import { AddMealForm } from "./add-meal-form";
 import { PageHeader } from "@/components/ui/PageHeader";
 
 export const metadata: Metadata = { title: "Alimentazione · Aggiungi pasto" };
 
-const TIPI = ["colazione", "pranzo", "cena", "spuntino"] as const;
-
 export default async function AggiungiPastoPage({ searchParams }: { searchParams: Promise<{ tipo?: string }> }) {
   const { tipo } = await searchParams;
-  const tipoIniziale = TIPI.find((x) => x === tipo);
+  const momentoIniziale = leggiMomento(tipo) ?? undefined;
   // Fuso Europe/Rome come nel resto del modulo: in UTC tra mezzanotte e le 1-2
   // italiane "oggi" era ieri e gli alimenti usati di recente slittavano.
   const oggi = oggiItaliaISO();
@@ -36,7 +35,7 @@ export default async function AggiungiPastoPage({ searchParams }: { searchParams
         </p>
       </div>
       <div data-fb-area="alimentazione.aggiungi.form" className="contents">
-        <AddMealForm alimenti={alimenti} pastiRecenti={recenti} pastiMese={pastiMese} oggi={oggi} templates={templates} tipoIniziale={tipoIniziale} />
+        <AddMealForm alimenti={alimenti} pastiRecenti={recenti} pastiMese={pastiMese} oggi={oggi} templates={templates} momentoIniziale={momentoIniziale} />
       </div>
     </div>
   );

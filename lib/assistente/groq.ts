@@ -1,4 +1,5 @@
 import "server-only";
+import { ripeteSuggerimento, testoDaSegmenti, type Segmento } from "./vocabolario";
 
 // Groq (free tier, nessuna carta, non addestra sui dati inviati): Whisper per
 // la trascrizione dei vocali e un LLM con function calling per capire la
@@ -11,7 +12,9 @@ const BASE = "https://api.groq.com/openai/v1";
 // "Qualcosa è andato storto". gpt-oss-120b è tra i modelli di produzione e
 // supporta gli strumenti.
 const MODELLO_CHAT_DEFAULT = "openai/gpt-oss-120b";
-const MODELLO_VOCE_DEFAULT = "whisper-large-v3-turbo";
+// Il più preciso dei due Whisper (10,3% di parole sbagliate contro 12%).
+const MODELLO_VOCE_DEFAULT = "whisper-large-v3";
+const MODELLO_VOCE_VELOCE = "whisper-large-v3-turbo";
 
 function chiave(): string {
   const k = process.env.GROQ_API_KEY;
@@ -19,12 +22,33 @@ function chiave(): string {
   return k;
 }
 
-export async function trascrivi(audio: Blob, nomeFile = "vocale.ogg"): Promise<string> {
+type OpzioniTrascrizione = {
+  suggerimento?: string;
+  // Parole a schermo mentre si parla: modello veloce, così non consumano la
+  // quota gratuita di quello preciso, che serve alla frase vera.
+  parziale?: boolean;
+};
+
+export async function trascrivi(audio: Blob, nomeFile = "vocale.ogg", { suggerimento = "", parziale = false }: OpzioniTrascrizione = {}): Promise<string> {
+  const preciso = process.env.GROQ_MODELLO_VOCE || MODELLO_VOCE_DEFAULT;
+  if (parziale) return trascriviCon(MODELLO_VOCE_VELOCE, audio, nomeFile, suggerimento);
+  try {
+    return await trascriviCon(preciso, audio, nomeFile, suggerimento);
+  } catch (e) {
+    // Quota del modello preciso finita: meglio l'altro che nessuna risposta.
+    if (!(e instanceof LimiteGroq) || preciso === MODELLO_VOCE_VELOCE) throw e;
+    return trascriviCon(MODELLO_VOCE_VELOCE, audio, nomeFile, suggerimento);
+  }
+}
+
+async function trascriviCon(modello: string, audio: Blob, nomeFile: string, suggerimento: string): Promise<string> {
   const form = new FormData();
   form.append("file", audio, nomeFile);
-  form.append("model", process.env.GROQ_MODELLO_VOCE || MODELLO_VOCE_DEFAULT);
+  form.append("model", modello);
   form.append("language", "it");
-  form.append("response_format", "json");
+  form.append("temperature", "0");
+  form.append("response_format", "verbose_json");
+  if (suggerimento) form.append("prompt", suggerimento);
   const res = await fetch(`${BASE}/audio/transcriptions`, {
     method: "POST",
     headers: { authorization: `Bearer ${chiave()}` },
@@ -32,8 +56,9 @@ export async function trascrivi(audio: Blob, nomeFile = "vocale.ogg"): Promise<s
   });
   if (res.status === 429) throw new LimiteGroq();
   if (!res.ok) throw new ErroreGroq("trascrizione", res.status, await res.text());
-  const json = (await res.json()) as { text?: string };
-  return (json.text ?? "").trim();
+  const json = (await res.json()) as { text?: string; segments?: Segmento[] };
+  const testo = (json.segments?.length ? testoDaSegmenti(json.segments) : (json.text ?? "")).trim();
+  return ripeteSuggerimento(testo, suggerimento) ? "" : testo;
 }
 
 export type MessaggioChat =

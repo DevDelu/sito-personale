@@ -1,3 +1,5 @@
+import { suggerimentoTrascrizione } from "@/lib/assistente/vocabolario";
+import { nomiDiLorenzo } from "@/lib/assistente/vocabolario-dati";
 import { HEADER_SEGRETO, datiBottone, leggiBottone, segretoValido, utenteAutorizzato } from "@/lib/telegram/auth";
 import { inviaMessaggio, modificaMessaggio, rispondiBottone, scaricaFile, staScrivendo } from "@/lib/telegram/api";
 import { trascrivi, LimiteGroq } from "@/lib/assistente/groq";
@@ -117,7 +119,7 @@ async function gestisciMessaggio(msg: Messaggio) {
       return;
     }
     const file = await scaricaFile(audio.file_id);
-    richiesta = await trascrivi(file, msg.audio?.file_name ?? "vocale.ogg");
+    richiesta = await trascrivi(file, msg.audio?.file_name ?? "vocale.ogg", { suggerimento: suggerimentoTrascrizione(await nomiDiLorenzo()) });
     if (!richiesta) {
       await inviaMessaggio(chatId, "Non ho capito il vocale, puoi ripetere?");
       return;

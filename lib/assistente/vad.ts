@@ -7,6 +7,7 @@
 export type OpzioniVad = {
   sogliaMinima: number; // RMS 0..1
   fattoreRumore: number; // soglia = max(minima, rumore × fattore)
+  fattoreContinua: number; // a frase iniziata basta meno voce: le sillabe finali sono più deboli
   inizioMs: number; // voce continua necessaria per dire "inizio"
   fineMs: number; // silenzio necessario per dire "fine"
   minParlatoMs: number; // sotto questa durata è un rumore, non una frase
@@ -18,9 +19,12 @@ export type OpzioniVad = {
 export const OPZIONI_VAD: OpzioniVad = {
   sogliaMinima: 0.012,
   fattoreRumore: 3,
+  fattoreContinua: 0.7,
   inizioMs: 180,
-  fineMs: 650,
-  minParlatoMs: 450,
+  // Con 650 ms una pausa per pensare spezzava la frase in due richieste.
+  fineMs: 1100,
+  // "Sì" dura circa 300 ms: con 450 veniva scartato come rumore.
+  minParlatoMs: 280,
   maxParlatoMs: 60_000,
   calibrazioneMs: 200,
   rumoreMassimo: 0.02,
@@ -66,7 +70,7 @@ export function passoVad(
     n.rumore = Math.min(o.rumoreMassimo, s.msTotali === 0 ? rms : n.rumore * 0.7 + rms * 0.3);
     return { stato: n, evento: null };
   }
-  const sopra = rms > soglia(s, o, moltiplicatore);
+  const sopra = rms > soglia(s, o, moltiplicatore) * (s.parlando ? o.fattoreContinua : 1);
 
   if (!n.parlando) {
     // Il rumore di fondo si aggiorna solo nel silenzio, lentamente.

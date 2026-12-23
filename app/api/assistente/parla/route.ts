@@ -6,6 +6,8 @@ import { LimiteGroq, trascrivi } from "@/lib/assistente/groq";
 import { validaStoria } from "@/lib/assistente/storia";
 import type { Contesto } from "@/lib/assistente/strumenti";
 import { trascrizioneValida } from "@/lib/assistente/voce";
+import { suggerimentoTrascrizione } from "@/lib/assistente/vocabolario";
+import { nomiDiLorenzo } from "@/lib/assistente/vocabolario-dati";
 import { attritoValido, paginaValida } from "@/lib/assistente/pagina";
 import { getCategorie } from "@/lib/spese/queries";
 import { limiteCondiviso } from "@/lib/rate-limit-condiviso";
@@ -65,7 +67,7 @@ export async function POST(request: Request) {
       if (audio.size > MAX_AUDIO_BYTES) {
         return Response.json({ error: "Audio troppo lungo." }, { status: 413 });
       }
-      trascrizione = await trascrivi(audio, audio.name || "voce.webm");
+      trascrizione = await trascrivi(audio, audio.name || "voce.webm", { suggerimento: suggerimentoTrascrizione(await nomiDiLorenzo()) });
       if (!trascrizioneValida(trascrizione)) {
         return Response.json({ vuoto: true });
       }

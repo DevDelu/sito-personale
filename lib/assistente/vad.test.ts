@@ -17,17 +17,29 @@ function simula(livelli: [number, number][], moltiplicatore = 1): { eventi: Even
 }
 
 test("frase normale: inizio, poi fine dopo il silenzio", () => {
-  const { eventi } = simula([[0.003, 1000], [0.1, 1500], [0.003, 1200]]);
+  const { eventi } = simula([[0.003, 1000], [0.1, 1500], [0.003, 1500]]);
   assert.deepEqual(eventi, ["inizio", "fine"]);
 });
 
 test("una pausa breve dentro la frase non la chiude", () => {
-  const { eventi } = simula([[0.003, 800], [0.1, 800], [0.003, 400], [0.1, 800], [0.003, 1200]]);
+  const { eventi } = simula([[0.003, 800], [0.1, 800], [0.003, 400], [0.1, 800], [0.003, 1500]]);
   assert.deepEqual(eventi, ["inizio", "fine"]);
 });
 
+test("una pausa di quasi un secondo per pensare non spezza la frase", () => {
+  assert.deepEqual(simula([[0.003, 800], [0.1, 800], [0.003, 950], [0.1, 800], [0.003, 1500]]).eventi, ["inizio", "fine"]);
+});
+
+test("un \"sì\" breve arriva, non è un rumore", () => {
+  assert.deepEqual(simula([[0.003, 800], [0.1, 300], [0.003, 1500]]).eventi, ["inizio", "fine"]);
+});
+
+test("le sillabe finali più deboli tengono aperta la frase", () => {
+  assert.deepEqual(simula([[0.003, 800], [0.1, 600], [0.01, 1500], [0.1, 300], [0.003, 1500]]).eventi, ["inizio", "fine"]);
+});
+
 test("un colpo breve (tosse, porta) viene scartato", () => {
-  const { eventi } = simula([[0.003, 800], [0.1, 200], [0.003, 1200]]);
+  const { eventi } = simula([[0.003, 800], [0.1, 200], [0.003, 1500]]);
   assert.deepEqual(eventi, ["inizio", "scarta"]);
 });
 
@@ -53,7 +65,7 @@ test("frase lunghissima: chiusa al massimo previsto", () => {
 });
 
 test("chi parla appena apre il microfono viene sentito", () => {
-  assert.deepEqual(simula([[0.1, 1500], [0.003, 1000]]).eventi, ["inizio", "fine"]);
+  assert.deepEqual(simula([[0.1, 1500], [0.003, 1500]]).eventi, ["inizio", "fine"]);
 });
 
 test("alla riapertura si ascolta subito, col rumore già misurato", () => {

@@ -7,18 +7,15 @@ import { usePastoMutations, type PastoPatch } from "@/hooks/usePastoMutations";
 import { DeleteConfirmDialog } from "@/components/ui/DeleteConfirmDialog";
 import { ListGroup, ListRowButton } from "@/components/ui/ListGroup";
 import { PastoEditModal } from "./PastoEditModal";
-import type { Pasto } from "@/lib/alimentazione/types";
+import type { Alimento, Pasto } from "@/lib/alimentazione/types";
+import { etichettaMomento, momentoDi } from "@/lib/alimentazione/momenti";
+import { oraItalia } from "@/lib/oggi/giornata";
 import { mostraToast } from "@/lib/toast/bus";
 import { creaAzioniDifferite, RITARDO_ANNULLA_MS } from "@/lib/toast/azione-differita";
 
-const LABEL_TIPO: Record<string, string> = {
-  colazione: "Colazione",
-  pranzo: "Pranzo",
-  cena: "Cena",
-  spuntino: "Spuntino",
-};
+const etichetta = (p: Pasto) => etichettaMomento(momentoDi(p, (iso) => oraItalia(new Date(iso))));
 
-export function PastoTable({ rows: righeServer }: { rows: Pasto[] }) {
+export function PastoTable({ rows: righeServer, alimenti }: { rows: Pasto[]; alimenti: Alimento[] }) {
   const router = useRouter();
   // Eliminazione annullabile: la riga sparisce subito, la DELETE parte dopo 5 s.
   const [nascosti, setNascosti] = useState<Set<string>>(new Set());
@@ -110,7 +107,7 @@ export function PastoTable({ rows: righeServer }: { rows: Pasto[] }) {
             <div key={p.id} data-fb-entita={`pasto:${p.id}`}>
               <ListRowButton
                 title={p.alimento_nome}
-                subtitle={`${LABEL_TIPO[p.tipo_pasto] ?? p.tipo_pasto} · ${p.data.slice(8, 10)}/${p.data.slice(5, 7)} · ${p.quantita_g}g`}
+                subtitle={`${etichetta(p)} · ${p.data.slice(8, 10)}/${p.data.slice(5, 7)} · ${p.quantita_g}g`}
                 value={`${Math.round(p.kcal)} kcal`}
                 chevron
                 onClick={() => setEditing(p)}
@@ -137,7 +134,7 @@ export function PastoTable({ rows: righeServer }: { rows: Pasto[] }) {
             {rows.map((p) => (
               <tr key={p.id} data-fb-entita={`pasto:${p.id}`} className="transition-colors hover:bg-surface-hover">
                 <td className="px-4 py-3 font-figures">{p.data}</td>
-                <td className="px-4 py-3">{LABEL_TIPO[p.tipo_pasto] ?? p.tipo_pasto}</td>
+                <td className="px-4 py-3">{etichetta(p)}</td>
                 <td className="px-4 py-3">
                   {p.alimento_nome}
                   {p.note && <div className="text-xs text-muted">{p.note}</div>}
@@ -176,6 +173,7 @@ export function PastoTable({ rows: righeServer }: { rows: Pasto[] }) {
       {editing && (
         <PastoEditModal
           pasto={editing}
+          alimenti={alimenti}
           pending={pending}
           error={error}
           onSave={handleSave}

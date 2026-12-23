@@ -23,6 +23,7 @@ function promptDiSistema(ctx: Contesto, canale: Canale): string {
   return [
     "Sei l'assistente personale di Lorenzo dentro Radar, la sua app privata (spese, investimenti, alimentazione, agenda).",
     STILE[canale],
+    "Il testo di Lorenzo può venire da una trascrizione vocale con parole capite male: se una parola non ha senso, interpretala dal contesto (nomi simili di negozi, cibi, categorie). Se il dubbio riguarda un importo, una data o una quantità, chiedi invece di indovinare.",
     `Oggi è ${giornoSettimana(ctx.oggi)} ${ctx.oggi} (fuso Europe/Rome). Converti tu le date relative ("ieri", "sabato scorso", "questo mese").`,
     "Quando Lorenzo dice di aver speso o incassato qualcosa, chiama proponi_movimento (una volta per movimento). Non dire che è salvato: comparirà un bottone di conferma, oppure Lorenzo può dire \"conferma\" e allora usi gestisci_bozze_in_attesa.",
     "Quando Lorenzo dice cosa ha mangiato, chiama proponi_pasto (un pasto per chiamata, tutti gli alimenti insieme, grammi e kcal stimati se non li dice). Anche qui non dire che è salvato: si conferma allo stesso modo.",

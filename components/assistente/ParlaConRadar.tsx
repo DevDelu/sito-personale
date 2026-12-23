@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, Mic, RotateCcw, Send, Square, Volume2, VolumeX, X } from "lucide-react";
 import { useConversazioneVocale, type FaseVoce, type RispostaTurno } from "@/hooks/useConversazioneVocale";
+import { MOMENTI, type Momento } from "@/lib/alimentazione/momenti";
 import { mostraToast } from "@/lib/toast/bus";
 import { useWakeLock } from "@/hooks/useWakeLock";
 import { MAX_TURNI, type Turno } from "@/lib/assistente/storia";
@@ -11,7 +12,7 @@ import type { AttritoEvento } from "@/lib/feedback/types";
 import st from "./assistente.module.css";
 
 type StatoBozza = "in_attesa" | "confermata" | "annullata" | "invio" | "gestita";
-type Bozza = { id: string; riepilogo: string; stato: StatoBozza; messaggio?: string };
+type Bozza = { id: string; riepilogo: string; momento?: Momento; stato: StatoBozza; messaggio?: string };
 type Messaggio = { id: number; ruolo: "user" | "assistant"; testo: string; bozze?: Bozza[] };
 
 // Voci selezionabili della chat vuota: un tocco manda la frase.
@@ -73,7 +74,7 @@ export function ParlaConRadar({ pagina, attrito, avvioAutomatico = false, inShee
     setMessaggi((prev) => [...prev, { ...m, id: prossimoId++ }]);
   }, []);
 
-  const aggiornaBozze = useCallback((ids: Map<string, { stato: StatoBozza; messaggio?: string }>) => {
+  const aggiornaBozze = useCallback((ids: Map<string, Partial<Omit<Bozza, "id">>>) => {
     setMessaggi((prev) =>
       prev.map((m) =>
         m.bozze?.some((b) => ids.has(b.id))
@@ -84,9 +85,13 @@ export function ParlaConRadar({ pagina, attrito, avvioAutomatico = false, inShee
   }, []);
 
   // Audio → parole. null se non riesce: chi chiama decide se dirlo.
-  const trascrivi = useCallback(async (audio: Blob, nomeFile: string): Promise<{ testo?: string; error?: string }> => {
+  const trascrivi = useCallback(async (audio: Blob, nomeFile: string, parziale = false): Promise<{ testo?: string; error?: string }> => {
     const form = new FormData();
     form.append("audio", audio, nomeFile);
+    if (parziale) form.append("parziale", "1");
+    // L'ultima risposta aiuta a capire quelle brevi ("sì", "centoventi grammi").
+    const ultima = storiaRef.current.at(-1);
+    if (ultima?.role === "assistant") form.append("contesto", ultima.content.slice(-300));
     const res = await fetch("/api/assistente/trascrivi", { method: "POST", body: form });
     const json = (await res.json().catch(() => ({}))) as { testo?: string; error?: string };
     return res.ok ? { testo: json.testo ?? "" } : { error: json.error ?? "Non ho capito l'audio, riprova." };
@@ -95,7 +100,7 @@ export function ParlaConRadar({ pagina, attrito, avvioAutomatico = false, inShee
   const mostraParziale = useCallback(
     ({ audio, nomeFile }: { audio: Blob; nomeFile: string }) => {
       const giro = giroDettato.current;
-      trascrivi(audio, nomeFile)
+      trascrivi(audio, nomeFile, true)
         .then(({ testo }) => {
           if (testo && giro === giroDettato.current) setDettato(testo);
         })
@@ -199,6 +204,23 @@ export function ParlaConRadar({ pagina, attrito, avvioAutomatico = false, inShee
     }
   }
 
+  // Spuntino o merenda? Si sceglie sulla card, prima di confermare.
+  async function cambiaMomento(b: Bozza, momento: Momento) {
+    if (b.momento === momento) return;
+    aggiornaBozze(new Map([[b.id, { stato: "invio" as const, momento }]]));
+    const res = await fetch(`/api/assistente/bozze/${b.id}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ azione: "momento", momento }),
+    }).catch(() => null);
+    const json = (await res?.json().catch(() => ({}))) as { riepilogo?: string } | undefined;
+    if (res?.ok && json?.riepilogo) aggiornaBozze(new Map([[b.id, { stato: "in_attesa" as const, riepilogo: json.riepilogo }]]));
+    else {
+      aggiornaBozze(new Map([[b.id, { stato: res?.status === 409 ? ("gestita" as const) : ("in_attesa" as const), momento: b.momento }]]));
+      if (res?.status !== 409) setErrore("Non sono riuscito a cambiare il pasto, riprova.");
+    }
+  }
+
   function tapCerchio() {
     if (voce.fase === "spento") void voce.avvia();
     else if (voce.fase === "parlo") voce.interrompi();
@@ -292,6 +314,23 @@ export function ParlaConRadar({ pagina, attrito, avvioAutomatico = false, inShee
                     ) : b.stato === "gestita" ? (
                       <p className="mt-2 text-[#a3a3a3]">Già gestita: controlla nella sua sezione</p>
                     ) : (
+                      <>
+                      {b.momento && (
+                        <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Quale pasto">
+                          {MOMENTI.map((m) => (
+                            <button
+                              key={m.chiave}
+                              type="button"
+                              aria-pressed={b.momento === m.chiave}
+                              disabled={b.stato === "invio"}
+                              onClick={() => void cambiaMomento(b, m.chiave)}
+                              className={`min-h-[44px] rounded-full border px-3 text-[15px] ${b.momento === m.chiave ? "border-accent bg-accent text-accent-foreground" : "border-border text-muted"}`}
+                            >
+                              {m.etichetta}
+                            </button>
+                          ))}
+                        </div>
+                      )}
                       <div className="mt-2 flex gap-2">
                         <button type="button" className="btn-primary" disabled={b.stato === "invio"} onClick={() => void gestisciBozza(b.id, "conferma")}>
                           <Check className="h-4 w-4" /> Conferma
@@ -300,6 +339,7 @@ export function ParlaConRadar({ pagina, attrito, avvioAutomatico = false, inShee
                           <X className="h-4 w-4" /> Annulla
                         </button>
                       </div>
+                      </>
                     )}
                   </div>
                 ))}

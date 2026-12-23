@@ -5,9 +5,8 @@ import { revalidatePath } from "next/cache";
 import { requireWriter } from "@/lib/supabase/dal";
 import { creaPasto, registraPeso, salvaProfilo } from "@/lib/alimentazione/queries";
 import { registraPastoDaTemplate as registraPastoDaTemplateQuery } from "@/lib/alimentazione/template";
-import type { ComposizioneItem, FaseObiettivo, LivelloAttivita, TipoPasto } from "@/lib/alimentazione/types";
-
-const TIPI_PASTO: TipoPasto[] = ["colazione", "pranzo", "cena", "spuntino"];
+import { colonneMomento, leggiMomento } from "@/lib/alimentazione/momenti";
+import type { ComposizioneItem, FaseObiettivo, LivelloAttivita } from "@/lib/alimentazione/types";
 
 export type AggiungiPastoState = { error?: string } | undefined;
 
@@ -17,13 +16,14 @@ export async function aggiungiPasto(
 ): Promise<AggiungiPastoState> {
   await requireWriter();
 
-  const tipoPastoRaw = String(formData.get("tipo_pasto") ?? "");
+  const momento = leggiMomento(formData.get("momento"));
   const alimentoId = String(formData.get("alimento_id") ?? "").trim();
   const data = String(formData.get("data") ?? "").trim();
   const quantitaG = Number(String(formData.get("quantita_g") ?? "").replace(",", "."));
   const note = String(formData.get("note") ?? "").trim() || null;
 
-  if (!TIPI_PASTO.includes(tipoPastoRaw as TipoPasto)) return { error: "Seleziona un tipo pasto valido." };
+  if (!momento) return { error: "Seleziona un pasto valido." };
+  const { tipo_pasto: tipoPasto, momento: quale } = colonneMomento(momento);
   if (!alimentoId) return { error: "Seleziona o crea un alimento." };
   if (!data) return { error: "La data è obbligatoria." };
   if (!Number.isFinite(quantitaG) || quantitaG <= 0) {
@@ -31,7 +31,7 @@ export async function aggiungiPasto(
   }
 
   try {
-    await creaPasto({ data, tipoPasto: tipoPastoRaw as TipoPasto, alimentoId, quantitaG, note });
+    await creaPasto({ data, tipoPasto, momento: quale, alimentoId, quantitaG, note });
   } catch (e) {
     return { error: (e as Error).message };
   }
@@ -53,11 +53,12 @@ export async function registraPastoDaTemplate(
 ): Promise<RegistraPastoDaTemplateState> {
   await requireWriter();
 
-  const tipoPastoRaw = String(formData.get("tipo_pasto") ?? "");
+  const momento = leggiMomento(formData.get("momento"));
   const data = String(formData.get("data") ?? "").trim();
   const composizioneRaw = String(formData.get("composizione") ?? "");
 
-  if (!TIPI_PASTO.includes(tipoPastoRaw as TipoPasto)) return { error: "Seleziona un tipo pasto valido." };
+  if (!momento) return { error: "Seleziona un pasto valido." };
+  const { tipo_pasto: tipoPasto, momento: quale } = colonneMomento(momento);
   if (!data) return { error: "La data è obbligatoria." };
 
   let composizione: ComposizioneItem[];
@@ -75,7 +76,7 @@ export async function registraPastoDaTemplate(
   }
 
   try {
-    await registraPastoDaTemplateQuery({ data, tipoPasto: tipoPastoRaw as TipoPasto, composizione });
+    await registraPastoDaTemplateQuery({ data, tipoPasto, momento: quale, composizione });
   } catch (e) {
     return { error: (e as Error).message };
   }

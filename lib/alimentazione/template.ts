@@ -201,6 +201,7 @@ export function aderenzaMedia(
 export async function registraPastoDaTemplate(input: {
   data: string;
   tipoPasto: TipoPasto;
+  momento?: string | null;
   composizione: ComposizioneItem[];
 }): Promise<void> {
   if (input.composizione.length === 0) return;

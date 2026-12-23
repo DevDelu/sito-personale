@@ -4,7 +4,8 @@ import { getTotaliPeriodo } from "@/lib/spese/queries";
 import { getPosizioniCorrenti } from "@/lib/investimenti/queries";
 import { getAlimenti, getPastiByData, getRiepilogoTdee } from "@/lib/alimentazione/queries";
 import { trovaAlimento } from "@/lib/alimentazione/fonti-alimenti";
-import { calcolaVoce, cercaVoce, kcal100, riepilogoPasto, tipoDallOra, type TipoPasto, type VoceDetta, type VocePasto } from "@/lib/alimentazione/pasto-assistente";
+import { colonneMomento, etichettaMomento, leggiMomento, momentoDi, type Momento } from "@/lib/alimentazione/momenti";
+import { calcolaVoce, cercaVoce, kcal100, momentoDallOra, riepilogoPasto, titoloPasto, type VoceDetta, type VocePasto } from "@/lib/alimentazione/pasto-assistente";
 import { oraItalia } from "@/lib/oggi/giornata";
 import { inserisciFeedback } from "@/lib/feedback/queries";
 import { FEEDBACK_TIPI, type AttritoEvento, type FeedbackTipo } from "@/lib/feedback/types";
@@ -27,7 +28,8 @@ export type Categoria = { id: string; nome: string; tipo: string };
 export type Contesto = {
   oggi: string;
   categorie: Categoria[];
-  bozze: { id: string; riepilogo: string }[];
+  // momento: solo per i pasti, la card lo fa cambiare prima della conferma.
+  bozze: { id: string; riepilogo: string; momento?: Momento }[];
   // Bozze chiuse a voce in questo messaggio: la UI aggiorna le card.
   bozzeChiuse: { id: string; stato: "confermata" | "annullata"; messaggio?: string }[];
   canale?: "telegram" | "voce";
@@ -129,7 +131,7 @@ export const DEFINIZIONI: DefinizioneStrumento[] = opzionaliNullabili([
       parameters: {
         type: "object",
         properties: {
-          tipo_pasto: { type: "string", enum: ["colazione", "pranzo", "cena", "spuntino"], description: "Ometti se non lo dice: si deduce dall'ora" },
+          tipo_pasto: { type: "string", enum: ["colazione", "spuntino", "pranzo", "merenda", "cena"], description: "Quello che dice Lorenzo: 'spuntino' è di metà mattina, 'merenda' di pomeriggio; se dice spuntino resta spuntino a qualunque ora. Ometti se non lo dice: si deduce dall'ora" },
           data: { type: "string", description: "YYYY-MM-DD. Ometti se è oggi" },
           voci: {
             type: "array",
@@ -233,12 +235,9 @@ async function proponiMovimento(args: Args, ctx: Contesto) {
   return { bozza_creata: true, riepilogo, nota: "Lorenzo vedrà i bottoni Conferma/Annulla: non chiedere altra conferma." };
 }
 
-const TIPI_PASTO: TipoPasto[] = ["colazione", "pranzo", "cena", "spuntino"];
 
 async function proponiPasto(args: Args, ctx: Contesto) {
-  const tipo: TipoPasto = TIPI_PASTO.includes(args.tipo_pasto as TipoPasto)
-    ? (args.tipo_pasto as TipoPasto)
-    : tipoDallOra(oraItalia(new Date()));
+  const momento = leggiMomento(args.tipo_pasto) ?? momentoDallOra(oraItalia(new Date()));
   const data = args.data === undefined || args.data === "" ? ctx.oggi : args.data;
   if (!dataValida(data, ctx.oggi)) return { errore: `Data non valida: ${String(args.data)}` };
   const grezze = Array.isArray(args.voci) ? (args.voci as VoceDetta[]).slice(0, 15) : [];
@@ -262,13 +261,13 @@ async function proponiPasto(args: Args, ctx: Contesto) {
   const admin = createAdminClient();
   const { data: riga, error } = await admin
     .from("assistente_bozze")
-    .insert({ tipo: "pasto", titolo: `${tipo}: ${voci.map((v) => v.alimento_nome).join(", ")}`.slice(0, 200), importo: null, data, pasto: { tipo_pasto: tipo, voci } })
+    .insert({ tipo: "pasto", titolo: titoloPasto(momento, voci), importo: null, data, pasto: { ...colonneMomento(momento), voci } })
     .select("id")
     .single();
   if (error) throw new Error(/importo|pasto|check/i.test(error.message) ? "Manca la migration 043 su Supabase per registrare i pasti a voce." : error.message);
-  const riepilogo = riepilogoPasto(tipo, data as string, voci);
-  ctx.bozze.push({ id: riga.id, riepilogo });
-  return { bozza_creata: true, kcal_totali: kcal, riepilogo, nota: "Lorenzo vedrà Conferma/Annulla: non chiedere altra conferma." };
+  const riepilogo = riepilogoPasto(momento, data as string, voci);
+  ctx.bozze.push({ id: riga.id, riepilogo, momento });
+  return { bozza_creata: true, kcal_totali: kcal, riepilogo, nota: "Lorenzo vedrà Conferma/Annulla e può cambiare il pasto dalla card: non chiedere altra conferma." };
 }
 
 async function proponiEvento(args: Args, ctx: Contesto) {
@@ -415,7 +414,7 @@ async function alimentazioneGiorno(args: Args, ctx: Contesto) {
     Math.round(pasti.reduce((s, p) => s + Number(p[k]), 0));
   return {
     data,
-    pasti: pasti.map((p) => ({ tipo: p.tipo_pasto, alimento: p.alimento_nome, grammi: p.quantita_g, kcal: Math.round(p.kcal) })),
+    pasti: pasti.map((p) => ({ tipo: etichettaMomento(momentoDi(p, (iso) => oraItalia(new Date(iso)))), alimento: p.alimento_nome, grammi: p.quantita_g, kcal: Math.round(p.kcal) })),
     totali: { kcal: somma("kcal"), proteine_g: somma("proteine_g"), carboidrati_g: somma("carboidrati_g"), grassi_g: somma("grassi_g") },
     target_kcal: tdee.ok ? Math.round(tdee.targetKcal) : null,
   };
