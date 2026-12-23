@@ -9,6 +9,7 @@ import { mostraToast } from "@/lib/toast/bus";
 import { useWakeLock } from "@/hooks/useWakeLock";
 import { MAX_TURNI, type Turno } from "@/lib/assistente/storia";
 import type { AttritoEvento } from "@/lib/feedback/types";
+import { spezzaImporti } from "@/lib/assistente/importi-nel-testo";
 import { Sfera } from "./Sfera";
 import st from "./assistente.module.css";
 
@@ -283,10 +284,10 @@ export function ParlaConRadar({ pagina, attrito, inSheet = false, onChiudi }: Pr
           <ul className={st.messaggi} aria-live="polite">
             {messaggi.map((m) => (
               <li key={m.id} className="flex flex-col gap-2">
-                <p className={`importo ${m.ruolo === "user" ? st.mio : st.suo}`}>{m.testo}</p>
+                <p className={m.ruolo === "user" ? st.mio : st.suo}><ConImportiSfocati testo={m.testo} /></p>
                 {m.bozze?.map((b) => (
                   <div key={b.id} data-fb-area="assistente.bozza" className={st.bozza}>
-                    <p className="importo">{b.riepilogo}</p>
+                    <p><ConImportiSfocati testo={b.riepilogo} /></p>
                     {b.stato === "confermata" ? (
                       <p className="mt-2 flex items-center gap-1 text-entrata">
                         <Check className="h-4 w-4 shrink-0" /> {b.messaggio ?? "Salvata"}
@@ -329,7 +330,7 @@ export function ParlaConRadar({ pagina, attrito, inSheet = false, onChiudi }: Pr
             ))}
             {dettato && (
               <li className="flex flex-col">
-                <p className={`importo ${st.mio} ${st.dettato}`}>{dettato}…</p>
+                <p className={`${st.mio} ${st.dettato}`}><ConImportiSfocati testo={dettato} />…</p>
               </li>
             )}
           </ul>
@@ -367,5 +368,23 @@ export function ParlaConRadar({ pagina, attrito, inSheet = false, onChiudi }: Pr
         </form>
       </div>
     </div>
+  );
+}
+
+// Modalità discreta: nella chat si sfocano solo le cifre in euro, il resto del
+// messaggio resta leggibile (prima si sfocava tutto il messaggio).
+function ConImportiSfocati({ testo }: { testo: string }) {
+  return (
+    <>
+      {spezzaImporti(testo).map((p, i) =>
+        p.importo ? (
+          <span key={i} className="importo inline-block">
+            {p.testo}
+          </span>
+        ) : (
+          p.testo
+        ),
+      )}
+    </>
   );
 }
