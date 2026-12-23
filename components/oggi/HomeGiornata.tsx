@@ -5,7 +5,6 @@ import Link from "next/link";
 import {
   Apple,
   CalendarDays,
-  ChartPie,
   Dumbbell,
   Footprints,
   Moon,
@@ -19,17 +18,13 @@ import {
   durata,
   hm,
   momentoDelGiorno,
-  orePiene,
   saluto,
-  statsGiornata,
   type Blocco,
-  type GruppoAllocazione,
+  type ImpegnoProssimo,
 } from "@/lib/oggi/giornata";
 import { oreSonno } from "@/lib/garmin/dati";
-import type { RitmoBudget } from "@/lib/spese/budget";
 import { UMORI } from "@/lib/oggi/vita";
 import { Cielo } from "./Cielo";
-import { GraficoPortafoglio } from "./GraficoPortafoglio";
 import s from "./giornata.module.css";
 
 export type DatiHome = {
@@ -40,6 +35,8 @@ export type DatiHome = {
   blocchi: Blocco[] | null;
   // Titoli degli eventi di tutto il giorno (e compleanni) di oggi.
   interi: string[];
+  // Cosa arriva da domani in poi, al massimo quattro voci.
+  prossimi: ImpegnoProssimo[];
   spese: {
     oggi: number;
     ieri: number;
@@ -47,17 +44,10 @@ export type DatiHome = {
     mesePrima: number | null;
     nomeMese: string;
     nomeMesePrima: string;
-    budget: RitmoBudget | null;
   } | null;
   movimenti: { id: string; titolo: string; data: string; categoria: string; colore: string; importo: number; tipo: "spesa" | "entrata" }[] | null;
-  portafoglio: {
-    valore: number;
-    plus: number;
-    plusPct: number | null;
-    principale: { ticker: string; nome: string; quota: number } | null;
-    allocazione: GruppoAllocazione[];
-    storico: { data: string; totale: number }[];
-  } | null;
+  // storico = valore degli ultimi 3 mesi, solo per la linea nel riquadro.
+  portafoglio: { valore: number; plusPct: number | null; storico: number[] } | null;
   // null = lettura fallita; collegato = c'è un orologio Garmin.
   salute: { sonnoMin: number | null; passi: number | null; obiettivoPassi: number; collegato: boolean } | null;
   kcal: { mangiate: number; target: number | null } | null;
@@ -69,9 +59,6 @@ export type DatiHome = {
 const euro = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR" });
 const euro0 = new Intl.NumberFormat("it-IT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 const pct = (n: number) => `${n >= 0 ? "+" : "−"}${Math.abs(n).toLocaleString("it-IT", { maximumFractionDigits: 1 })}%`;
-
-const COLORI_ALLOCAZIONE = ["var(--lp-blue)", "var(--lp-green)", "#d946ef", "var(--lp-amber)", "var(--lp-orange)"];
-
 
 // Ora decimale corrente in Italia, ricalcolata ogni minuto dall'orologio del
 // telefono: nessuna richiesta al server.
@@ -128,17 +115,13 @@ export function HomeGiornata({ dati }: { dati: DatiHome }) {
         <section data-fb-area="oggi.giornata.spese" className={`${s.card} ${s.entra}`} style={{ "--c": "var(--lp-amber)", animationDelay: "140ms" } as CSSProperties}>
           <UltimeSpese dati={dati} />
         </section>
-        <section data-fb-area="oggi.giornata.portafoglio" className={`${s.card} ${s.entra}`} style={{ "--c": "var(--lp-violet)", animationDelay: "180ms" } as CSSProperties}>
-          <CartaPortafoglio portafoglio={dati.portafoglio} />
+        <section data-fb-area="oggi.giornata.agenda" className={s.entra} style={{ "--c": "var(--lp-blue)", animationDelay: "180ms" } as CSSProperties}>
+          <LaGiornata blocchi={dati.blocchi} interi={dati.interi} prossimi={dati.prossimi} ora={ora} />
         </section>
       </div>
 
-      <section data-fb-area="oggi.giornata.agenda" className={`${s.card} ${s.entra}`} style={{ "--c": "var(--lp-blue)", animationDelay: "220ms" } as CSSProperties}>
-        <LaGiornata blocchi={dati.blocchi} interi={dati.interi} ora={ora} />
-      </section>
-
       {dati.umoreOggi !== undefined && (
-        <section data-fb-area="oggi.giornata.chiudi" className={`${s.card} ${s.entra}`} style={{ "--c": "var(--lp-green)", animationDelay: "260ms" } as CSSProperties}>
+        <section data-fb-area="oggi.giornata.chiudi" className={`${s.card} ${s.entra}`} style={{ "--c": "var(--lp-green)", animationDelay: "220ms" } as CSSProperties}>
           <ChiudiGiornata umore={dati.umoreOggi} oggi={dati.oggi} />
         </section>
       )}
@@ -170,19 +153,6 @@ function Riassunto({ dati, adesso }: { dati: DatiHome; adesso: ReturnType<typeof
           <>Spese non disponibili.</>
         )}
       </p>
-      {spese?.budget && (
-        <p className={s.riassuntoNota}>
-          {spese.budget.residuo > 0 ? (
-            <>
-              Ti restano <b><Importo>{euro.format(spese.budget.perGiorno)}</Importo></b> al giorno fino a fine mese.
-            </>
-          ) : (
-            <>
-              Budget del mese superato di <b><Importo>{euro.format(-spese.budget.residuo)}</Importo></b>.
-            </>
-          )}
-        </p>
-      )}
       {adesso.tipo !== "libero" && (
         <p className={s.riassuntoNota}>
           {adesso.tipo === "in-corso" ? "Adesso: " : "Dopo: "}
@@ -304,6 +274,7 @@ function Tessera({
   valore,
   sotto,
   quota,
+  linea,
   larga,
 }: {
   href: string;
@@ -313,6 +284,7 @@ function Tessera({
   valore: ReactNode;
   sotto: ReactNode;
   quota?: number;
+  linea?: number[];
   larga?: boolean;
 }) {
   return (
@@ -328,7 +300,20 @@ function Tessera({
           <i style={{ width: `${Math.max(3, Math.min(100, quota * 100))}%` }} />
         </span>
       )}
+      {linea && linea.length > 1 && <Lineetta valori={linea} />}
     </Link>
+  );
+}
+
+// Andamento in miniatura: solo la forma, nessun numero né tocco.
+function Lineetta({ valori }: { valori: number[] }) {
+  const min = Math.min(...valori);
+  const salto = Math.max(...valori) - min || 1;
+  const punti = valori.map((v, i) => `${((i / (valori.length - 1)) * 100).toFixed(1)},${(18 - ((v - min) / salto) * 16).toFixed(1)}`).join(" ");
+  return (
+    <svg className={s.lineetta} viewBox="0 0 100 20" preserveAspectRatio="none" aria-hidden="true">
+      <polyline points={punti} fill="none" stroke="var(--c)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+    </svg>
   );
 }
 
@@ -353,18 +338,7 @@ function Tessere({ dati }: { dati: DatiHome }) {
         etichetta={spese ? spese.nomeMese.charAt(0).toUpperCase() + spese.nomeMese.slice(1) : "Mese"}
         valore={spese ? <Importo>{euro0.format(spese.mese)}</Importo> : "—"}
         sotto={
-          spese?.budget ? (
-            <>
-              di <Importo>{euro0.format(spese.budget.budget)}</Importo> ·{" "}
-              {spese.budget.residuo > 0 ? (
-                <>
-                  <Importo>{euro.format(spese.budget.perGiorno)}</Importo>/giorno
-                </>
-              ) : (
-                "superato"
-              )}
-            </>
-          ) : spese && confronto !== null ? (
+          spese && confronto !== null ? (
             <>
               {pct((confronto - 1) * 100)} su {spese.nomeMesePrima} a oggi
             </>
@@ -374,7 +348,7 @@ function Tessere({ dati }: { dati: DatiHome }) {
             "non disponibile"
           )
         }
-        quota={spese?.budget ? Math.min(1, spese.budget.quota) : confronto !== null ? Math.min(1, confronto) : undefined}
+        quota={confronto !== null ? Math.min(1, confronto) : undefined}
       />
       <Tessera
         href="/investimenti"
@@ -389,9 +363,10 @@ function Tessere({ dati }: { dati: DatiHome }) {
             "non disponibile"
           )
         }
+        linea={portafoglio?.storico}
       />
       <Tessera
-        href="/oggi/salute"
+        href="/oggi/salute#sonno"
         colore="var(--lp-blue)"
         icona={<Moon size={18} aria-hidden="true" />}
         etichetta="Sonno"
@@ -400,7 +375,7 @@ function Tessere({ dati }: { dati: DatiHome }) {
         quota={salute?.sonnoMin != null ? salute.sonnoMin / 480 : undefined}
       />
       <Tessera
-        href="/oggi/salute"
+        href="/oggi/salute#passi"
         colore="var(--lp-green)"
         icona={<Footprints size={18} aria-hidden="true" />}
         etichetta="Passi"
@@ -445,6 +420,8 @@ function UltimeSpese({ dati }: { dati: DatiHome }) {
   const { movimenti, spese } = dati;
   return (
     <>
+      {/* Tutta la card apre Spese; il pulsante in fondo resta un tocco a parte. */}
+      <Link prefetch={false} href="/spese" className={s.tutta} aria-label="Apri le Spese" />
       <div className={s.cardTesta}>
         <span className={s.icona}>
           <Wallet size={22} aria-hidden="true" />
@@ -466,7 +443,7 @@ function UltimeSpese({ dati }: { dati: DatiHome }) {
         <ul className={s.movimenti}>
           {movimenti.map((m) => (
             <li key={m.id} data-fb-entita={`movimento:${m.id}`}>
-              <Link prefetch={false} href="/spese/gestione" className={s.movimento}>
+              <div className={s.movimento}>
                 <span className={s.pallino} style={{ background: m.colore }} aria-hidden="true" />
                 <span className="min-w-0">
                   <span className={`${s.movimentoTitolo} block`}>{m.titolo}</span>
@@ -480,50 +457,14 @@ function UltimeSpese({ dati }: { dati: DatiHome }) {
                     {euro.format(Math.abs(m.importo))}
                   </Importo>
                 </span>
-              </Link>
+              </div>
             </li>
           ))}
         </ul>
       )}
-      <Link prefetch={false} href="/spese/nuovo" className={s.pulsante}>
+      <Link prefetch={false} href="/spese/nuovo" className={`${s.pulsante} ${s.sopra}`}>
         <Plus size={18} aria-hidden="true" /> Aggiungi una spesa
       </Link>
-    </>
-  );
-}
-
-function CartaPortafoglio({ portafoglio }: { portafoglio: DatiHome["portafoglio"] }) {
-  return (
-    <>
-      <div className={s.cardTesta}>
-        <span className={s.icona}>
-          <ChartPie size={22} aria-hidden="true" />
-        </span>
-        <div>
-          <h2 className={s.cardTitolo}>Portafoglio</h2>
-          <p className={s.cardSotto}>Ultimi 3 mesi · scorri col dito</p>
-        </div>
-        <Link prefetch={false} href="/investimenti" className={`${s.cardAzione} ${s.su}`} style={{ color: "var(--lp-violet)" }}>
-          Apri
-        </Link>
-      </div>
-      {portafoglio === null ? (
-        <p className={s.vuoto}>Portafoglio non disponibile, riprova tra poco.</p>
-      ) : (
-        <>
-          <GraficoPortafoglio storico={portafoglio.storico} valoreAttuale={portafoglio.valore} />
-          {portafoglio.allocazione.length > 0 && (
-            <div className={s.legenda}>
-              {portafoglio.allocazione.map((g, i) => (
-                <span key={g.chiave}>
-                  <i style={{ background: COLORI_ALLOCAZIONE[i % COLORI_ALLOCAZIONE.length] }} />
-                  {g.etichetta} {Math.round(g.quota * 100)}%
-                </span>
-              ))}
-            </div>
-          )}
-        </>
-      )}
     </>
   );
 }
@@ -531,9 +472,11 @@ function CartaPortafoglio({ portafoglio }: { portafoglio: DatiHome["portafoglio"
 const INIZIO_LINEA = 6;
 const FINE_LINEA = 24;
 
-function LaGiornata({ blocchi, interi, ora }: { blocchi: Blocco[] | null; interi: string[]; ora: number }) {
+// La giornata in tre parti: cosa c'è adesso (o tra poco), la linea delle ore da
+// scorrere col dito e cosa arriva dopo. Toccando in qualsiasi punto si apre l'Agenda.
+function LaGiornata({ blocchi, interi, prossimi, ora }: { blocchi: Blocco[] | null; interi: string[]; prossimi: ImpegnoProssimo[]; ora: number }) {
   const scorri = useRef<HTMLDivElement>(null);
-  const larghezzaOra = 72;
+  const larghezzaOra = 64;
   // All'apertura la linea parte un'ora prima di adesso.
   useEffect(() => {
     const el = scorri.current;
@@ -543,113 +486,95 @@ function LaGiornata({ blocchi, interi, ora }: { blocchi: Blocco[] | null; interi
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (blocchi === null) {
-    return (
-      <>
-        <TestaGiornata sotto="Agenda non disponibile, riprova tra poco." />
-      </>
-    );
-  }
-  const st = statsGiornata(blocchi, ora);
-  const piene = orePiene(blocchi, INIZIO_LINEA, FINE_LINEA);
-  const visibili = blocchi.filter((b) => b.fine > INIZIO_LINEA);
-  return (
-    <>
-      <TestaGiornata
-        sotto={
-          blocchi.length
-            ? `${blocchi.length} ${blocchi.length === 1 ? "blocco" : "blocchi"} · ${durata(st.pianificate)} pianificate · tocca per aprire`
-            : "Niente in agenda con un orario. Giornata libera."
-        }
-      />
-      {interi.length > 0 && (
-        <p className={s.interi}>
-          <b>Tutto il giorno:</b> {interi.join(", ")}
-        </p>
-      )}
-      <div className={s.scorri} ref={scorri}>
-        <div className={s.linea} style={{ width: (FINE_LINEA - INIZIO_LINEA) * larghezzaOra }}>
-          {Array.from({ length: FINE_LINEA - INIZIO_LINEA }, (_, i) => (
-            <div key={i} className={s.ora} style={{ left: i * larghezzaOra }}>
-              {String(INIZIO_LINEA + i).padStart(2, "0")}:00
-            </div>
-          ))}
-          {visibili.map((b) => {
-            const da = Math.max(INIZIO_LINEA, b.inizio);
-            return (
-              <Link
-                prefetch={false}
-                key={b.id}
-                href={b.href}
-                className={s.blocco}
-                data-passato={b.fine <= ora}
-                style={{
-                  "--c": b.colore,
-                  left: (da - INIZIO_LINEA) * larghezzaOra + 2,
-                  width: Math.max(44, (b.fine - da) * larghezzaOra - 4),
-                } as CSSProperties}
-              >
-                {b.titolo}
-                <small>
-                  {hm(b.inizio)}–{hm(b.fine)} · {b.tipo === "evento" ? "Agenda" : "Allenamento"}
-                </small>
-              </Link>
-            );
-          })}
-          {ora >= INIZIO_LINEA && (
-            <div className={s.adesso} style={{ left: (ora - INIZIO_LINEA) * larghezzaOra }} aria-hidden="true">
-              <span>{hm(ora)}</span>
-            </div>
-          )}
-        </div>
-      </div>
-      <p className={s.sotto} style={{ marginTop: 8 }}>
-        Ore piene
-      </p>
-      <div className={s.piene} aria-hidden="true">
-        {piene.map((v, i) => (
-          <i
-            key={i}
-            style={{
-              height: `${Math.max(14, v * 100)}%`,
-              background: v > 0 ? (blocchi.find((b) => b.inizio < INIZIO_LINEA + i + 1 && b.fine > INIZIO_LINEA + i)?.colore ?? undefined) : undefined,
-            }}
-          />
-        ))}
-      </div>
-      <div className={s.statistiche}>
-        <Statistica colore="var(--lp-blue)" etichetta="Pianificato" valore={durata(st.pianificate)} />
-        <Statistica colore="var(--lp-green)" etichetta="Tempo libero" valore={durata(st.libero)} />
-        <Statistica colore="var(--lp-violet)" etichetta="Fatto finora" valore={durata(st.fatte)} />
-        <Statistica colore="var(--lp-orange)" etichetta="Rimasti oggi" valore={`${st.rimasti} ${st.rimasti === 1 ? "blocco" : "blocchi"}`} />
-      </div>
-    </>
-  );
-}
+  const tutti = blocchi ?? [];
+  const adesso = calcolaAdesso(tutti, ora);
+  const primo = adesso.tipo === "libero" ? null : adesso.blocco;
+  const visibili = tutti.filter((b) => b.fine > INIZIO_LINEA);
+  const dopo = [
+    ...tutti.filter((b) => b.inizio > ora && b.id !== primo?.id).map((b) => ({ id: b.id, giorno: "Oggi", ora: hm(b.inizio), titolo: b.titolo, colore: b.colore })),
+    ...prossimi,
+  ].slice(0, 4);
 
-function TestaGiornata({ sotto }: { sotto: string }) {
   return (
-    <div className={s.cardTesta}>
-      <span className={s.icona}>
-        <CalendarDays size={22} aria-hidden="true" />
+    <Link prefetch={false} href="/agenda" className={`${s.card} ${s.giornata}`}>
+      <span className={s.cardTesta}>
+        <span className={s.icona}>
+          <CalendarDays size={22} aria-hidden="true" />
+        </span>
+        <span>
+          <h2 className={s.cardTitolo}>La tua giornata</h2>
+          <span className={`${s.cardSotto} block`}>
+            {blocchi === null
+              ? "Agenda non disponibile, riprova tra poco."
+              : tutti.length
+                ? `${tutti.length} ${tutti.length === 1 ? "impegno" : "impegni"} oggi`
+                : "Oggi niente con un orario."}
+          </span>
+        </span>
       </span>
-      <div>
-        <h2 className={s.cardTitolo}>La tua giornata</h2>
-        <p className={s.cardSotto}>{sotto}</p>
-      </div>
-      <Link prefetch={false} href="/agenda" className={s.cardAzione} style={{ color: "var(--lp-blue)" }}>
-        Agenda
-      </Link>
-    </div>
-  );
-}
 
-function Statistica({ colore, etichetta, valore }: { colore: string; etichetta: string; valore: string }) {
-  return (
-    <div className={s.statistica} style={{ "--c": colore } as CSSProperties}>
-      <span>{etichetta}</span>
-      <b>{valore}</b>
-    </div>
+      {interi.length > 0 && (
+        <span className={s.interi}>
+          <b>Tutto il giorno:</b> {interi.join(", ")}
+        </span>
+      )}
+
+      {primo && (
+        <span className={s.primo} style={{ "--c": primo.colore } as CSSProperties}>
+          <span className={s.primoStato}>{adesso.tipo === "in-corso" ? "Adesso" : adesso.tipo === "prossimo" ? `Tra ${durata(adesso.manca)}` : ""}</span>
+          <span className={s.primoTitolo}>{primo.titolo}</span>
+          <span className={s.primoOra}>
+            {hm(primo.inizio)}–{hm(primo.fine)}
+            {adesso.tipo === "in-corso" && ` · ancora ${durata(adesso.rimasto)}`}
+          </span>
+          {adesso.tipo === "in-corso" && (
+            <span className={s.primoBarra} aria-hidden="true">
+              <i style={{ width: `${Math.min(100, ((ora - primo.inizio) / (primo.fine - primo.inizio)) * 100)}%` }} />
+            </span>
+          )}
+        </span>
+      )}
+
+      {visibili.length > 0 && (
+        <span className={s.scorri} ref={scorri}>
+          <span className={s.linea} style={{ width: (FINE_LINEA - INIZIO_LINEA) * larghezzaOra }}>
+            {Array.from({ length: FINE_LINEA - INIZIO_LINEA }, (_, i) => (
+              <span key={i} className={s.ora} style={{ left: i * larghezzaOra }}>
+                {INIZIO_LINEA + i}
+              </span>
+            ))}
+            {visibili.map((b) => {
+              const da = Math.max(INIZIO_LINEA, b.inizio);
+              return (
+                <span
+                  key={b.id}
+                  className={s.blocco}
+                  data-passato={b.fine <= ora}
+                  style={{ "--c": b.colore, left: (da - INIZIO_LINEA) * larghezzaOra + 2, width: Math.max(40, (b.fine - da) * larghezzaOra - 4) } as CSSProperties}
+                >
+                  <span>{b.titolo}</span>
+                </span>
+              );
+            })}
+            {ora >= INIZIO_LINEA && <span className={s.adesso} style={{ left: (ora - INIZIO_LINEA) * larghezzaOra }} aria-hidden="true" />}
+          </span>
+        </span>
+      )}
+
+      {dopo.length > 0 && (
+        <span className={s.dopo}>
+          {dopo.map((x) => (
+            <span key={x.id} className={s.dopoRiga} style={{ "--c": x.colore } as CSSProperties}>
+              <span className={s.dopoQuando}>
+                <b>{x.giorno}</b>
+                {x.ora ?? "tutto il giorno"}
+              </span>
+              <span className={s.dopoTitolo}>{x.titolo}</span>
+            </span>
+          ))}
+        </span>
+      )}
+    </Link>
   );
 }
 

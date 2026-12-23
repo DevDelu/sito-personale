@@ -6,7 +6,6 @@ import { CalendarDays, ChevronLeft, ChevronRight, LayoutGrid, Plus, ReceiptText 
 import { MovimentiPerCategoria } from "@/components/spese/MovimentiPerCategoria";
 import { RecurringCard } from "@/components/spese/RecurringCard";
 import { calendario, impacchetta, infoMese, perCategoria, type MovimentoMese } from "@/lib/spese/mese";
-import { ritmoBudget } from "@/lib/spese/budget";
 import type { Ricorrente } from "@/lib/spese/ricorrenti";
 import type { Categoria, Deposito, Spesa } from "@/lib/types";
 import s from "@/components/oggi/giornata.module.css";
@@ -25,7 +24,6 @@ export function SpeseMese({
   spese,
   depositi,
   categorie,
-  budget,
   ricorrenti,
   ricorrentiProbabili,
   ultimoCaricamento,
@@ -35,7 +33,6 @@ export function SpeseMese({
   spese: Spesa[];
   depositi: Deposito[];
   categorie: Categoria[];
-  budget: number | null;
   ricorrenti: Ricorrente[];
   ricorrentiProbabili: number;
   ultimoCaricamento: { testo: string; inRitardo: boolean } | null;
@@ -51,8 +48,6 @@ export function SpeseMese({
   const cats = useMemo(() => perCategoria(movimenti), [movimenti]);
   const cal = useMemo(() => calendario(mese, movimenti, oggi), [mese, movimenti, oggi]);
   const bolle = useMemo(() => impacchetta(cats.slice(0, 10).map((c) => ({ id: c.id, valore: c.totale })), 320, 250, 6), [cats]);
-  // Il ritmo del budget vale per il mese in corso; per un mese passato conta il totale.
-  const ritmo = budget ? ritmoBudget(budget, speso, corrente ? oggi : info.fine) : null;
   const risparmiato = entrate > 0 ? Math.round(((entrate - speso) / entrate) * 100) : null;
 
   // Senza filtri si vede solo l'ultimo giorno con movimenti (oggi, se ce ne sono):
@@ -138,42 +133,7 @@ export function SpeseMese({
                 <span className={s.sotto}>Risparmiato</span>
                 <div className={s.valore} style={{ fontSize: 30, marginTop: 2 }}>{risparmiato === null ? "—" : `${risparmiato}%`}</div>
               </div>
-              {ritmo && corrente && (
-                <span className={m.ritmo} data-sopra={ritmo.scarto > 0}>
-                  <span className="importo">
-                    {ritmo.scarto > 0 ? "Sopra il ritmo di " : "Sotto il ritmo di "}
-                    {euro0.format(Math.abs(ritmo.scarto))}
-                  </span>
-                </span>
-              )}
             </div>
-            {ritmo ? (
-              <>
-                <div className={m.budget} aria-hidden="true">
-                  <i style={{ width: `${Math.min(100, ritmo.quota * 100)}%` }} />
-                  {corrente && <b style={{ left: `${Math.min(100, (ritmo.attesoAOggi / ritmo.budget) * 100)}%` }} />}
-                </div>
-                <p className={s.sotto} style={{ marginTop: 8 }}>
-                  Budget <span className="importo">{euro0.format(ritmo.budget)}</span>
-                  {corrente &&
-                    (ritmo.residuo > 0 ? (
-                      <>
-                        {" "}
-                        · <span className="importo">{euro.format(ritmo.perGiorno)}</span> al giorno da qui a fine mese
-                      </>
-                    ) : (
-                      " · superato"
-                    ))}
-                </p>
-              </>
-            ) : (
-              <p className={s.sotto} style={{ marginTop: 10 }}>
-                <Link prefetch={false} href="/impostazioni" style={{ color: "var(--lp-blue)", fontWeight: 600 }}>
-                  Imposta un budget
-                </Link>{" "}
-                per vedere quanto puoi spendere al giorno.
-              </p>
-            )}
           </section>
 
           <section data-fb-area="spese.overview.categorie" className={`${s.card} ${s.entra}`} style={{ "--c": "var(--lp-red)", animationDelay: "60ms" } as CSSProperties}>

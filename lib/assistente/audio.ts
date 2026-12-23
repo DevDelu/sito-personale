@@ -1,11 +1,10 @@
 "use client";
 
 // Sblocco dell'audio per la conversazione a voce. iOS concede AudioContext
-// "running" e sintesi vocale solo se partono dentro un gesto dell'utente:
-// il pulsante centrale della tab bar e l'invito "Qualcosa non va?" chiamano
-// sbloccaAudio() nel loro onClick, prima di aprire lo sheet; il motore
-// (hooks/useConversazioneVocale.ts) riusa poi lo stesso contesto. Senza,
-// il microfono sentirebbe solo silenzio e l'ascolto non partirebbe mai.
+// "running" e sintesi vocale solo se partono dentro un gesto dell'utente: lo fa il
+// tocco sul microfono (hooks/useConversazioneVocale.ts). Aprire l'assistente non
+// tocca né audio né microfono (23/12/2026): rallentava l'animazione e iOS chiedeva
+// il permesso anche a chi voleva solo scrivere.
 
 let contesto: AudioContext | null = null;
 
@@ -35,27 +34,3 @@ export function contestoAudio(): AudioContext | null {
 export const VINCOLI_MICROFONO: MediaStreamConstraints = {
   audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
 };
-
-// Microfono chiesto già nel tap, mentre il pannello si sta ancora aprendo: è la
-// parte più lenta dell'avvio. Il motore lo ritira con ritiraMicrofono(); se
-// nessuno lo ritira (pannello mai comparso) si spegne da solo.
-const SCADENZA_MICROFONO_MS = 8000;
-let microfono: Promise<MediaStream> | null = null;
-
-export function preparaMicrofono() {
-  if (microfono || !navigator.mediaDevices?.getUserMedia) return;
-  const richiesta = navigator.mediaDevices.getUserMedia(VINCOLI_MICROFONO);
-  microfono = richiesta;
-  richiesta.catch(() => {}); // l'errore lo gestisce chi lo ritira
-  setTimeout(() => {
-    if (microfono !== richiesta) return;
-    microfono = null;
-    void richiesta.then((s) => s.getTracks().forEach((t) => t.stop())).catch(() => {});
-  }, SCADENZA_MICROFONO_MS);
-}
-
-export function ritiraMicrofono(): Promise<MediaStream> {
-  const pronto = microfono;
-  microfono = null;
-  return pronto ?? navigator.mediaDevices.getUserMedia(VINCOLI_MICROFONO);
-}

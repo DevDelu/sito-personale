@@ -153,9 +153,10 @@ Supabase vivono in `lib/<dominio>/queries.ts`, mai inline nei componenti.
   regole in `lib/shell/avvio.ts`: a ogni lancio e al ritorno dopo 30 minuti in background, tranne notifiche, che il service
   worker segna con `#da-notifica`, e sessioni di allenamento). Login, reset password, `/login` da loggato e `start_url` della PWA
   portano qui; prima pillola della navigazione) in stile life planner, dal prototipo "Radar home giornata" (20/12/2026):
-  cielo che cambia da solo con l'ora vera (nessuna scelta manuale) e segue il tema (panna o nero, colori `--hero-*` in `giornata.module.css`); riquadri in quest'ordine: spese di oggi, mese, portafoglio, sonno, passi, kcal, allenamento (23/12/2026), orologio di 24 ore con gli impegni, riquadri (spese di oggi e del mese con il
-  confronto sul mese prima, portafoglio, posizione principale, kcal, allenamento), ultimi movimenti, grafico del
-  portafoglio da scorrere col dito, timeline della giornata. Solo dati veri, logica pura in `lib/oggi/giornata.ts`
+  cielo che cambia da solo con l'ora vera (nessuna scelta manuale) e segue il tema (panna o nero, colori `--hero-*` in `giornata.module.css`); riquadri in quest'ordine: spese di oggi, mese, portafoglio, sonno, passi, kcal, allenamento
+  (Sonno e Passi aprono la loro scheda in Salute, `/oggi/salute#sonno`; il portafoglio ha solo una lineetta), ultimi movimenti (tutta la card apre
+  Spese) e "La tua giornata" (tutta la card apre l'Agenda: impegno di adesso o il prossimo, linea delle ore, cosa arriva nei prossimi 7 giorni). Niente
+  statistiche, "ore piene" né grafico del portafoglio (tolti il 23/12/2026). Solo dati veri, logica pura in `lib/oggi/giornata.ts`
   (testata), ogni lettura in `Promise.allSettled` con "non disponibile"; nessuna chiamata esterna (prezzi già
   salvati). Numeri grandi in serif di sistema (`ui-serif`/New York), nessun font scaricato. Questa direzione
   sostituisce le scelte del 16/12 sulla home (solo tema chiaro, niente illustrazioni).
@@ -194,7 +195,7 @@ una route cron nuova deve chiamarlo; senza `CRON_SECRET` in Production i cron sm
 - `/api/agenda/cron-sync` — sync agenda Google, notifica via email (Resend) se il refresh token
   è scaduto
 - `/api/agenda/note-reminder` — push "Buongiorno" che apre `/oggi` (le note del giorno sono state tolte il 22/12/2026, la tabella `note_giorno` resta): agenda
-  di oggi (`lib/agenda/digest.ts`) più budget al giorno e pagamenti attesi in scadenza entro 3 giorni o non trovati
+  di oggi (`lib/agenda/digest.ts`) più pagamenti attesi in scadenza entro 3 giorni o non trovati
   (`lib/oggi/buongiorno.ts`, testato); ogni parte che fallisce resta fuori, nessun push se non c'è nulla
 
 ### PWA e notifiche push
@@ -219,7 +220,7 @@ Punti da tenere a mente:
   tratta (`lib/push/titoli.test.ts`).
 - **Iscrizione che si ripara da sola** (`components/push/PushSempreAttive.tsx`, `lib/push/iscrizione.ts`): a ogni apertura, se il permesso c'è, si
   ricontrolla l'iscrizione e la si rimanda al server (al massimo una volta al giorno). Una nuova da iPhone cancella le vecchie da iPhone: Apple accetta
-  gli invii anche a installazioni tolte, e gli avvisi risultavano arrivati senza vedersi (23/12/2026).
+  gli invii anche a installazioni tolte, e gli avvisi risultavano arrivati senza vedersi (23/12/2026). Permesso perso: avviso al massimo una volta a settimana.
 - **Notifica con l'app aperta**: `sw.js` chiede la pagina con `postMessage` (`AvvioSullaHome` risponde), senza ricaricare; `navigate()` è la riserva.
 - **Ogni push deve mostrare una notifica**: su iOS un push che non chiama
   `showNotification()` porta il sistema a revocare la subscription. Il handler `push` in
@@ -276,7 +277,7 @@ chiave generata nel database (`avvisi_chiave`) oppure `CRON_SECRET` per le prove
 - `eventi`: eventi con orario entro l'anticipo scelto (15/30/60 minuti o un giorno). Quelli aggiunti da Google contano
   solo dopo una sincronizzazione (di notte o aprendo l'Agenda).
 - `giornata` (9:00): compleanni un mese prima, due settimane prima (regalo) e il giorno stesso; pesata del mese il 1, 3 e
-  7 se manca. L'avviso "budget quasi finito" è stato tolto (22/12/2026), il budget resta.
+  7 se manca. L'avviso "budget quasi finito" è stato tolto il 22/12/2026, il budget intero il 23/12.
 - `apertura` e `prezzi` (migration `045_borsa_regali_recap.sql`): seguono l'orario di **New York** (`America/New_York`, quindi
   15:35 italiane, 14:35 quando l'ora legale non coincide) e la tabella `borsa_usa_giorni` (festività e chiusure anticipate
   NYSE fino al 2028: **aggiungere gli anni nuovi**). A borsa aperta un controllo all'ora più uno alla chiusura; a borsa chiusa
@@ -326,8 +327,9 @@ layout desktop dell'area privata non cambiano.
   `#0a0a0a` nei componenti, in tema giorno spariscono. Barra di stato `default` (23/12/2026): nessuna fascia né ombra; chi ha
   installato Radar prima vede l'ora bianca finché non lo riaggiunge alla Home (iOS fissa lo stile all'installazione). Gli `h2` sono in serif di sistema (`--app-serif`). Il sito pubblico non cambia.
 - **Avvio dell'app** (`AvvioRadar`, `lib/pwa/splash.ts`): iOS sfuma dall'immagine statica alla pagina e nei primi istanti le dà
-  un'altezza più corta di 59pt. Per questo il logo si centra su `screen.height` (script in testa) e resta fermo 0,4 s, identico
-  all'immagine statica, prima di animarsi. Se cambi icona, scritta o colori, cambia **insieme** immagini statiche e animazione.
+  un'altezza più corta di 59pt e una safe-area a zero. Per questo il logo si centra su `screen.height` (script in testa), **mai** su `innerHeight` o
+  `env()` letti all'avvio (saltava), e resta fermo 0,4 s, identico all'immagine statica, prima di animarsi. La scritta è fatta di tracciati
+  (`scritta-radar.ts`), non del font, che arrivava dopo. L'eventuale spazio sopra la pagina si misura ad avvio finito e vale dalla volta dopo. Se cambi icona, scritta o colori, cambia **insieme** immagini statiche e animazione.
 - **Desktop**: niente barra in alto né pillole. Nascondi importi, giorno/notte, area pubblica ed esci sono in fondo alla
   barra laterale. Le classi `md:hidden` non bastano su elementi con uno stile dei moduli CSS (vincono i moduli).
 - **Font di sistema** (`-apple-system, "SF Pro Text", system-ui`) sostituisce
@@ -553,15 +555,14 @@ estranei non ricevono risposta). `telegram_update_visti` scarta i retry di Teleg
 risponde sempre 200. Registrazione webhook: `scripts/telegram-setup.mjs`.
 
 **Ovunque nell'area privata**: `AssistenteHost` (layout privato) apre `ParlaConRadar` in un pannello in stile chat che nasce dal
-pulsante Parla e si espande al centro (`components/assistente/assistente.module.css`: sfera che respira con la voce, voci
+pulsante Parla e si espande al centro (`components/assistente/assistente.module.css`: sfera di vetro che segue la voce, voci
 selezionabili, barra di scrittura con microfono; Esc o tocco fuori chiudono)
 quando qualcuno chiama `apriAssistente()` (`lib/assistente/bus.ts`): il pulsante centrale "Parla" della
-tab bar e l'invito "Qualcosa non va? Dimmelo". Si mette subito in ascolto e manda a ogni turno la pagina
-di partenza (e l'eventuale errore, validati da `paginaValida()`/`attritoValido()` in
-`lib/assistente/pagina.ts`), che finiscono nel feedback e nel prompt. **Gotcha iOS**: `apriAssistente()`
-va chiamata dentro un onClick, perché `sbloccaAudio()` (`lib/assistente/audio.ts`) deve creare/riprendere
-l'`AudioContext` condiviso e sbloccare la sintesi vocale nel gesto; aperto da un effetto, il microfono
-sentirebbe solo silenzio.
+tab bar e l'invito "Qualcosa non va? Dimmelo". **Non si mette in ascolto da solo** (scelta di Lorenzo, 23/12/2026): si
+scrive, oppure si tocca il microfono. Aprire non tocca né microfono né `AudioContext`: rallentava l'animazione e iOS chiedeva il permesso. Manda a
+ogni turno la pagina di partenza (e l'eventuale errore, validati da `paginaValida()`/`attritoValido()` in `lib/assistente/pagina.ts`), che
+finiscono nel feedback e nel prompt. **Gotcha iOS**: `avvia()` va chiamata dentro il tocco sul microfono, perché `sbloccaAudio()`
+(`lib/assistente/audio.ts`) deve creare/riprendere l'`AudioContext` e sbloccare la sintesi vocale nel gesto.
 
 **Voce** (`/assistente`, `hooks/useConversazioneVocale.ts`, `components/assistente/`) — tutto nel
 browser tranne trascrizione e LLM: microfono → VAD a energia (`vad.ts`, puro e testato: soglia
@@ -573,13 +574,13 @@ volta, `frasiPerVoce()`) → di nuovo in ascolto. Gotcha:
 - **precisione dell'ascolto** (23/12/2026): la frase vera va a `whisper-large-v3`, le parole a schermo a `-turbo` (limiti Groq per modello, 10 al minuto e 100 al
   giorno; il turbo è anche la riserva se il primo è esaurito). `suggerimentoTrascrizione()` (`vocabolario.ts`, testato) passa a Whisper negozi, cibi e
   categorie dal database (cache un'ora) e l'ultima risposta; mai nomi veri nel codice. Fine frase dopo 1,1 s di silenzio;
-- il permesso del microfono a ogni avvio dell'app installata è un limite di iOS (WebKit 280394): non si può evitare dal sito, solo non ricaricare la pagina;
+- il permesso del microfono a ogni avvio dell'app installata è un limite di iOS (WebKit 280394, 327237): non si può evitare dal sito, solo chiederlo al tocco sul microfono e non ricaricare la pagina;
 - **volume spento** all'apertura (scelta di Lorenzo, 23/12/2026): risponde per iscritto finché non lo accende; numeri sempre in cifre (`conversa.ts`);
 - il pannello si apre dal pulsante Parla animando il **ritaglio** (`clip-path`), mai scala o raggio: deformavano testi e pulsanti in un ovale;
-- si muove **solo la sfera** (grande al centro a chat vuota, nella testata dopo il primo messaggio): il volume va
-  sull'elemento via `onLivello`, mai nello stato React; niente aloni o puntini aggiunti (scelta di Lorenzo, 22/12/2026);
+- si muove **solo la sfera** (grande al centro a chat vuota, nella testata dopo il primo messaggio): `Sfera.tsx`, WebGL senza librerie, gradiente CSS di riserva;
+  il volume le arriva da un ref via `onLivello`, mai nello stato React; niente aloni o puntini aggiunti (scelta di Lorenzo, 22/12/2026);
 - con la tastiera aperta il pannello segue `visualViewport` (`hooks/useSopraLaTastiera.ts`), altrimenti iOS lo manda fuori schermo;
-- velocità: il microfono si chiede nel tap (`preparaMicrofono()`), le funzioni Vercel girano a Dublino (`regions` in
+- velocità: le funzioni Vercel girano a Dublino (`regions` in
   `vercel.json`) perché il database è in Irlanda: non spostarle lontano da Supabase;
 - serve `microphone=(self)` nel `Permissions-Policy` di `next.config.ts`;
 - l'avvio va fatto dentro un tap (iOS sblocca microfono e sintesi vocale solo da un gesto);
@@ -639,10 +640,10 @@ modello Gemini a sezioni in grassetto, Claude a tag XML), ripresa dall'artefatto
 - **Ricorrenti scelte da Lorenzo** (23/12/2026): `/spese/ricorrenti` elenca quelle trovate da `trovaRicorrenti()` (anche bollette con importo
   variabile), propone gli esercenti che si ripetono (mensa, caselli) e fa cercare tutti gli altri; si aggiungono, modificano, uniscono o tolgono.
   Le scelte stanno in `ricorrenti_correzioni` (047, 048), i movimenti non si toccano; `elencoRicorrenti()` è pura e testata. In `/spese` c'è il riassunto.
-- **Budget mensile** (dic 2026): una riga in `budget_spese` (`041_budget_spese.sql`), si imposta da `/impostazioni`. La home
-  Oggi mostra quanto resta al giorno fino a fine mese (oggi compreso) e la barra del mese sul budget (`lib/spese/budget.ts`).
+- **Budget mensile tolto** (23/12/2026, scelta di Lorenzo, forse torna): via da Spese, home, Impostazioni, "Buongiorno" e recap della
+  settimana. Restano la tabella `budget_spese` (041) e la sua voce nel backup; il codice è nella storia di git (PR 570 e prima).
 - **Spese in stile life planner** (dic 2026): `/spese` mostra un mese alla volta (frecce, `?mese=AAAA-MM`): speso, entrate,
-  risparmiato, ritmo sul budget, bolle per categoria, calendario giorno per giorno, movimenti filtrabili toccando bolla o
+  risparmiato, bolle per categoria, calendario giorno per giorno, movimenti filtrabili toccando bolla o
   giorno, ricorrenti dentro la loro card e `MovimentiPerCategoria` (ciambella SVG da toccare o scorrere, elenco delle categorie che si apre sulle spese,
   `lib/spese/torta.ts` testata). I grafici a linea sono stati tolti il 23/12/2026: niente recharts in Spese. Logica in `lib/spese/mese.ts`.
 - **Overview/Gestione separate in Spese**: Overview è sola lettura (aggregati, grafici);

@@ -143,7 +143,7 @@ export default async function SalutePage() {
           )}
         </section>
 
-        <section data-fb-area="oggi.salute.passi" className={s.card} style={{ "--c": "var(--lp-green)" } as CSSProperties}>
+        <section id="passi" data-fb-area="oggi.salute.passi" className={`${s.card} ${v.ancora}`} style={{ "--c": "var(--lp-green)" } as CSSProperties}>
           <Testa icona={<Footprints size={22} aria-hidden="true" />} titolo="Passi" sotto={`Obiettivo ${obiettivoPassi.toLocaleString("it-IT")}`} />
           {ultimoCon("passi") === null ? (
             <p className={s.vuoto}>{attesa}</p>
@@ -158,7 +158,7 @@ export default async function SalutePage() {
           )}
         </section>
 
-        <section data-fb-area="oggi.salute.sonno" className={s.card} style={{ "--c": "var(--lp-violet)" } as CSSProperties}>
+        <section id="sonno" data-fb-area="oggi.salute.sonno" className={`${s.card} ${v.ancora}`} style={{ "--c": "var(--lp-violet)" } as CSSProperties}>
           <Testa icona={<Moon size={22} aria-hidden="true" />} titolo="Sonno" sotto={notte ? (notte.data === oggi ? "Stanotte" : `Notte del ${dataBreve(notte.data)}`) : "Ore dormite ogni notte"} />
           {notte?.sonno_min == null ? (
             <p className={s.vuoto}>{attesa}</p>
@@ -181,7 +181,7 @@ export default async function SalutePage() {
           )}
         </section>
 
-        <section data-fb-area="oggi.salute.battito" className={s.card} style={{ "--c": "var(--lp-red)" } as CSSProperties}>
+        <section id="battito" data-fb-area="oggi.salute.battito" className={`${s.card} ${v.ancora}`} style={{ "--c": "var(--lp-red)" } as CSSProperties}>
           <Testa icona={<HeartPulse size={22} aria-hidden="true" />} titolo="Battito" sotto={cuore && cuore.data !== oggi ? `A riposo, ${dataBreve(cuore.data)}` : "A riposo"} />
           {cuore?.battito_riposo == null ? (
             <p className={s.vuoto}>{attesa}</p>
@@ -199,7 +199,7 @@ export default async function SalutePage() {
           )}
         </section>
 
-        <section data-fb-area="oggi.salute.peso" className={s.card} style={{ "--c": "var(--lp-violet)" } as CSSProperties}>
+        <section id="peso" data-fb-area="oggi.salute.peso" className={`${s.card} ${v.ancora}`} style={{ "--c": "var(--lp-violet)" } as CSSProperties}>
           <div className={s.cardTesta}>
             <span className={s.icona}>
               <Scale size={22} aria-hidden="true" />

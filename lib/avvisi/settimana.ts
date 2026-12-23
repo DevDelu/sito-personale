@@ -13,7 +13,6 @@ export type DatiSettimana = {
     categorie: { nome: string; settimana: number; media: number }[];
     piuAlta: { titolo: string; importo: number; data: string } | null;
     giorniDalCaricamento: number | null;
-    budget: { residuo: number; perGiorno: number; scarto: number } | null;
   } | null;
   investimenti: {
     valore: number;
@@ -50,8 +49,6 @@ export function consigliSettimana(d: DatiSettimana): ConsiglioSettimana[] {
       .filter((c) => c.media > 0 && c.settimana - c.media >= 20 && c.settimana >= c.media * 1.4)
       .sort((x, y) => y.settimana - y.media - (x.settimana - x.media))[0];
     if (sopra) attento.push(`Hai speso troppo in ${sopra.nome}: ${euro0.format(sopra.settimana)}, di solito ${euro0.format(sopra.media)} a settimana.`);
-    if (s.budget && s.budget.residuo <= 0) attento.push(`Il budget del mese è finito: sei sopra di ${euro0.format(-s.budget.residuo)}.`);
-    else if (s.budget && s.budget.scarto > 0) attento.push(`Stai spendendo più veloce del budget: per rientrare restano ${euro0.format(s.budget.perGiorno)} al giorno.`);
     if (s.giorniDalCaricamento !== null && s.giorniDalCaricamento > 3) idea.push(`Carica gli estratti: l'ultimo caricamento è di ${s.giorniDalCaricamento} giorni fa, quindi le spese qui sopra possono essere incomplete.`);
     else if (s.mediaSettimane > 0 && s.totale <= s.mediaSettimane * 0.8) bene.push(`Hai speso ${euro0.format(s.mediaSettimane - s.totale)} meno del solito.`);
   }

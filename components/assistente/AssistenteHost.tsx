@@ -7,8 +7,7 @@ import { useSopraLaTastiera } from "@/hooks/useSopraLaTastiera";
 import st from "./assistente.module.css";
 
 // ParlaConRadar (hook voce, VAD, sintesi) pesa ~30 KB di sorgente: il chunk si
-// scarica a browser inattivo, così al tap è già pronto e il microfono parte nel
-// gesto (gotcha iOS).
+// scarica a browser inattivo, così al tap il pannello si apre senza aspettare.
 const caricaParla = () => import("@/components/assistente/ParlaConRadar").then((m) => m.ParlaConRadar);
 const ParlaConRadar = dynamic(caricaParla);
 
@@ -69,7 +68,6 @@ export function AssistenteHost() {
           key={apertura.chiave}
           pagina={apertura.pagina}
           attrito={apertura.attrito}
-          avvioAutomatico
           inSheet
           onChiudi={chiudi}
         />

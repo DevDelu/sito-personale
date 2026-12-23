@@ -314,3 +314,26 @@ textarea.campo {
     animation: none;
   }
 }
+
+/* Si arriva qui dai riquadri della home (#sonno, #passi): spazio sopra la card. */
+.ancora {
+  scroll-margin-top: calc(env(safe-area-inset-top) + 16px);
+}
+.ancora:target {
+  animation: arrivo 1.4s ease-out;
+}
+@keyframes arrivo {
+  from {
+    outline: 3px solid var(--c);
+    outline-offset: 0;
+  }
+  to {
+    outline: 3px solid transparent;
+    outline-offset: 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ancora:target {
+    animation: none;
+  }
+}

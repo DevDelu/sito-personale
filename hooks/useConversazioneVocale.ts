@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { OPZIONI_VAD, passoVad, rmsDa, statoIniziale, statoRiapertura, type StatoVad } from "@/lib/assistente/vad";
 import { frasiPerVoce } from "@/lib/assistente/voce";
 import type { Momento } from "@/lib/alimentazione/momenti";
-import { contestoAudio, ritiraMicrofono, sbloccaAudio } from "@/lib/assistente/audio";
+import { contestoAudio, sbloccaAudio, VINCOLI_MICROFONO } from "@/lib/assistente/audio";
 
 // Motore della conversazione a voce di /assistente, tutto nel browser:
 // microfono → rilevamento del parlato (lib/assistente/vad.ts) → registrazione
@@ -182,7 +182,7 @@ export function useConversazioneVocale({ invia, onErrore, onParziale, onScarto, 
   // si aspettava il permesso): lo stream appena ottenuto va spento subito.
   const apriMicrofono = useCallback(async (): Promise<boolean> => {
     const apertura = aperturaRef.current;
-    const stream = await ritiraMicrofono();
+    const stream = await navigator.mediaDevices.getUserMedia(VINCOLI_MICROFONO);
     // Superata da una chiusura, oppure un'altra apertura è arrivata prima
     // (doppio tap su "Interrompi"): un solo stream resta acceso.
     if (apertura !== aperturaRef.current || streamRef.current) {
@@ -190,7 +190,7 @@ export function useConversazioneVocale({ invia, onErrore, onParziale, onScarto, 
       return false;
     }
     streamRef.current = stream;
-    // Contesto condiviso, sbloccato nel tap che ha aperto l'assistente
+    // Contesto condiviso, sbloccato nel tap sul microfono
     // (lib/assistente/audio.ts): creato qui fuori da un gesto, su iOS
     // resterebbe sospeso e il microfono sembrerebbe muto.
     const ctx = audioCtxRef.current ?? contestoAudio() ?? sbloccaAudio() ?? new AudioContext();
@@ -381,8 +381,7 @@ export function useConversazioneVocale({ invia, onErrore, onParziale, onScarto, 
     if (faseRef.current !== "spento") return false;
     cambiaFase("avvio");
     micDuranteRispostaRef.current = !isIos();
-    // Sblocco di audio e sintesi vocale (no-op se già fatto nel tap che ha
-    // aperto lo sheet).
+    // Sblocco di audio e sintesi vocale (no-op se già fatto).
     sbloccaAudio();
     try {
       if (!(await apriMicrofono())) return false;
@@ -425,17 +424,6 @@ export function useConversazioneVocale({ invia, onErrore, onParziale, onScarto, 
     [fermaRegistrazione, gestisciTurno, zittisci]
   );
 
-  // L'assistente parla per primo (es. "Cosa stavi facendo?" dopo un
-  // errore), poi si mette in ascolto.
-  const annuncia = useCallback(
-    (testo: string) => {
-      if (faseRef.current === "spento") return;
-      zittisci();
-      void fermaRegistrazione().then(() => parla(testo));
-    },
-    [fermaRegistrazione, parla, zittisci]
-  );
-
   const cambiaVoce = useCallback(() => {
     voceAttivaRef.current = !voceAttivaRef.current;
     setVoceAttiva(voceAttivaRef.current);
@@ -468,5 +456,5 @@ export function useConversazioneVocale({ invia, onErrore, onParziale, onScarto, 
     window.speechSynthesis.getVoices();
   }, []);
 
-  return { fase, voceAttiva, supportato, avvia, ferma, interrompi, inviaTesto, cambiaVoce, annuncia };
+  return { fase, voceAttiva, supportato, avvia, ferma, interrompi, inviaTesto, cambiaVoce };
 }

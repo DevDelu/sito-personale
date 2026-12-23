@@ -8,6 +8,7 @@
   --lp-bg: #f7f0e3;
   --lp-card: rgba(255, 253, 248, 0.72);
   --lp-card2: rgba(74, 48, 32, 0.08);
+  --lp-fondo: #fffaf1;
   --lp-ink: #1d1714;
   --lp-mute: #665d4e;
   --lp-line: rgba(74, 48, 32, 0.14);
@@ -27,6 +28,7 @@
   --lp-bg: #0a0a0a;
   --lp-card: rgba(255, 255, 255, 0.055);
   --lp-card2: rgba(255, 255, 255, 0.08);
+  --lp-fondo: #171517;
   --lp-ink: #f5f5f5;
   --lp-mute: #a3a3a3;
   --lp-line: rgba(255, 255, 255, 0.09);
@@ -42,6 +44,7 @@
 }
 .home {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   color: var(--lp-ink);
 }
@@ -438,6 +441,8 @@
 /* ---------- card ---------- */
 .griglia {
   display: grid;
+  /* minmax(0,…): la linea delle ore è larga 1152px e altrimenti allargava tutta la pagina. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 @media (min-width: 860px) {
@@ -536,32 +541,6 @@
   box-shadow: 0 10px 24px -12px rgba(194, 64, 92, 0.8);
 }
 
-/* portafoglio */
-.grafico {
-  display: block;
-  width: 100%;
-  height: 120px;
-  margin-top: 8px;
-  touch-action: pan-y;
-  cursor: crosshair;
-}
-.legenda {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  margin-top: 12px;
-  font-size: 13px;
-}
-.legenda span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.legenda i {
-  width: 10px;
-  height: 10px;
-  border-radius: 3px;
-}
 .su {
   color: var(--lp-green);
   font-weight: 700;
@@ -583,74 +562,204 @@
 }
 .linea {
   position: relative;
-  height: 140px;
+  display: block;
+  height: 92px;
 }
 .ora {
   position: absolute;
   top: 0;
   bottom: 0;
-  padding-left: 4px;
   font-size: 12px;
+  font-variant-numeric: tabular-nums;
   color: var(--lp-mute);
-  border-left: 1px dashed var(--lp-line);
+}
+/* La tacca sotto ogni ora: un filo che sfuma, non una griglia. */
+.ora::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 22px;
+  bottom: 6px;
+  width: 1px;
+  background: linear-gradient(var(--lp-line), transparent);
 }
 .blocco {
   position: absolute;
-  top: 30px;
-  height: 72px;
-  padding: 8px 10px;
-  border-radius: 16px;
+  z-index: 1;
+  top: 28px;
+  height: 50px;
+  padding: 7px 4px 7px 10px;
+  border-radius: 12px;
   overflow: hidden;
-  color: #fff;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.2;
-  background: var(--c);
-  box-shadow: 0 8px 18px -10px var(--c);
-}
-.blocco small {
-  display: block;
-  margin-top: 3px;
   font-size: 12px;
-  font-weight: 500;
-  opacity: 0.9;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--lp-ink);
+  background: color-mix(in srgb, var(--c) 24%, var(--lp-fondo));
+  box-shadow: inset 4px 0 0 var(--c);
+}
+/* Due righe intere e puntini: mai mezza riga tagliata. */
+.blocco > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 .blocco[data-passato="true"] {
-  opacity: 0.55;
+  opacity: 0.5;
 }
 .adesso {
   position: absolute;
-  top: 22px;
-  bottom: 24px;
+  top: 20px;
+  bottom: 6px;
   width: 2px;
   z-index: 2;
-  pointer-events: none;
+  border-radius: 2px;
   background: var(--lp-red);
 }
-.adesso span {
+.adesso::before {
+  content: "";
   position: absolute;
-  top: -8px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 1px 5px;
-  border-radius: 6px;
-  font-size: 12px;
-  font-weight: 700;
-  color: #fff;
+  top: -4px;
+  left: -4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
   background: var(--lp-red);
 }
-.piene {
-  display: grid;
-  grid-template-columns: repeat(18, minmax(0, 1fr));
-  gap: 4px;
-  align-items: end;
-  height: 56px;
-  margin-top: 6px;
+
+/* la card intera apre una pagina */
+.giornata {
+  display: block;
+  min-width: 0;
+  color: var(--lp-ink);
+  transition: transform 0.2s;
 }
-.piene i {
-  border-radius: 5px;
-  min-height: 8px;
+.giornata > span,
+.primo > span {
+  display: block;
+}
+.giornata > .cardTesta,
+.giornata > .dopo {
+  display: flex;
+}
+.giornata:active {
+  transform: scale(0.985);
+}
+.tutta {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+.tutta:active {
   background: var(--lp-card2);
+}
+.sopra {
+  position: relative;
+  z-index: 2;
+}
+
+/* cosa c'è adesso o tra poco */
+.primo {
+  position: relative;
+  margin-bottom: 16px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--c) 30%, var(--lp-fondo)), color-mix(in srgb, var(--c) 10%, var(--lp-fondo)));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c) 30%, transparent);
+}
+.primoStato {
+  width: fit-content;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--lp-ink);
+  background: color-mix(in srgb, var(--c) 34%, var(--lp-fondo));
+}
+.primoTitolo {
+  margin-top: 8px;
+  font-family: var(--lp-serif);
+  font-size: 26px;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+.primoOra {
+  margin-top: 4px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  color: var(--lp-mute);
+}
+.primoBarra {
+  height: 5px;
+  margin-top: 12px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--c) 22%, transparent);
+}
+.primoBarra i {
+  display: block;
+  height: 100%;
+  border-radius: 9px;
+  background: var(--c);
+}
+
+/* cosa arriva dopo */
+.dopo {
+  flex-direction: column;
+  margin-top: 8px;
+}
+.dopoRiga {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  min-height: 54px;
+}
+.dopoRiga + .dopoRiga {
+  border-top: 1px solid var(--lp-line);
+}
+.dopoQuando {
+  font-size: 13px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+  color: var(--lp-mute);
+}
+.dopoQuando b {
+  display: block;
+  font-size: 14px;
+  color: var(--lp-ink);
+}
+.dopoTitolo {
+  position: relative;
+  padding-left: 14px;
+  font-size: 16px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dopoTitolo::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+  width: 4px;
+  border-radius: 4px;
+  background: var(--c);
+}
+
+/* andamento in miniatura nel riquadro Portafoglio */
+.lineetta {
+  display: block;
+  width: 100%;
+  height: 18px;
+  margin-top: auto;
+  opacity: 0.85;
 }
 .statistiche {
   display: grid;
@@ -691,7 +800,8 @@
     animation: none;
   }
   .scena *,
-  .tessera {
+  .tessera,
+  .giornata {
     transition: none;
   }
 }
