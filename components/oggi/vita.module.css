@@ -6,7 +6,9 @@
   gap: 6px;
   overflow-x: auto;
   margin-inline: -16px;
-  padding: 2px 16px 4px;
+  /* Spazio per l'ombra della pillola attiva: overflow la tagliava con una riga netta. */
+  padding: 2px 16px 26px;
+  margin-bottom: -22px;
   scrollbar-width: none;
 }
 .nav::-webkit-scrollbar {

@@ -27,7 +27,7 @@ export function PageHeader({
     // sotto. Un'unica regola dichiarativa invece di calc() da tenere
     // sincronizzati in due file.
     <div className="app-page-header -mx-4 md:hidden">
-      <div className="sticky top-0 z-20 bg-background/85 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+      <div className="app-barra sticky top-0 z-20 px-4 pt-[env(safe-area-inset-top)]">
         <div className="flex h-12 items-center justify-between">
           {parent ? (
             <Link
@@ -51,12 +51,11 @@ export function PageHeader({
       >
         {title}
       </h1>
-      {/* Pagine principali: sotto il titolo le pillole di navigazione (la tab bar non c'è più). */}
-      {!parent && (
-        <div className="px-4 pt-3">
-          <NavGiornata />
-        </div>
-      )}
+      {/* Le pillole di navigazione ci sono sempre, anche nelle sottopagine (Gestione,
+          Importa...): la tab bar non c'è più e Lorenzo cambia sezione da qui. */}
+      <div className="px-4 pt-3">
+        <NavGiornata />
+      </div>
     </div>
   );
 }

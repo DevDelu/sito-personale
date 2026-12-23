@@ -1205,6 +1205,13 @@ html:has(.avvio-radar:not(.avvio-radar--uscita)) body {
   pointer-events: none;
   background: var(--app-aloni), var(--background);
 }
+/* Barra in alto (PageHeader): stesso identico sfondo della pagina, aloni compresi e
+   grandi come lo schermo. Con una tinta piatta si vedeva una fascia di colore diverso. */
+.app-shell .app-barra {
+  background: var(--app-aloni), var(--background);
+  background-size: 100vw var(--avvio-altezza, 100lvh);
+  background-repeat: no-repeat;
+}
 html:has(.app-shell),
 body:has(.app-shell) {
   background: #f7f0e3;

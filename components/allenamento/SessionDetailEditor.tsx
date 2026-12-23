@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Save, Trash2 } from "lucide-react";
+import { PageHeader } from "@/components/ui/PageHeader";
 import Link from "next/link";
 import { useStoricoMutations } from "@/hooks/useStoricoMutations";
 import { DeleteConfirmDialog } from "@/components/ui/DeleteConfirmDialog";
@@ -127,10 +128,14 @@ export function SessionDetailEditor({ sessione, log }: { sessione: Sessione; log
     router.push("/allenamenti/storico");
   }
 
+  const testoData = formatData(sessione.data);
+  const dataTitolo = testoData.charAt(0).toUpperCase() + testoData.slice(1);
+
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col gap-1">
-        <Link prefetch={false} href="/allenamenti/storico" className="-ml-2 flex min-h-11 items-center gap-1 self-start px-2 text-sm text-muted hover:text-foreground md:min-h-0 md:ml-0 md:px-0">
+      <PageHeader title={dataTitolo} parent={{ href: "/allenamenti/storico", label: "Storico" }} />
+      <div className="hidden flex-col gap-1 md:flex">
+        <Link prefetch={false} href="/allenamenti/storico" className="flex items-center gap-1 self-start text-sm text-muted hover:text-foreground">
           <ArrowLeft className="h-3.5 w-3.5" />
           Storico
         </Link>
