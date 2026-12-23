@@ -18,7 +18,7 @@ function SidebarContent() {
   return (
     <nav className="flex h-full flex-col gap-1 overflow-y-auto p-3">
       <div className="px-3 py-3">
-        <Link prefetch={false} href="/spese" className="font-display text-base font-semibold tracking-tight">
+        <Link prefetch={false} href="/spese" className=" app-nome">
           Radar
         </Link>
       </div>

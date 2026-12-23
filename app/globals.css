@@ -1293,3 +1293,11 @@ html[data-theme="dark"] body:has(.app-shell) {
     animation: none;
   }
 }
+
+/* La scritta "Radar": uguale nella barra in alto, nella barra laterale e nell'assistente. */
+.app-nome {
+  font-family: var(--app-serif);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+}

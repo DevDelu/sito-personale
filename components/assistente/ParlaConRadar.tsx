@@ -235,7 +235,7 @@ export function ParlaConRadar({ pagina, attrito, inSheet = false, onChiudi }: Pr
           <Sfera misura={44} fase={voce.fase} livello={livelloRef} />
         ) : null}
         <div className={st.intestazione}>
-          <span className={st.nome}>Radar</span>
+          <span className="app-nome">Radar</span>
           {/* Sulla stessa riga del nome: comparendo non sposta niente. */}
           <span className={st.stato} aria-live="polite">
             {attiva ? ETICHETTE[voce.fase].split(" · ")[0] : ""}
