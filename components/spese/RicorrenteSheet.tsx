@@ -14,11 +14,14 @@ export function RicorrenteSheet({
   r,
   nascosta,
   modificabile,
+  altre,
   onClose,
 }: {
   r: Ricorrente;
   nascosta: boolean;
   modificabile: boolean;
+  // Altri esercenti a cui unirla, se è la stessa spesa con un altro nome.
+  altre: { chiave: string; titolo: string }[];
   onClose: () => void;
 }) {
   const router = useRouter();
@@ -26,6 +29,7 @@ export function RicorrenteSheet({
   const [importo, setImporto] = useState(String(r.importoTipico).replace(".", ","));
   const [cadenza, setCadenza] = useState<Cadenza>(r.cadenza);
   const [prossima, setProssima] = useState(r.prossimaData);
+  const [unisciA, setUnisciA] = useState("");
   const [inCorso, setInCorso] = useState(false);
   const [errore, setErrore] = useState<string | null>(null);
 
@@ -56,6 +60,8 @@ export function RicorrenteSheet({
       // Cambiando solo la cadenza, la data si ricalcola da sé.
       prossima: prossima !== r.prossimaData ? prossima : cadenza !== r.cadenza ? null : (r.correzione?.prossima ?? null),
       nascosta: nascondi,
+      aggiunta: !nascondi && !!(r.abituale || r.correzione?.aggiunta),
+      unita_a: null,
     };
   }
 
@@ -66,14 +72,17 @@ export function RicorrenteSheet({
         autoComplete="off"
         onSubmit={(e) => {
           e.preventDefault();
-          void esegui(() => correggiRicorrente(correzione(false)), "Ricorrente aggiornata");
+          void esegui(
+            () => correggiRicorrente({ ...correzione(false), unita_a: unisciA || null }),
+            unisciA ? "Unita all'altra spesa" : "Ricorrente aggiornata"
+          );
         }}
       >
         <h2 className="text-[22px] font-semibold">{r.titolo}</h2>
 
         <div className="flex flex-col gap-1.5">
           <p className="text-[13px] text-muted">
-            Trovata in {r.occorrenze} addebiti{r.occorrenze > r.addebiti.length ? `, gli ultimi ${r.addebiti.length}` : ""}:
+            {r.occorrenze} addebiti{r.occorrenze > r.addebiti.length ? `, gli ultimi ${r.addebiti.length}` : ""}:
           </p>
           <ul className="flex flex-col divide-y divide-[var(--app-hairline)]">
             {r.addebiti.map((a, i) => (
@@ -86,7 +95,7 @@ export function RicorrenteSheet({
         </div>
 
         {!modificabile ? (
-          <p className="text-[15px] text-muted">Per modificarla manca la migration 047 su Supabase.</p>
+          <p className="text-[15px] text-muted">Per modificarla manca la migration 048 su Supabase.</p>
         ) : (
           <>
             <label className="flex flex-col gap-1.5">
@@ -95,24 +104,41 @@ export function RicorrenteSheet({
             </label>
             <div className="grid grid-cols-2 gap-3">
               <label className="flex min-w-0 flex-col gap-1.5">
-                <span className="text-sm font-medium">Importo (€)</span>
+                <span className="text-sm font-medium">{r.abituale ? "Al mese (€)" : "Importo (€)"}</span>
                 <input className="field-input" required inputMode="decimal" value={importo} onChange={(e) => setImporto(e.target.value)} />
               </label>
-              <label className="flex min-w-0 flex-col gap-1.5">
-                <span className="text-sm font-medium">Cadenza</span>
-                <select className="field-input" value={cadenza} onChange={(e) => setCadenza(e.target.value as Cadenza)}>
-                  {(Object.keys(ETICHETTA_CADENZA) as Cadenza[]).map((c) => (
-                    <option key={c} value={c}>
-                      {ETICHETTA_CADENZA[c]}
+              {!r.abituale && (
+                <label className="flex min-w-0 flex-col gap-1.5">
+                  <span className="text-sm font-medium">Cadenza</span>
+                  <select className="field-input" value={cadenza} onChange={(e) => setCadenza(e.target.value as Cadenza)}>
+                    {(Object.keys(ETICHETTA_CADENZA) as Cadenza[]).map((c) => (
+                      <option key={c} value={c}>
+                        {ETICHETTA_CADENZA[c]}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+            </div>
+            {!r.abituale && (
+              <label className="flex flex-col gap-1.5">
+                <span className="text-sm font-medium">Prossima spesa</span>
+                <input className="field-input" type="date" required value={prossima} onChange={(e) => setProssima(e.target.value)} />
+              </label>
+            )}
+            {altre.length > 0 && !nascosta && (
+              <label className="flex flex-col gap-1.5">
+                <span className="text-sm font-medium">È la stessa spesa di…</span>
+                <select className="field-input" value={unisciA} onChange={(e) => setUnisciA(e.target.value)}>
+                  <option value="">No, è una spesa a sé</option>
+                  {altre.map((a) => (
+                    <option key={a.chiave} value={a.chiave}>
+                      {a.titolo}
                     </option>
                   ))}
                 </select>
               </label>
-            </div>
-            <label className="flex flex-col gap-1.5">
-              <span className="text-sm font-medium">Prossima spesa</span>
-              <input className="field-input" type="date" required value={prossima} onChange={(e) => setProssima(e.target.value)} />
-            </label>
+            )}
             {errore && (
               <p role="alert" className="text-[15px] text-spesa">
                 {errore}

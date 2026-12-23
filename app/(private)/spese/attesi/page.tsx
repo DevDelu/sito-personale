@@ -6,7 +6,7 @@ import { PagamentiAttesi } from "@/components/spese/PagamentiAttesi";
 import { SIDEBAR_SECTIONS } from "@/lib/sidebar-config";
 import { oggiItaliaISO } from "@/lib/cron/data-italia";
 import { getCorrezioniRicorrenti, getPagamentiAttesi, getSpesePerRicorrenti, getUscitePerAttesi } from "@/lib/spese/queries";
-import { applicaCorrezioni, trovaRicorrenti } from "@/lib/spese/ricorrenti";
+import { elencoRicorrenti } from "@/lib/spese/ricorrenti";
 import { costoMensile, statoAttesa, suggerimenti } from "@/lib/spese/attesi";
 
 export const metadata: Metadata = { title: "Spese · Attesi" };
@@ -41,7 +41,7 @@ export default async function AttesiPage() {
             oggi={oggi}
             righe={righe}
             costoMensile={costoMensile(attesi)}
-            suggerimenti={suggerimenti(applicaCorrezioni(trovaRicorrenti(perRicorrenti, oggi), correzioni).attive, attesi)}
+            suggerimenti={suggerimenti(elencoRicorrenti(perRicorrenti, correzioni, oggi).attive.filter((r) => !r.abituale), attesi)}
           />
         )}
       </div>

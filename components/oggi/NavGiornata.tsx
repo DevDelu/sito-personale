@@ -15,7 +15,6 @@ const VOCI = [
   { href: "/agenda", etichetta: "Agenda" },
   { href: "/alimentazione", etichetta: "Alimentazione" },
   { href: "/allenamenti", etichetta: "Allenamenti" },
-  { href: "/oggi/obiettivi", etichetta: "Obiettivi" },
   { href: "/oggi/salute", etichetta: "Salute" },
   { href: "/oggi/diario", etichetta: "Diario" },
   { href: "/oggi/collezione", etichetta: "Collezione" },

@@ -8,7 +8,7 @@ import { BICCHIERE_ML, OBIETTIVO_ACQUA_ML } from "@/lib/oggi/vita";
 import s from "./giornata.module.css";
 import v from "./vita.module.css";
 
-// Bottiglia da toccare: ogni tocco è un bicchiere da 250 ml.
+// Bicchiere da toccare: ogni tocco aggiunge 250 ml e il livello sale fino al traguardo del giorno.
 export function Acqua({ oggi, mlIniziali }: { oggi: string; mlIniziali: number }) {
   const router = useRouter();
   const [ml, setMl] = useState(mlIniziali);
@@ -32,8 +32,27 @@ export function Acqua({ oggi, mlIniziali }: { oggi: string; mlIniziali: number }
   const mancanti = Math.max(0, Math.ceil((OBIETTIVO_ACQUA_ML - ml) / BICCHIERE_ML));
   return (
     <div className={v.bottiglia}>
-      <button type="button" className={v.vetro} aria-label="Aggiungi un bicchiere d'acqua" onClick={() => imposta(ml + BICCHIERE_ML)}>
-        <span className={v.acqua} style={{ height: `${quota * 100}%` }} />
+      <button type="button" className={v.bicchiere} aria-label="Aggiungi un bicchiere d'acqua" onClick={() => imposta(ml + BICCHIERE_ML)}>
+        <svg viewBox="0 0 120 170" aria-hidden="true">
+          <defs>
+            <clipPath id="acqua-interno">
+              <path d="M13 10H107L96 152Q95 160 87 160H33Q25 160 24 152Z" />
+            </clipPath>
+            <linearGradient id="acqua-colore" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#dcebee" />
+              <stop offset="1" stopColor="#9fc0c8" />
+            </linearGradient>
+          </defs>
+          <path d="M13 10H107L96 152Q95 160 87 160H33Q25 160 24 152Z" className={v.vetroFondo} />
+          <g clipPath="url(#acqua-interno)">
+            {/* Pieno = 14 (sotto l'orlo), vuoto = 162 (sotto il fondo). */}
+            <g className={v.livello} style={{ transform: `translateY(${162 - quota * 138}px)` }}>
+              <path className={v.onda} d="M-120 4Q-105 -3 -90 4T-60 4 -30 4 0 4 30 4 60 4 90 4 120 4 150 4 180 4 210 4 240 4V180H-120Z" fill="url(#acqua-colore)" />
+            </g>
+          </g>
+          <path d="M22 22L31 146" className={v.riflesso} />
+          <path d="M8 6H112L99 153Q98 164 87 164H33Q22 164 21 153Z" className={v.vetroBordo} />
+        </svg>
         <span className={v.acquaTesto}>
           {ml}
           <small style={{ fontSize: 13 }}>ml</small>

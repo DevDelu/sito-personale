@@ -100,8 +100,10 @@ export function blocchiDelGiorno(
     if (gInizio > oggi || gFine < oggi) continue;
     const inizio = gInizio < oggi ? 0 : oraItalia(new Date(e.data_inizio));
     const fine = gFine > oggi ? 24 : oraItalia(new Date(e.data_fine));
-    if (fine <= inizio) continue;
-    blocchi.push({ id: `e-${e.id}`, titolo: e.titolo, inizio, fine, tipo: "evento", colore: "", href: "/agenda" });
+    // Un promemoria salvato con inizio e fine uguali c'è lo stesso: occupa mezz'ora.
+    const durataNulla = Date.parse(e.data_fine) <= Date.parse(e.data_inizio);
+    if (fine <= inizio && !durataNulla) continue;
+    blocchi.push({ id: `e-${e.id}`, titolo: e.titolo, inizio, fine: durataNulla ? Math.min(24, inizio + 0.5) : fine, tipo: "evento", colore: "", href: "/agenda" });
   }
   for (const i of impegni) {
     const inizio = i.orario ? oraDaOrario(i.orario) : null;
@@ -122,6 +124,13 @@ export function blocchiDelGiorno(
   }
   blocchi.sort((a, b) => a.inizio - b.inizio || a.fine - b.fine);
   return blocchi.map((b, n) => ({ ...b, colore: PALETTE_BLOCCHI[n % PALETTE_BLOCCHI.length] }));
+}
+
+// Eventi di tutto il giorno di oggi (compleanni compresi): non occupano ore, si elencano a parte.
+export function eventiInteri(eventi: EventoMinimo[], oggi: string): string[] {
+  return eventi
+    .filter((e) => e.tutto_il_giorno && e.data_inizio.slice(0, 10) <= oggi && e.data_fine.slice(0, 10) >= oggi)
+    .map((e) => e.titolo);
 }
 
 export type Adesso =

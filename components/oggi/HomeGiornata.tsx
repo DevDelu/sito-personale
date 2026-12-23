@@ -36,6 +36,8 @@ export type DatiHome = {
   oraIniziale: number;
   nome: string;
   blocchi: Blocco[] | null;
+  // Titoli degli eventi di tutto il giorno (e compleanni) di oggi.
+  interi: string[];
   spese: {
     oggi: number;
     ieri: number;
@@ -99,6 +101,7 @@ export function HomeGiornata({ dati }: { dati: DatiHome }) {
     <div className={s.home}>
       <section data-fb-area="oggi.giornata.hero" className={`${s.hero} ${s.entra}`}>
         <Cielo momento={momento} />
+        <span className={s.astro} data-momento={momento} aria-hidden="true" />
         <div className={s.heroIn}>
           <div>
             <span className={s.chip}>
@@ -127,7 +130,7 @@ export function HomeGiornata({ dati }: { dati: DatiHome }) {
       </div>
 
       <section data-fb-area="oggi.giornata.agenda" className={`${s.card} ${s.entra}`} style={{ "--c": "var(--lp-blue)", animationDelay: "220ms" } as CSSProperties}>
-        <LaGiornata blocchi={dati.blocchi} ora={ora} />
+        <LaGiornata blocchi={dati.blocchi} interi={dati.interi} ora={ora} />
       </section>
 
       {dati.umoreOggi !== undefined && (
@@ -379,24 +382,6 @@ function Tessere({ dati }: { dati: DatiHome }) {
         }
       />
       <Tessera
-        href="/investimenti"
-        colore="var(--lp-green)"
-        icona={<ChartPie size={18} aria-hidden="true" />}
-        etichetta={portafoglio?.principale?.ticker ?? "Posizione"}
-        valore={
-          portafoglio?.principale ? (
-            <>
-              {Math.round(portafoglio.principale.quota * 100)}
-              <small>%</small>
-            </>
-          ) : (
-            "—"
-          )
-        }
-        sotto={portafoglio?.principale ? `del portafoglio · ${portafoglio.principale.nome}` : "nessuna posizione"}
-        quota={portafoglio?.principale?.quota}
-      />
-      <Tessera
         href="/alimentazione"
         colore="var(--lp-sky)"
         icona={<Apple size={18} aria-hidden="true" />}
@@ -518,7 +503,7 @@ function CartaPortafoglio({ portafoglio }: { portafoglio: DatiHome["portafoglio"
 const INIZIO_LINEA = 6;
 const FINE_LINEA = 24;
 
-function LaGiornata({ blocchi, ora }: { blocchi: Blocco[] | null; ora: number }) {
+function LaGiornata({ blocchi, interi, ora }: { blocchi: Blocco[] | null; interi: string[]; ora: number }) {
   const scorri = useRef<HTMLDivElement>(null);
   const larghezzaOra = 72;
   // All'apertura la linea parte un'ora prima di adesso.
@@ -549,6 +534,11 @@ function LaGiornata({ blocchi, ora }: { blocchi: Blocco[] | null; ora: number })
             : "Niente in agenda con un orario. Giornata libera."
         }
       />
+      {interi.length > 0 && (
+        <p className={s.interi}>
+          <b>Tutto il giorno:</b> {interi.join(", ")}
+        </p>
+      )}
       <div className={s.scorri} ref={scorri}>
         <div className={s.linea} style={{ width: (FINE_LINEA - INIZIO_LINEA) * larghezzaOra }}>
           {Array.from({ length: FINE_LINEA - INIZIO_LINEA }, (_, i) => (

@@ -44,6 +44,7 @@ export const TABELLE_BACKUP = [
   "obiettivi_tappe",
   "diario",
   "acqua_giorni",
+  "salute_giorni",
   "promemoria_pasti",
   "compleanni",
   "avvisi_impostazioni",
@@ -54,6 +55,7 @@ export const TABELLE_ESCLUSE = [
   // Calendario della borsa di New York: lo riscrive la migration 045.
   "borsa_usa_giorni",
   "integrazione_google",
+  "garmin_collegamento",
   "push_subscriptions",
   "profiles",
   "quiz_attempts",

@@ -23,10 +23,10 @@ test("l'avvio animato si centra sullo schermo, non sull'altezza della pagina", (
   const prova = (standalone: boolean, verticale: boolean) => {
     for (const k of Object.keys(variabili)) delete variabili[k];
     const doc = { documentElement: { style: { setProperty: (k: string, v: string) => (variabili[k] = v) } } };
-    new Function("navigator", "matchMedia", "document", "screen", SCRIPT_CENTRO_AVVIO)({ standalone }, () => ({ matches: verticale }), doc, { height: 852 });
+    new Function("navigator", "matchMedia", "document", "screen", "innerHeight", SCRIPT_CENTRO_AVVIO)({ standalone }, () => ({ matches: verticale }), doc, { height: 852 }, 793);
     return { ...variabili };
   };
-  assert.deepEqual(prova(true, true), { "--avvio-centro": "426px", "--avvio-altezza": "852px" });
+  assert.deepEqual(prova(true, true), { "--avvio-centro": "426px", "--avvio-altezza": "852px", "--avvio-sopra": "59px" });
   assert.deepEqual(prova(false, true), {});
   assert.deepEqual(prova(true, false), {});
 });

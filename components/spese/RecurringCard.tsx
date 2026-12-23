@@ -1,13 +1,7 @@
-"use client";
-
-import { useState } from "react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ListGroup, ListRowButton } from "@/components/ui/ListGroup";
+import { ListGroup, ListRowLink } from "@/components/ui/ListGroup";
 import { formatCurrency } from "@/lib/spese-utils";
 import { totaleAnnuo, type Cadenza, type Ricorrente } from "@/lib/spese/ricorrenti";
-
-const RicorrenteSheet = dynamic(() => import("./RicorrenteSheet").then((m) => m.RicorrenteSheet), { ssr: false });
 
 export const ETICHETTA_CADENZA: Record<Cadenza, string> = {
   settimanale: "Ogni settimana",
@@ -21,95 +15,59 @@ export function formatDataRicorrente(iso: string): string {
   );
 }
 
-// Uscite che si ripetono, trovate nei movimenti. Toccandone una si vede da quali
-// addebiti nasce e si corregge, o si toglie se non c'è più (ricorrenti_correzioni).
-export function RecurringCard({
-  ricorrenti,
-  nascoste,
-  modificabili,
-}: {
-  ricorrenti: Ricorrente[];
-  nascoste: Ricorrente[];
-  modificabili: boolean;
-}) {
-  const [aperta, setAperta] = useState<{ r: Ricorrente; nascosta: boolean } | null>(null);
-  const [mostraNascoste, setMostraNascoste] = useState(false);
-  const alMese = totaleAnnuo(ricorrenti) / 12;
+export function sottotitoloRicorrente(r: Ricorrente, oggi: string): string {
+  if (r.abituale) return `In media al mese · ${r.occorrenze} volte`;
+  const quando = r.prossimaData < oggi ? `attesa dal ${formatDataRicorrente(r.prossimaData)}` : `prossima ${formatDataRicorrente(r.prossimaData)}`;
+  return `${ETICHETTA_CADENZA[r.cadenza]} · ${quando}${r.importoAumentato ? " · aumentata" : ""}`;
+}
 
+export function ImportoRicorrente({ r }: { r: Ricorrente }) {
+  return (
+    <span className={`importo${r.importoAumentato ? " text-spesa" : ""}`}>
+      {r.importoAumentato ? "▲ " : r.variabile || r.abituale ? "~ " : ""}
+      {formatCurrency(r.importoTipico)}
+    </span>
+  );
+}
+
+// Riassunto in Spese: il totale e le prime voci. Tutto il resto (vederle tutte,
+// aggiungerne, modificarle) sta in /spese/ricorrenti, a un tocco da qui.
+const PRIME = 4;
+
+export function RecurringCard({ ricorrenti, probabili, oggi }: { ricorrenti: Ricorrente[]; probabili: number; oggi: string }) {
   return (
     <section className="flex flex-col gap-3">
-      <div className="card flex flex-col gap-0.5 px-4 py-4">
-        <h2 className="text-[22px] font-semibold md:text-lg">Ricorrenti</h2>
-        {ricorrenti.length === 0 ? (
-          <p className="text-[15px] text-muted md:text-sm">
-            Nessuna uscita ricorrente attiva. Radar ne riconosce una dopo tre addebiti regolari con lo stesso titolo e un importo
-            simile.
-          </p>
-        ) : (
-          <>
-            <span className="text-[13px] text-muted">
-              {ricorrenti.length} {ricorrenti.length === 1 ? "attiva" : "attive"}, in media al mese
-            </span>
-            <span className="importo font-figures text-[32px] font-bold text-spesa md:text-2xl">{formatCurrency(alMese)}</span>
-            <span className="text-[13px] text-muted">
-              <span className="importo">{formatCurrency(totaleAnnuo(ricorrenti))}</span> in un anno. Tocca una voce per i dettagli o per
-              cambiarla.
-            </span>
-          </>
+      <Link prefetch={false} href="/spese/ricorrenti" className="card flex flex-col gap-0.5 px-4 py-4">
+        <span className="flex items-baseline justify-between gap-3">
+          <h2 className="text-[22px] font-semibold md:text-lg">Ricorrenti</h2>
+          <span className="text-[15px] font-semibold text-accent">Vedi e modifica</span>
+        </span>
+        <span className="text-[13px] text-muted">
+          {ricorrenti.length ? `${ricorrenti.length} ${ricorrenti.length === 1 ? "attiva" : "attive"}, in media al mese` : "Nessuna ancora: scegli tu quali tenere d'occhio"}
+        </span>
+        {ricorrenti.length > 0 && (
+          <span className="importo font-figures text-[32px] font-bold text-spesa md:text-2xl">{formatCurrency(totaleAnnuo(ricorrenti) / 12)}</span>
         )}
-      </div>
-
+        {probabili > 0 && (
+          <span className="text-[13px] text-muted">
+            {probabili === 1 ? "Un'altra spesa si ripete" : `Altre ${probabili} spese si ripetono`}: decidi se contarle.
+          </span>
+        )}
+      </Link>
       {ricorrenti.length > 0 && (
         <ListGroup>
-          {ricorrenti.map((r) => (
-            <ListRowButton
+          {ricorrenti.slice(0, PRIME).map((r) => (
+            <ListRowLink
               key={r.chiave}
-              onClick={() => setAperta({ r, nascosta: false })}
+              prefetch={false}
+              href={`/spese/ricorrenti?apri=${encodeURIComponent(r.chiave)}`}
               title={r.titolo}
-              subtitle={`${ETICHETTA_CADENZA[r.cadenza]} · prossima ${formatDataRicorrente(r.prossimaData)}${r.importoAumentato ? " · aumentata" : ""}`}
-              value={
-                <span className={`importo${r.importoAumentato ? " text-spesa" : ""}`}>
-                  {r.importoAumentato ? "▲ " : ""}
-                  {formatCurrency(r.importoTipico)}
-                </span>
-              }
+              subtitle={sottotitoloRicorrente(r, oggi)}
+              value={<ImportoRicorrente r={r} />}
               chevron
             />
           ))}
         </ListGroup>
-      )}
-
-      {nascoste.length > 0 && (
-        <button
-          type="button"
-          className="min-h-11 self-start px-1 text-[15px] font-medium text-accent md:text-sm"
-          aria-expanded={mostraNascoste}
-          onClick={() => setMostraNascoste((v) => !v)}
-        >
-          {mostraNascoste ? "Nascondi quelle tolte" : `Tolte dall'elenco (${nascoste.length})`}
-        </button>
-      )}
-      {mostraNascoste && nascoste.length > 0 && (
-        <ListGroup>
-          {nascoste.map((r) => (
-            <ListRowButton
-              key={r.chiave}
-              onClick={() => setAperta({ r, nascosta: true })}
-              title={r.titolo}
-              subtitle="Non conta nel totale"
-              value={<span className="importo">{formatCurrency(r.importoTipico)}</span>}
-              chevron
-            />
-          ))}
-        </ListGroup>
-      )}
-
-      <Link prefetch={false} href="/spese/attesi" className="flex min-h-11 items-center self-start px-1 text-[15px] font-medium text-accent md:text-sm">
-        Aggiungi una spesa che Radar non ha trovato
-      </Link>
-
-      {aperta && (
-        <RicorrenteSheet key={aperta.r.chiave} r={aperta.r} nascosta={aperta.nascosta} modificabile={modificabili} onClose={() => setAperta(null)} />
       )}
     </section>
   );

@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { avvisaApertura, avvisaDiario, avvisaEventi, avvisaGiornata, avvisaPrezzi, inviaRecapSettimana } from "@/lib/avvisi/invio";
+import { sincronizzaGarmin } from "@/lib/garmin/queries";
 import { rifiutaSeNonAvvisi } from "@/lib/avvisi/queries";
 
-// La chiama Supabase (avvisi_tick(), migration 044, 045 e 047) solo quando c'è qualcosa da
+// La chiama Supabase (avvisi_tick(), migration 044, 045, 047 e 048) solo quando c'è qualcosa da
 // mandare: non è un cron di vercel.json. Vedi "Avvisi" in CLAUDE.md.
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -28,6 +29,8 @@ export async function POST(request: Request) {
         return NextResponse.json({ ok: true, inviato: await avvisaApertura() });
       case "diario":
         return NextResponse.json({ ok: true, inviato: await avvisaDiario() });
+      case "garmin":
+        return NextResponse.json({ ok: true, giorni: await sincronizzaGarmin() });
       // "consiglio": nome del giro della migration 044, finché non gira la 045.
       case "settimana":
       case "consiglio":

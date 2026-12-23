@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import {
+import { eventiInteri,
   adesso,
   blocchiDelGiorno,
   campiona,
@@ -121,4 +121,16 @@ test("campiona tiene primo e ultimo", () => {
   assert.equal(c[0], 0);
   assert.equal(c[9], 99);
   assert.equal(campiona([1, 2], 10).length, 2);
+});
+
+test("un evento con inizio e fine uguali resta in agenda per mezz'ora", () => {
+  const giornoDi = (iso: string) => iso.slice(0, 10);
+  const e = { id: "1", titolo: "Sentire Vale", data_inizio: "2026-12-23T15:00:00Z", data_fine: "2026-12-23T15:00:00Z", tutto_il_giorno: false };
+  const [b] = blocchiDelGiorno([e], [], "2026-12-23", giornoDi);
+  assert.deepEqual([b.inizio, b.fine], [16, 16.5]);
+});
+
+test("eventi di tutto il giorno: solo quelli che coprono oggi", () => {
+  const e = (titolo: string, da: string, a: string) => ({ id: titolo, titolo, data_inizio: `${da}T00:00:00.000Z`, data_fine: `${a}T23:59:59.999Z`, tutto_il_giorno: true });
+  assert.deepEqual(eventiInteri([e("Ferie", "2026-12-22", "2026-12-24"), e("Ieri", "2026-12-22", "2026-12-22")], "2026-12-23"), ["Ferie"]);
 });

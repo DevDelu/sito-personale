@@ -1,4 +1,4 @@
-// Logica pura delle sezioni della home Oggi: diario dell'umore, obiettivi,
+// Logica pura delle sezioni della home Oggi: diario dell'umore,
 // acqua, serie e giornate senza spese. Testata in vita.test.ts.
 
 export const UMORI = [
@@ -73,36 +73,6 @@ export function giorniSenzaSpese(dateConSpese: Iterable<string>, oggi: string): 
   let n = 0;
   for (let g = inizio; g <= giorni(oggi); g++) if (!s.has(iso(g))) n++;
   return n;
-}
-
-export type Obiettivo = {
-  id: string;
-  nome: string;
-  tipo: "tappe" | "risparmio";
-  target: number | null;
-  accumulato: number;
-  scadenza: string | null;
-  completato_il: string | null;
-  tappe: { id: string; testo: string; fatta: boolean }[];
-};
-
-// Avanzamento 0..1: tappe fatte sul totale, oppure accumulato sul target.
-export function progresso(o: Obiettivo): number {
-  if (o.completato_il) return 1;
-  if (o.tipo === "risparmio") return o.target ? Math.min(1, o.accumulato / o.target) : 0;
-  if (!o.tappe.length) return 0;
-  return o.tappe.filter((t) => t.fatta).length / o.tappe.length;
-}
-
-// Quanto mettere da parte al mese per arrivare al target entro la scadenza.
-export function alMese(o: Obiettivo, oggi: string): number | null {
-  if (o.tipo !== "risparmio" || !o.target || !o.scadenza || o.scadenza <= oggi) return null;
-  const mancante = o.target - o.accumulato;
-  if (mancante <= 0) return 0;
-  const [a1, m1] = oggi.split("-").map(Number);
-  const [a2, m2] = o.scadenza.split("-").map(Number);
-  const mesi = Math.max(1, (a2 - a1) * 12 + (m2 - m1));
-  return Math.ceil((mancante / mesi) * 100) / 100;
 }
 
 export const BICCHIERE_ML = 250;
