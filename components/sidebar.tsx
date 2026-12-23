@@ -110,7 +110,7 @@ export function Sidebar({ azioni }: { azioni: React.ReactNode }) {
       <div className="border-t border-border p-3">
         <div className="mb-3 flex items-center gap-2">
           <PrivacyToggle />
-          <ThemeToggle />
+          <ThemeToggle app />
         </div>
         <div className="flex items-center gap-2">{azioni}</div>
       </div>

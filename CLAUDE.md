@@ -153,7 +153,7 @@ Supabase vivono in `lib/<dominio>/queries.ts`, mai inline nei componenti.
   regole in `lib/shell/avvio.ts`: a ogni lancio e al ritorno dopo 30 minuti in background, tranne notifiche, che il service
   worker segna con `#da-notifica`, e sessioni di allenamento). Login, reset password, `/login` da loggato e `start_url` della PWA
   portano qui; prima pillola della navigazione) in stile life planner, dal prototipo "Radar home giornata" (20/12/2026):
-  cielo che cambia da solo con l'ora vera (nessuna scelta manuale) e segue il tema (panna o nero, colori `--hero-*` in `giornata.module.css`); riquadri in quest'ordine: spese di oggi, mese, portafoglio, sonno, passi, kcal, allenamento
+  cielo che cambia da solo col sole vero (`altezzaSole()`, nessuna scelta manuale) e segue il tema (panna o nero, colori `--hero-*` in `giornata.module.css`); riquadri in quest'ordine: spese di oggi, mese, portafoglio, kcal, passi, sonno, allenamento
   (Sonno e Passi aprono la loro scheda in Salute, `/oggi/salute#sonno`; il portafoglio ha solo una lineetta), ultimi movimenti (tutta la card apre
   Spese) e "La tua giornata" (tutta la card apre l'Agenda: impegno di adesso o il prossimo, linea delle ore, cosa arriva nei prossimi 7 giorni). Niente
   statistiche, "ore piene" né grafico del portafoglio (tolti il 23/12/2026). Solo dati veri, logica pura in `lib/oggi/giornata.ts`
@@ -331,6 +331,10 @@ layout desktop dell'area privata non cambiano.
   `--app-velo-forte`, `--app-pannello`) e in `--lp-*` di `components/oggi/giornata.module.css`: mai `rgba(255,255,255,…)` o
   `#0a0a0a` nei componenti, in tema giorno spariscono. Barra di stato `default` (23/12/2026): nessuna fascia né ombra; chi ha
   installato Radar prima vede l'ora bianca finché non lo riaggiunge alla Home (iOS fissa lo stile all'installazione). Gli `h2` sono in serif di sistema (`--app-serif`). Il sito pubblico non cambia.
+- **Tema automatico** (23/12/2026, scelta di Lorenzo, `lib/shell/tema.ts`, testato): chiaro di giorno, scuro dal tramonto all'alba (sole del Nord Italia,
+  nessuna posizione chiesta). Lo decide lo script in testa prima del primo fotogramma, `TemaAutomatico` lo aggiorna ad app aperta. Il pulsante sole/luna
+  sta accanto all'occhio (`ComandiTesta`) e vale fino al cambio dopo (`tema-app`). Il sito pubblico tiene la sua scelta (`theme`). Una sezione privata nuova va
+  aggiunta a `PERCORSI_APP`.
 - **Avvio dell'app** (`AvvioRadar`, `lib/pwa/splash.ts`): iOS sfuma dall'immagine statica alla pagina e nei primi istanti le dà
   un'altezza più corta di 59pt e una safe-area a zero. Per questo il logo si centra su `screen.height` (script in testa), **mai** su `innerHeight` o
   `env()` letti all'avvio (saltava), e resta fermo 0,4 s, identico all'immagine statica, prima di animarsi. La scritta è fatta di tracciati

@@ -24,6 +24,7 @@ import {
   type ImpegnoProssimo,
 } from "@/lib/oggi/giornata";
 import { oreSonno } from "@/lib/garmin/dati";
+import { altezzaSole } from "@/lib/shell/tema";
 import { Cielo } from "./Cielo";
 import s from "./giornata.module.css";
 
@@ -31,6 +32,8 @@ export type DatiHome = {
   oggi: string;
   dataLunga: string;
   oraIniziale: number;
+  // Lo stesso momento in millisecondi: serve per l'altezza del sole.
+  istante: number;
   nome: string;
   blocchi: Blocco[] | null;
   // Titoli degli eventi di tutto il giorno (e compleanni) di oggi.
@@ -60,19 +63,20 @@ const pct = (n: number) => `${n >= 0 ? "+" : "−"}${Math.abs(n).toLocaleString(
 
 // Ora decimale corrente in Italia, ricalcolata ogni minuto dall'orologio del
 // telefono: nessuna richiesta al server.
-function useOraItalia(iniziale: number): number {
-  const [ora, setOra] = useState(iniziale);
+function useOraItalia(iniziale: number, istanteIniziale: number): { ora: number; istante: number } {
+  const [adesso, setAdesso] = useState({ ora: iniziale, istante: istanteIniziale });
   useEffect(() => {
     const fmt = new Intl.DateTimeFormat("it-IT", { timeZone: "Europe/Rome", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
     const aggiorna = () => {
-      const [h, m] = fmt.format(new Date()).split(":").map(Number);
-      setOra(h + m / 60);
+      const d = new Date();
+      const [h, m] = fmt.format(d).split(":").map(Number);
+      setAdesso({ ora: h + m / 60, istante: d.getTime() });
     };
     aggiorna();
     const id = window.setInterval(aggiorna, 60_000);
     return () => window.clearInterval(id);
   }, []);
-  return ora;
+  return adesso;
 }
 
 function Importo({ children }: { children: ReactNode }) {
@@ -80,9 +84,9 @@ function Importo({ children }: { children: ReactNode }) {
 }
 
 export function HomeGiornata({ dati }: { dati: DatiHome }) {
-  const ora = useOraItalia(dati.oraIniziale);
-  // Il cielo segue solo l'ora vera (Europe/Rome): niente scelta manuale.
-  const momento = momentoDelGiorno(ora);
+  const { ora, istante } = useOraItalia(dati.oraIniziale, dati.istante);
+  // Il cielo segue solo il sole vero: niente scelta manuale.
+  const momento = momentoDelGiorno(altezzaSole(istante), ora);
   const blocchi = dati.blocchi ?? [];
   const ora_ = calcolaAdesso(blocchi, ora);
 
@@ -99,7 +103,7 @@ export function HomeGiornata({ dati }: { dati: DatiHome }) {
               {momento === "notte" ? <Moon size={16} aria-hidden="true" /> : <Sun size={16} aria-hidden="true" />} {hm(ora)} · <span className="first-letter:uppercase">{dati.dataLunga}</span>
             </span>
             <h1 className={s.saluto}>
-              {saluto(momento)},<em>{dati.nome}</em>
+              {saluto(ora)},<em>{dati.nome}</em>
             </h1>
             <Riassunto dati={dati} adesso={ora_} />
           </div>
@@ -360,13 +364,13 @@ function Tessere({ dati }: { dati: DatiHome }) {
         linea={portafoglio?.storico}
       />
       <Tessera
-        href="/oggi/salute#sonno"
-        colore="var(--lp-blue)"
-        icona={<Moon size={18} aria-hidden="true" />}
-        etichetta="Sonno"
-        valore={salute?.sonnoMin != null ? oreSonno(salute.sonnoMin) : "—"}
-        sotto={salute?.sonnoMin != null ? "stanotte" : attesaOrologio}
-        quota={salute?.sonnoMin != null ? salute.sonnoMin / 480 : undefined}
+        href="/alimentazione"
+        colore="var(--lp-sky)"
+        icona={<Apple size={18} aria-hidden="true" />}
+        etichetta="Kcal"
+        valore={kcal ? kcal.mangiate.toLocaleString("it-IT") : "—"}
+        sotto={kcal ? (kcal.target ? `di ${kcal.target.toLocaleString("it-IT")} oggi` : "obiettivo da impostare") : "non disponibile"}
+        quota={kcal?.target ? kcal.mangiate / kcal.target : undefined}
       />
       <Tessera
         href="/oggi/salute#passi"
@@ -378,13 +382,13 @@ function Tessere({ dati }: { dati: DatiHome }) {
         quota={salute?.passi != null ? salute.passi / salute.obiettivoPassi : undefined}
       />
       <Tessera
-        href="/alimentazione"
-        colore="var(--lp-sky)"
-        icona={<Apple size={18} aria-hidden="true" />}
-        etichetta="Kcal"
-        valore={kcal ? kcal.mangiate.toLocaleString("it-IT") : "—"}
-        sotto={kcal ? (kcal.target ? `di ${kcal.target.toLocaleString("it-IT")} oggi` : "obiettivo da impostare") : "non disponibile"}
-        quota={kcal?.target ? kcal.mangiate / kcal.target : undefined}
+        href="/oggi/salute#sonno"
+        colore="var(--lp-blue)"
+        icona={<Moon size={18} aria-hidden="true" />}
+        etichetta="Sonno"
+        valore={salute?.sonnoMin != null ? oreSonno(salute.sonnoMin) : "—"}
+        sotto={salute?.sonnoMin != null ? "stanotte" : attesaOrologio}
+        quota={salute?.sonnoMin != null ? salute.sonnoMin / 480 : undefined}
       />
       <Tessera
         larga

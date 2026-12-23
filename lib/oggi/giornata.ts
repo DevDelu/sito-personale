@@ -6,15 +6,17 @@
 
 export type Momento = "alba" | "giorno" | "tramonto" | "notte";
 
-export function momentoDelGiorno(ora: number): Momento {
-  if (ora >= 6 && ora < 9) return "alba";
-  if (ora >= 9 && ora < 17) return "giorno";
-  if (ora >= 17 && ora < 20) return "tramonto";
-  return "notte";
+// Segue il sole vero, non un orario fisso: a dicembre alle 17:30 è già notte, a giugno
+// è ancora pieno giorno. `altezza` in gradi (altezzaSole), `ora` decimale in Italia.
+export function momentoDelGiorno(altezza: number, ora: number): Momento {
+  if (altezza < -6) return "notte";
+  if (altezza < 6) return ora < 12 ? "alba" : "tramonto";
+  return "giorno";
 }
 
-export function saluto(momento: Momento): string {
-  return momento === "tramonto" ? "Buonasera" : momento === "notte" ? "Buonanotte" : "Buongiorno";
+export function saluto(ora: number): string {
+  if (ora < 5 || ora >= 23) return "Buonanotte";
+  return ora < 17 ? "Buongiorno" : "Buonasera";
 }
 
 const FMT_ORA = new Intl.DateTimeFormat("it-IT", {

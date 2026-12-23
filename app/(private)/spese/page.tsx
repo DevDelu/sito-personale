@@ -7,7 +7,7 @@ import { infoMese, meseValido } from "@/lib/spese/mese";
 import { SpeseMese } from "@/components/spese/SpeseMese";
 import { Toast } from "@/components/toast";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { PrivacyToggle } from "@/components/privacy-toggle";
+import { ComandiTesta } from "@/components/shell/ComandiTesta";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { SIDEBAR_SECTIONS } from "@/lib/sidebar-config";
 
@@ -38,7 +38,7 @@ export default async function SpesePage({ searchParams }: { searchParams: Promis
   return (
     <div data-fb-area="spese.overview.pagina" className="flex flex-col gap-4 md:mx-auto md:w-full md:max-w-6xl">
       {added && <Toast message="Movimento aggiunto" />}
-      <PageHeader title="Dove vanno i soldi" action={<PrivacyToggle />} />
+      <PageHeader title="Dove vanno i soldi" action={<ComandiTesta />} />
       <SegmentedControl items={SPESE_SEGMENTI} />
       <SpeseMese
         mese={mese}

@@ -1,14 +1,18 @@
 "use client";
 
 import { useIsDark } from "@/lib/use-is-dark";
+import { CHIAVE_TEMA_APP, sceltaTema } from "@/lib/shell/tema";
 import { syncThemeColorMeta } from "@/lib/theme-color";
 
 // Le etichette arrivano da fuori perché il pulsante serve anche all'area
 // privata, che non è tradotta: lì vale l'italiano.
 export function ThemeToggle({
   etichette = { chiaro: "Attiva tema chiaro", scuro: "Attiva tema scuro" },
+  app = false,
 }: {
   etichette?: { chiaro: string; scuro: string };
+  // Area privata: la scelta vale fino alla prossima alba o al prossimo tramonto.
+  app?: boolean;
 }) {
   const isDark = useIsDark();
 
@@ -18,7 +22,12 @@ export function ThemeToggle({
       onClick={() => {
         const next = isDark ? "light" : "dark";
         document.documentElement.setAttribute("data-theme", next);
-        localStorage.setItem("theme", next);
+        try {
+          if (app) localStorage.setItem(CHIAVE_TEMA_APP, sceltaTema(next, Date.now()));
+          else localStorage.setItem("theme", next);
+        } catch {
+          // storage non disponibile: vale solo per questa pagina
+        }
         // Tiene sincronizzata l'area di sistema (notch/status bar) col tema
         // scelto manualmente: legge lo sfondo realmente applicato, quindi
         // segue anche .site-public sul sito pubblico. Il ritardo aspetta la
@@ -35,7 +44,7 @@ export function ThemeToggle({
           fill="none"
           stroke="currentColor"
           strokeWidth="2"
-          className="h-4 w-4 animate-pop-in transition-transform duration-300 group-hover:rotate-45"
+          className="h-5 w-5 animate-pop-in sm:h-4 sm:w-4 transition-transform duration-300 group-hover:rotate-45"
         >
           <circle cx="12" cy="12" r="4" />
           <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
@@ -44,7 +53,7 @@ export function ThemeToggle({
         <svg
           viewBox="0 0 24 24"
           fill="currentColor"
-          className="h-4 w-4 animate-pop-in transition-transform duration-300 group-hover:-rotate-12"
+          className="h-5 w-5 animate-pop-in sm:h-4 sm:w-4 transition-transform duration-300 group-hover:-rotate-12"
         >
           <path d="M20.354 15.354A9 9 0 1 1 8.646 3.646 9.003 9.003 0 0 0 20.354 15.354Z" />
         </svg>

@@ -6,7 +6,7 @@ import { PositionsTable } from "@/components/investimenti/PositionsTable";
 import { AggiornaPrezzi } from "@/components/investimenti/AggiornaPrezzi";
 import { GraficiInvestimenti } from "@/components/investimenti/GraficiInvestimenti";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { PrivacyToggle } from "@/components/privacy-toggle";
+import { ComandiTesta } from "@/components/shell/ComandiTesta";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { SIDEBAR_SECTIONS } from "@/lib/sidebar-config";
 
@@ -41,7 +41,7 @@ export default async function InvestimentiPage({
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Investimenti" action={<PrivacyToggle />} />
+      <PageHeader title="Investimenti" action={<ComandiTesta />} />
       <SegmentedControl items={INVESTIMENTI_SEGMENTI} />
 
       <div className="hidden flex-col gap-1 md:flex">

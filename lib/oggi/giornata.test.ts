@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { altezzaSole } from "../shell/tema.ts";
 import { eventiInteri,
   corsie,
   adesso,
@@ -18,14 +19,14 @@ import { eventiInteri,
 const giornoDi = (iso: string) =>
   new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Rome" }).format(new Date(iso));
 
-test("momento e saluto seguono l'ora", () => {
-  assert.equal(momentoDelGiorno(7), "alba");
-  assert.equal(momentoDelGiorno(12), "giorno");
-  assert.equal(momentoDelGiorno(18.75), "tramonto");
-  assert.equal(momentoDelGiorno(23), "notte");
-  assert.equal(momentoDelGiorno(2), "notte");
-  assert.equal(saluto("tramonto"), "Buonasera");
-  assert.equal(saluto("alba"), "Buongiorno");
+test("il cielo segue il sole, il saluto segue l'ora", () => {
+  const momento = (iso: string, ora: number) => momentoDelGiorno(altezzaSole(Date.parse(iso)), ora);
+  assert.equal(momento("2026-12-23T08:10:00+01:00", 8.2), "alba");
+  assert.equal(momento("2026-12-23T12:00:00+01:00", 12), "giorno");
+  assert.equal(momento("2026-12-23T16:50:00+01:00", 16.8), "tramonto");
+  assert.equal(momento("2026-12-23T17:45:00+01:00", 17.75), "notte");
+  assert.equal(momento("2026-06-21T18:45:00+02:00", 18.75), "giorno");
+  assert.deepEqual([4, 8, 16.9, 17.5, 22, 23.5].map(saluto), ["Buonanotte", "Buongiorno", "Buongiorno", "Buonasera", "Buonasera", "Buonanotte"]);
 });
 
 test("hm e durata", () => {
