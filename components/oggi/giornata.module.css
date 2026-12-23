@@ -229,8 +229,8 @@
   background: inherit;
 }
 .nuvola + .nuvola {
-  top: 39%;
-  right: 46%;
+  top: 15%;
+  right: 2%;
   opacity: 0.45;
   scale: 0.7;
   animation-duration: 22s;
@@ -269,11 +269,13 @@
   gap: 10px;
   padding: 20px;
   min-height: 460px;
-  align-content: space-between;
+  /* Il testo sta in alto, l'orologio al centro dello spazio che resta. */
+  grid-template-rows: auto 1fr;
 }
 @media (min-width: 860px) {
   .heroIn {
     grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-rows: auto;
     align-items: center;
     min-height: 400px;
   }
@@ -328,13 +330,34 @@
   font-size: 15px;
   opacity: 0.92;
 }
+.curiosita {
+  display: block;
+  /* Area da toccare alta 44px senza allontanare la riga dal testo sopra. */
+  margin: -7px 0 -12px;
+  padding: 11px 0;
+  min-height: 44px;
+  text-align: left;
+  font-size: 15px;
+  line-height: 1.4;
+  opacity: 0.92;
+}
+.curiosita > span {
+  display: block;
+  animation: curiosita 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes curiosita {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
 /* anello della giornata */
 .anello {
   position: relative;
-  margin-top: 28px;
+  margin-block: 14px;
   width: min(316px, 80vw);
   aspect-ratio: 1;
-  justify-self: center;
+  place-self: center;
 }
 .anello svg {
   width: 100%;
@@ -430,9 +453,6 @@
 .tessera[data-larga="true"] .barra {
   margin-top: 8px;
 }
-.tessera:active {
-  transform: scale(0.97);
-}
 .tessera::after {
   content: "";
   position: absolute;
@@ -444,10 +464,9 @@
   background: var(--c);
   opacity: 0.14;
   pointer-events: none;
-  /* Il cerchio si muove piano, ognuno col suo ritmo; al tocco si allarga. */
+  /* Il cerchio si muove piano, ognuno col suo ritmo. */
   animation: vaga 7s ease-in-out infinite alternate;
   animation-play-state: var(--vivo, running);
-  transition: scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .tessera:nth-child(2n)::after {
   animation-duration: 9s;
@@ -457,9 +476,6 @@
   animation-duration: 8s;
   animation-delay: -2.5s;
 }
-.tessera:active::after {
-  scale: 2.6;
-}
 @keyframes vaga {
   from {
     transform: translate(6px, -6px) scale(0.94);
@@ -467,13 +483,6 @@
   to {
     transform: translate(-16px, 14px) scale(1.12);
   }
-}
-.tessera .icona {
-  transition: rotate 0.35s cubic-bezier(0.3, 2, 0.5, 1), scale 0.35s cubic-bezier(0.3, 2, 0.5, 1);
-}
-.tessera:active .icona {
-  rotate: -10deg;
-  scale: 1.15;
 }
 .tesseraTesta {
   display: flex;
@@ -619,7 +628,6 @@
   white-space: nowrap;
 }
 .pulsante {
-  transition: scale 0.25s cubic-bezier(0.3, 1.8, 0.5, 1), opacity 0.2s;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -636,9 +644,6 @@
 .pulsante:disabled {
   opacity: 0.4;
   box-shadow: none;
-}
-.pulsante:not(:disabled):active {
-  scale: 0.95;
 }
 
 .su {
@@ -744,9 +749,6 @@
 .giornata > .cardTesta,
 .giornata > .dopo {
   display: flex;
-}
-.giornata:active {
-  transform: scale(0.985);
 }
 .tutta {
   position: absolute;
@@ -906,6 +908,7 @@
   .barra i,
   .tessera::after,
   .lineetta,
+  .curiosita > span,
   .astro::after,
   .nuvola {
     animation: none;

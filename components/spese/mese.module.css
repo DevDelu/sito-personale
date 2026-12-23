@@ -43,9 +43,6 @@
   box-shadow: var(--lp-shadow);
   color: var(--lp-ink);
 }
-.mesi a:active {
-  transform: scale(0.92);
-}
 .fermo {
   opacity: 0.3;
 }
@@ -110,9 +107,6 @@
     galleggia calc(4.5s + var(--i) * 0.7s) ease-in-out calc(var(--i) * -1.7s) infinite alternate;
   animation-play-state: running, var(--vivo, running);
   transition: scale 0.35s cubic-bezier(0.3, 1.8, 0.5, 1);
-}
-.bolla:active {
-  scale: 0.88;
 }
 .bolla[aria-pressed="true"] {
   scale: 1.06;

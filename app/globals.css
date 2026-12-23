@@ -1261,18 +1261,6 @@ html[data-theme="dark"] body:has(.app-shell) {
 
 /* Movimento leggero in tutta l'area privata: solo transform, opacity e scale, che il
    telefono muove senza ridipingere la pagina. */
-.tocco-vivo {
-  position: fixed;
-  z-index: 90;
-  top: 0;
-  left: 0;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  background: var(--accent);
-  opacity: 0;
-  pointer-events: none;
-}
 .app-shell .card {
   animation: app-entra 0.38s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
@@ -1282,11 +1270,20 @@ html[data-theme="dark"] body:has(.app-shell) {
     translate: 0 10px;
   }
 }
-.app-shell :is(.btn-primary, .btn-secondary, .btn-danger) {
-  transition: scale 0.25s cubic-bezier(0.3, 1.8, 0.5, 1), background-color 0.15s, opacity 0.15s;
+/* Quando si preme qualcosa: cambia appena di tono e torna piano (scelta di Lorenzo,
+   23/12/2026: niente cerchi, niente rimbalzi). Di notte si illumina, di giorno si scurisce. */
+.app-shell {
+  --app-premuto: brightness(0.93) saturate(1.08);
 }
-.app-shell :is(.btn-primary, .btn-secondary, .btn-danger):active {
-  scale: 0.95;
+[data-theme="dark"] .app-shell {
+  --app-premuto: brightness(1.28);
+}
+.app-shell :is(button, a[href], [role="button"], summary) {
+  transition: filter 0.35s ease-out, background-color 0.2s, color 0.2s, border-color 0.2s, box-shadow 0.2s, opacity 0.2s, transform 0.2s;
+}
+.app-shell :is(button, a[href], [role="button"], summary):not(:disabled):active {
+  filter: var(--app-premuto);
+  transition-duration: 0.06s;
 }
 @media (prefers-reduced-motion: reduce) {
   .app-shell .card {
