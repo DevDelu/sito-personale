@@ -335,8 +335,8 @@ layout desktop dell'area privata non cambiano.
   feeling nativo, non estenderla al sito pubblico o al desktop.
 - **Niente tab bar** (dic 2026, scelta di Lorenzo): su telefono la navigazione sono le **pillole in alto**
   (`components/oggi/NavGiornata.tsx`: Oggi, Spese, Investimenti, Agenda, Alimentazione, Allenamenti, Salute, Diario, Collezione, Altro),
-  che `PageHeader` mostra sotto il titolo nelle pagine principali (senza `parent`) e la home Oggi nella sua barra; le
-  sottopagine hanno il chevron indietro. L'assistente si apre dal pulsante rotondo **Parla** in basso a destra
+  che `PageHeader` mostra sotto il titolo in **ogni** pagina, sottopagine comprese (23/12/2026), e la home Oggi nella sua barra; le
+  sottopagine hanno in più il chevron indietro. La barra in alto usa lo stesso sfondo della pagina (`.app-barra`), mai una tinta piatta. L'assistente si apre dal pulsante rotondo **Parla** in basso a destra
   (`components/shell/ParlaFlottante.tsx`, nascosto in `/allenamenti/sessione/*`). `--app-tabbar-height` (64px) resta lo
   spazio riservato al pulsante: FAB, toast e avvisi stanno sopra. Carte, Allenamenti, Alimentazione, Impostazioni e gli
   strumenti di Spese (Importa, Regole, Attesi) vivono in `/altro`.

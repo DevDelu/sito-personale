@@ -7,7 +7,7 @@ import s from "./giornata.module.css";
 import v from "./vita.module.css";
 
 // Navigazione principale su telefono (la tab bar non c'è più): sta sotto il
-// titolo delle pagine principali (PageHeader senza "parent") e nella home Oggi.
+// titolo di ogni pagina (PageHeader, sottopagine comprese) e nella home Oggi.
 const VOCI = [
   { href: "/oggi", etichetta: "Oggi" },
   { href: "/spese", etichetta: "Spese" },
@@ -28,6 +28,8 @@ function attiva(href: string, path: string): boolean {
 
 export function NavGiornata() {
   const path = usePathname();
+  // Carte, Impostazioni, Prompt...: si raggiungono da Altro, quindi si accende quella.
+  const attuale = VOCI.find((x) => attiva(x.href, path))?.href ?? "/altro";
   const nav = useRef<HTMLElement>(null);
   // La pillola attiva resta in vista anche quando è in fondo alla fila.
   useEffect(() => {
@@ -37,7 +39,7 @@ export function NavGiornata() {
   return (
     <nav ref={nav} className={`${s.tema} ${v.nav}`} aria-label="Navigazione principale">
       {VOCI.map((x) => (
-        <Link prefetch={false} key={x.href} href={x.href} aria-current={attiva(x.href, path) ? "page" : undefined}>
+        <Link prefetch={false} key={x.href} href={x.href} aria-current={x.href === attuale ? "page" : undefined}>
           {x.etichetta}
         </Link>
       ))}
