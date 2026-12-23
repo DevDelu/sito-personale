@@ -88,8 +88,9 @@ export default async function CollezionePage() {
               </div>
               <Link prefetch={false} href="/carte" className={s.statistica} style={{ "--c": "var(--lp-orange)" } as CSSProperties}>
                 <span>Dettaglio e prezzi</span>
-                <b className="flex items-center gap-2">
-                  <Layers size={20} aria-hidden="true" /> Carte
+                <b>
+                  <Layers size={20} className="mr-2 inline align-[-2px]" aria-hidden="true" />
+                  Carte
                 </b>
               </Link>
             </section>

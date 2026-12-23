@@ -3,7 +3,7 @@ import { getEventiRange } from "@/lib/agenda/queries";
 import { eventiDiOggi } from "@/lib/agenda/digest";
 import { compleanniNelPeriodo, eCompleanno, unisciCompleanni } from "@/lib/agenda/compleanni-calendario";
 import { getPastiTraDate, getPesoCorporeo, getRiepilogoTdee, sommaMacro } from "@/lib/alimentazione/queries";
-import { getSessioni } from "@/lib/allenamento/queries";
+import { getSessioniFatte } from "@/lib/allenamento/queries";
 import { getPortfolioHistoryByAsset, getPosizioniCorrenti, getTransazioni } from "@/lib/investimenti/queries";
 import { giorniPrimaISO } from "@/lib/cron/data-italia";
 import { getOverviewData, getUltimoInserimentoImport } from "@/lib/spese/queries";
@@ -84,7 +84,7 @@ async function investimenti(da: string, a: string): Promise<DatiSettimana["inves
 }
 
 async function allenamenti(da: string, a: string): Promise<DatiSettimana["allenamenti"]> {
-  const tutte = await getSessioni();
+  const tutte = await getSessioniFatte();
   const prima = tutte.filter((s) => s.data < da && s.data >= giorniPrimaISO(da, 28));
   return {
     sessioni: tutte.filter((s) => s.data >= da && s.data <= a).map((s) => ({ data: s.data, durata: s.durata_min })).reverse(),

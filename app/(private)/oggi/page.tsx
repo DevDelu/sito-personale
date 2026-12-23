@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { BarraGiornata } from "@/components/oggi/BarraGiornata";
-import { getDiario } from "@/lib/oggi/queries";
 import { HomeGiornata, type DatiHome } from "@/components/oggi/HomeGiornata";
 import { oggiItaliaISO } from "@/lib/cron/data-italia";
 import { getEventiCalendario } from "@/lib/agenda/calendario";
 import { getPastiByData, getRiepilogoTdee, sommaMacro } from "@/lib/alimentazione/queries";
 import { getSaluteGarmin } from "@/lib/garmin/queries";
 import { getMovimenti, getTotaliPeriodo } from "@/lib/spese/queries";
-import { getImpegniFissi, getSessioni } from "@/lib/allenamento/queries";
+import { getImpegniFissi, getSessioniFatte } from "@/lib/allenamento/queries";
 import { getPortfolioHistoryByAsset, getPosizioniCorrenti } from "@/lib/investimenti/queries";
 import { blocchiDelGiorno, campiona, eventiInteri, oraItalia, prossimiGiorni, riepilogoPortafoglio, stessoGiornoMesePrima } from "@/lib/oggi/giornata";
 
@@ -36,11 +35,11 @@ export default async function OggiPage() {
   const mesePrima = stessoGiornoMesePrima(oggi);
   const giornoSettimana = (new Date(`${oggi}T12:00:00Z`).getUTCDay() + 6) % 7;
 
-  const [eventiRes, impegniRes, sessioniRes, oggiRes, ieriRes, meseRes, mesePrimaRes, movimentiRes, posizioniRes, storicoRes, pastiRes, tdeeRes, diarioRes, saluteRes] =
+  const [eventiRes, impegniRes, sessioniRes, oggiRes, ieriRes, meseRes, mesePrimaRes, movimentiRes, posizioniRes, storicoRes, pastiRes, tdeeRes, saluteRes] =
     await Promise.allSettled([
       getEventiCalendario(oggi, giornoPiu(oggi, 7)),
       getImpegniFissi(),
-      getSessioni(),
+      getSessioniFatte(),
       getTotaliPeriodo(oggi, oggi),
       getTotaliPeriodo(ieri, ieri),
       getTotaliPeriodo(inizioMese, oggi),
@@ -50,11 +49,10 @@ export default async function OggiPage() {
       getPortfolioHistoryByAsset(giornoPiu(oggi, -90), oggi),
       getPastiByData(oggi),
       getRiepilogoTdee(),
-      getDiario(oggi, oggi),
       getSaluteGarmin(giornoPiu(oggi, -6), oggi),
     ]);
 
-  for (const r of [eventiRes, impegniRes, sessioniRes, oggiRes, ieriRes, meseRes, mesePrimaRes, movimentiRes, posizioniRes, storicoRes, pastiRes, tdeeRes, diarioRes, saluteRes]) {
+  for (const r of [eventiRes, impegniRes, sessioniRes, oggiRes, ieriRes, meseRes, mesePrimaRes, movimentiRes, posizioniRes, storicoRes, pastiRes, tdeeRes, saluteRes]) {
     if (r.status === "rejected") console.error("[oggi] lettura fallita:", r.reason);
   }
 
@@ -165,7 +163,6 @@ export default async function OggiPage() {
     salute,
     kcal,
     allenamento,
-    umoreOggi: diarioRes.status === "fulfilled" && !diarioRes.value.mancaTabella ? (diarioRes.value.voci[0]?.umore ?? null) : undefined,
   };
 
   return (

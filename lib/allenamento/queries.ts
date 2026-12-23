@@ -1,4 +1,5 @@
 import "server-only";
+import { sessioneFatta } from "./sessione-vuota";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { migliorSerie } from "./record";
 import { leggiAPagine } from "./a-pagine";
@@ -192,6 +193,18 @@ export async function getSessioni(): Promise<SessioneElenco[]> {
     .order("data", { ascending: false });
   if (error) throw new Error(error.message);
   return data ?? [];
+}
+
+// Solo gli allenamenti davvero fatti: per "fatto oggi", settimana, serie e riepiloghi.
+// Lo Storico usa getSessioni(), dove le sessioni vuote si possono vedere e togliere.
+export async function getSessioniFatte(): Promise<SessioneElenco[]> {
+  const { data, error } = await createAdminClient()
+    .from("sessioni")
+    .select(`${COLONNE_SESSIONE_ELENCO}, sessioni_log(count)`)
+    .order("data", { ascending: false });
+  if (error) throw new Error(error.message);
+  const righe = (data ?? []) as unknown as (SessioneElenco & { sessioni_log: { count: number }[] })[];
+  return righe.flatMap(({ sessioni_log, ...x }) => (sessioneFatta({ ...x, serie: sessioni_log[0]?.count ?? 0 }) ? [x] : []));
 }
 
 export async function getSessione(id: string): Promise<Sessione | null> {

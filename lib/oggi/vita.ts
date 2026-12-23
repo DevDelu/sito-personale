@@ -6,7 +6,7 @@ export const UMORI = [
   { v: 2, etichetta: "Così così", colore: "#f08a3c" },
   { v: 3, etichetta: "Ok", colore: "#f2c84b" },
   { v: 4, etichetta: "Buona", colore: "#1fa67a" },
-  { v: 5, etichetta: "Ottima", colore: "#c2405c" },
+  { v: 5, etichetta: "Ottima", colore: "#7f8df0" },
 ] as const;
 
 export type VoceDiario = { data: string; umore: number; nota: string | null };

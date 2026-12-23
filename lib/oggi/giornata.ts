@@ -146,6 +146,20 @@ export function adesso(blocchi: Blocco[], ora: number): Adesso {
   return { tipo: "libero" };
 }
 
+// Impegni che si accavallano: ognuno nella prima corsia libera, così sulla linea
+// delle ore non si coprono. `minimo` = durata più corta disegnata (in ore).
+export function corsie(blocchi: Blocco[], minimo = 0.7): { corsia: Map<string, number>; totale: number } {
+  const libereDa: number[] = [];
+  const corsia = new Map<string, number>();
+  for (const b of [...blocchi].sort((x, y) => x.inizio - y.inizio || y.fine - x.fine)) {
+    let c = libereDa.findIndex((f) => f <= b.inizio);
+    if (c < 0) c = libereDa.length;
+    libereDa[c] = Math.max(b.fine, b.inizio + minimo);
+    corsia.set(b.id, c);
+  }
+  return { corsia, totale: Math.max(1, libereDa.length) };
+}
+
 export type ImpegnoProssimo = { id: string; giorno: string; titolo: string; ora: string | null; colore: string };
 
 // Cosa arriva nei prossimi giorni (da domani), in ordine: eventi e impegni fissi.

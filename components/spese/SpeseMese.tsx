@@ -149,7 +149,7 @@ export function SpeseMese({
             {bolle.length === 0 ? (
               <p className={s.vuoto}>Nessuna spesa in questo mese.</p>
             ) : (
-              <div className={m.bolle}>
+              <div data-anima className={m.bolle}>
                 {bolle.map((b, i) => {
                   const c = cats.find((x) => x.id === b.id)!;
                   const scelta = filtro?.tipo === "categoria" && filtro.valore === c.id;
@@ -160,12 +160,12 @@ export function SpeseMese({
                       className={m.bolla}
                       aria-pressed={scelta}
                       style={{
-                        left: `${(b.x / 320) * 100}%`,
-                        top: `${(b.y / 250) * 100}%`,
-                        width: `${((b.r * 2) / 320) * 100}%`,
+                        left: `${((b.x / 320) * 100).toFixed(3)}%`,
+                        top: `${((b.y / 250) * 100).toFixed(3)}%`,
+                        width: `${(((b.r * 2) / 320) * 100).toFixed(3)}%`,
                         background: c.colore,
-                        animationDelay: `${i * 50}ms`,
-                      }}
+                        "--i": i,
+                      } as CSSProperties}
                       onClick={() => scegli("categoria", c.id)}
                     >
                       {b.r > 26 && <span className={m.bollaNome}>{c.nome}</span>}

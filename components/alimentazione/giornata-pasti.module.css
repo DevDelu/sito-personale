@@ -102,6 +102,8 @@
   background: color-mix(in srgb, var(--c) 16%, transparent);
 }
 .voci {
+  /* Un nome lungo si accorcia: senza, spingeva i grammi fuori dalla card. */
+  grid-template-columns: minmax(0, 1fr);
   list-style: none;
   margin: 10px 0 0;
   padding: 0;

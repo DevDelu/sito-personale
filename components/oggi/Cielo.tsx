@@ -22,13 +22,8 @@ export function Cielo({ momento }: { momento: Momento }) {
           <circle key={i} cx={p.x} cy={p.y} r={p.r} fill="#fff" />
         ))}
       </g>
-      {/* Su telefono si vede solo la fascia centrale (x 350-650 circa): nuvole e
-          alberi stanno ai lati, lontano dal saluto e dal riassunto; sole e luna sono fuori dal disegno (.astro), nell'angolo in alto a destra. Di notte le nuvole quasi spariscono. */}
-      <g fill="#fff" style={{ opacity: notte ? 0.12 : 0.6 }}>
-        <ellipse cx="150" cy="70" rx="60" ry="14" />
-        <ellipse cx="180" cy="60" rx="34" ry="16" />
-        <ellipse cx="870" cy="150" rx="48" ry="11" />
-      </g>
+      {/* Su telefono si vede solo la fascia centrale (x 350-650 circa): gli
+          alberi stanno ai lati, lontano dal saluto e dal riassunto. Sole, luna e nuvole si muovono: sono fuori dal disegno (.astro, .nuvola) così il browser non lo ridipinge. */}
       <path d="M0 330C140 280 260 300 380 320S640 270 760 290 920 320 1000 300V600H0z" style={{ fill: "var(--h1)" }} />
       <path d="M0 380C120 350 230 390 360 380S600 340 720 365 900 400 1000 370V600H0z" style={{ fill: "var(--h2)" }} />
       <path d="M0 440C150 410 300 450 470 430S760 400 1000 430V600H0z" style={{ fill: "var(--h3)" }} />

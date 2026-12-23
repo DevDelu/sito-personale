@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { COLONNE_CANDIDATA, sessioneDaRiusare, type SessioneCandidata } from "./sessione-vuota.ts";
+import { COLONNE_CANDIDATA, sessioneDaRiusare, type SessioneCandidata , sessioneFatta } from "./sessione-vuota.ts";
 
 const righe = [{ id: "r", esercizio_nome: "Esercizio A", target_serie: 3 }];
 const vuota = (id: string, extra: Partial<SessioneCandidata> = {}): SessioneCandidata => ({
@@ -40,4 +40,13 @@ test("le colonne lette esistono nelle migration di `sessioni`", () => {
   for (const colonna of [...COLONNE_CANDIDATA, "scheda_id", "data"]) {
     assert.match(tabella + aggiunte, new RegExp(`\\b${colonna}\\b`), colonna);
   }
+});
+
+test("una sessione aperta e mai iniziata non conta come allenamento fatto", () => {
+  const niente = { durata_min: null, sensazione: null, note: null, serie: 0 };
+  assert.equal(sessioneFatta(niente), false);
+  assert.equal(sessioneFatta({ ...niente, note: "  " }), false);
+  assert.equal(sessioneFatta({ ...niente, serie: 1 }), true);
+  assert.equal(sessioneFatta({ ...niente, durata_min: 40 }), true);
+  assert.equal(sessioneFatta({ ...niente, sensazione: 3 }), true);
 });

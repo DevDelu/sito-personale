@@ -110,19 +110,20 @@ export async function avvisaApertura(): Promise<boolean> {
   return invia(`apertura:${oggiItaliaISO()}`, messaggioApertura(mossi, totale), "/investimenti");
 }
 
-// Alle 23: apre il Diario sul giorno di oggi. Se la giornata è già segnata non parte.
+// Alle 23: apre il Diario sul giorno di oggi. Non parte solo se la giornata ha già sia
+// l'umore sia la nota: segnata di fretta a metà giornata, la sera si può completare.
 export async function avvisaDiario(): Promise<boolean> {
   const { impostazioni: imp } = await getImpostazioniAvvisi();
   if (!imp.diario) return false;
   const oggi = oggiItaliaISO();
   const { voci } = await getDiario(oggi, oggi).catch(() => ({ voci: [] }));
-  if (voci.length) return false;
+  if (voci[0]?.nota) return false;
   const [eventi, uscite, kcal] = await Promise.all([
     getEventiRange(giorniPrimaISO(oggi, 1), giorniPrimaISO(oggi, -2)).then((e) => eventiDiOggi(e, oggi).length).catch(() => null),
     getTotaliPeriodo(oggi, oggi).then((t) => t.uscite).catch(() => null),
     getPastiByData(oggi).then((p) => p.reduce((s, x) => s + Number(x.kcal), 0)).catch(() => null),
   ]);
-  return invia(`diario:${oggi}`, messaggioDiario({ eventi, uscite, kcal }), `/oggi/diario?giorno=${oggi}&scrivi=1`);
+  return invia(`diario:${oggi}`, messaggioDiario({ eventi, uscite, kcal }), `/oggi/diario?giorno=${oggi}`);
 }
 
 // Recap della domenica: solo email, niente notifica (scelta di Lorenzo). Se

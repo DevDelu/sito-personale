@@ -162,8 +162,8 @@ Supabase vivono in `lib/<dominio>/queries.ts`, mai inline nei componenti.
   sostituisce le scelte del 16/12 sulla home (solo tema chiaro, niente illustrazioni).
 - Sezioni della home (pillole in alto, `NavGiornata`): Oggi, Spese, Investimenti, `/oggi/salute` (bicchiere d'acqua che si riempie, settimana di
   allenamento dalle sessioni, passi, sonno, battito, peso), `/oggi/collezione` (vetrina delle carte più care, immagini senza ottimizzazione Vercel) e
-  `/oggi/diario` (anno in pixel colorato dall'umore 1-5, nota, serie e giorni senza spese). Obiettivi tolti il 23/12/2026 (le tabelle `obiettivi` e
-  `obiettivi_tappe` restano, solo nel backup). Tabelle `diario`, `acqua_giorni` (`042_vita.sql`); logica pura in `lib/oggi/vita.ts`. In home "Chiudi la giornata".
+  `/oggi/diario` (prima "Com'è andata oggi?" con cinque faccine animate, `Faccia.tsx`, che si salvano al tocco, e la nota; poi l'anno in pixel; in fondo quante giornate per umore e le serie). Obiettivi tolti il 23/12/2026 (le tabelle `obiettivi` e
+  `obiettivi_tappe` restano, solo nel backup). Tabelle `diario`, `acqua_giorni` (`042_vita.sql`); logica pura in `lib/oggi/vita.ts`. La card "Chiudi la giornata" in home è stata tolta il 23/12/2026.
 - **Agenda** (22/12/2026) sul modello di Google Calendar: clic su un riquadro = `NuovoEventoRapido`, trascinando si sceglie la
   durata, clic su un evento = `DettaglioEvento`; anche su telefono il primo tocco su un giorno crea. **Gotcha iOS**: dopo il tocco arrivano i clic di compatibilità nello stesso punto, `Riquadro` li ignora (altrimenti si richiude subito). Calendario prima, "Da fare" sotto. In vista Mese i titoli stanno nelle celle, tenui (`--ev` = colore dell'evento), anche su telefono (11px, eccezione voluta). Creando o modificando, l'evento parte **subito** per Google (`inviaSubitoAGoogle()`, id Google = uuid senza trattini, quindi mai doppio); aprendo l'Agenda si scaricano le novità se l'ultima sync ha più di 15 minuti (`SyncAllApertura`). I mesi fuori da
   quello corrente arrivano da `GET /api/agenda/eventi`. I compleanni sono eventi calcolati (`lib/agenda/compleanni-calendario.ts`,
@@ -176,6 +176,8 @@ Supabase vivono in `lib/<dominio>/queries.ts`, mai inline nei componenti.
 - **Prezzi sempre in euro**: `fetchYahooPrice()`/`fetchYahooHistory()` leggono la valuta da Yahoo e convertono (`lib/investimenti/cambio.ts`,
   cambio `EURUSD=X`); `price_symbol` può quindi essere un simbolo americano (NVDA). Un titolo nuovo scarica da solo lo storico dal
   primo acquisto al primo aggiornamento prezzi. Gruppi e colori dei grafici in `lib/investimenti/gruppi.ts` (azioni separate dagli ETF).
+- **Allenamento fatto** = almeno una serie, la durata, la sensazione o una nota (`sessioneFatta()`, `getSessioniFatte()`): la sessione nasce aprendo la pagina, quindi
+  `getSessioni()` serve solo allo Storico.
 - **Scheda di allenamento**: serie, ripetizioni e riposo si cambiano nella riga (`CampiEsercizio`), gli esercizi si aggiungono
   cercandoli (`CercaEsercizio`); quali campi mostrare lo decide `lib/allenamento/campi-scheda.ts` (testato).
 - Una sezione tolta dai menu si segna `nascosta` in `lib/sidebar-config.ts` (Scuola mercati): le sue pagine leggono ancora da lì.
@@ -282,8 +284,8 @@ chiave generata nel database (`avvisi_chiave`) oppure `CRON_SECRET` per le prove
   15:35 italiane, 14:35 quando l'ora legale non coincide) e la tabella `borsa_usa_giorni` (festività e chiusure anticipate
   NYSE fino al 2028: **aggiungere gli anni nuovi**). A borsa aperta un controllo all'ora più uno alla chiusura; a borsa chiusa
   restano 17:45 e 22:15 per le cripto. Ogni titolo si segnala una volta al giorno.
-- `diario` (23:00, migration `047_ricorrenti_eventi_diario.sql`): "Com'è andata la giornata?" con impegni, spese e kcal di oggi; apre
-  `/oggi/diario?giorno=…&scrivi=1`. Non parte se la giornata è già segnata.
+- `diario` (23:00, migration `047_ricorrenti_eventi_diario.sql`): "Segna com'è andata la tua giornata" con impegni, spese e kcal di oggi; apre
+  `/oggi/diario?giorno=…`. Non parte solo se ci sono già umore **e** nota (segnata a metà giornata, la sera si completa).
 - `settimana` (domenica 19:00): recap **solo per email** (Resend, `AGENDA_ALERT_EMAIL`), mai push. Testi e consigli puri in
   `lib/avvisi/settimana.ts` (testati), dati in `settimana-dati.ts`; sfondo nero su ogni tabella e cella. Se l'invio fallisce
   si libera la chiave e il giro riprova entro le 20. L'interruttore usa la colonna `consiglio`.
@@ -319,6 +321,9 @@ layout desktop dell'area privata non cambiano.
 - **Fogli fuori dalle card**: il vetro (`backdrop-filter`) di una card tiene dentro i suoi bordi ogni elemento `fixed`; uno `Sheet` va reso accanto alla card, non dentro.
 - **Riduci movimento**: `prefers-reduced-motion` disattiva tutte le animazioni d'ingresso (pop-in,
   scale-in, slide-down, count-up, twinkle) e le animazioni dei grafici; una animazione nuova deve rispettarlo.
+- **Animazioni** (23/12/2026, scelta di Lorenzo: tante ma leggere): solo CSS con `transform`, `opacity`, `scale`; il cerchio al tocco è un elemento solo
+  (`components/shell/TocchiVivi.tsx`). Quelle continue stanno dentro un contenitore `data-anima` e hanno `animation-play-state: var(--vivo, running)`:
+  si fermano mentre si scorre. Le card della home non hanno `backdrop-filter` (invisibile su una sfumatura, ma faceva perdere fotogrammi).
 - **Modalità discreta** (`components/privacy-toggle.tsx`): sfoca importi di riepiloghi, liste movimenti
   e posizioni; un nuovo importo mostrato in UI va incluso.
 - **Vetro con riflessi bordeaux, due temi** (22/12/2026, scelta di Lorenzo): giorno color panna (`#f7f0e3`), notte quasi nera

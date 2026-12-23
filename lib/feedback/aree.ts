@@ -132,7 +132,6 @@ export const AREE_FEEDBACK = {
   "oggi.giornata.portafoglio": "Oggi › Portafoglio",
   "oggi.giornata.agenda": "Oggi › La tua giornata",
   "oggi.giornata.pagina": "Oggi",
-  "oggi.giornata.chiudi": "Oggi › Chiudi la giornata",
   "oggi.salute.titolo": "Salute › Titolo",
   "oggi.salute.acqua": "Salute › Acqua",
   "oggi.salute.allenamento": "Salute › Settimana di allenamento",
@@ -143,6 +142,7 @@ export const AREE_FEEDBACK = {
   "oggi.diario.titolo": "Diario › Titolo",
   "oggi.diario.anno": "Diario › Anno in pixel",
   "oggi.diario.giorno": "Diario › Giorno scelto",
+  "oggi.diario.conteggi": "Diario › Le tue giornate",
   "oggi.diario.serie": "Diario › Serie e giorni senza spese",
 
   // Assistente

@@ -32,14 +32,23 @@
   font-weight: 600;
   color: var(--lp-mute);
   background: var(--lp-card);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
   box-shadow: var(--lp-shadow);
+  transition: scale 0.25s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.nav a:active {
+  scale: 0.92;
 }
 .nav a[aria-current="page"] {
+  animation: pillola 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
   background: linear-gradient(135deg, #7e2537, #c2405c);
   color: #fff;
   box-shadow: 0 8px 20px -10px rgba(194, 64, 92, 0.9);
+}
+
+@keyframes pillola {
+  from {
+    scale: 0.86;
+  }
 }
 
 .titolo {
@@ -96,6 +105,13 @@ textarea.campo {
   align-items: center;
   font-size: 12px;
   color: var(--lp-mute);
+  animation: riga 0.4s ease-out calc(var(--i) * 35ms) backwards;
+}
+@keyframes riga {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
 }
 .pixel {
   aspect-ratio: 1;
@@ -103,10 +119,16 @@ textarea.campo {
   background: var(--lp-card2);
   padding: 0;
   min-width: 0;
+  transition: scale 0.2s;
+}
+.pixel:active {
+  scale: 1.8;
 }
 .pixel[data-oggi="true"] {
   outline: 2px solid var(--lp-ink);
   outline-offset: 1px;
+  animation: battito 1.8s ease-in-out infinite;
+  animation-play-state: var(--vivo, running);
 }
 .pixel[data-scelto="true"] {
   outline: 2px solid var(--lp-blue);
@@ -115,43 +137,158 @@ textarea.campo {
 .pixel:disabled {
   opacity: 0.45;
 }
+/* Com'è andata oggi: la card prende appena il colore dell'umore scelto. */
+.oggi {
+  scroll-margin-top: calc(env(safe-area-inset-top) + 16px);
+}
+.oggi::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -40% -20% auto;
+  height: 120%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--c), transparent);
+  opacity: 0;
+  transition: opacity 0.5s;
+  pointer-events: none;
+}
+.oggi[data-scelto="true"]::before {
+  opacity: 0.22;
+}
+.domanda {
+  margin: 0;
+  font-family: var(--lp-serif);
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 1.1;
+}
 .umori {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 20px;
 }
 .umori button {
-  min-height: 44px;
-  padding: 0 16px;
-  border-radius: 999px;
-  font-size: 15px;
-  font-weight: 700;
-  color: #fff;
-  background: var(--c);
-  opacity: 0.55;
-  transition: opacity 0.2s, transform 0.2s;
-}
-.umori button[aria-pressed="true"] {
-  opacity: 1;
-  transform: scale(1.05);
-  box-shadow: 0 6px 16px -8px var(--c);
-}
-.legenda {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px 14px;
-  font-size: 13px;
-  margin-top: 12px;
-}
-.legenda span {
-  display: inline-flex;
+  flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
+  min-width: 0;
+  padding: 4px 0;
+  color: var(--lp-mute);
+  transition: opacity 0.3s;
 }
-.legenda i {
-  width: 11px;
-  height: 11px;
-  border-radius: 3px;
+.umori[data-scelto="true"] button[aria-pressed="false"] {
+  opacity: 0.5;
+}
+.facciaPosto {
+  position: relative;
+  display: block;
+  width: min(100%, 60px);
+  aspect-ratio: 1;
+  transition: scale 0.4s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.umori button:active .facciaPosto {
+  scale: 0.86;
+}
+.umori button[aria-pressed="true"] .facciaPosto {
+  scale: 1.14;
+}
+.umori button[aria-pressed="false"] .facciaPosto {
+  scale: 0.94;
+}
+.umoreNome {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.umori button[aria-pressed="true"] .umoreNome {
+  color: var(--lp-ink);
+}
+.salto {
+  display: block;
+}
+.salto[data-festa="true"] {
+  animation: salto 0.6s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+@keyframes salto {
+  0% {
+    transform: scale(0.7);
+  }
+  40% {
+    transform: translateY(-14px) scale(1.08) rotate(-8deg);
+  }
+  70% {
+    transform: translateY(0) scale(1.04, 0.94) rotate(4deg);
+  }
+}
+.faccia {
+  display: block;
+  width: 100%;
+  height: auto;
+  flex: none;
+  filter: drop-shadow(0 6px 8px rgba(40, 10, 15, 0.18));
+}
+/* Ognuna col suo ritmo, così la fila non si muove tutta insieme. */
+.faccia[data-viva="true"] {
+  animation: dondola 3.6s ease-in-out calc(var(--i) * -0.8s) infinite alternate;
+  animation-play-state: var(--vivo, running);
+}
+@keyframes dondola {
+  from {
+    transform: translateY(1.5px) rotate(-4deg);
+  }
+  to {
+    transform: translateY(-2.5px) rotate(4deg);
+  }
+}
+.scintille {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.scintille i {
+  position: absolute;
+  left: calc(50% - 4px);
+  top: calc(50% - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--c);
+  opacity: 0;
+  animation: scintilla 0.65s cubic-bezier(0.1, 0.7, 0.3, 1);
+}
+@keyframes scintilla {
+  from {
+    opacity: 1;
+    transform: rotate(var(--a)) translateY(-18px) scale(1.1);
+  }
+  to {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(-50px) scale(0.2);
+  }
+}
+.conteggi {
+  display: grid;
+  gap: 10px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.conteggi li {
+  display: grid;
+  grid-template-columns: 34px 68px minmax(0, 1fr) 34px;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+}
+.conteggi b {
+  text-align: right;
+  font-family: var(--lp-serif);
+  font-size: 20px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
 }
 
 /* salute */
@@ -194,6 +331,7 @@ textarea.campo {
 }
 .onda {
   animation: onda 3.2s linear infinite;
+  animation-play-state: var(--vivo, running);
 }
 @keyframes onda {
   to {
@@ -234,6 +372,73 @@ textarea.campo {
   min-height: 4px;
   border-radius: 8px;
   background: var(--c);
+  transform-origin: bottom;
+  animation: sale 0.6s cubic-bezier(0.2, 1.2, 0.3, 1) backwards;
+}
+.barre div:nth-child(2) i { animation-delay: 50ms; }
+.barre div:nth-child(3) i { animation-delay: 100ms; }
+.barre div:nth-child(4) i { animation-delay: 150ms; }
+.barre div:nth-child(5) i { animation-delay: 200ms; }
+.barre div:nth-child(6) i { animation-delay: 250ms; }
+.barre div:nth-child(7) i { animation-delay: 300ms; }
+@keyframes sale {
+  from {
+    transform: scaleY(0);
+  }
+}
+/* Icone vive in Salute: il cuore batte, la luna dondola, i passi camminano. */
+.batte {
+  animation: battito 1.3s ease-in-out infinite;
+  animation-play-state: var(--vivo, running);
+}
+@keyframes battito {
+  0%, 40%, 100% { transform: scale(1); }
+  12% { transform: scale(1.18); }
+  24% { transform: scale(1.02); }
+  32% { transform: scale(1.12); }
+}
+.culla {
+  animation: culla 4s ease-in-out infinite alternate;
+  animation-play-state: var(--vivo, running);
+}
+@keyframes culla {
+  from { transform: rotate(-14deg); }
+  to { transform: rotate(10deg); }
+}
+.cammina {
+  animation: cammina 1.6s steps(1) infinite;
+  animation-play-state: var(--vivo, running);
+}
+@keyframes cammina {
+  0%, 100% { transform: translateY(1px) rotate(-5deg); }
+  50% { transform: translateY(-1px) rotate(5deg); }
+}
+/* Una goccia cade nel bicchiere a ogni tocco. */
+.goccia {
+  position: absolute;
+  z-index: 1;
+  top: -10px;
+  left: calc(50% - 7px);
+  width: 14px;
+  height: 14px;
+  border-radius: 2px 50% 50% 50%;
+  background: #9fc0c8;
+  opacity: 0;
+  pointer-events: none;
+  animation: goccia 0.55s cubic-bezier(0.5, 0, 0.9, 0.6);
+}
+@keyframes goccia {
+  from {
+    opacity: 1;
+    transform: translateY(-14px) rotate(45deg) scale(0.7);
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(90px) rotate(45deg);
+  }
 }
 .settimana {
   display: grid;
@@ -303,8 +508,24 @@ textarea.campo {
 
 @media (prefers-reduced-motion: reduce) {
   .carta,
+  .pixel,
+  .oggi::before,
+  .facciaPosto,
   .umori button {
     transition: none;
+  }
+  .mese,
+  .pixel[data-oggi="true"],
+  .faccia[data-viva="true"],
+  .salto[data-festa="true"],
+  .scintille i,
+  .barre i,
+  .batte,
+  .culla,
+  .cammina,
+  .goccia,
+  .nav a[aria-current="page"] {
+    animation: none;
   }
   .livello,
   .bicchiere {

@@ -135,7 +135,7 @@ export function GiornataPasti({
                     <li key={p.id} data-fb-entita={`pasto:${p.id}`}>
                       <button type="button" onClick={() => setInModifica(p)} aria-label={`Modifica ${p.alimento_nome}`}>
                         <span className="min-w-0 flex-1 truncate">{p.alimento_nome}</span>
-                        <span className={s.sotto}>
+                        <span className={`${s.sotto} shrink-0`}>
                           {Math.round(Number(p.quantita_g))} g · {Math.round(Number(p.kcal))} kcal
                         </span>
                         <ChevronRight size={16} aria-hidden="true" className="shrink-0 opacity-50" />
