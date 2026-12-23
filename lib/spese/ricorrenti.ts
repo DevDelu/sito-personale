@@ -21,6 +21,10 @@ export type Ricorrente = {
   /** ultimi addebiti trovati, dal più recente */
   addebiti: { data: string; importo: number }[];
   correzione?: CorrezioneRicorrente;
+  /** bolletta: cadenza regolare ma importo diverso ogni volta */
+  variabile?: boolean;
+  /** aggiunta da Lorenzo: tante spese piccole (mensa, caselli), conta la media al mese */
+  abituale?: boolean;
 };
 
 // Correzioni di Lorenzo (tabella ricorrenti_correzioni, migration 047): null = vale
@@ -32,6 +36,10 @@ export type CorrezioneRicorrente = {
   cadenza: Cadenza | null;
   prossima: string | null;
   nascosta: boolean;
+  /** la vuole tra le ricorrenti anche se Radar non la riconosce da solo */
+  aggiunta: boolean;
+  /** è la stessa spesa di quest'altra chiave (es. l'esercente ha cambiato nome) */
+  unita_a: string | null;
 };
 
 type Regola = {
@@ -52,17 +60,31 @@ type Regola = {
 
 const REGOLE: Record<Cadenza, Regola> = {
   settimanale: { periodo: 7, minimo: 5, maxIntervallo: 9, tolleranza: 2, maxMultiplo: 2, grazia: 7, perAnno: 52 },
-  mensile: { periodo: 30.44, minimo: 26, maxIntervallo: 34, tolleranza: 3, maxMultiplo: 3, grazia: 10, perAnno: 12 },
+  mensile: { periodo: 30.44, minimo: 26, maxIntervallo: 34, tolleranza: 3, maxMultiplo: 3, grazia: 35, perAnno: 12 },
   annuale: { periodo: 365, minimo: 355, maxIntervallo: 375, tolleranza: 5, maxMultiplo: 1, grazia: 30, perAnno: 1 },
 };
 
 const MIN_OCCORRENZE = 3;
 const SOGLIA_STABILITA = 0.1;
 const MAX_AUMENTO = 0.5;
+// Bollette: stesso esercente ogni mese, importo che oscilla entro il 40%.
+const SOGLIA_BOLLETTA = 0.4;
+const MIN_BOLLETTE = 4;
 const EPSILON = 0.005;
 
 export function normalizzaTitolo(titolo: string): string {
   return titolo.toLowerCase().replace(/\d+/g, "").replace(/\s+/g, " ").trim();
+}
+
+// Titolo leggibile: le banche scrivono "ADDEBITO DIRETTO DISPOSTO A FAVORE DI … MANDATO …".
+export function titoloPulito(titolo: string): string {
+  const t = titolo
+    .replace(/^addebito diretto disposto a favore di\s+/i, "")
+    .replace(/^bonifico (istantaneo )?da voi disposto a favore di\s+/i, "")
+    .replace(/\s+mandato\b.*$/i, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return t || titolo.trim();
 }
 
 function giorni(iso: string): number {
@@ -116,12 +138,12 @@ export function trovaRicorrenti(spese: SpesaGrezza[], oggiIso: string): Ricorren
     if (!s.titolo || !(s.importo > 0) || !s.data) continue;
     const chiave = normalizzaTitolo(s.titolo);
     if (!chiave) continue;
-    const g = gruppi.get(chiave) ?? { titolo: s.titolo.trim(), ultimaData: "", righe: [] };
+    const g = gruppi.get(chiave) ?? { titolo: titoloPulito(s.titolo), ultimaData: "", righe: [] };
     g.righe.push({ data: s.data, importo: s.importo });
     // Mostra il titolo dell'addebito più recente.
     if (s.data >= g.ultimaData) {
       g.ultimaData = s.data;
-      g.titolo = s.titolo.trim();
+      g.titolo = titoloPulito(s.titolo);
     }
     gruppi.set(chiave, g);
   }
@@ -129,7 +151,7 @@ export function trovaRicorrenti(spese: SpesaGrezza[], oggiIso: string): Ricorren
   const risultati: Ricorrente[] = [];
   const oggi = giorni(oggiIso);
 
-  for (const g of gruppi.values()) {
+  for (const [chiave, g] of gruppi) {
     if (g.righe.length < MIN_OCCORRENZE) continue;
     const righe = [...g.righe].sort((a, b) => (a.data < b.data ? -1 : a.data > b.data ? 1 : 0));
 
@@ -145,19 +167,28 @@ export function trovaRicorrenti(spese: SpesaGrezza[], oggiIso: string): Ricorren
     // essere un aumento (segnalato) ma non un valore scollegato.
     const precedenti = righe.slice(0, -1).map((r) => r.importo);
     const medianaPrec = mediana(precedenti);
-    if (!precedenti.every((i) => Math.abs(i - medianaPrec) <= medianaPrec * SOGLIA_STABILITA)) continue;
     const ultimo = righe[righe.length - 1];
-    if (ultimo.importo < medianaPrec * (1 - SOGLIA_STABILITA) || ultimo.importo > medianaPrec * (1 + MAX_AUMENTO)) continue;
+    const stabile =
+      precedenti.every((i) => Math.abs(i - medianaPrec) <= medianaPrec * SOGLIA_STABILITA) &&
+      ultimo.importo >= medianaPrec * (1 - SOGLIA_STABILITA) &&
+      ultimo.importo <= medianaPrec * (1 + MAX_AUMENTO);
+    const medianaTutti = mediana(righe.map((r) => r.importo));
+    const variabile =
+      !stabile &&
+      cadenza === "mensile" &&
+      righe.length >= MIN_BOLLETTE &&
+      righe.every((r) => Math.abs(r.importo - medianaTutti) <= medianaTutti * SOGLIA_BOLLETTA);
+    if (!stabile && !variabile) continue;
 
-    const importoAumentato = ultimo.importo > medianaPrec + EPSILON;
-    const importoTipico = arrotonda(importoAumentato ? ultimo.importo : mediana(righe.map((r) => r.importo)));
+    const importoAumentato = stabile && ultimo.importo > medianaPrec + EPSILON;
+    const importoTipico = arrotonda(importoAumentato ? ultimo.importo : medianaTutti);
 
     const prossimaData = prossimaDopo(ultimo.data, cadenza);
     // Attesa scaduta da oltre il periodo di grazia: probabilmente disdetta.
     if (giorni(prossimaData) + regola.grazia < oggi) continue;
 
     risultati.push({
-      chiave: normalizzaTitolo(g.titolo),
+      chiave,
       titolo: g.titolo,
       cadenza,
       importoTipico,
@@ -167,6 +198,7 @@ export function trovaRicorrenti(spese: SpesaGrezza[], oggiIso: string): Ricorren
       importoAumentato,
       occorrenze: righe.length,
       addebiti: righe.slice(-6).reverse(),
+      ...(variabile ? { variabile } : {}),
     });
   }
 
@@ -207,6 +239,95 @@ export function applicaCorrezioni(
   }
   attive.sort((a, b) => a.prossimaData.localeCompare(b.prossimaData) || a.titolo.localeCompare(b.titolo));
   return { attive, nascoste };
+}
+
+// Tutte le spese raggruppate per esercente (almeno due volte), per farle scegliere a
+// Lorenzo. `probabile`: in almeno 3 mesi diversi e ancora viva negli ultimi 75 giorni.
+export type GruppoSpese = {
+  chiave: string;
+  titolo: string;
+  volte: number;
+  alMese: number;
+  ultimaData: string;
+  probabile: boolean;
+  addebiti: { data: string; importo: number }[];
+};
+
+export function gruppiSpese(spese: SpesaGrezza[], oggiIso: string): GruppoSpese[] {
+  const per = new Map<string, { titolo: string; ultimaData: string; righe: { data: string; importo: number }[] }>();
+  for (const s of spese) {
+    const chiave = s.titolo && s.importo > 0 && s.data ? normalizzaTitolo(s.titolo) : "";
+    if (!chiave) continue;
+    const g = per.get(chiave) ?? { titolo: "", ultimaData: "", righe: [] };
+    g.righe.push({ data: s.data, importo: s.importo });
+    if (s.data >= g.ultimaData) {
+      g.ultimaData = s.data;
+      g.titolo = titoloPulito(s.titolo!);
+    }
+    per.set(chiave, g);
+  }
+  return [...per]
+    .filter(([, g]) => g.righe.length >= 2)
+    .map(([chiave, g]) => {
+      const mesi = new Set(g.righe.map((r) => r.data.slice(0, 7))).size;
+      const righe = [...g.righe].sort((a, b) => b.data.localeCompare(a.data));
+      return {
+        chiave,
+        titolo: g.titolo,
+        volte: righe.length,
+        // Media dei mesi in cui la spesa c'è stata.
+        alMese: arrotonda(righe.reduce((t, r) => t + r.importo, 0) / mesi),
+        ultimaData: g.ultimaData,
+        probabile: mesi >= 3 && giorni(oggiIso) - giorni(g.ultimaData) <= 75,
+        addebiti: righe.slice(0, 6),
+      };
+    })
+    .sort((a, b) => b.volte - a.volte || a.titolo.localeCompare(b.titolo));
+}
+
+// Le chiavi unite a un'altra diventano quella (un solo passaggio: niente catene).
+function unisci(spese: SpesaGrezza[], correzioni: CorrezioneRicorrente[]): SpesaGrezza[] {
+  const alias = new Map(correzioni.filter((c) => c.unita_a && c.unita_a !== c.chiave).map((c) => [c.chiave, c.unita_a!]));
+  if (!alias.size) return spese;
+  return spese.map((s) => {
+    const verso = s.titolo ? alias.get(normalizzaTitolo(s.titolo)) : undefined;
+    return verso ? { ...s, titolo: verso } : s;
+  });
+}
+
+// Tutto quello che serve alle pagine delle ricorrenti: quelle attive, quelle tolte, le
+// probabili da confermare e il resto degli esercenti.
+export function elencoRicorrenti(grezze: SpesaGrezza[], correzioni: CorrezioneRicorrente[], oggiIso: string) {
+  const spese = unisci(grezze, correzioni);
+  const trovate = trovaRicorrenti(spese, oggiIso);
+  const gruppi = gruppiSpese(spese, oggiIso);
+  const uniteAdAltre = new Set(correzioni.filter((c) => c.unita_a).map((c) => c.chiave));
+  const presenti = new Set(trovate.map((r) => r.chiave));
+  for (const c of correzioni) {
+    if (presenti.has(c.chiave) || uniteAdAltre.has(c.chiave) || !(c.aggiunta || c.nascosta)) continue;
+    const g = gruppi.find((x) => x.chiave === c.chiave);
+    if (!g) continue;
+    presenti.add(c.chiave);
+    trovate.push({
+      chiave: g.chiave,
+      titolo: g.titolo,
+      cadenza: "mensile",
+      importoTipico: g.alMese,
+      ultimaData: g.ultimaData,
+      prossimaData: prossimaDopo(g.ultimaData, "mensile"),
+      costoAnnuo: arrotonda(g.alMese * 12),
+      importoAumentato: false,
+      occorrenze: g.volte,
+      addebiti: g.addebiti,
+      abituale: true,
+    });
+  }
+  const resto = gruppi.filter((g) => !presenti.has(g.chiave));
+  return {
+    ...applicaCorrezioni(trovate, correzioni),
+    probabili: resto.filter((g) => g.probabile),
+    altre: resto.filter((g) => !g.probabile),
+  };
 }
 
 export function totaleAnnuo(ricorrenti: Ricorrente[]): number {

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { aggiungiMesi, applicaCorrezioni, normalizzaTitolo, totaleAnnuo, trovaRicorrenti, type SpesaGrezza } from "./ricorrenti.ts";
+import { aggiungiMesi, applicaCorrezioni, elencoRicorrenti, titoloPulito, normalizzaTitolo, totaleAnnuo, trovaRicorrenti, type SpesaGrezza } from "./ricorrenti.ts";
 
 function s(titolo: string, importo: number, data: string): SpesaGrezza {
   return { titolo, importo, data };
@@ -125,7 +125,7 @@ test("correzioni: nome, importo, cadenza e data cambiano riga e totale", () => {
     OGGI
   );
   assert.deepEqual(trovate[0].addebiti.map((a) => a.data), ["2026-06-10", "2026-05-10", "2026-04-10"]);
-  const base = { chiave: "palestra", nome: null, importo: null, cadenza: null, prossima: null, nascosta: false };
+  const base = { chiave: "palestra", nome: null, importo: null, cadenza: null, prossima: null, nascosta: false, aggiunta: false, unita_a: null };
   const [r] = applicaCorrezioni(trovate, [{ ...base, nome: "Gym", importo: 35, prossima: "2026-07-20" }]).attive;
   assert.deepEqual([r.titolo, r.importoTipico, r.prossimaData, r.costoAnnuo], ["Gym", 35, "2026-07-20", 420]);
   // Una data già superata dall'ultimo addebito non vale più.
@@ -134,4 +134,30 @@ test("correzioni: nome, importo, cadenza e data cambiano riga e totale", () => {
   const nascosta = applicaCorrezioni(trovate, [{ ...base, nascosta: true }]);
   assert.equal(nascosta.attive.length, 0);
   assert.equal(nascosta.nascoste.length, 1);
+});
+
+const nessuna = { nome: null, importo: null, cadenza: null, prossima: null, nascosta: false, aggiunta: false, unita_a: null };
+
+test("bolletta: stesso esercente ogni mese con importo che cambia un po'", () => {
+  const tim = "ADDEBITO DIRETTO DISPOSTO A FAVORE DI TELECOM DEMO MANDATO 12345";
+  const [r] = trovaRicorrenti([s(tim, 46.3, "2026-03-09"), s(tim, 60.4, "2026-04-08"), s(tim, 52, "2026-05-08"), s(tim, 50, "2026-06-08")], OGGI);
+  assert.equal(r.variabile, true);
+  assert.equal(r.titolo, "TELECOM DEMO");
+  assert.equal(r.importoTipico, 51);
+  assert.equal(titoloPulito("Bonifico istantaneo da voi disposto a favore di Mario Demo"), "Mario Demo");
+});
+
+test("mensa: probabile finché Lorenzo non l'aggiunge, e si unisce al vecchio nome", () => {
+  const spese = [
+    s("Mensa vecchia 1", 7, "2026-04-02"), s("Mensa vecchia 2", 7, "2026-04-21"), s("Mensa vecchia 3", 7, "2026-05-13"),
+    s("Mensa nuova", 7, "2026-06-03"), s("Mensa nuova", 7, "2026-06-16"), s("Bar", 3, "2026-06-01"),
+  ];
+  const prima = elencoRicorrenti(spese, [], OGGI);
+  assert.equal(prima.attive.length, 0);
+  const dopo = elencoRicorrenti(spese, [{ ...nessuna, chiave: "mensa nuova", nome: "Mensa", aggiunta: true }, { ...nessuna, chiave: "mensa vecchia", unita_a: "mensa nuova" }], OGGI);
+  assert.equal(dopo.attive.length, 1);
+  assert.deepEqual([dopo.attive[0].titolo, dopo.attive[0].occorrenze, dopo.attive[0].importoTipico, dopo.attive[0].abituale], ["Mensa", 5, 11.67, true]);
+  assert.ok(![...dopo.probabili, ...dopo.altre].some((g) => g.chiave.startsWith("mensa")));
+  const tolta = elencoRicorrenti(spese, [{ ...nessuna, chiave: "mensa vecchia", nascosta: true }], OGGI);
+  assert.equal(tolta.nascoste.length, 1);
 });

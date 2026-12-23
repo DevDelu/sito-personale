@@ -164,13 +164,13 @@ export async function getUltimoInserimentoImport(): Promise<string | null> {
 export async function getCorrezioniRicorrenti(): Promise<{ correzioni: CorrezioneRicorrente[]; mancaTabella: boolean }> {
   const { data, error } = await createAdminClient()
     .from("ricorrenti_correzioni")
-    .select("chiave, nome, importo, cadenza, prossima, nascosta");
+    .select("*");
   if (error) {
     if (/ricorrenti_correzioni|does not exist|relation/i.test(error.message)) return { correzioni: [], mancaTabella: true };
     throw new Error(error.message);
   }
   return {
-    correzioni: (data ?? []).map((r) => ({ ...r, importo: r.importo === null ? null : Number(r.importo) }) as CorrezioneRicorrente),
+    correzioni: (data ?? []).map((r) => ({ ...r, importo: r.importo === null ? null : Number(r.importo), aggiunta: r.aggiunta ?? false, unita_a: r.unita_a ?? null }) as CorrezioneRicorrente),
     mancaTabella: false,
   };
 }

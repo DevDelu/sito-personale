@@ -159,16 +159,19 @@ Supabase vivono in `lib/<dominio>/queries.ts`, mai inline nei componenti.
   (testata), ogni lettura in `Promise.allSettled` con "non disponibile"; nessuna chiamata esterna (prezzi già
   salvati). Numeri grandi in serif di sistema (`ui-serif`/New York), nessun font scaricato. Questa direzione
   sostituisce le scelte del 16/12 sulla home (solo tema chiaro, niente illustrazioni).
-- Sezioni della home (pillole in alto, `NavGiornata`): Oggi, Spese, Investimenti e le nuove `/oggi/obiettivi` (montagna con
-  bandierine, obiettivi a tappe o a salvadanaio con "al mese per arrivarci"), `/oggi/salute` (acqua a bicchieri, settimana di
-  allenamento dalle sessioni, peso), `/oggi/collezione` (vetrina delle carte più care, immagini senza ottimizzazione Vercel) e
-  `/oggi/diario` (anno in pixel colorato dall'umore 1-5, nota, serie e giorni senza spese). Tabelle `obiettivi`,
-  `obiettivi_tappe`, `diario`, `acqua_giorni` (`042_vita.sql`); logica pura in `lib/oggi/vita.ts`. In home "Chiudi la giornata".
+- Sezioni della home (pillole in alto, `NavGiornata`): Oggi, Spese, Investimenti, `/oggi/salute` (bicchiere d'acqua che si riempie, settimana di
+  allenamento dalle sessioni, passi, sonno, battito, peso), `/oggi/collezione` (vetrina delle carte più care, immagini senza ottimizzazione Vercel) e
+  `/oggi/diario` (anno in pixel colorato dall'umore 1-5, nota, serie e giorni senza spese). Obiettivi tolti il 23/12/2026 (le tabelle `obiettivi` e
+  `obiettivi_tappe` restano, solo nel backup). Tabelle `diario`, `acqua_giorni` (`042_vita.sql`); logica pura in `lib/oggi/vita.ts`. In home "Chiudi la giornata".
 - **Agenda** (22/12/2026) sul modello di Google Calendar: clic su un riquadro = `NuovoEventoRapido`, trascinando si sceglie la
-  durata, clic su un evento = `DettaglioEvento`; anche su telefono il primo tocco su un giorno crea. **Gotcha iOS**: dopo il tocco arrivano i clic di compatibilità nello stesso punto, `Riquadro` li ignora (altrimenti si richiude subito). Calendario prima, "Da fare" sotto. Creando o modificando, l'evento parte **subito** per Google (`inviaSubitoAGoogle()`, id Google = uuid senza trattini, quindi mai doppio); aprendo l'Agenda si scaricano le novità se l'ultima sync ha più di 15 minuti (`SyncAllApertura`). I mesi fuori da
+  durata, clic su un evento = `DettaglioEvento`; anche su telefono il primo tocco su un giorno crea. **Gotcha iOS**: dopo il tocco arrivano i clic di compatibilità nello stesso punto, `Riquadro` li ignora (altrimenti si richiude subito). Calendario prima, "Da fare" sotto. In vista Mese i titoli stanno nelle celle, tenui (`--ev` = colore dell'evento), anche su telefono (11px, eccezione voluta). Creando o modificando, l'evento parte **subito** per Google (`inviaSubitoAGoogle()`, id Google = uuid senza trattini, quindi mai doppio); aprendo l'Agenda si scaricano le novità se l'ultima sync ha più di 15 minuti (`SyncAllApertura`). I mesi fuori da
   quello corrente arrivano da `GET /api/agenda/eventi`. I compleanni sono eventi calcolati (`lib/agenda/compleanni-calendario.ts`,
   id `compleanno:…`) e la sync li copia su Google come eventi annuali con id deciso da Radar (`compleanni-google.ts`, colonna
   `google_il`); al ritorno si riconoscono da `extendedProperties.private.radarCompleanno` e si saltano.
+- **Garmin** (`lib/garmin/`, migration `048_salute_ricorrenti.sql`): Personal API ufficiale, sola lettura. La chiave si incolla in Salute, si prova
+  con Garmin e si salva cifrata in `garmin_collegamento`; ogni volta si scambia con un token di 24 ore. Tre letture (passi, sonno, riepilogo) finiscono
+  in `salute_giorni`: di notte alle 3:30 (`avvisi_tick()`) e aprendo Salute se è passata un'ora (il sonno arriva al mattino). `prova` = orologio
+  prestato: scollegando si cancellano i dati. Campo mancante = null, mai zero (`dati.ts`, testato).
 - **Prezzi sempre in euro**: `fetchYahooPrice()`/`fetchYahooHistory()` leggono la valuta da Yahoo e convertono (`lib/investimenti/cambio.ts`,
   cambio `EURUSD=X`); `price_symbol` può quindi essere un simbolo americano (NVDA). Un titolo nuovo scarica da solo lo storico dal
   primo acquisto al primo aggiornamento prezzi. Gruppi e colori dei grafici in `lib/investimenti/gruppi.ts` (azioni separate dagli ETF).
@@ -318,8 +321,8 @@ layout desktop dell'area privata non cambiano.
 - **Vetro con riflessi bordeaux, due temi** (22/12/2026, scelta di Lorenzo): giorno color panna (`#f7f0e3`), notte quasi nera
   con aloni bordeaux. I colori stanno **solo** nei token di `.app-shell` in fondo a `app/globals.css` (compresi `--app-velo`,
   `--app-velo-forte`, `--app-pannello`) e in `--lp-*` di `components/oggi/giornata.module.css`: mai `rgba(255,255,255,…)` o
-  `#0a0a0a` nei componenti, in tema giorno spariscono. Su iPhone l'ora e la batteria sono sempre bianche, quindi di giorno c'è
-  un'ombra calda che sfuma dietro (niente fascia bordeaux: tolta il 23/12/2026). Gli `h2` sono in serif di sistema (`--app-serif`). Il sito pubblico non cambia.
+  `#0a0a0a` nei componenti, in tema giorno spariscono. Barra di stato `default` (23/12/2026): nessuna fascia né ombra; chi ha
+  installato Radar prima vede l'ora bianca finché non lo riaggiunge alla Home (iOS fissa lo stile all'installazione). Gli `h2` sono in serif di sistema (`--app-serif`). Il sito pubblico non cambia.
 - **Avvio dell'app** (`AvvioRadar`, `lib/pwa/splash.ts`): iOS sfuma dall'immagine statica alla pagina e nei primi istanti le dà
   un'altezza più corta di 59pt. Per questo il logo si centra su `screen.height` (script in testa) e resta fermo 0,4 s, identico
   all'immagine statica, prima di animarsi. Se cambi icona, scritta o colori, cambia **insieme** immagini statiche e animazione.
@@ -329,7 +332,7 @@ layout desktop dell'area privata non cambiano.
   Fraunces/Space Grotesk/JetBrains Mono solo dentro `.app-shell`: scelta voluta per il
   feeling nativo, non estenderla al sito pubblico o al desktop.
 - **Niente tab bar** (dic 2026, scelta di Lorenzo): su telefono la navigazione sono le **pillole in alto**
-  (`components/oggi/NavGiornata.tsx`: Oggi, Spese, Investimenti, Agenda, Alimentazione, Allenamenti, Obiettivi, Salute, Diario, Collezione, Altro),
+  (`components/oggi/NavGiornata.tsx`: Oggi, Spese, Investimenti, Agenda, Alimentazione, Allenamenti, Salute, Diario, Collezione, Altro),
   che `PageHeader` mostra sotto il titolo nelle pagine principali (senza `parent`) e la home Oggi nella sua barra; le
   sottopagine hanno il chevron indietro. L'assistente si apre dal pulsante rotondo **Parla** in basso a destra
   (`components/shell/ParlaFlottante.tsx`, nascosto in `/allenamenti/sessione/*`). `--app-tabbar-height` (64px) resta lo
@@ -527,7 +530,9 @@ Due ingressi sullo stesso cervello (`lib/assistente/`): il bot Telegram privato 
   La categoria deve esistere (`categoriaPerNome()`), altrimenti "Altro": niente categorie nuove.
 - **Pasti a voce**: `proponi_pasto` crea una bozza `tipo = 'pasto'` (voci in `pasto` jsonb, importo vuoto, migration 043);
   i valori vengono dal catalogo `alimenti` se l'alimento c'è (`trovaNelCatalogo()`), altrimenti dalle stime del modello
-  (segnate "stima"). Alla conferma `chiudiBozza()` scrive le righe in `pasti` con nota "Dall'assistente".
+  (segnate "stima"). Tra i due c'è `trovaAlimento()` (`lib/alimentazione/fonti-alimenti.ts`): con una marca Open Food Facts, altrimenti
+  5.934 alimenti generici USDA (`alimenti-base.json`, pubblico dominio, nomi inglesi dati dal modello); un risultato con kcal lontane dalla stima si
+  scarta (`plausibile()`), e alla conferma l'alimento nuovo entra nel catalogo. In "Cerca un alimento" i prodotti si cercano a richiesta. Alla conferma `chiudiBozza()` scrive le righe in `pasti` con nota "Dall'assistente".
 - **Eventi a voce**: `proponi_evento` crea una bozza `tipo = 'evento'` (jsonb `evento`, migration 047; date in `lib/assistente/evento.ts`, testato). Alla
   conferma si scrive in `eventi` e si manda a Google; ogni conferma dice dove ha registrato (`messaggio` di `chiudiBozza()`).
 - **Richieste di modifica all'app**: `segnala_modifica` → `inserisciFeedback()` con
@@ -621,14 +626,14 @@ modello Gemini a sezioni in grassetto, Claude a tag XML), ripresa dall'artefatto
   (`040_pagamenti_attesi.sql`). Lorenzo dice cosa aspetta (testo da cercare, importo, cadenza, una scadenza); lo stato del
   periodo (pagato, importo cambiato oltre la tolleranza, in arrivo, non trovato) si calcola all'apertura confrontando i
   movimenti caricati (`lib/spese/attesi.ts`, testata): nessun cron. Suggerimenti dalle uscite ricorrenti già trovate.
-- **Ricorrenti modificabili** (23/12/2026): la card in `/spese` elenca le uscite trovate da `trovaRicorrenti()`; toccandone una si vedono gli addebiti e si
-  cambiano nome, importo, cadenza e prossima data, o la si toglie. Le correzioni stanno in `ricorrenti_correzioni` (047), i movimenti non si toccano;
-  `applicaCorrezioni()` è pura e testata.
+- **Ricorrenti scelte da Lorenzo** (23/12/2026): `/spese/ricorrenti` elenca quelle trovate da `trovaRicorrenti()` (anche bollette con importo
+  variabile), propone gli esercenti che si ripetono (mensa, caselli) e fa cercare tutti gli altri; si aggiungono, modificano, uniscono o tolgono.
+  Le scelte stanno in `ricorrenti_correzioni` (047, 048), i movimenti non si toccano; `elencoRicorrenti()` è pura e testata. In `/spese` c'è il riassunto.
 - **Budget mensile** (dic 2026): una riga in `budget_spese` (`041_budget_spese.sql`), si imposta da `/impostazioni`. La home
   Oggi mostra quanto resta al giorno fino a fine mese (oggi compreso) e la barra del mese sul budget (`lib/spese/budget.ts`).
 - **Spese in stile life planner** (dic 2026): `/spese` mostra un mese alla volta (frecce, `?mese=AAAA-MM`): speso, entrate,
   risparmiato, ritmo sul budget, bolle per categoria, calendario giorno per giorno, movimenti filtrabili toccando bolla o
-  giorno, salvadanaio, ricorrenti e "Altri grafici" (recharts caricato solo all'apertura). Logica in `lib/spese/mese.ts`.
+  giorno, ricorrenti e "Altri grafici" (recharts caricato solo all'apertura). Logica in `lib/spese/mese.ts`.
 - **Overview/Gestione separate in Spese**: Overview è sola lettura (aggregati, grafici);
   Gestione è l'unico posto con CRUD. Evita di mischiare le due responsabilità nello stesso
   componente.

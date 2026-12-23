@@ -3,11 +3,10 @@
 import { useMemo, useState, type CSSProperties } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { CalendarDays, ChevronLeft, ChevronRight, LayoutGrid, PiggyBank, Plus, ReceiptText, Wallet } from "lucide-react";
+import { CalendarDays, ChevronLeft, ChevronRight, LayoutGrid, Plus, ReceiptText } from "lucide-react";
 import { RecurringCard } from "@/components/spese/RecurringCard";
 import { calendario, impacchetta, infoMese, perCategoria, type MovimentoMese } from "@/lib/spese/mese";
 import { ritmoBudget } from "@/lib/spese/budget";
-import { alMese, progresso, type Obiettivo } from "@/lib/oggi/vita";
 import type { Ricorrente } from "@/lib/spese/ricorrenti";
 import type { Categoria, Deposito, Spesa } from "@/lib/types";
 import type { Range } from "@/components/spese/FilterBar";
@@ -34,8 +33,8 @@ export function SpeseMese({
   depositi,
   categorie,
   budget,
-  salvadanaio,
   ricorrenti,
+  ricorrentiProbabili,
   ultimoCaricamento,
 }: {
   mese: string;
@@ -44,8 +43,8 @@ export function SpeseMese({
   depositi: Deposito[];
   categorie: Categoria[];
   budget: number | null;
-  salvadanaio: Obiettivo | null;
-  ricorrenti: { attive: Ricorrente[]; nascoste: Ricorrente[]; modificabili: boolean };
+  ricorrenti: Ricorrente[];
+  ricorrentiProbabili: number;
   ultimoCaricamento: { testo: string; inRitardo: boolean } | null;
 }) {
   const info = infoMese(mese);
@@ -223,12 +222,6 @@ export function SpeseMese({
               </div>
             )}
           </section>
-
-          {salvadanaio && (
-            <section data-fb-area="spese.overview.salvadanaio" className={`${s.card} ${s.entra}`} style={{ "--c": "var(--lp-green)", animationDelay: "180ms" } as CSSProperties}>
-              <Salvadanaio o={salvadanaio} oggi={oggi} />
-            </section>
-          )}
         </div>
         <div className={m.colonna}>
           <section data-fb-area="spese.overview.calendario" className={`${s.card} ${s.entra}`} style={{ "--c": "var(--lp-blue)", animationDelay: "100ms" } as CSSProperties}>
@@ -323,7 +316,7 @@ export function SpeseMese({
           </section>
 
           <div data-fb-area="spese.overview.ricorrenti" className="contents">
-            <RecurringCard ricorrenti={ricorrenti.attive} nascoste={ricorrenti.nascoste} modificabili={ricorrenti.modificabili} />
+            <RecurringCard ricorrenti={ricorrenti} probabili={ricorrentiProbabili} oggi={oggi} />
           </div>
         </div>
       </div>
@@ -340,44 +333,5 @@ export function SpeseMese({
         />
       </div>
     </div>
-  );
-}
-
-function Salvadanaio({ o, oggi }: { o: Obiettivo; oggi: string }) {
-  const p = progresso(o);
-  const mensile = alMese(o, oggi);
-  return (
-    <>
-      <div className={s.cardTesta}>
-        <span className={s.icona}>
-          <PiggyBank size={22} aria-hidden="true" />
-        </span>
-        <div className="min-w-0">
-          <h2 className={s.cardTitolo}>{o.nome}</h2>
-          <p className={s.cardSotto}>
-            {mensile ? (
-              <>
-                <span className="importo">{euro0.format(mensile)}</span> al mese per arrivarci
-              </>
-            ) : (
-              "Il tuo salvadanaio"
-            )}
-          </p>
-        </div>
-        <span className={s.cardAzione} style={{ color: "var(--lp-green)", fontFamily: "var(--lp-serif)", fontSize: 26, fontWeight: 400 }}>
-          {Math.round(p * 100)}%
-        </span>
-      </div>
-      <div className={m.barattolo} aria-hidden="true">
-        <i style={{ height: `${Math.max(6, p * 100)}%` }} />
-        <span className={`${m.etichetta} importo`}>
-          {euro0.format(o.accumulato)}
-          <small>di {euro0.format(o.target ?? 0)}</small>
-        </span>
-      </div>
-      <Link prefetch={false} href="/oggi/obiettivi" className={s.pulsante}>
-        <Wallet size={18} aria-hidden="true" /> Metti da parte
-      </Link>
-    </>
   );
 }

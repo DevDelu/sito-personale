@@ -2,6 +2,8 @@ import "server-only";
 import { revalidatePath } from "next/cache";
 import { inviaSubitoAGoogle } from "@/lib/agenda/sync";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { creaAlimento } from "@/lib/alimentazione/queries";
+import type { VocePasto } from "@/lib/alimentazione/pasto-assistente";
 import type { EventoBozza } from "./evento";
 
 export type EsitoBozza =
@@ -56,11 +58,27 @@ export async function chiudiBozza(id: string, azione: "conferma" | "annulla"): P
   }
 
   if (bozza.tipo === "pasto") {
-    const p = bozza.pasto as { tipo_pasto: string; voci: { alimento_id: string | null; alimento_nome: string; quantita_g: number; kcal: number; proteine_g: number; carboidrati_g: number; grassi_g: number }[] } | null;
-    const righe = (p?.voci ?? []).map((v) => ({
+    const p = bozza.pasto as { tipo_pasto: string; voci: VocePasto[] } | null;
+    // Gli alimenti nuovi entrano nel catalogo: la volta dopo si trovano subito.
+    const idNuovi = await Promise.all(
+      (p?.voci ?? []).map((v) =>
+        v.nuovo
+          ? creaAlimento({
+              nome: v.nuovo.nomeCatalogo,
+              kcal100g: v.nuovo.kcal_100g,
+              proteine100g: v.nuovo.proteine_100g,
+              carboidrati100g: v.nuovo.carboidrati_100g,
+              grassi100g: v.nuovo.grassi_100g,
+            })
+              .then((a) => a.id)
+              .catch(() => null) // il pasto si salva comunque
+          : null
+      )
+    );
+    const righe = (p?.voci ?? []).map((v, i) => ({
       data: bozza.data,
       tipo_pasto: p!.tipo_pasto,
-      alimento_id: v.alimento_id,
+      alimento_id: v.alimento_id ?? idNuovi[i],
       alimento_nome: v.alimento_nome,
       quantita_g: v.quantita_g,
       kcal: v.kcal,

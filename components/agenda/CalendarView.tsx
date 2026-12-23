@@ -27,7 +27,7 @@ const oraLocale = (d: Date) => `${dataLocale(d)}T${String(d.getHours()).padStart
 const punto = (e: { clientX: number; clientY: number } | null): Punto | null => (e ? { x: e.clientX, y: e.clientY } : null);
 
 // Sotto 768px la vista Mese ha celle da ~50px: tetto di 3 eventi per cella (il
-// resto in "+N"); l'aspetto a pallini è in app/globals.css (.agenda-calendar).
+// resto in "+N"); l'aspetto è in app/globals.css (.agenda-calendar).
 function iscrivitiSchermoStretto(notifica: () => void) {
   const mq = window.matchMedia("(max-width: 767px)");
   mq.addEventListener("change", notifica);
@@ -90,8 +90,7 @@ export function CalendarView({
     borderColor: coloreEvento(e),
     // I compleanni si gestiscono dalla loro pagina: qui non si spostano.
     editable: !eCompleanno(e.id),
-    // Su più giorni: in vista Mese su telefono resta una barretta, non un pallino.
-    classNames: e.data_inizio.slice(0, 10) !== e.data_fine.slice(0, 10) ? ["agenda-evento-lungo"] : [],
+    classNames: ["agenda-evento"],
   }));
 
   // Appena salvato o chiuso il riquadro la selezione trascinata sparisce.
@@ -203,6 +202,8 @@ export function CalendarView({
             info.jsEvent.preventDefault();
             if (evento) onEvento(evento, punto(info.jsEvent));
           }}
+          // Il colore dell'evento come variabile: il fondo tenue lo fa il CSS.
+          eventDidMount={(info) => info.el.style.setProperty("--ev", info.event.backgroundColor)}
           eventDrop={handleSposta}
           eventResize={handleSposta}
         />

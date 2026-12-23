@@ -767,11 +767,6 @@ p {
     min-width: 44px;
     background: radial-gradient(circle, var(--accent) 14px, transparent 14.5px);
   }
-  /* Celle del mese alte almeno 44px: l'area di tocco del giorno (::after) copre
-     tutta la cella, che prima era alta ~27px (issue #321). */
-  .agenda-calendar .fc-dayGridMonth-view .fc-daygrid-day-frame {
-    min-height: 44px;
-  }
   .agenda-calendar .fc-col-header-cell-cushion {
     display: block;
     min-height: 44px;
@@ -787,53 +782,101 @@ p {
   }
 }
 
-/* Vista Mese su telefono: pallini colorati al posto dei blocchi (il titolo
-   non entrerebbe in celle da ~50px); gli eventi su più giorni restano una
-   barretta sottile che attraversa le celle (classe agenda-evento-lungo, da
-   CalendarView). Il dettaglio sta nel pannello del giorno. */
+/* Eventi tenui, come Google Calendar ma in vetro: fondo leggero del loro colore
+   (--ev, messo da CalendarView) e testo leggibile nei due temi. */
+.agenda-calendar .fc-event.agenda-evento {
+  border: 0;
+  background: color-mix(in srgb, var(--ev, var(--accent)) 20%, transparent) !important;
+  box-shadow: inset 2.5px 0 0 var(--ev, var(--accent));
+}
+.agenda-calendar .fc-event.agenda-evento .fc-event-main {
+  color: var(--foreground);
+}
+.agenda-calendar .fc-list-event.agenda-evento {
+  background: transparent !important;
+  box-shadow: none;
+}
+
+/* Griglia del mese morbida: solo righe orizzontali sottili, niente gabbia. */
+.agenda-calendar .fc-dayGridMonth-view.fc-view,
+.agenda-calendar .fc-dayGridMonth-view .fc-scrollgrid,
+.agenda-calendar .fc-dayGridMonth-view .fc-scrollgrid-section > *,
+.agenda-calendar .fc-dayGridMonth-view .fc-col-header-cell {
+  border: 0;
+}
+.agenda-calendar .fc-dayGridMonth-view .fc-daygrid-day {
+  border-width: 1px 0 0;
+  border-color: var(--app-hairline, var(--border));
+}
+.agenda-calendar .fc-dayGridMonth-view .fc-day-today {
+  background: transparent;
+}
+.agenda-calendar .fc-dayGridMonth-view .fc-daygrid-day-top {
+  justify-content: center;
+}
+.agenda-calendar .fc-dayGridMonth-view .fc-daygrid-event {
+  margin: 1px 2px;
+}
+.agenda-calendar .fc-dayGridMonth-view .fc-daygrid-more-link {
+  color: var(--muted);
+  font-weight: 600;
+}
+.agenda-calendar .fc .fc-button-group {
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--app-velo, var(--surface-hover));
+}
+.agenda-calendar .fc .fc-button {
+  border: 0;
+  border-radius: 999px !important;
+  background: transparent;
+}
+.agenda-calendar .fc .fc-today-button {
+  background: var(--app-velo, var(--surface-hover));
+}
+.agenda-calendar .fc .fc-button-primary:not(:disabled).fc-button-active {
+  background: var(--accent);
+}
+
+/* Mese su telefono: il titolo sta nella cella, tagliato dove finisce lo spazio (come
+   l'app di Google). 11px è l'eccezione voluta alla scala: più grande si leggerebbero
+   tre lettere. Il dettaglio completo è a un tocco. */
 @media (max-width: 767px) {
-  .agenda-calendar .fc-dayGridMonth-view .fc-daygrid-day-events {
+  .agenda-calendar.card {
+    padding: 12px 6px;
+  }
+  .agenda-calendar .fc-dayGridMonth-view .fc-daygrid-day-frame {
+    min-height: 94px;
+  }
+  .agenda-calendar .fc-dayGridMonth-view .fc-daygrid-day-number {
     display: flex;
-    flex-wrap: wrap;
+    align-items: center;
     justify-content: center;
-    gap: 3px;
-    min-height: 0;
-    margin: 0;
-  }
-  .agenda-calendar .fc-dayGridMonth-view .fc-daygrid-event-harness:not(:has(.agenda-evento-lungo)) {
-    margin: 0 !important;
-    position: static !important;
-    width: auto;
-  }
-  .agenda-calendar .fc-dayGridMonth-view .fc-daygrid-event-harness:has(.agenda-evento-lungo) {
-    flex-basis: 100%;
-  }
-  .agenda-calendar .fc-dayGridMonth-view .fc-daygrid-block-event {
-    width: 9px;
-    height: 9px;
-    margin: 0 !important;
+    min-height: 32px;
     padding: 0;
-    border-radius: 50%;
-    overflow: hidden;
+    font-size: 13px;
   }
-  .agenda-calendar .fc-dayGridMonth-view .agenda-evento-lungo.fc-daygrid-block-event {
-    width: auto;
-    height: 6px;
-    border-radius: 3px;
-    margin: 0 2px;
+  .agenda-calendar .fc-dayGridMonth-view .fc-daygrid-event {
+    margin: 0 1px 2px;
+    padding: 0 2px 0 4px;
+    border-radius: 5px;
+    font-size: 11px;
+    line-height: 17px;
   }
-  .agenda-calendar .fc-dayGridMonth-view .fc-daygrid-block-event .fc-event-main {
+  .agenda-calendar .fc-dayGridMonth-view .fc-event-time {
     display: none;
   }
-  /* Pallini e barrette sono indicatori, non bersagli: a 6-9px un tocco li
-     mancava o apriva l'evento sbagliato. Il tocco passa alla cella (>= 44px) e
-     il dettaglio, con la modifica, sta nel pannello del giorno. */
-  .agenda-calendar .fc-dayGridMonth-view .fc-daygrid-event-harness {
-    pointer-events: none;
+  .agenda-calendar .fc-dayGridMonth-view .fc-event-title {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: clip;
+    font-weight: 500;
   }
   .agenda-calendar .fc-dayGridMonth-view .fc-daygrid-more-link {
-    pointer-events: auto;
-    font-size: 0.75rem;
+    font-size: 11px;
+  }
+  .agenda-calendar .fc-header-toolbar {
+    padding: 0 6px;
   }
 }
 
@@ -849,7 +892,8 @@ p {
    --fc-today-bg-color — sostituisce la selezione che prima viveva nel
    mini-calendario separato. */
 .agenda-calendar .agenda-day-selezionato {
-  box-shadow: inset 0 0 0 2px var(--accent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 9%, transparent) !important;
 }
 
 /* Chi ha attivato "riduci movimento" nel sistema non vede animazioni di
@@ -991,7 +1035,9 @@ html[data-privacy="on"] .grafico-importi .recharts-yAxis-tick-labels {
 .avvio-radar__icona {
   /* --avvio-centro: metà dello schermo vero, da SCRIPT_CENTRO_AVVIO (lib/pwa/splash.ts). */
   position: absolute;
-  top: var(--avvio-centro, 50%);
+  /* Con la barra di stato "default" la pagina comincia sotto l'ora: la si toglie dal centro.
+     Dove invece la pagina ci passa sotto, la safe-area annulla la differenza. */
+  top: calc(var(--avvio-centro, 50%) - max(0px, var(--avvio-sopra, 0px) - env(safe-area-inset-top)));
   left: 50%;
   display: flex;
   transform: translate(-50%, -50%);
@@ -1149,20 +1195,6 @@ html:has(.avvio-radar:not(.avvio-radar--uscita)) body {
   z-index: -1;
   pointer-events: none;
   background: var(--app-aloni), var(--background);
-}
-/* App installata su iPhone: ora e batteria sono sempre bianche (statusBarStyle
-   "black-translucent"), sul panna non si leggerebbero. Niente fascia colorata (tolta il
-   23/12/2026): solo un'ombra calda che sfuma nella pagina. */
-@media (max-width: 767px) {
-  html:not([data-theme="dark"]) .app-shell::after {
-    content: "";
-    position: fixed;
-    inset: 0 0 auto;
-    height: env(safe-area-inset-top);
-    z-index: 45;
-    pointer-events: none;
-    background: linear-gradient(to bottom, rgba(58, 48, 40, 0.62), rgba(58, 48, 40, 0.42) 62%, transparent);
-  }
 }
 html:has(.app-shell),
 body:has(.app-shell) {

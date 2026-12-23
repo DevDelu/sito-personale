@@ -29,4 +29,4 @@ export function mediaSplash(s: { w: number; h: number; dpr: number }): string {
 // scendeva, mentre iOS sfumava dall'una all'altro. Il centro si prende quindi dallo
 // schermo, che non cambia. Va nello script in testa: serve dal primo fotogramma.
 export const SCRIPT_CENTRO_AVVIO =
-  'if(navigator.standalone===true&&matchMedia("(orientation: portrait)").matches){var s=document.documentElement.style;s.setProperty("--avvio-centro",screen.height/2+"px");s.setProperty("--avvio-altezza",screen.height+"px")}';
+  'if(navigator.standalone===true&&matchMedia("(orientation: portrait)").matches){var s=document.documentElement.style;s.setProperty("--avvio-centro",screen.height/2+"px");s.setProperty("--avvio-altezza",screen.height+"px");s.setProperty("--avvio-sopra",Math.max(0,screen.height-innerHeight)+"px")}';

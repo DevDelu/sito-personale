@@ -1,6 +1,8 @@
 // Pasti detti a voce all'assistente e promemoria dei pasti. Logica pura,
 // testata in pasto-assistente.test.ts.
 
+import { plausibile, type AlimentoTrovato } from "./ricerca-alimenti.ts";
+
 export type TipoPasto = "colazione" | "pranzo" | "cena" | "spuntino";
 
 export type VoceDetta = {
@@ -12,6 +14,9 @@ export type VoceDetta = {
   proteine?: number;
   carboidrati?: number;
   grassi?: number;
+  // Per cercarlo fuori dal catalogo: nome inglese generico e marca, se la dice.
+  inglese?: string | null;
+  marca?: string | null;
 };
 
 export type AlimentoCatalogo = {
@@ -32,6 +37,8 @@ export type VocePasto = {
   carboidrati_g: number;
   grassi_g: number;
   stimata: boolean;
+  /** trovato fuori dal catalogo: alla conferma entra nel catalogo con questi valori */
+  nuovo?: AlimentoTrovato & { nomeCatalogo: string };
 };
 
 const norm = (s: string) =>
@@ -44,28 +51,42 @@ const norm = (s: string) =>
     .trim();
 
 // Alimento del catalogo con lo stesso nome; altrimenti quello il cui nome è
-// contenuto nella frase (o viceversa), preferendo il nome più lungo.
-export function trovaNelCatalogo(nome: string, catalogo: AlimentoCatalogo[]): AlimentoCatalogo | null {
+// contenuto nella frase (o viceversa) a parole intere, preferendo il nome più lungo e
+// solo se le kcal stimate gli somigliano: "Riso" non è il risotto né il latte di riso.
+export function trovaNelCatalogo(nome: string, catalogo: AlimentoCatalogo[], kcal100Stimate: number | null = null): AlimentoCatalogo | null {
   const n = norm(nome);
   if (!n) return null;
   const esatto = catalogo.find((a) => norm(a.nome) === n);
   if (esatto) return esatto;
   const candidati = catalogo.filter((a) => {
     const c = norm(a.nome);
-    return c.length >= 3 && (n.includes(c) || c.includes(n));
+    return c.length >= 3 && (` ${n} `.includes(` ${c} `) || ` ${c} `.includes(` ${n} `)) && plausibile(a.kcal_100g, kcal100Stimate);
   });
   return candidati.sort((a, b) => b.nome.length - a.nome.length)[0] ?? null;
+}
+
+// Con una marca vale solo l'alimento del catalogo che la contiene.
+export function cercaVoce(v: VoceDetta, catalogo: AlimentoCatalogo[]): AlimentoCatalogo | null {
+  const marca = typeof v.marca === "string" ? norm(v.marca) : "";
+  const dove = marca ? catalogo.filter((a) => norm(a.nome).includes(marca)) : catalogo;
+  return trovaNelCatalogo(v.alimento, dove, kcal100(v)) ?? (marca && dove.length === 1 ? dove[0] : null);
 }
 
 const r1 = (x: number) => Math.round(x * 10) / 10;
 const pos = (x: unknown) => (typeof x === "number" && Number.isFinite(x) && x >= 0 ? x : null);
 
-export function calcolaVoce(v: VoceDetta, catalogo: AlimentoCatalogo[]): VocePasto | { errore: string } {
+export function kcal100(v: VoceDetta): number | null {
+  const k = pos(v.kcal);
+  return k !== null && Number(v.grammi) > 0 ? (k / Number(v.grammi)) * 100 : null;
+}
+
+// `fuori`: cosa si è trovato nelle fonti esterne, se nel catalogo non c'è.
+export function calcolaVoce(v: VoceDetta, catalogo: AlimentoCatalogo[], fuori: AlimentoTrovato | null = null): VocePasto | { errore: string } {
   const nome = typeof v.alimento === "string" ? v.alimento.trim().slice(0, 120) : "";
   const grammi = Number(v.grammi);
   if (!nome) return { errore: "Manca il nome di un alimento." };
   if (!Number.isFinite(grammi) || grammi <= 0 || grammi > 5000) return { errore: `Quantità non valida per ${nome}.` };
-  const a = trovaNelCatalogo(nome, catalogo);
+  const a = cercaVoce(v, catalogo);
   if (a) {
     const f = grammi / 100;
     return {
@@ -77,6 +98,22 @@ export function calcolaVoce(v: VoceDetta, catalogo: AlimentoCatalogo[]): VocePas
       carboidrati_g: r1(a.carboidrati_100g * f),
       grassi_g: r1(a.grassi_100g * f),
       stimata: false,
+    };
+  }
+  if (fuori) {
+    const f = grammi / 100;
+    // Il prodotto di marca tiene il nome dell'etichetta, il generico quello detto da Lorenzo.
+    const nomeCatalogo = fuori.fonte === "off" ? fuori.nome : nome.charAt(0).toUpperCase() + nome.slice(1);
+    return {
+      alimento_id: null,
+      alimento_nome: nomeCatalogo,
+      quantita_g: Math.round(grammi),
+      kcal: Math.round(fuori.kcal_100g * f),
+      proteine_g: r1(fuori.proteine_100g * f),
+      carboidrati_g: r1(fuori.carboidrati_100g * f),
+      grassi_g: r1(fuori.grassi_100g * f),
+      stimata: false,
+      nuovo: { ...fuori, nomeCatalogo },
     };
   }
   const kcal = pos(v.kcal);
@@ -102,7 +139,7 @@ export const ETICHETTA_PASTO: Record<TipoPasto, string> = {
 
 export function riepilogoPasto(tipo: TipoPasto, data: string, voci: VocePasto[]): string {
   const tot = voci.reduce((t, v) => t + v.kcal, 0);
-  const righe = voci.map((v) => `• ${v.alimento_nome} ${v.quantita_g} g — ${v.kcal} kcal${v.stimata ? " (stima)" : ""}`);
+  const righe = voci.map((v) => `• ${v.alimento_nome} ${v.quantita_g} g — ${v.kcal} kcal${v.stimata ? " (stima)" : v.nuovo ? (v.nuovo.fonte === "off" ? " (Open Food Facts)" : " (tabelle USDA)") : ""}`);
   return `🍽️ ${ETICHETTA_PASTO[tipo]}: ${tot} kcal\n${righe.join("\n")}\n📅 ${data}`;
 }
 

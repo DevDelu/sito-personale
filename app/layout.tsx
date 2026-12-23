@@ -31,7 +31,10 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "black-translucent",
+    // "default" (23/12/2026): ora e batteria scure sul panna e chiare di notte, con lo
+    // sfondo della pagina. Vale solo per chi aggiunge Radar alla Home da qui in poi:
+    // iOS fissa lo stile all'installazione (WebKit 260508).
+    statusBarStyle: "default",
     title: "Radar",
     startupImage: SPLASH_IPHONE.map((s) => ({ url: percorsoSplash(s), media: mediaSplash(s) })),
   },

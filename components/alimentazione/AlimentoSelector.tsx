@@ -5,6 +5,7 @@ import { messaggioErrore } from "@/lib/messaggio-errore";
 import type { Alimento } from "@/lib/alimentazione/types";
 import { useAlimentoMutations } from "@/hooks/useAlimentoMutations";
 import { BarcodeScanner } from "./BarcodeScanner";
+import type { AlimentoTrovato } from "@/lib/alimentazione/ricerca-alimenti";
 import { cercaProdottoDaBarcode } from "@/lib/alimentazione/openfoodfacts";
 
 // Autocomplete + creazione inline di un alimento, stesso pattern UX di
@@ -33,6 +34,9 @@ export function AlimentoSelector({
   const [formError, setFormError] = useState<string | null>(null);
   const [mostraScanner, setMostraScanner] = useState(false);
   const [cercaOff, setCercaOff] = useState(false);
+  const [prodotti, setProdotti] = useState<AlimentoTrovato[] | null>(null);
+  const [cercaProd, setCercaProd] = useState(false);
+  const [erroreProd, setErroreProd] = useState<string | null>(null);
   const { creaAlimento, pending } = useAlimentoMutations();
   const listaId = useId();
   const contenitoreRef = useRef<HTMLDivElement>(null);
@@ -66,6 +70,40 @@ export function AlimentoSelector({
     onChange(a.id);
     setQuery(a.nome);
     setMostraLista(false);
+  }
+
+  // Solo a richiesta, mai a ogni lettera: Open Food Facts ammette poche ricerche al minuto.
+  async function cercaInCommercio() {
+    setCercaProd(true);
+    setErroreProd(null);
+    setProdotti(null);
+    try {
+      const res = await fetch(`/api/alimentazione/cerca?q=${encodeURIComponent(query.trim())}`);
+      const json = (await res.json()) as { prodotti?: AlimentoTrovato[]; error?: string };
+      if (!res.ok) throw new Error(json.error ?? "Ricerca non riuscita.");
+      setProdotti(json.prodotti ?? []);
+    } catch (e) {
+      setErroreProd(messaggioErrore(e));
+    } finally {
+      setCercaProd(false);
+    }
+  }
+
+  async function prendiProdotto(p: AlimentoTrovato) {
+    try {
+      const nuovo = await creaAlimento({
+        nome: p.nome,
+        kcal100g: p.kcal_100g,
+        proteine100g: p.proteine_100g,
+        carboidrati100g: p.carboidrati_100g,
+        grassi100g: p.grassi_100g,
+      });
+      onAlimentoCreato?.(nuovo);
+      setProdotti(null);
+      selezionaAlimento(nuovo);
+    } catch (e) {
+      setErroreProd(messaggioErrore(e));
+    }
   }
 
   function apriCreazione() {
@@ -142,6 +180,8 @@ export function AlimentoSelector({
           onChange={(e) => {
             setQuery(e.target.value);
             setMostraLista(true);
+            setProdotti(null);
+            setErroreProd(null);
             if (value) onChange("");
           }}
           onFocus={() => setMostraLista(true)}
@@ -175,6 +215,33 @@ export function AlimentoSelector({
               </button>
             ))}
             </div>
+            {prodotti?.map((p) => (
+              <button
+                key={p.nome}
+                type="button"
+                disabled={pending}
+                onClick={() => void prendiProdotto(p)}
+                className="flex min-h-[44px] w-full items-center justify-between gap-3 border-t border-border px-3 py-2 text-left text-sm hover:bg-surface-hover"
+              >
+                <span>{p.nome}</span>
+                <span className="font-figures shrink-0 text-[13px] text-muted">{p.kcal_100g} kcal/100g</span>
+              </button>
+            ))}
+            {(erroreProd || prodotti?.length === 0) && (
+              <p role="status" className="border-t border-border px-3 py-2 text-sm text-muted">
+                {erroreProd ?? "Nessun prodotto trovato: prova con marca e nome."}
+              </p>
+            )}
+            {query.trim().length >= 3 && prodotti === null && (
+              <button
+                type="button"
+                disabled={cercaProd}
+                onClick={() => void cercaInCommercio()}
+                className="flex w-full min-h-[44px] items-center gap-1.5 border-t border-border px-3 py-2 text-left text-sm font-medium text-accent hover:bg-surface-hover"
+              >
+                {cercaProd ? "Cerco tra i prodotti…" : `Cerca "${query.trim()}" tra i prodotti in commercio`}
+              </button>
+            )}
             <button
               type="button"
               onClick={apriCreazione}

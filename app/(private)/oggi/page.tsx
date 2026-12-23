@@ -3,13 +3,13 @@ import { BarraGiornata } from "@/components/oggi/BarraGiornata";
 import { getDiario } from "@/lib/oggi/queries";
 import { HomeGiornata, type DatiHome } from "@/components/oggi/HomeGiornata";
 import { oggiItaliaISO } from "@/lib/cron/data-italia";
-import { getEventiRange } from "@/lib/agenda/queries";
+import { getEventiCalendario } from "@/lib/agenda/calendario";
 import { getPastiByData, getRiepilogoTdee, sommaMacro } from "@/lib/alimentazione/queries";
 import { getBudgetMensile, getMovimenti, getTotaliPeriodo } from "@/lib/spese/queries";
 import { ritmoBudget } from "@/lib/spese/budget";
 import { getImpegniFissi, getSessioni } from "@/lib/allenamento/queries";
 import { getPortfolioHistoryByAsset, getPosizioniCorrenti } from "@/lib/investimenti/queries";
-import { blocchiDelGiorno, campiona, oraItalia, riepilogoPortafoglio, stessoGiornoMesePrima } from "@/lib/oggi/giornata";
+import { blocchiDelGiorno, campiona, eventiInteri, oraItalia, riepilogoPortafoglio, stessoGiornoMesePrima } from "@/lib/oggi/giornata";
 
 export const metadata: Metadata = { title: "Oggi" };
 
@@ -38,7 +38,7 @@ export default async function OggiPage() {
 
   const [eventiRes, impegniRes, sessioniRes, oggiRes, ieriRes, meseRes, mesePrimaRes, movimentiRes, posizioniRes, storicoRes, pastiRes, tdeeRes, budgetRes, diarioRes] =
     await Promise.allSettled([
-      getEventiRange(giornoPiu(oggi, -1), giornoPiu(oggi, 2)),
+      getEventiCalendario(oggi, giornoPiu(oggi, 1)),
       getImpegniFissi(),
       getSessioni(),
       getTotaliPeriodo(oggi, oggi),
@@ -144,6 +144,7 @@ export default async function OggiPage() {
     oraIniziale: oraItalia(ora),
     nome: "Lorenzo",
     blocchi,
+    interi: eventiRes.status === "fulfilled" ? eventiInteri(eventiRes.value, oggi) : [],
     spese,
     movimenti,
     portafoglio,

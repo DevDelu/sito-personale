@@ -5,12 +5,12 @@ import s from "./giornata.module.css";
 // I colori cambiano con il momento del giorno (transizione CSS sui fill).
 const CIELI: Record<
   Momento,
-  { s1: string; s2: string; h1: string; h2: string; h3: string; h4: string; astro: string; astroY: number; stelle: number }
+  { s1: string; s2: string; h1: string; h2: string; h3: string; h4: string; stelle: number }
 > = {
-  alba: { s1: "#2a1a20", s2: "#a0566a", h1: "#7e3a4c", h2: "#4e2232", h3: "#2e141e", h4: "#18181c", astro: "#fff2c2", astroY: 100, stelle: 0 },
-  giorno: { s1: "#2a2a30", s2: "#6a4a55", h1: "#8a3a50", h2: "#5a2a3a", h3: "#3a1a26", h4: "#1c1c20", astro: "#fff6d0", astroY: 70, stelle: 0 },
-  tramonto: { s1: "#1a0c12", s2: "#c2405c", h1: "#8a2e44", h2: "#5a1f30", h3: "#36121e", h4: "#141416", astro: "#ffe0a0", astroY: 100, stelle: 0 },
-  notte: { s1: "#050505", s2: "#2a0f18", h1: "#3a1622", h2: "#24121a", h3: "#181014", h4: "#0e0e10", astro: "#f6e7ec", astroY: 80, stelle: 1 },
+  alba: { s1: "#2a1a20", s2: "#a0566a", h1: "#7e3a4c", h2: "#4e2232", h3: "#2e141e", h4: "#18181c", stelle: 0 },
+  giorno: { s1: "#2a2a30", s2: "#6a4a55", h1: "#8a3a50", h2: "#5a2a3a", h3: "#3a1a26", h4: "#1c1c20", stelle: 0 },
+  tramonto: { s1: "#1a0c12", s2: "#c2405c", h1: "#8a2e44", h2: "#5a1f30", h3: "#36121e", h4: "#141416", stelle: 0 },
+  notte: { s1: "#050505", s2: "#2a0f18", h1: "#3a1622", h2: "#24121a", h3: "#181014", h4: "#0e0e10", stelle: 1 },
 };
 
 const STELLE = Array.from({ length: 30 }, (_, i) => ({ x: (i * 137) % 1000, y: (i * 71) % 220, r: i % 3 ? 1.2 : 2 }));
@@ -31,9 +31,8 @@ export function Cielo({ momento }: { momento: Momento }) {
           <circle key={i} cx={p.x} cy={p.y} r={p.r} fill="#fff" />
         ))}
       </g>
-      {/* Su telefono si vede solo la fascia centrale (x 350-650 circa): sole, nuvole e
-          alberi stanno lì o ai lati, lontano dal saluto e dal riassunto. Di notte le nuvole quasi spariscono. */}
-      <circle cx="610" cy={k.astroY} r="40" style={{ fill: k.astro }} opacity=".95" />
+      {/* Su telefono si vede solo la fascia centrale (x 350-650 circa): nuvole e
+          alberi stanno ai lati, lontano dal saluto e dal riassunto; sole e luna sono fuori dal disegno (.astro), nell'angolo in alto a destra. Di notte le nuvole quasi spariscono. */}
       <g fill="#fff" style={{ opacity: k.stelle ? 0.12 : 0.6 }}>
         <ellipse cx="150" cy="70" rx="60" ry="14" />
         <ellipse cx="180" cy="60" rx="34" ry="16" />

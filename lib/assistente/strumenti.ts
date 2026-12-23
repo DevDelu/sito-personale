@@ -3,7 +3,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getTotaliPeriodo } from "@/lib/spese/queries";
 import { getPosizioniCorrenti } from "@/lib/investimenti/queries";
 import { getAlimenti, getPastiByData, getRiepilogoTdee } from "@/lib/alimentazione/queries";
-import { calcolaVoce, riepilogoPasto, tipoDallOra, type TipoPasto, type VoceDetta, type VocePasto } from "@/lib/alimentazione/pasto-assistente";
+import { trovaAlimento } from "@/lib/alimentazione/fonti-alimenti";
+import { calcolaVoce, cercaVoce, kcal100, riepilogoPasto, tipoDallOra, type TipoPasto, type VoceDetta, type VocePasto } from "@/lib/alimentazione/pasto-assistente";
 import { oraItalia } from "@/lib/oggi/giornata";
 import { inserisciFeedback } from "@/lib/feedback/queries";
 import { FEEDBACK_TIPI, type AttritoEvento, type FeedbackTipo } from "@/lib/feedback/types";
@@ -124,7 +125,7 @@ export const DEFINIZIONI: DefinizioneStrumento[] = opzionaliNullabili([
     function: {
       name: "proponi_pasto",
       description:
-        "Prepara un pasto da registrare quando Lorenzo dice cosa ha mangiato. Non lo salva: Lorenzo lo conferma con un bottone o dicendo \"conferma\". Una chiamata per pasto, con tutti gli alimenti. Stima i grammi se non li dice (porzione normale) e dai SEMPRE anche kcal e macro stimati per la porzione: se l'alimento è nel catalogo valgono i valori del catalogo.",
+        "Prepara un pasto da registrare quando Lorenzo dice cosa ha mangiato. Non lo salva: Lorenzo lo conferma con un bottone o dicendo \"conferma\". Una chiamata per pasto, con tutti gli alimenti. Stima i grammi se non li dice (porzione normale) e dai SEMPRE anche kcal e macro stimati per la porzione: valgono i valori del catalogo o delle tabelle nutrizionali se l'alimento si trova lì, la stima serve da controllo. Compila sempre `inglese`.",
       parameters: {
         type: "object",
         properties: {
@@ -142,6 +143,8 @@ export const DEFINIZIONI: DefinizioneStrumento[] = opzionaliNullabili([
                 proteine: { type: ["number", "null"], description: "grammi di proteine della porzione" },
                 carboidrati: { type: ["number", "null"] },
                 grassi: { type: ["number", "null"] },
+                inglese: { type: ["string", "null"], description: "Nome generico in inglese per cercarlo nelle tabelle USDA, alimento prima e poi lo stato, es. 'rice white cooked', 'chicken breast roasted', 'apple raw'. Mai la marca" },
+                marca: { type: ["string", "null"], description: "Marca o insegna solo se la dice, es. 'Barilla', 'Mulino Bianco'" },
               },
               required: ["alimento", "grammi", "kcal"],
             },
@@ -242,8 +245,16 @@ async function proponiPasto(args: Args, ctx: Contesto) {
   if (!grezze.length) return { errore: "Dimmi almeno un alimento." };
   const catalogo = await getAlimenti();
   const voci: VocePasto[] = [];
-  for (const g of grezze) {
-    const v = calcolaVoce(g, catalogo);
+  // Fuori dal catalogo si cerca tutto insieme: ogni attesa si sente nella voce.
+  const trovati = await Promise.all(
+    grezze.map((g) =>
+      typeof g?.alimento !== "string" || cercaVoce(g, catalogo)
+        ? null
+        : trovaAlimento({ nome: g.alimento, inglese: testo(g.inglese, 100), marca: testo(g.marca, 60), kcal100Stimate: kcal100(g) }).catch(() => null)
+    )
+  );
+  for (const [i, g] of grezze.entries()) {
+    const v = calcolaVoce(g, catalogo, trovati[i]);
     if ("errore" in v) return v;
     voci.push(v);
   }
