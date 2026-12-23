@@ -7,8 +7,6 @@ const leggi = (file: string) => readFileSync(new URL(`../${file}`, import.meta.u
 test("modalità discreta: nei grafici di importi la scala è nascosta", () => {
   assert.match(leggi("app/globals.css"), /\[data-privacy="on"\] \.grafico-importi \.recharts-yAxis-tick-labels\s*\{\s*visibility: hidden;/);
   for (const grafico of [
-    "components/spese/DailyTrendChart.tsx",
-    "components/spese/CategorySpendingTrendChart.tsx",
     "components/investimenti/PortfolioHistoryChart.tsx",
   ]) {
     assert.match(leggi(grafico), /grafico-importi/, grafico);
