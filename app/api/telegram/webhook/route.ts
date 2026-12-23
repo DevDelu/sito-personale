@@ -46,7 +46,7 @@ const AIUTO = [
   "- \"quante calorie ho mangiato oggi?\"",
   "- \"vorrei il grafico delle spese anche per settimana\" (diventa un feedback per gli agenti)",
   "",
-  "Le spese le salvo solo dopo il tuo tap su Conferma (o se mi scrivi \"conferma\").",
+  "Le spese le salvo solo dopo il tuo tap su Conferma.",
   "Ricordo la conversazione per 30 minuti; /nuova per ricominciare da zero.",
 ].join("\n");
 

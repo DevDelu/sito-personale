@@ -538,8 +538,9 @@ Due ingressi sullo stesso cervello (`lib/assistente/`): il bot Telegram privato 
   `canale` telegram/voce): le letture riusano le query dei moduli (`lib/<dominio>/queries.ts`);
   uno strumento nuovo = una definizione in `DEFINIZIONI` + un `case` in `eseguiStrumento()`.
 - **Nessuna scrittura senza conferma**: `proponi_movimento` crea solo una riga in
-  `assistente_bozze`; spese/depositi si scrivono in `chiudiBozza()` (bottone, card o "conferma"
-  detto a voce → `gestisci_bozze_in_attesa`, solo bozze degli ultimi 30 minuti), con UPDATE
+  `assistente_bozze`; spese/depositi si scrivono in `chiudiBozza()` **solo dal tocco su Conferma** (card o bottone
+  Telegram, 23/12/2026: il modello non conferma mai, `gestisci_bozze_in_attesa` può solo annullare; una correzione
+  con `correzione: true` sostituisce la proposta precedente invece di aggiungerne una), con UPDATE
   condizionato su `stato = 'in_attesa'` (doppio tap = una sola riga) e `fonte = 'assistente'`.
   La categoria deve esistere (`categoriaPerNome()`), altrimenti "Altro": niente categorie nuove.
 - **Pasti a voce**: `proponi_pasto` crea una bozza `tipo = 'pasto'` (voci in `pasto` jsonb, importo vuoto, migration 043);
