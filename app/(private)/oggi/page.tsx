@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { curiosita } from "@/lib/oggi/curiosita";
 import { BarraGiornata } from "@/components/oggi/BarraGiornata";
 import { HomeGiornata, type DatiHome } from "@/components/oggi/HomeGiornata";
 import { oggiItaliaISO } from "@/lib/cron/data-italia";
@@ -147,6 +148,16 @@ export default async function OggiPage() {
     oraIniziale: oraItalia(ora),
     istante: ora.getTime(),
     nome: "Lorenzo",
+    curiosita: curiosita({
+      oggi,
+      istante: ora.getTime(),
+      passi: salute?.passi ?? null,
+      obiettivoPassi: salute?.obiettivoPassi ?? 10_000,
+      sonnoMin: salute?.sonnoMin ?? null,
+      kcal,
+      mese: spese && { speso: spese.mese, prima: spese.mesePrima, nomePrima: spese.nomeMesePrima },
+      ultimoAllenamento: sessioniRes.status === "fulfilled" ? (sessioniRes.value[0]?.data ?? null) : null,
+    }),
     blocchi,
     prossimi:
       eventiRes.status === "fulfilled"

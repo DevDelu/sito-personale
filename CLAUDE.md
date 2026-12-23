@@ -154,7 +154,8 @@ Supabase vivono in `lib/<dominio>/queries.ts`, mai inline nei componenti.
   worker segna con `#da-notifica`, e sessioni di allenamento). Login, reset password, `/login` da loggato e `start_url` della PWA
   portano qui; prima pillola della navigazione) in stile life planner, dal prototipo "Radar home giornata" (20/12/2026):
   cielo che cambia da solo col sole vero (`altezzaSole()`, nessuna scelta manuale) e segue il tema (panna o nero, colori `--hero-*` in `giornata.module.css`); riquadri in quest'ordine: spese di oggi, mese, portafoglio, kcal, passi, sonno, allenamento
-  (Sonno e Passi aprono la loro scheda in Salute, `/oggi/salute#sonno`; il portafoglio ha solo una lineetta), ultimi movimenti (tutta la card apre
+  (sotto il saluto una curiosità che cambia ogni ora o toccandola, `lib/oggi/curiosita.ts`, testata: solo dati già letti; l'orologio sta al centro dello spazio che resta;
+  Sonno e Passi aprono la loro scheda in Salute, `/oggi/salute#sonno`; il portafoglio ha solo una lineetta), ultimi movimenti (tutta la card apre
   Spese) e "La tua giornata" (tutta la card apre l'Agenda: impegno di adesso o il prossimo, linea delle ore, cosa arriva nei prossimi 7 giorni). Niente
   statistiche, "ore piene" né grafico del portafoglio (tolti il 23/12/2026). Solo dati veri, logica pura in `lib/oggi/giornata.ts`
   (testata), ogni lettura in `Promise.allSettled` con "non disponibile"; nessuna chiamata esterna (prezzi già
@@ -321,9 +322,9 @@ layout desktop dell'area privata non cambiano.
 - **Fogli fuori dalle card**: il vetro (`backdrop-filter`) di una card tiene dentro i suoi bordi ogni elemento `fixed`; uno `Sheet` va reso accanto alla card, non dentro.
 - **Riduci movimento**: `prefers-reduced-motion` disattiva tutte le animazioni d'ingresso (pop-in,
   scale-in, slide-down, count-up, twinkle) e le animazioni dei grafici; una animazione nuova deve rispettarlo.
-- **Animazioni** (23/12/2026, scelta di Lorenzo: tante ma leggere): solo CSS con `transform`, `opacity`, `scale`; il cerchio al tocco è un elemento solo
-  (`components/shell/TocchiVivi.tsx`). Quelle continue stanno dentro un contenitore `data-anima` e hanno `animation-play-state: var(--vivo, running)`:
-  si fermano mentre si scorre. Le card della home non hanno `backdrop-filter` (invisibile su una sfumatura, ma faceva perdere fotogrammi).
+- **Animazioni** (23/12/2026, scelta di Lorenzo: tante ma leggere): solo CSS con `transform`, `opacity`, `scale`; premendo un comando cambia solo il tono
+  (`--app-premuto` in `globals.css`): niente cerchi né rimbalzi al tocco. Quelle continue stanno dentro un contenitore `data-anima` e hanno `animation-play-state: var(--vivo, running)`:
+  si fermano mentre si scorre (`components/shell/PausaScorrimento.tsx`). Le card della home non hanno `backdrop-filter` (invisibile su una sfumatura, ma faceva perdere fotogrammi).
 - **Modalità discreta** (`components/privacy-toggle.tsx`): sfoca importi di riepiloghi, liste movimenti
   e posizioni; un nuovo importo mostrato in UI va incluso.
 - **Vetro con riflessi bordeaux, due temi** (22/12/2026, scelta di Lorenzo): giorno color panna (`#f7f0e3`), notte quasi nera

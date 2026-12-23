@@ -12,7 +12,7 @@ import { ToastHost } from "@/components/ui/ToastHost";
 import { FeedbackProvider } from "@/components/feedback/FeedbackProvider";
 import { AssistenteHost } from "@/components/assistente/AssistenteHost";
 import { TemaAutomatico } from "@/components/shell/TemaAutomatico";
-import { TocchiVivi } from "@/components/shell/TocchiVivi";
+import { PausaScorrimento } from "@/components/shell/PausaScorrimento";
 import { BloccaZoom } from "@/components/shell/BloccaZoom";
 import { AvvioRadar } from "@/components/shell/AvvioRadar";
 import { appViewport } from "@/lib/app-viewport";
@@ -80,7 +80,7 @@ export default async function PrivateLayout({
       <ParlaFlottante />
       <AvvioSullaHome />
       <BloccaZoom />
-      <TocchiVivi />
+      <PausaScorrimento />
       <TemaAutomatico />
       <RefreshAlRitorno />
       <PullToRefresh />

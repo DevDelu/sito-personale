@@ -33,10 +33,6 @@
   color: var(--lp-mute);
   background: var(--lp-card);
   box-shadow: var(--lp-shadow);
-  transition: scale 0.25s cubic-bezier(0.3, 1.8, 0.5, 1);
-}
-.nav a:active {
-  scale: 0.92;
 }
 .nav a[aria-current="page"] {
   animation: pillola 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
@@ -119,10 +115,6 @@ textarea.campo {
   background: var(--lp-card2);
   padding: 0;
   min-width: 0;
-  transition: scale 0.2s;
-}
-.pixel:active {
-  scale: 1.8;
 }
 .pixel[data-oggi="true"] {
   outline: 2px solid var(--lp-ink);
@@ -188,9 +180,6 @@ textarea.campo {
   width: min(100%, 60px);
   aspect-ratio: 1;
   transition: scale 0.4s cubic-bezier(0.3, 1.8, 0.5, 1);
-}
-.umori button:active .facciaPosto {
-  scale: 0.86;
 }
 .umori button[aria-pressed="true"] .facciaPosto {
   scale: 1.14;
@@ -303,9 +292,6 @@ textarea.campo {
   width: 110px;
   aspect-ratio: 120 / 170;
   transition: transform 0.15s;
-}
-.bicchiere:active {
-  transform: scale(0.96);
 }
 .bicchiere svg {
   width: 100%;

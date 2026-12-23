@@ -23,6 +23,7 @@ import {
   type Blocco,
   type ImpegnoProssimo,
 } from "@/lib/oggi/giornata";
+import type { Curiosita } from "@/lib/oggi/curiosita";
 import { oreSonno } from "@/lib/garmin/dati";
 import { altezzaSole } from "@/lib/shell/tema";
 import { Cielo } from "./Cielo";
@@ -36,6 +37,7 @@ export type DatiHome = {
   istante: number;
   nome: string;
   blocchi: Blocco[] | null;
+  curiosita: Curiosita[];
   // Titoli degli eventi di tutto il giorno (e compleanni) di oggi.
   interi: string[];
   // Cosa arriva da domani in poi, al massimo quattro voci.
@@ -106,6 +108,7 @@ export function HomeGiornata({ dati }: { dati: DatiHome }) {
               {saluto(ora)},<em>{dati.nome}</em>
             </h1>
             <Riassunto dati={dati} adesso={ora_} />
+            <RigaCuriosa righe={dati.curiosita} inizio={Math.floor(dati.oraIniziale)} />
           </div>
           <Anello blocchi={blocchi} ora={ora} adesso={ora_} disponibile={dati.blocchi !== null} />
         </div>
@@ -159,6 +162,22 @@ function Riassunto({ dati, adesso }: { dati: DatiHome; adesso: ReturnType<typeof
         </p>
       )}
     </>
+  );
+}
+
+// Una curiosità diversa ogni ora; toccandola si passa alla prossima.
+function RigaCuriosa({ righe, inizio }: { righe: Curiosita[]; inizio: number }) {
+  const [salto, setSalto] = useState(0);
+  const c = righe[(inizio + salto) % righe.length];
+  if (!c) return null;
+  return (
+    <button type="button" className={s.curiosita} onClick={() => setSalto((n) => n + 1)} aria-live="polite">
+      <span key={salto}>
+        {c.prima}
+        <b>{c.importo ? <Importo>{c.valore}</Importo> : c.valore}</b>
+        {c.dopo}
+      </span>
+    </button>
   );
 }
 

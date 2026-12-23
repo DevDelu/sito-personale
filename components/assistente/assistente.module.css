@@ -216,9 +216,6 @@
 .chip span:first-child {
   font-size: 18px;
 }
-.chip:active {
-  transform: scale(0.97);
-}
 @keyframes sale {
   from {
     opacity: 0;
