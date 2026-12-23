@@ -12,7 +12,7 @@ import st from "./assistente.module.css";
 const caricaParla = () => import("@/components/assistente/ParlaConRadar").then((m) => m.ParlaConRadar);
 const ParlaConRadar = dynamic(caricaParla);
 
-const DURATA_CHIUSURA_MS = 240;
+const DURATA_CHIUSURA_MS = 210;
 
 // Assistente sopra qualsiasi pagina privata, aperto dal pulsante Parla in basso a
 // destra o dall'invito "Qualcosa non va?" (lib/assistente/bus.ts). Il pannello

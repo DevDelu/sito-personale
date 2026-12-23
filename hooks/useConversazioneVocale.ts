@@ -87,7 +87,8 @@ function vocePreferita(): SpeechSynthesisVoice | null {
 
 export function useConversazioneVocale({ invia, onErrore, onParziale, onScarto, onLivello }: Opzioni) {
   const [fase, setFase] = useState<FaseVoce>("spento");
-  const [voceAttiva, setVoceAttiva] = useState(true);
+  // Risposte solo scritte finché Lorenzo non accende il volume (23/12/2026).
+  const [voceAttiva, setVoceAttiva] = useState(false);
   // Il server non sa cosa supporta il browser: rende "supportato" e il
   // client corregge dopo l'idratazione, senza mismatch.
   const supportato = useSyncExternalStore(
@@ -97,7 +98,7 @@ export function useConversazioneVocale({ invia, onErrore, onParziale, onScarto, 
   );
 
   const faseRef = useRef<FaseVoce>("spento");
-  const voceAttivaRef = useRef(true);
+  const voceAttivaRef = useRef(false);
   const streamRef = useRef<MediaStream | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);

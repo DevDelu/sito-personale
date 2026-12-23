@@ -17,12 +17,12 @@ type Messaggio = { id: number; ruolo: "user" | "assistant"; testo: string; bozze
 
 // Voci selezionabili della chat vuota: un tocco manda la frase.
 const ESEMPI = [
-  { emoji: "🍽️", etichetta: "Registra un pasto", testo: "Voglio registrare un pasto" },
   { emoji: "💸", etichetta: "Segna una spesa", testo: "Devo segnare una spesa" },
+  { emoji: "🍽️", etichetta: "Registra un pasto", testo: "Voglio registrare un pasto" },
   { emoji: "📅", etichetta: "Aggiungi un evento", testo: "Voglio aggiungere un evento in agenda" },
   { emoji: "📊", etichetta: "Quanto ho speso questo mese?", testo: "Quanto ho speso questo mese?" },
   { emoji: "📈", etichetta: "Come va il portafoglio?", testo: "Come va il portafoglio?" },
-  { emoji: "🛠️", etichetta: "Segnala un problema", testo: "Voglio segnalare un problema nell'app" },
+  { emoji: "💪", etichetta: "Come sto questa settimana?", testo: "Come sto di salute questa settimana?" },
 ];
 
 const ETICHETTE: Record<FaseVoce, string> = {
@@ -290,7 +290,7 @@ export function ParlaConRadar({ pagina, attrito, avvioAutomatico = false, inShee
             <p className={`${st.invito} max-w-xs text-[15px] text-muted`}>Parla o scrivi come faresti con una persona.</p>
             <div className={st.chips}>
               {ESEMPI.map((es, i) => (
-                <button key={es.testo} type="button" className={st.chip} style={{ animationDelay: `${80 + i * 40}ms` }} onClick={() => void voce.inviaTesto(es.testo)}>
+                <button key={es.testo} type="button" className={st.chip} style={{ animationDelay: `${60 + i * 20}ms` }} onClick={() => void voce.inviaTesto(es.testo)}>
                   <span aria-hidden>{es.emoji}</span>
                   <span>{es.etichetta}</span>
                 </button>

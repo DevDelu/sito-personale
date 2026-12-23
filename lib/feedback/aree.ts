@@ -29,6 +29,7 @@ export const AREE_FEEDBACK = {
   "spese.overview.trend": "Spese › Overview › Andamento giornaliero",
   "spese.overview.categorie-trend": "Spese › Overview › Andamento per categoria",
   "spese.overview.torta": "Spese › Overview › Movimenti per categoria",
+  "spese.overview.filtro-categorie": "Spese › Overview › Filtro categorie",
   "spese.gestione.filtri": "Spese › Gestione › Filtri",
   "spese.gestione.tabella": "Spese › Gestione › Tabella movimenti",
   "spese.gestione.paginazione": "Spese › Gestione › Paginazione",

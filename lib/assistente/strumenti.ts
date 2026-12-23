@@ -2,10 +2,15 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getTotaliPeriodo } from "@/lib/spese/queries";
 import { getPosizioniCorrenti } from "@/lib/investimenti/queries";
-import { getAlimenti, getPastiByData, getRiepilogoTdee } from "@/lib/alimentazione/queries";
+import { getAlimenti, getPastiByData, getPastiTraDate, getPesoCorporeoTraDate, getRiepilogoTdee } from "@/lib/alimentazione/queries";
 import { trovaAlimento } from "@/lib/alimentazione/fonti-alimenti";
 import { colonneMomento, etichettaMomento, leggiMomento, momentoDi, type Momento } from "@/lib/alimentazione/momenti";
 import { calcolaVoce, cercaVoce, kcal100, momentoDallOra, riepilogoPasto, titoloPasto, type VoceDetta, type VocePasto } from "@/lib/alimentazione/pasto-assistente";
+import { getSessioni } from "@/lib/allenamento/queries";
+import { giorniPrimaISO } from "@/lib/cron/data-italia";
+import { media, oreSonno } from "@/lib/garmin/dati";
+import { getSaluteGarmin } from "@/lib/garmin/queries";
+import { getAcquaTraDate } from "@/lib/oggi/queries";
 import { oraItalia } from "@/lib/oggi/giornata";
 import { inserisciFeedback } from "@/lib/feedback/queries";
 import { FEEDBACK_TIPI, type AttritoEvento, type FeedbackTipo } from "@/lib/feedback/types";
@@ -112,6 +117,14 @@ export const DEFINIZIONI: DefinizioneStrumento[] = opzionaliNullabili([
           limite: { type: "number", description: "Massimo 30, default 10" },
         },
       },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "salute_periodo",
+      description: "Salute degli ultimi giorni: sonno, passi e battito dall'orologio, acqua bevuta, allenamenti fatti, peso, kcal mangiate. Un valore mancante significa non registrato, mai zero.",
+      parameters: { type: "object", properties: { giorni: { type: "number", description: "Quanti giorni fino a oggi, da 1 a 30. Default 7" } } },
     },
   },
   {
@@ -420,6 +433,36 @@ async function alimentazioneGiorno(args: Args, ctx: Contesto) {
   };
 }
 
+async function salutePeriodo(args: Args, ctx: Contesto) {
+  const n = Math.min(30, Math.max(1, Math.round(Number(args.giorni) || 7)));
+  const da = giorniPrimaISO(ctx.oggi, n - 1);
+  const [garmin, acqua, sessioni, pesi, pasti] = await Promise.allSettled([
+    getSaluteGarmin(da, ctx.oggi),
+    getAcquaTraDate(da, ctx.oggi),
+    getSessioni(),
+    getPesoCorporeoTraDate(giorniPrimaISO(ctx.oggi, 90), ctx.oggi),
+    getPastiTraDate(da, ctx.oggi),
+  ]);
+  const g = garmin.status === "fulfilled" ? garmin.value.giorni : [];
+  const sonno = media(g.map((x) => x.sonno_min));
+  const kcal = new Map<string, number>();
+  for (const p of pasti.status === "fulfilled" ? pasti.value : []) kcal.set(p.data, (kcal.get(p.data) ?? 0) + p.kcal);
+  const peso = pesi.status === "fulfilled" ? [...pesi.value].sort((a, b) => a.data.localeCompare(b.data)) : [];
+  return {
+    da,
+    a: ctx.oggi,
+    orologio: garmin.status === "fulfilled" && garmin.value.garmin ? "collegato" : "non collegato: niente sonno, passi e battito",
+    sonno_medio: sonno === null ? null : oreSonno(sonno),
+    passi_medi: media(g.map((x) => x.passi)),
+    battito_a_riposo_medio: media(g.map((x) => x.battito_riposo)),
+    acqua_ml_per_giorno: acqua.status === "fulfilled" ? acqua.value.giorni : null,
+    allenamenti: sessioni.status === "fulfilled" ? sessioni.value.filter((s) => s.data >= da && s.data <= ctx.oggi).length : null,
+    peso: peso.length ? { ultimo_kg: peso.at(-1)!.peso_kg, data: peso.at(-1)!.data, primo_kg: peso[0].peso_kg, dal: peso[0].data } : null,
+    kcal_medie_nei_giorni_registrati: media([...kcal.values()]),
+    giorni_con_pasti: kcal.size,
+  };
+}
+
 async function segnalaModifica(args: Args, ctx: Contesto) {
   const tipo = (FEEDBACK_TIPI as readonly string[]).includes(String(args.tipo)) ? (args.tipo as FeedbackTipo) : "idea";
   const corpo = testo(args.testo, 5000);
@@ -467,6 +510,8 @@ export async function eseguiStrumento(nome: string, argomenti: string, ctx: Cont
       return cercaMovimenti(args);
     case "portafoglio_investimenti":
       return portafoglio();
+    case "salute_periodo":
+      return salutePeriodo(args, ctx);
     case "alimentazione_giorno":
       return alimentazioneGiorno(args, ctx);
     case "segnala_modifica":

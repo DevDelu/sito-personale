@@ -5,6 +5,7 @@ import { HomeGiornata, type DatiHome } from "@/components/oggi/HomeGiornata";
 import { oggiItaliaISO } from "@/lib/cron/data-italia";
 import { getEventiCalendario } from "@/lib/agenda/calendario";
 import { getPastiByData, getRiepilogoTdee, sommaMacro } from "@/lib/alimentazione/queries";
+import { getSaluteGarmin } from "@/lib/garmin/queries";
 import { getBudgetMensile, getMovimenti, getTotaliPeriodo } from "@/lib/spese/queries";
 import { ritmoBudget } from "@/lib/spese/budget";
 import { getImpegniFissi, getSessioni } from "@/lib/allenamento/queries";
@@ -36,7 +37,7 @@ export default async function OggiPage() {
   const mesePrima = stessoGiornoMesePrima(oggi);
   const giornoSettimana = (new Date(`${oggi}T12:00:00Z`).getUTCDay() + 6) % 7;
 
-  const [eventiRes, impegniRes, sessioniRes, oggiRes, ieriRes, meseRes, mesePrimaRes, movimentiRes, posizioniRes, storicoRes, pastiRes, tdeeRes, budgetRes, diarioRes] =
+  const [eventiRes, impegniRes, sessioniRes, oggiRes, ieriRes, meseRes, mesePrimaRes, movimentiRes, posizioniRes, storicoRes, pastiRes, tdeeRes, budgetRes, diarioRes, saluteRes] =
     await Promise.allSettled([
       getEventiCalendario(oggi, giornoPiu(oggi, 1)),
       getImpegniFissi(),
@@ -52,9 +53,10 @@ export default async function OggiPage() {
       getRiepilogoTdee(),
       getBudgetMensile(),
       getDiario(oggi, oggi),
+      getSaluteGarmin(giornoPiu(oggi, -6), oggi),
     ]);
 
-  for (const r of [eventiRes, impegniRes, sessioniRes, oggiRes, ieriRes, meseRes, mesePrimaRes, movimentiRes, posizioniRes, storicoRes, pastiRes, tdeeRes, budgetRes, diarioRes]) {
+  for (const r of [eventiRes, impegniRes, sessioniRes, oggiRes, ieriRes, meseRes, mesePrimaRes, movimentiRes, posizioniRes, storicoRes, pastiRes, tdeeRes, budgetRes, diarioRes, saluteRes]) {
     if (r.status === "rejected") console.error("[oggi] lettura fallita:", r.reason);
   }
 
@@ -138,6 +140,15 @@ export default async function OggiPage() {
           fatto: sessioniRes.status === "fulfilled" ? sessioniRes.value.some((x) => x.data === oggi) : false,
         };
 
+  const garmin = saluteRes.status === "fulfilled" ? saluteRes.value : null;
+  const saluteOggi = garmin?.giorni.find((g) => g.data === oggi);
+  const salute: DatiHome["salute"] = garmin && {
+    sonnoMin: saluteOggi?.sonno_min ?? null,
+    passi: saluteOggi?.passi ?? null,
+    obiettivoPassi: garmin.giorni.findLast((g) => g.passi_obiettivo)?.passi_obiettivo ?? 10_000,
+    collegato: garmin.garmin !== null,
+  };
+
   const dati: DatiHome = {
     oggi,
     dataLunga: new Intl.DateTimeFormat("it-IT", { timeZone: "Europe/Rome", weekday: "long", day: "numeric", month: "long" }).format(ora),
@@ -148,6 +159,7 @@ export default async function OggiPage() {
     spese,
     movimenti,
     portafoglio,
+    salute,
     kcal,
     allenamento,
     umoreOggi: diarioRes.status === "fulfilled" && !diarioRes.value.mancaTabella ? (diarioRes.value.voci[0]?.umore ?? null) : undefined,
