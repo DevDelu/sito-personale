@@ -64,21 +64,6 @@ export function quoteMacro(m: Omit<MacroTotali, "kcal">): { proteine: number; ca
   return t > 0 ? { proteine: p / t, carboidrati: c / t, grassi: g / t } : { proteine: 0, carboidrati: 0, grassi: 0 };
 }
 
-export type GiornataPassata = { data: string; kcal: number; alimenti: string[] };
-
-// Le giornate con pasti prima di `giorno`, dalla più recente.
-export function giornatePassate(pasti: PastoMinimo[], giorno: string, quante: number): GiornataPassata[] {
-  const per = new Map<string, GiornataPassata>();
-  for (const p of pasti) {
-    if (p.data >= giorno) continue;
-    const g = per.get(p.data) ?? { data: p.data, kcal: 0, alimenti: [] };
-    g.kcal += p.kcal;
-    if (!g.alimenti.includes(p.alimento_nome)) g.alimenti.push(p.alimento_nome);
-    per.set(p.data, g);
-  }
-  return [...per.values()].sort((a, b) => b.data.localeCompare(a.data)).slice(0, quante);
-}
-
 const lungo = new Intl.DateTimeFormat("it-IT", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 export function nomeGiorno(giorno: string, oggi: string): string {
   if (giorno === oggi) return "Oggi";

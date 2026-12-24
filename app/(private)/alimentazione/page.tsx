@@ -2,13 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { oggiItaliaISO } from "@/lib/cron/data-italia";
 import { getAlimenti, getPastiTraDate, getPesoCorporeo, getRiepilogoTdee, sommaMacro } from "@/lib/alimentazione/queries";
-import { giornate, giornatePassate, giornoDaMostrare, periodo, spostaGiorno, stimaTargetMacro } from "@/lib/alimentazione/giornate";
+import { giornate, giornoDaMostrare, periodo, spostaGiorno, stimaTargetMacro } from "@/lib/alimentazione/giornate";
 import { aderenzaMedia, getTemplatePasti } from "@/lib/alimentazione/template";
 import { TEMPLATE_ATTIVO } from "@/lib/alimentazione/template-attivo";
 import type { Alimento, Pasto } from "@/lib/alimentazione/types";
 import { CardPeso } from "@/components/alimentazione/CardPeso";
 import { GiornataPasti } from "@/components/alimentazione/GiornataPasti";
-import { GiorniScorsi } from "@/components/alimentazione/GiorniScorsi";
 import { GraficoMacro } from "@/components/alimentazione/GraficoMacro";
 import { ScegliGiorno } from "@/components/alimentazione/ScegliGiorno";
 import s from "@/components/oggi/giornata.module.css";
@@ -28,7 +27,7 @@ export default async function AlimentazionePage({
   const giorno = giornoDaMostrare(richiesto, oggi);
   const settimana = periodo(giorno, oggi, 7);
   const mese = periodo(giorno, oggi, 30);
-  // Una lettura sola: copre i due periodi del grafico e i 30 giorni prima.
+  // Una lettura sola: copre i due periodi del grafico e i 30 giorni dell'aderenza al piano.
   const da = [settimana.da, mese.da, spostaGiorno(giorno, -30)].sort()[0];
   const a = settimana.a > mese.a ? settimana.a : mese.a;
 
@@ -73,7 +72,6 @@ export default async function AlimentazionePage({
           target={target}
         />
         <CardPeso pesi={pesi} oggi={oggi} />
-        <GiorniScorsi giornate={giornatePassate(pasti, giorno, 7)} oggi={oggi} />
       </div>
 
       {TEMPLATE_ATTIVO && <Aderenza pasti={pasti} alimenti={alimenti} oggi={giorno} />}

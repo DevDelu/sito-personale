@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { giornate, giornatePassate, giornoDaMostrare, indirizzoGiorno, mediaGiornate, nomeGiorno, periodo, quoteMacro } from "./giornate.ts";
+import { giornate, giornoDaMostrare, indirizzoGiorno, mediaGiornate, nomeGiorno, periodo, quoteMacro } from "./giornate.ts";
 
 const OGGI = "2026-12-24";
 const p = (data: string, alimento_nome: string, kcal: number, proteine_g = 0, carboidrati_g = 0, grassi_g = 0) => ({
@@ -34,11 +34,6 @@ test("giornate vuote comprese, ma fuori dalla media", () => {
 test("quote delle calorie: somma 1, zero senza macro", () => {
   assert.deepEqual(quoteMacro({ proteine_g: 9, carboidrati_g: 9, grassi_g: 8 }), { proteine: 0.25, carboidrati: 0.25, grassi: 0.5 });
   assert.deepEqual(quoteMacro({ proteine_g: 0, carboidrati_g: 0, grassi_g: 0 }), { proteine: 0, carboidrati: 0, grassi: 0 });
-});
-
-test("giornate passate: solo prima del giorno, dalla più recente, senza nomi doppi", () => {
-  const g = giornatePassate([p("2026-12-20", "Riso", 100), p("2026-12-22", "Uova", 50), p("2026-12-22", "Uova", 50), p(OGGI, "Pane", 1)], OGGI, 5);
-  assert.deepEqual(g, [{ data: "2026-12-22", kcal: 100, alimenti: ["Uova"] }, { data: "2026-12-20", kcal: 100, alimenti: ["Riso"] }]);
 });
 
 test("nomi dei giorni", () => {

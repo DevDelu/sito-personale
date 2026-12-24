@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
-import { Droplet, Footprints, HeartPulse, Moon, Scale } from "lucide-react";
+import { Droplet, Footprints, HeartPulse, Moon } from "lucide-react";
 import { BarraGiornata } from "@/components/oggi/BarraGiornata";
 import { Acqua } from "@/components/oggi/Acqua";
 import { AggiornaGarmin } from "@/components/oggi/AggiornaGarmin";
@@ -9,7 +9,6 @@ import { media, oreSonno, type GiornoSalute } from "@/lib/garmin/dati";
 import { getSaluteGarmin } from "@/lib/garmin/queries";
 import { oggiItaliaISO } from "@/lib/cron/data-italia";
 import { getAcquaTraDate } from "@/lib/oggi/queries";
-import { getPesoCorporeoTraDate } from "@/lib/alimentazione/queries";
 import { OBIETTIVO_ACQUA_ML } from "@/lib/oggi/vita";
 import s from "@/components/oggi/giornata.module.css";
 import v from "@/components/oggi/vita.module.css";
@@ -27,9 +26,8 @@ export default async function SalutePage() {
   const oggi = oggiItaliaISO();
   const ultimi7 = Array.from({ length: 7 }, (_, i) => piu(oggi, i - 6));
 
-  const [acquaRes, pesoRes, garminRes] = await Promise.allSettled([
+  const [acquaRes, garminRes] = await Promise.allSettled([
     getAcquaTraDate(ultimi7[0], oggi),
-    getPesoCorporeoTraDate(piu(oggi, -90), oggi),
     getSaluteGarmin(ultimi7[0], oggi),
   ]);
 
@@ -54,17 +52,13 @@ export default async function SalutePage() {
     </>
   );
 
-  const pesate = pesoRes.status === "fulfilled" ? [...pesoRes.value].sort((a, b) => a.data.localeCompare(b.data)) : null;
-  const ultimo = pesate?.at(-1) ?? null;
-  const primo = pesate?.[0] ?? null;
-
   return (
     <div className="flex flex-col gap-4 md:mx-auto md:w-full md:max-w-3xl">
       <BarraGiornata />
       <div data-anima className={s.home}>
         <header data-fb-area="oggi.salute.titolo">
           <h1 className={v.titolo}>Corpo e riposo</h1>
-          <p className={v.sottotitolo}>Acqua, passi, sonno, battito e peso in un posto solo.</p>
+          <p className={v.sottotitolo}>Acqua, passi, sonno e battito in un posto solo.</p>
           {garmin?.garmin?.stato === "scaduto" && (
             <p role="status" className={v.sottotitolo}>
               La chiave di Garmin non vale più, i dati sono fermi: rinnovala in <LinkCollegamenti />.
@@ -157,39 +151,6 @@ export default async function SalutePage() {
                 media a riposo {media(sette.map((g) => g?.battito_riposo ?? null))}
               </p>
               <Barre etichetta="Battito a riposo degli ultimi 7 giorni" giorni={ultimi7} valori={sette.map((g) => g?.battito_riposo ?? null)} massimo={100} colore="var(--lp-red)" />
-            </>
-          )}
-        </section>
-
-        <section id="peso" data-fb-area="oggi.salute.peso" className={`${s.card} ${v.ancora}`} style={{ "--c": "var(--lp-violet)" } as CSSProperties}>
-          <div className={s.cardTesta}>
-            <span className={s.icona}>
-              <Scale size={22} aria-hidden="true" />
-            </span>
-            <div>
-              <h2 className={s.cardTitolo}>Peso</h2>
-              <p className={s.cardSotto}>Ultimi 3 mesi</p>
-            </div>
-            <Link prefetch={false} href="/alimentazione#peso" className={s.cardAzione} style={{ color: "var(--lp-violet)" }}>
-              Pesati
-            </Link>
-          </div>
-          {pesate === null ? (
-            <p className={s.vuoto}>Non disponibile.</p>
-          ) : !ultimo ? (
-            <p className={s.vuoto}>Nessuna pesata negli ultimi 3 mesi.</p>
-          ) : (
-            <>
-              <div className={s.valore} style={{ fontSize: 40 }}>
-                {ultimo.peso_kg.toLocaleString("it-IT", { maximumFractionDigits: 1 })} <small>kg</small>
-              </div>
-              {primo && primo !== ultimo && (
-                <p className={s.sotto}>
-                  {ultimo.peso_kg - primo.peso_kg >= 0 ? "+" : "−"}
-                  {Math.abs(ultimo.peso_kg - primo.peso_kg).toLocaleString("it-IT", { maximumFractionDigits: 1 })} kg dal{" "}
-                  {new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "long", timeZone: "UTC" }).format(new Date(`${primo.data}T00:00:00Z`))}
-                </p>
-              )}
             </>
           )}
         </section>

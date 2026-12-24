@@ -284,13 +284,13 @@
   }
 }
 /* Su telefono il saluto riempie lo schermo all'apertura: sopra restano titolo e pillole
-   (130px), sotto un margine di 16px. --avvio-altezza è l'altezza vera dello schermo
+   (130px), sotto un margine di 16px. --pagina-altezza è l'altezza vera della pagina
    (lib/pwa/splash.ts): nell'app installata iOS dà a svh 59px in meno e la card restava corta.
    L'altezza è fissa (24/12/2026): se il testo cresce si stringe l'orologio, mai la card. */
 @media (max-width: 767px) {
   .hero,
   .heroIn {
-    height: max(600px, calc(var(--avvio-altezza, 100svh) - env(safe-area-inset-top) - 146px));
+    height: max(600px, calc(var(--pagina-altezza, 100svh) - env(safe-area-inset-top) - 146px));
   }
   .heroIn {
     grid-template-rows: auto minmax(0, 1fr);

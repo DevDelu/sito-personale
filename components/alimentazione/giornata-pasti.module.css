@@ -166,37 +166,6 @@
   outline-offset: 2px;
   border-radius: 12px;
 }
-.scorsi {
-  list-style: none;
-  margin: 8px 0 0;
-  padding: 0;
-}
-.scorsi li + li {
-  border-top: 1px solid var(--lp-line);
-}
-.scorsi a {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 60px;
-  padding: 8px 0;
-}
-.scorsi b {
-  display: block;
-  font-size: 16px;
-  font-weight: 600;
-}
-.scorsi b::first-letter {
-  text-transform: uppercase;
-}
-.elencoCibi {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 13px;
-  color: var(--lp-mute);
-}
 
 /* Su telefono la stessa cosa la fa il pulsante Parla (24/12/2026). */
 @media (max-width: 767px) {

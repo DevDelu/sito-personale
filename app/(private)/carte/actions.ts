@@ -138,8 +138,8 @@ export async function aggiungiCarta(
     if (priceError) return { error: priceError.message };
   }
 
-  revalidatePath("/carte");
-  redirect("/carte?added=1");
+  revalidatePath("/oggi/collezione");
+  redirect("/oggi/collezione");
 }
 
 export type ModificaCartaPatch = {
@@ -205,7 +205,7 @@ export async function modificaCarta(
   const { error: priceError } = await salvaPrezzoManualeOggi(admin, id, patch.manual_price);
   if (priceError) return { error: priceError.message };
 
-  revalidatePath("/carte");
+  revalidatePath("/oggi/collezione");
   return {};
 }
 
@@ -224,7 +224,7 @@ export async function aggiornaImmagineCarta(cardId: number, formData: FormData):
   const { error } = await admin.from("fusion_world_cards").update({ image_url: uploaded.url }).eq("id", cardId);
   if (error) return { error: error.message };
 
-  revalidatePath("/carte");
+  revalidatePath("/oggi/collezione");
   return {};
 }
 
@@ -235,6 +235,6 @@ export async function eliminaCarta(id: number): Promise<CarteActionResult> {
   const { error } = await admin.from("my_collection").delete().eq("id", id);
   if (error) return { error: error.message };
 
-  revalidatePath("/carte");
+  revalidatePath("/oggi/collezione");
   return {};
 }

@@ -18,7 +18,6 @@ const PAGINE = [
   "/investimenti",
   "/investimenti/gestione",
   "/investimenti/importa",
-  "/carte",
   "/carte/nuova",
   "/allenamenti",
   "/allenamenti/schede",

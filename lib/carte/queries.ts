@@ -29,8 +29,6 @@ function mapRow(row: Record<string, unknown>): CollectionCard {
   };
 }
 
-const HERO_SIZE = 3;
-
 export async function getCollectionOverview(): Promise<CollectionOverview> {
   const admin = createAdminClient();
   const { data, error } = await admin.from("v_collection_current").select("*");
@@ -47,13 +45,9 @@ export async function getCollectionOverview(): Promise<CollectionOverview> {
     return b.current_price - a.current_price;
   });
 
-  const hero = ordinate.slice(0, HERO_SIZE);
-  const resto = ordinate.slice(HERO_SIZE);
-
   const valoreTotale = carte.reduce((s, c) => s + (c.current_price ?? 0) * c.quantity, 0);
-  const numeroCarte = carte.length;
 
-  return { hero, resto, valoreTotale, numeroCarte };
+  return { carte: ordinate, valoreTotale };
 }
 
 export type PricePoint = { date: string; price: number };
