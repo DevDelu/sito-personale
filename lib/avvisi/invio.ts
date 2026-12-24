@@ -63,7 +63,7 @@ export async function avvisaGiornata(): Promise<string[]> {
     ["peso", imp.peso && giornoPesata(oggi), async () => {
       const pesate = await getPesoCorporeoTraDate(`${oggi.slice(0, 8)}01`, oggi);
       if (pesate.length) return false;
-      return invia(`peso:${oggi}`, { title: "⚖️ È ora della pesata del mese", body: "Bastano dieci secondi: tocca e scrivi il peso." }, "/alimentazione/profilo");
+      return invia(`peso:${oggi}`, { title: "⚖️ È ora della pesata del mese", body: "Bastano dieci secondi: tocca e scrivi il peso." }, "/alimentazione#peso");
     }],
   ];
   for (const [nome, acceso, fai] of pezzi) {

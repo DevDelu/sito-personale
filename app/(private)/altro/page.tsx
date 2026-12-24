@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Upload, ListFilter, ReceiptText, ExternalLink, Layers, LogOut, Dumbbell, Apple, AudioLines, Bell, Cake, WandSparkles } from "lucide-react";
+import { Upload, ListFilter, ReceiptText, ExternalLink, Layers, LogOut, Dumbbell, Apple, AudioLines, Bell, Cake, UserRound, WandSparkles } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { PrivacyToggle } from "@/components/privacy-toggle";
 import { ListGroup, ListRow, ListRowLink } from "@/components/ui/ListGroup";
@@ -68,6 +68,14 @@ export default function AltroPage() {
         </ListGroup>
 
         <ListGroup>
+          <ListRowLink
+            prefetch={false}
+            href="/altro/profilo"
+            icon={<UserRound className="h-5 w-5" strokeWidth={1.75} />}
+            title="Profilo"
+            subtitle="Altezza ed età"
+            chevron
+          />
           <ListRowLink
             prefetch={false}
             href="/impostazioni"

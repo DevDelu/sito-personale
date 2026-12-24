@@ -208,7 +208,7 @@ export default async function SalutePage() {
               <h2 className={s.cardTitolo}>Peso</h2>
               <p className={s.cardSotto}>Ultimi 3 mesi</p>
             </div>
-            <Link prefetch={false} href="/alimentazione" className={s.cardAzione} style={{ color: "var(--lp-violet)" }}>
+            <Link prefetch={false} href="/alimentazione#peso" className={s.cardAzione} style={{ color: "var(--lp-violet)" }}>
               Pesati
             </Link>
           </div>

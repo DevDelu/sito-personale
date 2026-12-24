@@ -1,0 +1,160 @@
+/* Grafico di kcal e macro: si usa con components/oggi/giornata.module.css.
+   I tre colori sono distinguibili anche per chi vede male verde e rosso, su
+   panna e su nero. */
+.card {
+  --m-proteine: #1f9d74;
+  --m-carboidrati: #d08a00;
+  --m-grassi: #c2405c;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.medie {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+}
+.medie dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--lp-mute);
+}
+.medie dt i {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+}
+.medie dd {
+  margin: 0;
+  font-family: var(--lp-serif);
+  font-size: 28px;
+  line-height: 1.15;
+}
+.medie dd small {
+  font-size: 15px;
+  color: var(--lp-mute);
+}
+.medie .quota {
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--lp-mute);
+}
+.scelte {
+  display: grid;
+  gap: 8px;
+}
+@media (min-width: 700px) {
+  .medie {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .scelte {
+    grid-template-columns: 1fr 2fr;
+  }
+}
+/* Altezza fissa: leggendo un giorno il grafico sotto non si sposta. */
+.lettura {
+  display: flex;
+  flex-direction: column;
+  min-height: 88px;
+  margin: 0;
+  font-size: 15px;
+  color: var(--lp-mute);
+}
+.lettura b {
+  font-weight: 600;
+  color: var(--lp-ink);
+}
+.lettura b::first-letter {
+  text-transform: uppercase;
+}
+.lettura a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--lp-blue);
+}
+.grafico {
+  position: relative;
+  display: flex;
+  height: 180px;
+  border-bottom: 1px solid var(--lp-line);
+}
+.colonna {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  align-items: flex-end;
+  justify-content: center;
+  height: 100%;
+  transition: opacity 0.2s ease;
+}
+.colonna[data-spenta="true"] {
+  opacity: 0.4;
+}
+.barra {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 24px;
+  overflow: hidden;
+  border-radius: 6px 6px 0 0;
+  transform-origin: bottom;
+  animation: cresce 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.barra i {
+  display: block;
+  flex-basis: 0;
+  min-height: 0;
+}
+.grafico[data-fitto="true"] .barra {
+  width: calc(100% - 3px);
+  max-width: 14px;
+  gap: 1px;
+  border-radius: 3px 3px 0 0;
+}
+@keyframes cresce {
+  from {
+    transform: scaleY(0);
+  }
+}
+.obiettivo {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 1;
+  border-top: 1px dashed var(--lp-mute);
+  pointer-events: none;
+}
+.obiettivo span {
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  padding: 0 4px;
+  border-radius: 4px;
+  font-size: 12px;
+  color: var(--lp-mute);
+  background: var(--lp-fondo);
+}
+.asse {
+  display: flex;
+  justify-content: space-between;
+  margin-top: -8px;
+  font-size: 12px;
+  color: var(--lp-mute);
+}
+.asse span[data-attivo] {
+  flex: 1 1 0;
+  text-align: center;
+}
+.asse span[data-attivo="true"] {
+  font-weight: 700;
+  color: var(--lp-ink);
+}
+@media (prefers-reduced-motion: reduce) {
+  .barra {
+    animation: none;
+  }
+}

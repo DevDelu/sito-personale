@@ -1,4 +1,5 @@
-import { Apple, Sun, AudioLines, WandSparkles, Bell, Calendar, ChartCandlestick, Dumbbell, Layers, TrendingUp, Wallet, type LucideIcon } from "lucide-react";
+import { TEMPLATE_ATTIVO } from "@/lib/alimentazione/template-attivo";
+import { Apple, Sun, AudioLines, UserRound, WandSparkles, Bell, Calendar, ChartCandlestick, Dumbbell, Layers, TrendingUp, Wallet, type LucideIcon } from "lucide-react";
 
 export type SidebarSubsection = { href: string; label: string };
 
@@ -79,9 +80,8 @@ export const SIDEBAR_SECTIONS: SidebarSection[] = [
     subsections: [
       { href: "/alimentazione", label: "Overview" },
       { href: "/alimentazione/gestione", label: "Gestione" },
-      { href: "/alimentazione/template", label: "Template settimanale" },
+      ...(TEMPLATE_ATTIVO ? [{ href: "/alimentazione/template", label: "Template settimanale" }] : []),
       { href: "/alimentazione/aggiungi", label: "+ Aggiungi" },
-      { href: "/alimentazione/profilo", label: "Profilo" },
     ],
   },
   {
@@ -121,6 +121,12 @@ export const SIDEBAR_SECTIONS: SidebarSection[] = [
     label: "Assistente",
     icon: AudioLines,
     href: "/assistente",
+  },
+  {
+    id: "profilo",
+    label: "Profilo",
+    icon: UserRound,
+    href: "/altro/profilo",
   },
   {
     id: "impostazioni",
