@@ -180,7 +180,7 @@ Supabase vivono in `lib/<dominio>/queries.ts`, mai inline nei componenti.
 - **Buste paga** (`/altro/buste-paga`, 24/12/2026, migration `050_buste_paga.sql`): cedolini Zucchetti in PDF letti **nel browser** (`lib/buste-paga/leggi-pdf.ts`),
   senza AI; il file non parte mai. Al server arrivano solo importi e presenze, ricostruiti campo per campo da `validaBusta()`, che rifiuta IBAN e codici fiscali.
   `parser.ts` (posizioni dei testi), `voci.ts` (spiegazioni: un codice nuovo si aggiunge lì) e `controlli.ts` sono puri e testati con un cedolino inventato: **mai un
-  dato vero nel repo**. I controlli si rifanno a ogni apertura. Il tester apre la pagina ma non vede i dati. Una busta dello stesso mese sostituisce la precedente.
+  dato vero nel repo**. I controlli si rifanno a ogni apertura. Le card (netto, RAL, tasse, ferie, TFR...) vengono da `kpi.ts`, una busta alla volta con le frecce; le note automatiche si calcolano, quelle di Lorenzo stanno in `buste_paga_note`. Il tester apre la pagina ma non vede i dati. Una busta dello stesso mese sostituisce la precedente.
 - **Prezzi sempre in euro**: `fetchYahooPrice()`/`fetchYahooHistory()` leggono la valuta da Yahoo e convertono (`lib/investimenti/cambio.ts`,
   cambio `EURUSD=X`); `price_symbol` può quindi essere un simbolo americano (NVDA). Un titolo nuovo scarica da solo lo storico dal
   primo acquisto al primo aggiornamento prezzi. Gruppi e colori dei grafici in `lib/investimenti/gruppi.ts` (azioni separate dagli ETF).

@@ -45,3 +45,6 @@ export type Busta = {
   presenze: Presenze | null;
   nota: string | null;
 };
+
+// Scritta da Lorenzo su una busta.
+export type NotaBusta = { id: string; mese: string; tipo: TipoBusta; testo: string };

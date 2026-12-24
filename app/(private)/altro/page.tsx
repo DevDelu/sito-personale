@@ -17,7 +17,7 @@ const GRUPPI: { titolo: string; voci: Voce[] }[] = [
       { href: "/spese/importa", icona: Upload, titolo: "Importa", sotto: "Carica gli estratti" },
       { href: "/spese/regole", icona: ListFilter, titolo: "Regole", sotto: "Categorie automatiche" },
       { href: "/spese/attesi", icona: ReceiptText, titolo: "Attesi", sotto: "Bollette e abbonamenti" },
-      { href: "/altro/buste-paga", icona: Banknote, titolo: "Buste paga", sotto: "Netto, ferie e controlli" },
+      { href: "/altro/buste-paga", icona: Banknote, titolo: "Buste paga", sotto: "Netto, RAL, ferie e note" },
     ],
   },
   {

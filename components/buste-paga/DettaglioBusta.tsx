@@ -6,27 +6,25 @@ import { ChevronRight } from "lucide-react";
 import { eliminaBusta } from "@/app/(private)/altro/buste-paga/actions";
 import { PiedeFoglio, TestataFoglio } from "@/components/ui/Comandi";
 import { Sheet } from "@/components/ui/Sheet";
-import { nomeMese, type Avviso } from "@/lib/buste-paga/controlli";
+import { nomeMese } from "@/lib/buste-paga/controlli";
 import type { Busta, Voce } from "@/lib/buste-paga/tipi";
 import { composizione, differenze, gruppoVoce, NOME_GRUPPO, spiegaVoce, type Gruppo } from "@/lib/buste-paga/voci";
 import { ERRORE_RETE } from "@/lib/messaggio-errore";
 import { formatCurrency } from "@/lib/spese-utils";
 import { mostraToast } from "@/lib/toast/bus";
+import { conta } from "./testi";
 
 const conSegno = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : ""}${formatCurrency(Math.abs(n))}`;
-const quantita = (n: number) => n.toLocaleString("it-IT", { maximumFractionDigits: 1 });
 
 export function DettaglioBusta({
   busta: b,
   titolo,
   precedente,
-  avvisi,
   onClose,
 }: {
   busta: Busta;
   titolo: string;
   precedente: Busta | null;
-  avvisi: Avviso[];
   onClose: () => void;
 }) {
   const router = useRouter();
@@ -72,13 +70,6 @@ export function DettaglioBusta({
           </dl>
         </section>
 
-        {avvisi.map((a, i) => (
-          <div key={i} className="rounded-[12px] bg-[var(--app-velo)] p-3">
-            <p className="text-[15px] font-semibold">{a.titolo}</p>
-            <p className="importo text-[15px] text-muted">{a.testo}</p>
-          </div>
-        ))}
-
         {precedente && cambi.length > 0 && (
           <section>
             <h3 className="text-[17px] font-semibold">Cosa cambia da {nomeMese(precedente.mese).split(" ")[0]}</h3>
@@ -91,13 +82,6 @@ export function DettaglioBusta({
         )}
 
         {b.presenze && <Presenze p={b.presenze} />}
-
-        {b.nota && (
-          <section>
-            <h3 className="text-[17px] font-semibold">Nota dell&apos;azienda</h3>
-            <p className="text-[15px] text-muted">{b.nota}</p>
-          </section>
-        )}
 
         <section>
           <h3 className="text-[17px] font-semibold">Ogni riga spiegata</h3>
@@ -136,8 +120,8 @@ function Presenze({ p }: { p: NonNullable<Busta["presenze"]> }) {
   const ore = (codici: string[]) => p.assenze.filter((a) => codici.includes(a.codice)).reduce((s, a) => s + a.ore, 0);
   const malattia = p.assenze.filter((a) => a.codice === "MA" || a.codice === "MO").length;
   const altre = p.assenze.filter((a) => !["FE", "RL", "MA", "MO"].includes(a.codice));
-  const giorni = (n: number) => `${quantita(n)} ${n === 1 ? "giorno" : "giorni"}`;
-  const inOre = (n: number) => `${quantita(n)} ${n === 1 ? "ora" : "ore"}`;
+  const giorni = (n: number) => conta(n, "giorno", "giorni");
+  const inOre = (n: number) => conta(n, "ora", "ore");
   const righe = [
     ["Giorni lavorati", String(p.giorniLavorati)],
     ore(["FE"]) ? ["Ferie", giorni(ore(["FE"]) / 8)] : null,

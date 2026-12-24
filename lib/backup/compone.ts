@@ -49,6 +49,7 @@ export const TABELLE_BACKUP = [
   "compleanni",
   "avvisi_impostazioni",
   "buste_paga",
+  "buste_paga_note",
 ] as const;
 
 // Mai nel backup: credenziali e dati di altri utenti.

@@ -1,8 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { controllaBusta, controllaTutte, mesiMancanti } from "./controlli.ts";
+import { calcolaKpi, noteAutomatiche, stimaProssima } from "./kpi.ts";
 import { BustaNonLetta, leggiBusta, type Elemento } from "./parser.ts";
-import type { Busta } from "./tipi.ts";
+import type { Busta, Voce } from "./tipi.ts";
 import { validaBusta } from "./valida.ts";
 import { composizione, differenze, gruppoVoce } from "./voci.ts";
 
@@ -170,4 +171,44 @@ test("la validazione toglie i campi in più e rifiuta i dati personali", () => {
   assert.equal(validaBusta({ ...b, mese: "2030-02-15" }), null);
   assert.equal(validaBusta({ ...b, netto: Number.NaN }), null);
   assert.equal(validaBusta(null), null);
+});
+
+const voce = (codice: string, x: Partial<Voce>): Voce => ({ codice, descrizione: codice, base: null, quantita: null, unita: null, trattenuta: null, competenza: null, figurativa: false, ...x });
+
+test("kpi: RAL su 13 mensilità, quote che fanno 100, totali dell'anno fino alla busta", () => {
+  const dic = busta("2029-12-01", { lordo: 900 });
+  const gen = busta("2030-01-01", { netto: 800, presenze: presenze("2029-12-01", 0) });
+  const feb = busta("2030-02-01");
+  const k = calcolaKpi([dic, gen, feb], 1);
+  assert.equal(k.ral, 13_000);
+  assert.equal(k.ralPrima, 11_700);
+  assert.equal(k.nettoAnno, 800);
+  assert.equal(k.tasse, 110.5);
+  assert.equal(k.addizionali, 10);
+  assert.equal(k.contributi, 50);
+  assert.equal(k.buoniEuro, 16);
+  assert.equal(Math.round(k.quote.reduce((s, q) => s + q.percento, 0)), 100);
+  assert.equal(calcolaKpi([dic, gen, feb], 2).mediaMese, 820);
+  assert.deepEqual(calcolaKpi([dic, gen, feb], 2).variazione, { importo: 40, rispettoA: gen });
+});
+
+test("stima: mese normale, inizio anno e dicembre col conguaglio", () => {
+  const voci = [voce("Z00000", { base: 2000, quantita: 5, unita: "%", trattenuta: 100 }), voce("F02000", { base: 1900 }), voce("F02010", { base: 437 }), voce("F02500", { base: 200 }), voce("F03020", { trattenuta: 237 }), voce("F09110", { trattenuta: 30 })];
+  const mese = (m: number) => busta(`2030-${String(m).padStart(2, "0")}-01`, { lordo: 2000, voci });
+  assert.deepEqual(stimaProssima([mese(4)]), { mese: "2030-05-01", netto: 1633 });
+  assert.equal(stimaProssima([mese(1)]), null);
+  const undici = Array.from({ length: 11 }, (_, i) => mese(i + 1));
+  // Senza tredicesima il conguaglio non si può stimare.
+  assert.equal(stimaProssima(undici), null);
+  const tredicesima = busta("2030-12-01", { tipo: "tredicesima", voci: [voce("F06000", { base: 1900 }), voce("F06020", { trattenuta: 437 })] });
+  // Reddito 24.700: dovuta 5.681 − 2.212,08 − 1.000 = 2.468,92; già pagati 3.044.
+  assert.deepEqual(stimaProssima([...undici, tredicesima]), { mese: "2030-12-01", netto: 2475 });
+});
+
+test("note automatiche: bonus sulla sua busta, credito welfare fino alla scadenza", () => {
+  const gen = busta("2030-01-01", { voci: [voce("000843", { competenza: 100 })], nota: "Ciao" });
+  const feb = busta("2030-02-01", { voci: [voce("Z52201", { competenza: 250, figurativa: true })], lordo: null, nota: null });
+  assert.deepEqual(noteAutomatiche([gen, feb], 0, [], "2030-03-01").map((n) => n.titolo), ["Nota dell'azienda", "Bonus"]);
+  assert.deepEqual(noteAutomatiche([gen, feb], 1, [], "2031-05-31").map((n) => n.titolo), ["Credito welfare"]);
+  assert.deepEqual(noteAutomatiche([gen, feb], 1, [], "2031-06-01"), []);
 });
