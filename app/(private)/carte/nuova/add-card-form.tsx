@@ -1,5 +1,6 @@
 "use client";
 
+import { BarraConferma } from "@/components/ui/Comandi";
 import { useRouter } from "next/navigation";
 import { useModulo } from "@/hooks/useModulo";
 import { aggiungiCarta, type AggiungiCartaState } from "../actions";
@@ -113,14 +114,14 @@ export function AddCardForm() {
         </p>
       )}
 
-      <div className="flex gap-3">
+      <BarraConferma>
+        <button type="button" onClick={() => router.back()} className="btn-secondary max-md:hidden">
+          Annulla
+        </button>
         <button type="submit" disabled={pending} className="btn-primary">
           {pending ? "Salvataggio..." : "Aggiungi"}
         </button>
-        <button type="button" onClick={() => router.back()} className="btn-secondary">
-          Annulla
-        </button>
-      </div>
+      </BarraConferma>
     </form>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { PiedeFoglio, TestataFoglio } from "@/components/ui/Comandi";
 import { useState } from "react";
 import type {
   NuovoSchedaEsercizioInput,
@@ -154,9 +155,7 @@ export function SchedaEsercizioModal({
   return (
     <ModalDialog onClose={onCancel}>
       <form data-fb-area="allenamenti.esercizio-scheda" onSubmit={handleSubmit} className="modal-panel flex w-full max-w-lg flex-col gap-4 overflow-y-auto p-5">
-        <h2 className="font-display text-base font-semibold">
-          {riga ? riga.esercizio_nome : "Aggiungi esercizio"}
-        </h2>
+        <TestataFoglio titolo={riga ? riga.esercizio_nome : "Aggiungi esercizio"} onIndietro={onCancel} />
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field label="Blocco">
@@ -401,14 +400,11 @@ export function SchedaEsercizioModal({
           </p>
         )}
 
-        <div className="flex justify-end gap-3">
-          <button type="button" onClick={onCancel} className="btn-secondary">
-            Annulla
-          </button>
+        <PiedeFoglio>
           <button type="submit" disabled={pending} className="btn-primary">
             {pending ? "Salvataggio..." : "Salva"}
           </button>
-        </div>
+        </PiedeFoglio>
       </form>
     </ModalDialog>
   );

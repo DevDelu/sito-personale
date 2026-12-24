@@ -15,6 +15,14 @@ function leggi(chiave: string): string | null {
 // Tiene il tema giusto mentre Radar è aperto: al cambio (alba o tramonto) e quando si
 // torna sull'app. All'apertura ci pensa già lo script in testa (lib/shell/tema.ts).
 export function TemaAutomatico() {
+  // Cambiando pagina Next riscrive theme-color con il colore del tema di sistema (anche
+  // qualche istante dopo, se la pagina arriva a pezzi): di sera, col telefono in chiaro,
+  // in alto ricompariva una fascia panna. Si corregge appena succede.
+  useEffect(() => {
+    const guarda = new MutationObserver(syncThemeColorMeta);
+    guarda.observe(document.head, { childList: true, subtree: true, attributes: true, attributeFilter: ["content"] });
+    return () => guarda.disconnect();
+  }, []);
   useEffect(() => {
     let sveglia = 0;
     const applica = () => {

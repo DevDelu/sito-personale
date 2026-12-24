@@ -1,5 +1,6 @@
 "use client";
 
+import { PiedeFoglio, TestataFoglio } from "@/components/ui/Comandi";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Sheet } from "@/components/ui/Sheet";
@@ -78,7 +79,7 @@ export function RicorrenteSheet({
           );
         }}
       >
-        <h2 className="text-[22px] font-semibold">{r.titolo}</h2>
+        <TestataFoglio titolo={r.titolo} onIndietro={onClose} />
 
         <div className="flex flex-col gap-1.5">
           <p className="text-[13px] text-muted">
@@ -144,19 +145,6 @@ export function RicorrenteSheet({
                 {errore}
               </p>
             )}
-            <button type="submit" className="btn-primary min-h-11" disabled={inCorso}>
-              {nascosta ? "Rimetti nell'elenco" : "Salva"}
-            </button>
-            {!nascosta && (
-              <button
-                type="button"
-                className="btn-secondary min-h-11 text-spesa"
-                disabled={inCorso}
-                onClick={() => void esegui(() => correggiRicorrente(correzione(true)), "Tolta dalle ricorrenti")}
-              >
-                Non c&apos;è più, toglila
-              </button>
-            )}
             {r.correzione && (
               <button
                 type="button"
@@ -167,12 +155,24 @@ export function RicorrenteSheet({
                 Usa i valori trovati da Radar
               </button>
             )}
+            {/* I movimenti già registrati non cambiano. */}
+            <PiedeFoglio>
+              {!nascosta && (
+                <button
+                  type="button"
+                  className="btn-secondary mr-auto text-spesa"
+                  disabled={inCorso}
+                  onClick={() => void esegui(() => correggiRicorrente(correzione(true)), "Tolta dalle ricorrenti")}
+                >
+                  Togli
+                </button>
+              )}
+              <button type="submit" className="btn-primary" disabled={inCorso}>
+                {nascosta ? "Rimetti nell'elenco" : "Salva"}
+              </button>
+            </PiedeFoglio>
           </>
         )}
-        {/* I movimenti già registrati non cambiano. */}
-        <button type="button" className="btn-secondary min-h-11" onClick={onClose}>
-          Chiudi
-        </button>
       </form>
     </Sheet>
   );

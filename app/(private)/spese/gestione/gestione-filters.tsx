@@ -1,5 +1,6 @@
 "use client";
 
+import { PiedeFoglio, TestataFoglio } from "@/components/ui/Comandi";
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { SlidersHorizontal } from "lucide-react";
@@ -67,7 +68,7 @@ export function GestioneFilters({ categorie }: { categorie: Categoria[] }) {
       {filtriAperti && (
         <Sheet onClose={() => setFiltriAperti(false)} className="max-w-md p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]" area="spese.filtri-gestione">
           <div className="flex flex-col gap-4">
-            <h2 className="font-display text-base font-semibold">Filtri</h2>
+            <TestataFoglio titolo="Filtri" onIndietro={() => setFiltriAperti(false)} />
 
             <label className="flex flex-col gap-1.5">
               <span className="text-sm font-medium text-muted">Tipo</span>
@@ -119,9 +120,11 @@ export function GestioneFilters({ categorie }: { categorie: Categoria[] }) {
               </label>
             </div>
 
-            <button type="button" onClick={() => setFiltriAperti(false)} className="btn-primary">
-              Applica
-            </button>
+            <PiedeFoglio>
+              <button type="button" onClick={() => setFiltriAperti(false)} className="btn-primary">
+                Fatto
+              </button>
+            </PiedeFoglio>
           </div>
         </Sheet>
       )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { PiedeFoglio, TestataFoglio } from "@/components/ui/Comandi";
 import { useState } from "react";
 import type { CostoTipo } from "@/lib/investimenti/types";
 import { ModalDialog } from "@/components/ui/ModalDialog";
@@ -28,7 +29,7 @@ export function BulkCostoTipoModal({
   return (
     <ModalDialog onClose={onCancel}>
       <div data-fb-area="investimenti.modifica-costo-multipla" className="modal-panel w-full max-w-sm p-5">
-        <h2 className="font-display text-base font-semibold">Modifica qualità del costo in blocco</h2>
+        <TestataFoglio titolo="Modifica qualità del costo in blocco" onIndietro={onCancel} />
         <p className="mt-1 text-sm text-muted">
           Imposta lo stesso valore di &ldquo;costo_tipo&rdquo; per le {count} transazioni selezionate.
         </p>
@@ -59,14 +60,11 @@ export function BulkCostoTipoModal({
           </p>
         )}
 
-        <div className="mt-4 flex justify-end gap-3">
-          <button type="button" onClick={onCancel} className="btn-secondary">
-            Annulla
-          </button>
+        <PiedeFoglio>
           <button type="button" disabled={pending} onClick={() => onApply(costoTipo)} className="btn-primary">
             {pending ? "Applicazione..." : "Applica"}
           </button>
-        </div>
+        </PiedeFoglio>
       </div>
     </ModalDialog>
   );

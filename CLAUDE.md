@@ -177,6 +177,8 @@ Supabase vivono in `lib/<dominio>/queries.ts`, mai inline nei componenti.
 - **Prezzi sempre in euro**: `fetchYahooPrice()`/`fetchYahooHistory()` leggono la valuta da Yahoo e convertono (`lib/investimenti/cambio.ts`,
   cambio `EURUSD=X`); `price_symbol` può quindi essere un simbolo americano (NVDA). Un titolo nuovo scarica da solo lo storico dal
   primo acquisto al primo aggiornamento prezzi. Gruppi e colori dei grafici in `lib/investimenti/gruppi.ts` (azioni separate dagli ETF).
+- **Andamento del portafoglio** (`AndamentoPortafoglio`, SVG senza librerie, conti in `lib/investimenti/andamento.ts`, testati): un numero grande, una linea sola all'apertura (Totale, 3 mesi), poi
+  i gruppi si accendono dai riquadri con valore e guadagno; trascinando si legge un giorno. Il guadagno esclude gli acquisti (chiavi `acq_*` dei punti, al prezzo del giorno).
 - **Allenamento fatto** = almeno una serie, la durata, la sensazione o una nota (`sessioneFatta()`, `getSessioniFatte()`): la sessione nasce aprendo la pagina, quindi
   `getSessioni()` serve solo allo Storico.
 - **Scheda di allenamento**: serie, ripetizioni e riposo si cambiano nella riga (`CampiEsercizio`), gli esercizi si aggiungono
@@ -330,8 +332,8 @@ layout desktop dell'area privata non cambiano.
 - **Vetro con riflessi bordeaux, due temi** (22/12/2026, scelta di Lorenzo): giorno color panna (`#f7f0e3`), notte quasi nera
   con aloni bordeaux. I colori stanno **solo** nei token di `.app-shell` in fondo a `app/globals.css` (compresi `--app-velo`,
   `--app-velo-forte`, `--app-pannello`) e in `--lp-*` di `components/oggi/giornata.module.css`: mai `rgba(255,255,255,…)` o
-  `#0a0a0a` nei componenti, in tema giorno spariscono. Barra di stato `default` (23/12/2026): nessuna fascia né ombra; chi ha
-  installato Radar prima vede l'ora bianca finché non lo riaggiunge alla Home (iOS fissa lo stile all'installazione). Gli `h2` sono in serif di sistema (`--app-serif`). Il sito pubblico non cambia.
+  `#0a0a0a` nei componenti, in tema giorno spariscono. La striscia di ora e batteria prende il colore
+  della pagina (`CimaSchermo`); iOS fissa il suo stile all'installazione. Gli `h2` sono in serif di sistema (`--app-serif`). Il sito pubblico non cambia.
 - **Tema automatico** (23/12/2026, scelta di Lorenzo, `lib/shell/tema.ts`, testato): chiaro di giorno, scuro dal tramonto all'alba (sole del Nord Italia,
   nessuna posizione chiesta). Lo decide lo script in testa prima del primo fotogramma, `TemaAutomatico` lo aggiorna ad app aperta. Il pulsante sole/luna
   sta accanto all'occhio (`ComandiTesta`) e vale fino al cambio dopo (`tema-app`). Il sito pubblico tiene la sua scelta (`theme`). Una sezione privata nuova va
@@ -348,7 +350,9 @@ layout desktop dell'area privata non cambiano.
 - **Niente tab bar** (dic 2026, scelta di Lorenzo): su telefono la navigazione sono le **pillole in alto**
   (`components/oggi/NavGiornata.tsx`: Oggi, Spese, Investimenti, Agenda, Alimentazione, Allenamenti, Salute, Diario, Collezione, Altro),
   che `PageHeader` mostra sotto il titolo in **ogni** pagina, sottopagine comprese (23/12/2026), e la home Oggi nella sua barra; le
-  sottopagine hanno in più il chevron indietro. La barra in alto usa lo stesso sfondo della pagina (`.app-barra`), mai una tinta piatta. L'assistente si apre dal pulsante rotondo **Parla** in basso a destra
+  sottopagine hanno in più il chevron indietro. Niente resta fermo in alto scorrendo (23/12/2026): la testata scorre via e in cima gli aloni sfumano nella tinta piena, uguale
+  alla striscia di ora e batteria. **Gotcha iOS 26**: `theme-color` non conta più nell'app installata; senza un elemento fisso, largo e opaco in cima iOS ci mette un velo scuro.
+  Lo è `CimaSchermo` (`.app-cima`, invisibile: `background-clip: text`). Niente `apple-mobile-web-app-status-bar-style` (deprecato, WebKit 317153). L'assistente si apre dal pulsante rotondo **Parla** in basso a destra
   (`components/shell/ParlaFlottante.tsx`, nascosto in `/allenamenti/sessione/*`). `--app-tabbar-height` (64px) resta lo
   spazio riservato al pulsante: FAB, toast e avvisi stanno sopra. Carte, Allenamenti, Alimentazione, Impostazioni e gli
   strumenti di Spese (Importa, Regole, Attesi) vivono in `/altro`.
@@ -356,8 +360,11 @@ layout desktop dell'area privata non cambiano.
   `UNLOCALIZED_PREFIXES` in `proxy.ts` **sia** a `PROTECTED_PREFIXES` in
   `lib/supabase/proxy.ts` (vedi "Routing" sopra), altrimenti `next-intl` la intercetta (404) o
   la protezione a due livelli si rompe.
+- **Comandi uguali ovunque** (24/12/2026, scelta di Lorenzo, `components/ui/Comandi.tsx`): indietro in alto a sinistra (`TestataFoglio`, o il chevron di `PageHeader`),
+  conferma in basso a destra (`PiedeFoglio` nei fogli, `BarraConferma` nelle pagine con un modulo: prende il posto di Parla e sale sopra la tastiera); Elimina a sinistra. Mai "Salva" in alto.
+  La categoria si sceglie con `CategoriaPickerSheet`: tocco, poi Conferma. **Mai un selettore fatto di pulsanti dentro una `<label>`**: gira i tocchi al primo pulsante e il foglio si riapre.
 - **Primitive obbligatorie per i nuovi moduli mobile** (`components/ui/`): `PageHeader`
-  (barra sticky con titolo grande, azione a destra, back con chevron), `SegmentedControl`
+  (titolo grande, azione a destra, back con chevron), `SegmentedControl`
   (sottosezioni di modulo, da `SIDEBAR_SECTIONS[...].subsections`), `Sheet` (bottom sheet con
   trascinamento per chiudere, blocco scroll body, `dvh`, chiusura Esc — sostituisce i
   `modal-overlay`/`modal-panel` grezzi nei modali dell'area privata), `ListGroup`/`ListRow`

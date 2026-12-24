@@ -17,7 +17,7 @@ export function ParlaFlottante() {
       type="button"
       onClick={() => apriAssistente({ pagina: pathname })}
       aria-label="Parla con Radar"
-      className="app-static fixed right-4 z-30 flex h-[60px] w-[60px] items-center justify-center rounded-full text-white shadow-[0_10px_30px_-8px_rgba(194,64,92,0.85)] transition-transform duration-150 active:scale-90 md:hidden"
+      className="parla-flottante app-static fixed right-4 z-30 flex h-[60px] w-[60px] items-center justify-center rounded-full text-white shadow-[0_10px_30px_-8px_rgba(194,64,92,0.85)] transition-transform duration-150 active:scale-90 md:hidden"
       style={{
         bottom: "max(env(safe-area-inset-bottom), 20px)",
         background: "conic-gradient(from 200deg, #7e2537, #d4546d, #f3c1cb, #d4546d, #7e2537)",

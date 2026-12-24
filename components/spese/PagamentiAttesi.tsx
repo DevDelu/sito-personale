@@ -227,7 +227,7 @@ export function PagamentiAttesi({
             {msg}
           </p>
         )}
-        <button type="submit" className="btn-primary min-h-11" disabled={inCorso}>
+        <button type="submit" className="btn-primary min-h-11 self-end" disabled={inCorso}>
           Salva
         </button>
       </form>

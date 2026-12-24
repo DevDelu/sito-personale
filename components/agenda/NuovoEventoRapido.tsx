@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { X } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import type { EventoPatch } from "@/app/(private)/agenda/actions";
 import { fineCompresa } from "@/lib/agenda/giorni-interi";
 import { Riquadro } from "./Riquadro";
@@ -73,6 +73,9 @@ export function NuovoEventoRapido({
     <Riquadro punto={bozza.punto} area="agenda.nuovo-rapido" etichetta="Nuovo evento" onChiudi={onChiudi}>
       <form onSubmit={salva} className="flex flex-col gap-3">
         <div className="flex items-center gap-2">
+          <button type="button" onClick={onChiudi} aria-label="Indietro" className="foglio-indietro">
+            <ChevronLeft className="h-6 w-6" strokeWidth={2.25} aria-hidden="true" />
+          </button>
           <input
             autoFocus
             value={titolo}
@@ -83,9 +86,6 @@ export function NuovoEventoRapido({
             // Il fuoco si vede dalla riga bordeaux sotto il titolo.
             style={{ outline: "none" }}
           />
-          <button type="button" onClick={onChiudi} aria-label="Chiudi" className="btn-icon">
-            <X className="h-4 w-4" />
-          </button>
         </div>
         <label className="flex min-h-9 items-center gap-2 text-sm text-muted max-md:min-h-11">
           <input type="checkbox" checked={tuttoIlGiorno} onChange={(e) => setTuttoIlGiorno(e.target.checked)} className="h-4 w-4 accent-[var(--accent)] max-md:h-5 max-md:w-5" />
@@ -107,7 +107,7 @@ export function NuovoEventoRapido({
           </p>
         )}
         <div className="flex items-center justify-end gap-2">
-          <button type="button" onClick={() => onAltreOpzioni({ inizio, fine, tuttoIlGiorno, punto: null, titolo })} className="btn-secondary">
+          <button type="button" onClick={() => onAltreOpzioni({ inizio, fine, tuttoIlGiorno, punto: null, titolo })} className="btn-secondary mr-auto">
             Altre opzioni
           </button>
           <button type="submit" disabled={pending} className="btn-primary">

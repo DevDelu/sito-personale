@@ -64,7 +64,7 @@ export function Riquadro({
 
   return (
     <div
-      className="fixed inset-0 z-50 max-md:bg-black/40"
+      className="velo-riquadro fixed inset-0 z-50 max-md:bg-black/40"
       onPointerDownCapture={(e) => {
         toccato.current = true;
         iniziatoFuori.current = e.target === e.currentTarget;

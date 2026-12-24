@@ -937,6 +937,7 @@ html[data-privacy="on"] .importo {
 
 /* Anche la scala dei grafici di importi dice quanto c'è: nascosta (non sfocata,
    Safari non applica filter: blur agli elementi dentro un SVG). */
+html[data-privacy="on"] .grafico-importi .asse-importi,
 html[data-privacy="on"] .grafico-importi .recharts-yAxis-tick-labels {
   visibility: hidden;
 }
@@ -1155,6 +1156,7 @@ html:has(.avvio-radar:not(.avvio-radar--uscita)) body {
   --app-card-shadow: inset 0 0 0 1px rgba(126, 80, 55, 0.12), 0 22px 44px -30px rgba(110, 50, 45, 0.45);
   --app-glass: rgba(255, 253, 248, 0.72);
   --app-pannello: rgba(255, 252, 245, 0.97);
+  --app-piede: rgb(255, 252, 245);
   /* Velo sopra il vetro (campi, pillole, interruttori spenti). */
   --app-velo: rgba(74, 48, 32, 0.07);
   --app-velo-forte: rgba(74, 48, 32, 0.2);
@@ -1183,6 +1185,7 @@ html:has(.avvio-radar:not(.avvio-radar--uscita)) body {
   --app-card-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 24px 48px -28px rgba(126, 37, 55, 0.75);
   --app-glass: rgba(255, 255, 255, 0.055);
   --app-pannello: rgba(22, 22, 22, 0.94);
+  --app-piede: rgb(22, 22, 22);
   --app-velo: rgba(255, 255, 255, 0.06);
   --app-velo-forte: rgba(255, 255, 255, 0.15);
   --app-aloni:
@@ -1197,14 +1200,9 @@ html:has(.avvio-radar:not(.avvio-radar--uscita)) body {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: var(--app-aloni), var(--background);
-}
-/* Barra in alto (PageHeader): stesso identico sfondo della pagina, aloni compresi e
-   grandi come lo schermo. Con una tinta piatta si vedeva una fascia di colore diverso. */
-.app-shell .app-barra {
-  background: var(--app-aloni), var(--background);
-  background-size: 100vw var(--avvio-altezza, 100lvh);
-  background-repeat: no-repeat;
+  /* In cima la tinta è piena e gli aloni entrano piano: la striscia di ora e batteria, che
+     iOS colora da solo con theme-color, continua nella pagina senza stacco. */
+  background: linear-gradient(var(--background), transparent 140px), var(--app-aloni), var(--background);
 }
 html:has(.app-shell),
 body:has(.app-shell) {
@@ -1297,4 +1295,88 @@ html[data-theme="dark"] body:has(.app-shell) {
   font-size: 24px;
   font-weight: 400;
   line-height: 1;
+}
+
+/* Cima dello schermo su iOS 26 (components/shell/CimaSchermo.tsx): colora la striscia di ora
+   e batteria senza disegnare nulla. Più di 10px in alto, altrimenti WebKit non legge il
+   colore dichiarato; sopra tutto tranne la schermata d'avvio (100), che ha il suo sfondo. */
+.app-cima {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 95;
+  height: 12px;
+  background-color: var(--background);
+  -webkit-background-clip: text;
+  background-clip: text;
+  pointer-events: none;
+}
+/* Con un foglio aperto la pagina è velata di nero: la striscia segue. */
+.app-shell:has(.modal-overlay) .app-cima {
+  background-color: color-mix(in srgb, var(--background) 50%, #000);
+}
+.app-shell:has(.velo-riquadro) .app-cima {
+  background-color: color-mix(in srgb, var(--background) 60%, #000);
+}
+
+/* Comandi uguali ovunque (components/ui/Comandi.tsx): indietro in alto a sinistra, conferma
+   in basso a destra. */
+.foglio-indietro {
+  display: flex;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin-left: -8px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--accent);
+}
+.foglio-piede {
+  position: sticky;
+  z-index: 5;
+  /* I browser contano il margine interno del pannello: -20px lo riporta sul bordo. */
+  bottom: -20px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin: 0 -20px -20px;
+  padding: 14px 20px max(20px, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, var(--app-piede) 14px);
+}
+/* Lo spazio per la barretta di iOS lo mette già il piede. */
+.app-shell .modal-panel:has(.foglio-piede) {
+  padding-bottom: 20px;
+}
+.foglio-piede > button,
+.barra-conferma > button {
+  min-height: 44px;
+}
+.foglio-piede > .btn-primary {
+  min-width: 112px;
+}
+.barra-conferma {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+@media (max-width: 767px) {
+  .barra-conferma {
+    position: fixed;
+    z-index: 30;
+    right: 16px;
+    bottom: max(env(safe-area-inset-bottom), 20px);
+    transform: translateY(calc(-1 * var(--tastiera, 0px)));
+  }
+  .barra-conferma > .btn-primary {
+    min-width: 132px;
+    min-height: 54px;
+    justify-content: center;
+    border-radius: 999px;
+    font-size: 17px;
+    box-shadow: 0 10px 30px -8px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+  .app-shell:has(.barra-conferma) .parla-flottante {
+    display: none;
+  }
 }

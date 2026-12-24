@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import type { Categoria, TipoCategoria } from "@/lib/types";
 import type { useMovimentoForm } from "@/hooks/useMovimentoForm";
-import { CategoriaSelector } from "./CategoriaSelector";
+import { CategoriaPickerSheet } from "./CategoriaPickerSheet";
 
 export function MovimentoFormFields({
   form,
@@ -51,8 +51,9 @@ export function MovimentoFormFields({
         </Field>
       </div>
 
-      <Field label="Categoria">
-        <CategoriaSelector
+      <Field label="Categoria" gruppo>
+        <CategoriaPickerSheet
+          obbligatoria
           categorie={categorie}
           tipo={tipo}
           value={form.categoriaId}
@@ -97,11 +98,13 @@ export function MovimentoFormFields({
   );
 }
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
+// gruppo: per un campo fatto di pulsanti; una <label> girerebbe i tocchi al primo.
+function Field({ label, children, gruppo = false }: { label: string; children: ReactNode; gruppo?: boolean }) {
+  const Contenitore = gruppo ? "div" : "label";
   return (
-    <label className="flex flex-col gap-1.5">
+    <Contenitore className="flex flex-col gap-1.5">
       <span className="text-sm font-medium text-muted">{label}</span>
       {children}
-    </label>
+    </Contenitore>
   );
 }

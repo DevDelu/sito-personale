@@ -1,5 +1,6 @@
 "use client";
 
+import { PiedeFoglio, TestataFoglio } from "@/components/ui/Comandi";
 import type { Categoria, Movimento } from "@/lib/types";
 import type { MovimentoPatch } from "@/hooks/useExpenseMutations";
 import { useMovimentoForm } from "@/hooks/useMovimentoForm";
@@ -34,9 +35,9 @@ export function ExpenseEditModal({
   }
 
   return (
-    <Sheet onClose={onCancel} area="spese.modifica-movimento" entita={`transazione:${movimento.id}`}>
-      <form onSubmit={handleSubmit} className="flex w-full flex-col gap-4 p-5">
-        <h2 className="font-display text-base font-semibold">Modifica movimento</h2>
+    <Sheet onClose={onCancel} className="max-w-md p-5" area="spese.modifica-movimento" entita={`transazione:${movimento.id}`}>
+      <form onSubmit={handleSubmit} className="flex w-full flex-col gap-4">
+        <TestataFoglio titolo="Modifica movimento" onIndietro={onCancel} />
 
         <MovimentoFormFields
           form={form}
@@ -51,19 +52,16 @@ export function ExpenseEditModal({
           </p>
         )}
 
-        <div className="flex items-center justify-end gap-3">
+        <PiedeFoglio>
           {onDelete && (
             <button type="button" onClick={onDelete} className="btn-secondary mr-auto min-h-11 text-spesa md:hidden">
               Elimina
             </button>
           )}
-          <button type="button" onClick={onCancel} className="btn-secondary">
-            Annulla
-          </button>
           <button type="submit" disabled={pending} className="btn-primary">
             {pending ? "Salvataggio..." : "Salva"}
           </button>
-        </div>
+        </PiedeFoglio>
       </form>
     </Sheet>
   );

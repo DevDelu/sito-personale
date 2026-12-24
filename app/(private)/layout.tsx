@@ -1,3 +1,4 @@
+import { CimaSchermo } from "@/components/shell/CimaSchermo";
 import Link from "next/link";
 import { ExternalLink } from "lucide-react";
 import { requireUser } from "@/lib/supabase/dal";
@@ -58,6 +59,7 @@ export default async function PrivateLayout({
     <div className="app-shell flex min-h-[100dvh] flex-1 flex-col md:flex-row">
       {/* Per primo: l'HTML arriva a pezzi, in fondo la pagina poteva comparire un attimo prima dell'avvio. */}
       <AvvioRadar />
+      <CimaSchermo />
       <Sidebar
         azioni={
           <>

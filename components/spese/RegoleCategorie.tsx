@@ -120,7 +120,7 @@ export function RegoleCategorie({ regole, categorie }: { regole: RegolaConCatego
             <input className="field-input" value={d.titolo} onChange={(e) => setD({ ...d, titolo: e.target.value })} placeholder="Es. Esselunga" />
           </label>
         )}
-        <div>
+        <div className="flex justify-end">
           <button type="submit" className="btn-primary min-h-[44px]" disabled={inCorso}>
             Aggiungi regola
           </button>

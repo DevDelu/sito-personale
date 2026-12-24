@@ -113,10 +113,7 @@ export function AssetSelector({
             placeholder="ISIN (opzionale)"
             className="field-input"
           />
-          <div className="flex items-center gap-2">
-            <button type="button" onClick={handleCrea} disabled={pending} className="btn-primary">
-              {pending ? "Salvataggio..." : "Salva"}
-            </button>
+          <div className="flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={() => {
@@ -126,6 +123,9 @@ export function AssetSelector({
               className="btn-secondary"
             >
               Annulla
+            </button>
+            <button type="button" onClick={handleCrea} disabled={pending} className="btn-primary">
+              {pending ? "Salvataggio..." : "Salva"}
             </button>
           </div>
           {erroreForm && (

@@ -1,5 +1,6 @@
 "use client";
 
+import { PiedeFoglio, TestataFoglio } from "@/components/ui/Comandi";
 import { useState } from "react";
 import { AssetSelector } from "./AssetSelector";
 import type { TransazionePatch } from "@/hooks/useTransazioneMutations";
@@ -78,7 +79,7 @@ export function TransazioneFormModal({
   return (
     <ModalDialog onClose={onCancel}>
       <form data-fb-area="investimenti.transazione-form" data-fb-entita={transazione ? `transazione-investimento:${transazione.id}` : undefined} onSubmit={handleSubmit} className="modal-panel flex w-full max-w-md flex-col gap-4 p-5">
-        <h2 className="font-display text-base font-semibold">{titolo}</h2>
+        <TestataFoglio titolo={titolo} onIndietro={onCancel} />
 
         <div className="flex flex-col gap-1.5">
           <label className="text-sm font-medium text-muted">Asset</label>
@@ -169,14 +170,11 @@ export function TransazioneFormModal({
           </p>
         )}
 
-        <div className="flex justify-end gap-3">
-          <button type="button" onClick={onCancel} className="btn-secondary">
-            Annulla
-          </button>
+        <PiedeFoglio>
           <button type="submit" disabled={pending} className="btn-primary">
             {pending ? "Salvataggio..." : "Salva"}
           </button>
-        </div>
+        </PiedeFoglio>
       </form>
     </ModalDialog>
   );

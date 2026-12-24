@@ -56,17 +56,20 @@ export function Acqua({ oggi, mlIniziali }: { oggi: string; mlIniziali: number }
           <path d="M8 6H112L99 153Q98 164 87 164H33Q22 164 21 153Z" className={v.vetroBordo} />
         </svg>
         {gocce > 0 && <span key={gocce} className={v.goccia} aria-hidden="true" />}
-        <span className={v.acquaTesto}>
-          {ml}
-          <small style={{ fontSize: 13 }}>ml</small>
+        {/* Sull'acqua, chiara in entrambi i temi, il testo è scuro; a metà altezza il numero sale per non stare a cavallo dell'onda. */}
+        <span className={v.acquaTesto} style={quota >= 0.7 ? { color: "#1d1512" } : quota >= 0.55 ? { translate: "0 -14px" } : undefined}>
+          {Math.round(ml / BICCHIERE_ML)}
+          <small style={{ fontSize: 13, color: quota >= 0.45 ? "#1d1512" : undefined }}>{Math.round(ml / BICCHIERE_ML) === 1 ? "bicchiere" : "bicchieri"}</small>
         </span>
       </button>
       <div>
         <div className={s.valore} style={{ fontSize: 40 }}>
-          {(ml / 1000).toLocaleString("it-IT", { maximumFractionDigits: 2 })} l
+          {(ml / 1000).toLocaleString("it-IT", { maximumFractionDigits: 2 })}
+          {/* Per esteso e con la maiuscola: la "l" del serif di sistema sembra un 1. */}
+          <small style={{ fontSize: 20, marginLeft: 6 }}>{ml === 1000 ? "Litro" : "Litri"}</small>
         </div>
         <p className={s.sotto}>
-          di {OBIETTIVO_ACQUA_ML / 1000} l oggi · {mancanti ? `${mancanti} ${mancanti === 1 ? "bicchiere" : "bicchieri"} al traguardo` : "traguardo raggiunto"}
+          di {OBIETTIVO_ACQUA_ML / 1000} litri oggi · {mancanti ? `${mancanti} ${mancanti === 1 ? "bicchiere" : "bicchieri"} al traguardo` : "traguardo raggiunto"}
         </p>
         <div className={s.barra} style={{ "--c": "var(--lp-sky)", margin: "10px 0" } as React.CSSProperties}>
           <i style={{ width: `${Math.max(2, quota * 100)}%` }} />

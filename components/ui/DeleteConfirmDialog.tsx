@@ -48,7 +48,7 @@ export function DeleteConfirmDialog({
           {error}
         </p>
       )}
-      <div className="mt-4 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+      <div className="mt-4 flex items-center justify-between gap-3">
         <button type="button" onClick={onCancel} className="btn-secondary">
           Annulla
         </button>

@@ -8,6 +8,11 @@ export function syncThemeColorMeta() {
   if (typeof document === "undefined") return;
   const scope =
     document.querySelector<HTMLElement>(".site-public") ?? document.querySelector<HTMLElement>(".app-shell") ?? document.body;
-  const color = getComputedStyle(scope).backgroundColor;
-  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => meta.setAttribute("content", color));
+  // Area privata: il token, non lo sfondo calcolato, che durante il cambio di tema è a metà strada.
+  const stile = getComputedStyle(scope);
+  const color = (scope.classList.contains("app-shell") && stile.getPropertyValue("--background").trim()) || stile.backgroundColor;
+  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+    // Solo se cambia: TemaAutomatico osserva questi tag, riscriverli sempre sarebbe un ciclo.
+    if (meta.getAttribute("content") !== color) meta.setAttribute("content", color);
+  });
 }

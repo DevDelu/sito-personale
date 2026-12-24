@@ -1,5 +1,6 @@
 "use client";
 
+import { BarraConferma } from "@/components/ui/Comandi";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useModulo } from "@/hooks/useModulo";
@@ -12,10 +13,8 @@ const oggi = () => oggiItaliaISO();
 
 export function AddTransactionForm({
   categorie,
-  formId,
 }: {
   categorie: Categoria[];
-  formId?: string;
 }) {
   const router = useRouter();
   const { state, pending, formProps } = useModulo<AggiungiMovimentoState>(aggiungiMovimento);
@@ -36,7 +35,7 @@ export function AddTransactionForm({
   const mostraDettaglio = categoriaSelezionata?.nome === "PayPal";
 
   return (
-    <form id={formId} {...formProps} className="flex w-full max-w-lg animate-slide-up flex-col gap-4">
+    <form {...formProps} className="flex w-full max-w-lg animate-slide-up flex-col gap-4">
       <div className="flex gap-2">
         {(["spesa", "entrata"] as const).map((t) => (
           <button
@@ -93,8 +92,9 @@ export function AddTransactionForm({
         />
       </Field>
 
-      <Field label="Categoria (facoltativa, di default Altro)">
+      <Field label="Categoria (facoltativa, di default Altro)" gruppo>
         <CategoriaPickerSheet
+          sfondo="surface"
           categorie={categorieList}
           tipo={tipo}
           value={categoriaId}
@@ -134,23 +134,14 @@ export function AddTransactionForm({
         </p>
       )}
 
-      {/* Su mobile il salvataggio avviene dal pulsante nella PageHeader
-          (sempre visibile, la tastiera non lo copre): qui resta solo il
-          feedback di caricamento. Su desktop, senza header d'azione, i
-          pulsanti restano qui come prima. */}
-      {pending && (
-        <p className="text-sm text-muted md:hidden" role="status">
-          Salvataggio...
-        </p>
-      )}
-      <div className="hidden gap-3 md:flex">
-        <button type="submit" disabled={pending} className="btn-primary">
-          {pending ? "Salvataggio..." : "Aggiungi"}
-        </button>
-        <button type="button" onClick={() => router.back()} className="btn-secondary">
+      <BarraConferma>
+        <button type="button" onClick={() => router.back()} className="btn-secondary max-md:hidden">
           Annulla
         </button>
-      </div>
+        <button type="submit" disabled={pending} className="btn-primary">
+          {pending ? "Salvataggio..." : "Salva"}
+        </button>
+      </BarraConferma>
     </form>
   );
 }
@@ -159,15 +150,19 @@ function Field({
   label,
   children,
   className = "",
+  gruppo = false,
 }: {
   label: string;
   children: React.ReactNode;
   className?: string;
+  // Per un campo fatto di pulsanti: una <label> girerebbe i tocchi al primo.
+  gruppo?: boolean;
 }) {
+  const Contenitore = gruppo ? "div" : "label";
   return (
-    <label className={`flex flex-col gap-1.5 ${className}`}>
+    <Contenitore className={`flex flex-col gap-1.5 ${className}`}>
       <span className="text-sm font-medium text-muted">{label}</span>
       {children}
-    </label>
+    </Contenitore>
   );
 }

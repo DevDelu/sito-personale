@@ -1,5 +1,6 @@
 "use client";
 
+import { PiedeFoglio, TestataFoglio } from "@/components/ui/Comandi";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus, Trash2 } from "lucide-react";
@@ -129,7 +130,7 @@ function ImpegnoFormModal({
   return (
     <ModalDialog onClose={onCancel}>
       <form data-fb-area="allenamenti.impegno-fisso" onSubmit={handleSubmit} className="modal-panel flex w-full max-w-sm flex-col gap-4 p-5">
-        <h2 className="font-display text-base font-semibold">Nuovo impegno fisso</h2>
+        <TestataFoglio titolo="Nuovo impegno fisso" onIndietro={onCancel} />
 
         <label className="flex flex-col gap-1.5">
           <span className="text-sm font-medium text-muted">Giorno</span>
@@ -174,14 +175,11 @@ function ImpegnoFormModal({
           </p>
         )}
 
-        <div className="flex justify-end gap-3">
-          <button type="button" onClick={onCancel} className="btn-secondary">
-            Annulla
-          </button>
+        <PiedeFoglio>
           <button type="submit" disabled={pending} className="btn-primary">
             {pending ? "Salvataggio..." : "Salva"}
           </button>
-        </div>
+        </PiedeFoglio>
       </form>
     </ModalDialog>
   );

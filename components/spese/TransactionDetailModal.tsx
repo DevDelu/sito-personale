@@ -1,7 +1,8 @@
 "use client";
 
+import { PiedeFoglio, TestataFoglio } from "@/components/ui/Comandi";
 import { useState } from "react";
-import { Pencil, Trash2, X } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { CategoryBadge } from "@/components/category-badge";
 import { useColoriCategorie } from "@/hooks/useColoriCategorie";
 import { formatCurrency } from "@/lib/spese-utils";
@@ -68,14 +69,7 @@ export function TransactionDetailModal({
       >
         {modalita === "dettaglio" ? (
           <div className="flex flex-col gap-4">
-            <div className="flex items-start justify-between gap-2">
-              <h2 className="font-display text-base font-semibold">
-                {transazione.titolo ?? transazione.descrizione ?? "Movimento"}
-              </h2>
-              <button type="button" onClick={onClose} aria-label="Chiudi" className="btn-icon">
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+            <TestataFoglio titolo={transazione.titolo ?? transazione.descrizione ?? "Movimento"} onIndietro={onClose} />
 
             <dl className="flex animate-fade-in flex-col gap-2 text-sm">
               <Row label="Data" value={<span className="capitalize">{dataLabel}</span>} />
@@ -108,11 +102,11 @@ export function TransactionDetailModal({
               </p>
             )}
 
-            <div className="flex justify-end gap-3">
+            <PiedeFoglio>
               <button
                 type="button"
                 onClick={() => setConfermaEliminazione(true)}
-                className="btn-secondary hover:!text-spesa"
+                className="btn-secondary mr-auto hover:!text-spesa"
               >
                 <Trash2 className="h-4 w-4" />
                 Elimina
@@ -121,11 +115,11 @@ export function TransactionDetailModal({
                 <Pencil className="h-4 w-4" />
                 Modifica
               </button>
-            </div>
+            </PiedeFoglio>
           </div>
         ) : (
           <form onSubmit={handleSave} className="flex animate-fade-in flex-col gap-4">
-            <h2 className="font-display text-base font-semibold">Modifica movimento</h2>
+            <TestataFoglio titolo="Modifica movimento" onIndietro={() => setModalita("dettaglio")} />
 
             <MovimentoFormFields
               form={form}
@@ -140,14 +134,11 @@ export function TransactionDetailModal({
               </p>
             )}
 
-            <div className="flex justify-end gap-3">
-              <button type="button" onClick={() => setModalita("dettaglio")} className="btn-secondary">
-                Annulla
-              </button>
+            <PiedeFoglio>
               <button type="submit" disabled={pending} className="btn-primary">
                 {pending ? "Salvataggio..." : "Salva"}
               </button>
-            </div>
+            </PiedeFoglio>
           </form>
         )}
       </Sheet>

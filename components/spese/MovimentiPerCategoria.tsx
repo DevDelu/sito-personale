@@ -1,5 +1,6 @@
 "use client";
 
+import { TestataFoglio } from "@/components/ui/Comandi";
 import { useMemo, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Check, ChevronDown, ChartPie, SlidersHorizontal } from "lucide-react";
@@ -212,11 +213,12 @@ export function MovimentiPerCategoria({
       {/* Fuori dalla card: il suo vetro (backdrop-filter) terrebbe i fogli dentro i suoi bordi. */}
       {apriFiltro && (
         <Sheet onClose={() => setApriFiltro(false)} className="max-w-md p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]" area="spese.overview.filtro-categorie">
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <h2 className="text-[22px]">Quali categorie</h2>
-            <button type="button" className="min-h-[44px] px-2 text-[15px] font-semibold text-accent disabled:opacity-40" disabled={filtro.length === 0} onClick={() => setFiltro([])}>
+          <div className="mb-3">
+            <TestataFoglio titolo="Quali categorie" onIndietro={() => setApriFiltro(false)}>
+              <button type="button" className="min-h-[44px] px-2 text-[15px] font-semibold text-accent disabled:opacity-40" disabled={filtro.length === 0} onClick={() => setFiltro([])}>
               Mostra tutte
             </button>
+            </TestataFoglio>
           </div>
           <ul className={`${s.tema} ${c.scelte}`}>
             {tutte.map((x) => {

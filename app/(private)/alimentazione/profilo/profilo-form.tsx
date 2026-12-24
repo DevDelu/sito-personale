@@ -110,7 +110,7 @@ export function ProfiloForm({ profilo }: { profilo: ProfiloNutrizionale | null }
         </p>
       )}
 
-      <button type="submit" disabled={pending} className="btn-primary self-start">
+      <button type="submit" disabled={pending} className="btn-primary self-end">
         {pending ? "Salvataggio..." : "Salva profilo"}
       </button>
     </form>

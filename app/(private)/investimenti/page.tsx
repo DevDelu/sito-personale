@@ -14,16 +14,10 @@ export const metadata: Metadata = { title: "Investimenti" };
 
 const INVESTIMENTI_SEGMENTI = SIDEBAR_SECTIONS.find((s) => s.id === "investimenti")!.subsections!;
 
-export default async function InvestimentiPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ from?: string; to?: string }>;
-}) {
-  const { from, to } = await searchParams;
-
+export default async function InvestimentiPage() {
   const [posizioni, storico, transazioni] = await Promise.all([
     getPosizioniCorrenti(),
-    getPortfolioHistoryByAsset(from, to),
+    getPortfolioHistoryByAsset(),
     getTransazioni(),
   ]);
 
