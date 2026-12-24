@@ -177,6 +177,10 @@ Supabase vivono in `lib/<dominio>/queries.ts`, mai inline nei componenti.
 - **Chiavi e collegamenti** (`/altro/collegamenti`, 24/12/2026, scelta di Lorenzo): chiavi e accessi si inseriscono, rinnovano e tolgono **solo** lì (Garmin,
   Google; in futuro Strava), mai nelle sezioni, che al massimo hanno un link quando qualcosa è da collegare o scaduto. Una chiave nuova si prova col servizio e si
   salva cifrata (`encryptToken()`); alla pagina va solo lo stato. Le chiavi del sito (Groq, Telegram, CoinGecko) restano su Vercel: lì si vede solo se ci sono.
+- **Buste paga** (`/altro/buste-paga`, 24/12/2026, migration `050_buste_paga.sql`): cedolini Zucchetti in PDF letti **nel browser** (`lib/buste-paga/leggi-pdf.ts`),
+  senza AI; il file non parte mai. Al server arrivano solo importi e presenze, ricostruiti campo per campo da `validaBusta()`, che rifiuta IBAN e codici fiscali.
+  `parser.ts` (posizioni dei testi), `voci.ts` (spiegazioni: un codice nuovo si aggiunge lì) e `controlli.ts` sono puri e testati con un cedolino inventato: **mai un
+  dato vero nel repo**. I controlli si rifanno a ogni apertura. Il tester apre la pagina ma non vede i dati. Una busta dello stesso mese sostituisce la precedente.
 - **Prezzi sempre in euro**: `fetchYahooPrice()`/`fetchYahooHistory()` leggono la valuta da Yahoo e convertono (`lib/investimenti/cambio.ts`,
   cambio `EURUSD=X`); `price_symbol` può quindi essere un simbolo americano (NVDA). Un titolo nuovo scarica da solo lo storico dal
   primo acquisto al primo aggiornamento prezzi. Gruppi e colori dei grafici in `lib/investimenti/gruppi.ts` (azioni separate dagli ETF).
