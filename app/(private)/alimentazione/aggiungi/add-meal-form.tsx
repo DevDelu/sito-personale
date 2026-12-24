@@ -1,7 +1,6 @@
 "use client";
 
 import { BarraConferma } from "@/components/ui/Comandi";
-import { oggiItaliaISO } from "@/lib/cron/data-italia";
 import { tocca } from "@/lib/haptics";
 import { useMemo, useState } from "react";
 import { useModulo } from "@/hooks/useModulo";
@@ -11,8 +10,6 @@ import { AlimentoSelector } from "@/components/alimentazione/AlimentoSelector";
 import { alimentiFrequenti } from "@/lib/alimentazione/frequenti";
 import { colonneMomento, etichettaMomento, MOMENTI, type Momento } from "@/lib/alimentazione/momenti";
 import type { Alimento, Pasto, TemplatePasto } from "@/lib/alimentazione/types";
-
-const oggi = () => oggiItaliaISO();
 
 // 1 = lunedì .. 7 = domenica (getUTCDay() usa 0 = domenica, va rimappato) —
 // stessa logica di giornoSettimanaDaData in lib/alimentazione/template.ts,
@@ -29,6 +26,7 @@ export function AddMealForm({
   oggi: oggiIso,
   templates,
   momentoIniziale,
+  dataIniziale,
 }: {
   alimenti: Alimento[];
   pastiRecenti: Pasto[];
@@ -36,6 +34,7 @@ export function AddMealForm({
   oggi: string;
   templates: TemplatePasto[];
   momentoIniziale?: Momento;
+  dataIniziale: string;
 }) {
   const router = useRouter();
   const { state, pending, formProps } = useModulo<AggiungiPastoState>(aggiungiPasto, tocca);
@@ -45,7 +44,7 @@ export function AddMealForm({
   const tipoPasto = colonneMomento(momento).tipo_pasto;
   const [alimentoId, setAlimentoId] = useState("");
   const [quantita, setQuantita] = useState("100");
-  const [data, setData] = useState(oggi());
+  const [data, setData] = useState(dataIniziale);
 
   function handleAlimentoCreato(nuovo: Alimento) {
     setAlimentiList((prev) =>

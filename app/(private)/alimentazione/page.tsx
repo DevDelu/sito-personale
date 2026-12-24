@@ -1,19 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { oggiItaliaISO } from "@/lib/cron/data-italia";
-import {
-  getAlimenti,
-  getPastiByData,
-  getPastiTraDate,
-  getRiepilogoTdee,
-  sommaMacro,
-  trendSettimanale,
-} from "@/lib/alimentazione/queries";
+import { getAlimenti, getPastiTraDate, getPesoCorporeo, getRiepilogoTdee, sommaMacro } from "@/lib/alimentazione/queries";
+import { giornate, giornatePassate, giornoDaMostrare, periodo, spostaGiorno, stimaTargetMacro } from "@/lib/alimentazione/giornate";
 import { aderenzaMedia, getTemplatePasti } from "@/lib/alimentazione/template";
-import { MacroProgressBars, stimaTargetMacro } from "@/components/alimentazione/MacroProgressBars";
+import { TEMPLATE_ATTIVO } from "@/lib/alimentazione/template-attivo";
+import type { Alimento, Pasto } from "@/lib/alimentazione/types";
+import { CardPeso } from "@/components/alimentazione/CardPeso";
 import { GiornataPasti } from "@/components/alimentazione/GiornataPasti";
+import { GiorniScorsi } from "@/components/alimentazione/GiorniScorsi";
+import { GraficoMacro } from "@/components/alimentazione/GraficoMacro";
+import { ScegliGiorno } from "@/components/alimentazione/ScegliGiorno";
+import s from "@/components/oggi/giornata.module.css";
 import { Toast } from "@/components/toast";
-import { GraficoKcal } from "@/components/alimentazione/GraficoKcal";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { SIDEBAR_SECTIONS } from "@/lib/sidebar-config";
@@ -24,43 +23,26 @@ const ALIMENTAZIONE_SEGMENTI = SIDEBAR_SECTIONS.find((s) => s.id === "alimentazi
 
 export const metadata: Metadata = { title: "Alimentazione" };
 
-// Date nel fuso Europe/Rome (stesso criterio dei cron): in UTC tra mezzanotte
-// e le 1-2 italiane la pagina mostrava "ieri" come oggi.
-function todayIso(): string {
-  return oggiItaliaISO();
-}
-
-function daysAgoIso(days: number): string {
-  const d = new Date(`${oggiItaliaISO()}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() - (days - 1));
-  return d.toISOString().slice(0, 10);
-}
-
 export default async function AlimentazionePage({
   searchParams,
 }: {
-  searchParams: Promise<{ added?: string }>;
+  searchParams: Promise<{ added?: string; giorno?: string }>;
 }) {
-  const { added } = await searchParams;
-  const oggi = todayIso();
+  const { added, giorno: richiesto } = await searchParams;
+  // Fuso Europe/Rome (stesso criterio dei cron), mai UTC.
+  const oggi = oggiItaliaISO();
+  const giorno = giornoDaMostrare(richiesto, oggi);
+  const settimana = periodo(giorno, oggi, 7);
+  const mese = periodo(giorno, oggi, 30);
+  // Una lettura sola: copre i due periodi del grafico e i 30 giorni prima.
+  const da = [settimana.da, mese.da, spostaGiorno(giorno, -30)].sort()[0];
+  const a = settimana.a > mese.a ? settimana.a : mese.a;
 
-  const [riepilogo, pastiOggi, pastiSettimana, pastiMese, templates, alimenti] = await Promise.all([
-    getRiepilogoTdee(),
-    getPastiByData(oggi),
-    getPastiTraDate(daysAgoIso(7), oggi),
-    getPastiTraDate(daysAgoIso(30), oggi),
-    getTemplatePasti(),
-    getAlimenti(),
-  ]);
+  const [riepilogo, pasti, alimenti, pesi] = await Promise.all([getRiepilogoTdee(), getPastiTraDate(da, a), getAlimenti(), getPesoCorporeo()]);
 
-  const consumoOggi = sommaMacro(pastiOggi);
-  const trend = trendSettimanale(pastiSettimana, oggi);
-
-  const targetKcal = riepilogo.ok ? riepilogo.targetKcal : null;
-  const targetMacro = riepilogo.ok ? stimaTargetMacro(riepilogo.targetKcal, riepilogo.pesoKg) : null;
-
-  const aderenzaSettimana = aderenzaMedia(pastiSettimana, templates, alimenti, daysAgoIso(7), oggi);
-  const aderenzaMese = aderenzaMedia(pastiMese, templates, alimenti, daysAgoIso(30), oggi);
+  const pastiGiorno = pasti.filter((p) => p.data === giorno).sort((x, y) => x.created_at.localeCompare(y.created_at));
+  const consumo = sommaMacro(pastiGiorno);
+  const target = riepilogo.ok ? stimaTargetMacro(riepilogo.targetKcal, riepilogo.pesoKg) : null;
 
   return (
     <div data-fb-area="alimentazione.overview.pagina" className="flex flex-col gap-6">
@@ -70,59 +52,49 @@ export default async function AlimentazionePage({
 
       <div className="hidden flex-col gap-1 md:flex">
         <h1 className="font-display text-2xl font-semibold tracking-tight">Alimentazione</h1>
-        <p className="text-sm text-muted">TDEE stimato, consumo di oggi e trend settimanale.</p>
+        <p className="text-sm text-muted">Cosa hai mangiato, giorno per giorno.</p>
       </div>
 
+      <div className={s.home}>
+        <ScegliGiorno giorno={giorno} oggi={oggi} />
+      </div>
       <GiornataPasti
-        pasti={pastiOggi}
+        pasti={pastiGiorno}
         alimenti={alimenti}
-        targetKcal={targetKcal}
+        targetKcal={target?.kcal ?? null}
+        giorno={giorno}
+        oggi={oggi}
         macro={{
-          proteine: consumoOggi.proteine_g,
-          carboidrati: consumoOggi.carboidrati_g,
-          grassi: consumoOggi.grassi_g,
-          target: targetMacro ? { proteine: targetMacro.proteine_g, carboidrati: targetMacro.carboidrati_g, grassi: targetMacro.grassi_g } : null,
+          proteine: consumo.proteine_g,
+          carboidrati: consumo.carboidrati_g,
+          grassi: consumo.grassi_g,
+          target: target ? { proteine: target.proteine_g, carboidrati: target.carboidrati_g, grassi: target.grassi_g } : null,
         }}
       />
-
-      {!riepilogo.ok && (
-        <div data-fb-area="alimentazione.overview.tdee" className="card flex flex-col gap-2 p-4 text-sm">
-          {riepilogo.motivo === "profilo_incompleto" ? (
-            <>
-              <p>
-                Completa il tuo profilo (altezza, età, sesso, livello di attività) per calcolare il TDEE stimato.
-              </p>
-              <Link prefetch={false} href="/alimentazione/profilo" className="btn-primary self-start">
-                Vai al profilo
-              </Link>
-            </>
-          ) : (
-            <>
-              <p>Registra almeno un peso corporeo per calcolare il TDEE stimato.</p>
-              <Link prefetch={false} href="/alimentazione/profilo" className="btn-primary self-start">
-                Registra il peso
-              </Link>
-            </>
-          )}
-        </div>
-      )}
-
-      {riepilogo.ok && (
-        <div data-fb-area="alimentazione.overview.tdee" className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          <SummaryCard label="BMR stimato" value={`${riepilogo.bmr} kcal`} />
-          <SummaryCard label="TDEE stimato" value={`${riepilogo.tdee} kcal`} />
-          <SummaryCard label="Target kcal (fase attiva)" value={`${riepilogo.targetKcal} kcal`} highlight />
-        </div>
-      )}
-
-      <div data-fb-area="alimentazione.overview.macro-trend" className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <MacroProgressBars consumo={consumoOggi} target={targetMacro} />
-        <GraficoKcal punti={trend} targetKcal={targetKcal} />
+      <div className={s.home}>
+        <GraficoMacro
+          settimana={giornate(pasti, settimana.da, settimana.a)}
+          mese={giornate(pasti, mese.da, mese.a)}
+          giorno={giorno}
+          oggi={oggi}
+          target={target}
+        />
+        <CardPeso pesi={pesi} oggi={oggi} />
+        <GiorniScorsi giornate={giornatePassate(pasti, giorno, 7)} oggi={oggi} />
       </div>
 
-      <AderenzaCard settimana={aderenzaSettimana} mese={aderenzaMese} />
+      {TEMPLATE_ATTIVO && <Aderenza pasti={pasti} alimenti={alimenti} oggi={giorno} />}
     </div>
   );
+}
+
+async function Aderenza({ pasti, alimenti, oggi }: { pasti: Pasto[]; alimenti: Alimento[]; oggi: string }) {
+  const templates = await getTemplatePasti();
+  const media = (giorni: number) => {
+    const da = spostaGiorno(oggi, 1 - giorni);
+    return aderenzaMedia(pasti.filter((p) => p.data >= da && p.data <= oggi), templates, alimenti, da, oggi);
+  };
+  return <AderenzaCard settimana={media(7)} mese={media(30)} />;
 }
 
 // "N/D" quando non c'è ancora abbastanza dato (nessun template configurato
@@ -152,19 +124,6 @@ function AderenzaValue({ label, valore }: { label: string; valore: number | null
       <span className="font-figures text-2xl font-semibold">
         {valore === null ? <span className="text-muted">N/D</span> : `${Math.round(valore * 100)}%`}
       </span>
-    </div>
-  );
-}
-
-function SummaryCard({ label, value, highlight }: { label: string; value: string; highlight?: boolean }) {
-  return (
-    <div
-      className={`card card-hover animate-slide-up flex flex-col gap-1 px-4 py-3 ${
-        highlight ? "border-l-4 border-l-accent" : ""
-      }`}
-    >
-      <span className="text-xs text-muted">{label}</span>
-      <span className="font-figures text-2xl font-semibold">{value}</span>
     </div>
   );
 }

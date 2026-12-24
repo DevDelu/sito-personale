@@ -117,7 +117,7 @@ export function giornoSettimanaDaData(dataIso: string): number {
 // Aderenza al piano per un singolo pasto (data + tipo_pasto): confronta i
 // pasti realmente loggati con la composizione del template del giorno.
 // Calcolata in TypeScript, non con una vista SQL — stesso principio di
-// getRiepilogoTdee/trendSettimanale in lib/alimentazione/queries.ts (vedi
+// getRiepilogoTdee in lib/alimentazione/queries.ts (vedi
 // commento in supabase/026_alimentazione.sql).
 export function calcolaAderenzaPasto(
   template: TemplatePasto | null | undefined,

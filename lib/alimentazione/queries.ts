@@ -4,7 +4,6 @@ import { colonneMomento, type Momento } from "./momenti";
 import { conStessoNome, modelloLetterale } from "./stesso-nome";
 import type {
   Alimento,
-  FaseObiettivo,
   LivelloAttivita,
   MacroTotali,
   Pasto,
@@ -336,26 +335,11 @@ export async function getProfilo(): Promise<ProfiloNutrizionale | null> {
 // Singleton: aggiorna la riga esistente se c'è già un profilo, altrimenti ne
 // crea la prima (mai più di una riga, vedi commento in
 // supabase/026_alimentazione.sql).
-export async function salvaProfilo(input: {
-  altezzaCm: number;
-  eta: number;
-  sesso: "M" | "F";
-  livelloAttivita: LivelloAttivita;
-  faseObiettivo: FaseObiettivo;
-  percentualeFase: number;
-}): Promise<void> {
+// Scrive solo altezza ed età: sesso, attività e fase già salvati restano com'erano.
+export async function salvaProfilo(input: { altezzaCm: number; eta: number }): Promise<void> {
   const admin = createAdminClient();
   const esistente = await getProfilo();
-
-  const payload = {
-    altezza_cm: input.altezzaCm,
-    eta: input.eta,
-    sesso: input.sesso,
-    livello_attivita: input.livelloAttivita,
-    fase_obiettivo: input.faseObiettivo,
-    percentuale_fase: input.faseObiettivo === "mantenimento" ? 0 : input.percentualeFase,
-    updated_at: new Date().toISOString(),
-  };
+  const payload = { altezza_cm: input.altezzaCm, eta: input.eta, updated_at: new Date().toISOString() };
 
   if (esistente) {
     const { error } = await admin.from("profilo_nutrizionale").update(payload).eq("id", esistente.id);
@@ -410,28 +394,4 @@ export function sommaMacro(pasti: Pasto[]): MacroTotali {
     }),
     { kcal: 0, proteine_g: 0, carboidrati_g: 0, grassi_g: 0 }
   );
-}
-
-export type PuntoTrendGiornaliero = { data: string; label: string; kcal: number };
-
-// Ultimi 7 giorni (oggi incluso), un punto per giorno anche se nessun pasto
-// è stato loggato (kcal 0): stesso principio di dailyFlow in
-// components/spese/DailyTrendChart.tsx, che riempie i giorni senza dati
-// invece di saltarli, per un asse X continuo.
-export function trendSettimanale(pasti: Pasto[], oggiIso: string): PuntoTrendGiornaliero[] {
-  const perGiorno = new Map<string, number>();
-  for (const p of pasti) perGiorno.set(p.data, (perGiorno.get(p.data) ?? 0) + p.kcal);
-
-  const punti: PuntoTrendGiornaliero[] = [];
-  const oggi = new Date(`${oggiIso}T00:00:00Z`);
-  for (let i = 6; i >= 0; i--) {
-    const d = new Date(oggi.getTime() - i * 24 * 60 * 60 * 1000);
-    const key = d.toISOString().slice(0, 10);
-    punti.push({
-      data: key,
-      label: d.toLocaleDateString("it-IT", { day: "2-digit", month: "2-digit" }),
-      kcal: Math.round(perGiorno.get(key) ?? 0),
-    });
-  }
-  return punti;
 }

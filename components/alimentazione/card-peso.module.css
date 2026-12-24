@@ -1,0 +1,112 @@
+/* Card del peso: si usa con components/oggi/giornata.module.css. */
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  scroll-margin-top: 16px;
+}
+.valori {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.linea {
+  width: 140px;
+  flex: none;
+}
+.modulo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 10px;
+}
+.campo,
+.data {
+  min-height: 48px;
+  border-radius: 14px;
+  background: var(--lp-card2);
+}
+.campo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  grid-column: 1 / -1;
+  padding: 0 14px;
+  color: var(--lp-mute);
+}
+.campo input {
+  width: 100%;
+  min-width: 0;
+  height: 48px;
+  font-size: 22px;
+  color: var(--lp-ink);
+  background: transparent;
+  outline: none;
+}
+.campo input::placeholder {
+  color: var(--lp-mute);
+  opacity: 0.6;
+}
+.campo:focus-within {
+  outline: 2px solid var(--lp-accent);
+}
+.data {
+  min-width: 0;
+  padding: 0 14px;
+  font-size: 16px;
+  color: var(--lp-ink);
+}
+@media (min-width: 700px) {
+  .modulo {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .campo {
+    grid-column: auto;
+  }
+}
+.apri {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--lp-violet);
+}
+.apri svg {
+  transition: transform 0.2s ease;
+}
+.apri[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.elenco {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.elenco li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  border-top: 1px solid var(--lp-line);
+}
+.elenco b {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
+.elenco button {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  color: var(--lp-mute);
+}
+@media (prefers-reduced-motion: reduce) {
+  .apri svg {
+    transition: none;
+  }
+}
