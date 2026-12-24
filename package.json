@@ -26,7 +26,6 @@
     "@supabase/supabase-js": "^2.120.1",
     "@vercel/analytics": "^2.0.1",
     "@zxing/browser": "^0.2.1",
-    "chrono-node": "^2.10.3",
     "exceljs": "^4.4.0",
     "gray-matter": "^4.0.3",
     "lucide-react": "^1.94.0",

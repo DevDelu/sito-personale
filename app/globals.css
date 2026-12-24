@@ -840,6 +840,11 @@ p {
   border-radius: 999px !important;
   background: transparent;
 }
+/* Oggi è già segnato dal pallino: il pulsante compare solo quando ci si sposta in un
+   altro periodo, per tornare indietro (24/12/2026, scelta di Lorenzo). */
+.agenda-calendar .fc .fc-today-button:disabled {
+  display: none;
+}
 .agenda-calendar .fc .fc-today-button {
   background: var(--app-velo, var(--surface-hover));
 }

@@ -154,7 +154,7 @@ Supabase vivono in `lib/<dominio>/queries.ts`, mai inline nei componenti.
   worker segna con `#da-notifica`, e sessioni di allenamento). Login, reset password, `/login` da loggato e `start_url` della PWA
   portano qui; prima pillola della navigazione) in stile life planner, dal prototipo "Radar home giornata" (20/12/2026):
   cielo che cambia da solo col sole vero (`altezzaSole()`, nessuna scelta manuale) e segue il tema (panna o nero, colori `--hero-*` in `giornata.module.css`); riquadri in quest'ordine: spese di oggi, mese, portafoglio, kcal, passi, sonno, allenamento
-  (sotto il saluto una curiosità che cambia ogni ora o toccandola, `lib/oggi/curiosita.ts`, testata: solo dati già letti; l'orologio sta al centro dello spazio che resta;
+  (sotto il saluto una curiosità che cambia ogni ora o toccandola, `lib/oggi/curiosita.ts`, testata: solo dati già letti; l'orologio sta al centro dello spazio che resta: su telefono la card ha altezza fissa e, se il testo cresce, si stringe l'orologio;
   Sonno e Passi aprono la loro scheda in Salute, `/oggi/salute#sonno`; il portafoglio ha solo una lineetta), ultimi movimenti (tutta la card apre
   Spese) e "La tua giornata" (tutta la card apre l'Agenda: impegno di adesso o il prossimo, linea delle ore, cosa arriva nei prossimi 7 giorni). Niente
   statistiche, "ore piene" né grafico del portafoglio (tolti il 23/12/2026). Solo dati veri, logica pura in `lib/oggi/giornata.ts`
@@ -165,7 +165,7 @@ Supabase vivono in `lib/<dominio>/queries.ts`, mai inline nei componenti.
   passi, sonno, battito, peso; la settimana di allenamento è stata tolta il 24/12/2026: sta in Allenamenti), `/oggi/collezione` (vetrina delle carte più care, immagini senza ottimizzazione Vercel) e
   `/oggi/diario` (prima "Com'è andata oggi?" con cinque faccine animate, `Faccia.tsx`, che si salvano al tocco, e la nota; poi l'anno in pixel; in fondo quante giornate per umore e le serie). Obiettivi tolti il 23/12/2026 (le tabelle `obiettivi` e
   `obiettivi_tappe` restano, solo nel backup). Tabelle `diario`, `acqua_giorni` (`042_vita.sql`); logica pura in `lib/oggi/vita.ts`. La card "Chiudi la giornata" in home è stata tolta il 23/12/2026.
-- **Agenda** (22/12/2026) sul modello di Google Calendar: clic su un riquadro = `NuovoEventoRapido`, trascinando si sceglie la
+- **Agenda** (22/12/2026) sul modello di Google Calendar: la barra "Aggiungi al volo" è stata tolta il 24/12/2026 e "Oggi" compare solo se si guarda un altro periodo; clic su un riquadro = `NuovoEventoRapido`, trascinando si sceglie la
   durata, clic su un evento = `DettaglioEvento`; anche su telefono il primo tocco su un giorno crea. **Gotcha iOS**: dopo il tocco arrivano i clic di compatibilità nello stesso punto, `Riquadro` li ignora (altrimenti si richiude subito). Calendario prima, "Da fare" sotto. In vista Mese i titoli stanno nelle celle, tenui (`--ev` = colore dell'evento), anche su telefono (11px, eccezione voluta). Creando o modificando, l'evento parte **subito** per Google (`inviaSubitoAGoogle()`, id Google = uuid senza trattini, quindi mai doppio); aprendo l'Agenda si scaricano le novità se l'ultima sync ha più di 15 minuti (`SyncAllApertura`). I mesi fuori da
   quello corrente arrivano da `GET /api/agenda/eventi`. I compleanni sono eventi calcolati (`lib/agenda/compleanni-calendario.ts`,
   id `compleanno:…`) e la sync li copia su Google come eventi annuali con id deciso da Radar (`compleanni-google.ts`, colonna

@@ -285,11 +285,31 @@
 }
 /* Su telefono il saluto riempie lo schermo all'apertura: sopra restano titolo e pillole
    (130px), sotto un margine di 16px. --avvio-altezza è l'altezza vera dello schermo
-   (lib/pwa/splash.ts): nell'app installata iOS dà a svh 59px in meno e la card restava corta. */
+   (lib/pwa/splash.ts): nell'app installata iOS dà a svh 59px in meno e la card restava corta.
+   L'altezza è fissa (24/12/2026): se il testo cresce si stringe l'orologio, mai la card. */
 @media (max-width: 767px) {
   .hero,
   .heroIn {
-    min-height: max(460px, calc(var(--avvio-altezza, 100svh) - env(safe-area-inset-top) - 146px));
+    height: max(600px, calc(var(--avvio-altezza, 100svh) - env(safe-area-inset-top) - 146px));
+  }
+  .heroIn {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .heroIn .anello {
+    width: auto;
+    height: calc(100% - 28px);
+    max-height: min(316px, 80vw);
+  }
+  /* Sempre lo spazio di due righe: cambiando frase l'orologio non si muove. */
+  .heroIn .curiosita {
+    min-height: 64px;
+  }
+  .heroIn .riassuntoNota,
+  .heroIn .curiosita > span {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
   }
 }
 .chip {
@@ -365,6 +385,8 @@
   overflow: visible;
 }
 .anelloCentro {
+  /* I testi si misurano sul cerchio: con l'orologio più piccolo restano dentro. */
+  container-type: inline-size;
   position: absolute;
   inset: 23%;
   border-radius: 50%;
@@ -404,7 +426,8 @@
 }
 .anelloNumero {
   font-family: var(--lp-serif);
-  font-size: 38px;
+  font-size: clamp(24px, 22cqw, 38px);
+  white-space: nowrap;
   line-height: 1;
 }
 .anelloNota {
@@ -758,10 +781,6 @@
 }
 .tutta:active {
   background: var(--lp-card2);
-}
-.sopra {
-  position: relative;
-  z-index: 2;
 }
 
 /* cosa c'è adesso o tra poco */

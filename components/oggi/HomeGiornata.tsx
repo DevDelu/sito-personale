@@ -8,7 +8,6 @@ import {
   Dumbbell,
   Footprints,
   Moon,
-  Plus,
   Sun,
   TrendingUp,
   Wallet,
@@ -437,7 +436,7 @@ function UltimeSpese({ dati }: { dati: DatiHome }) {
   const { movimenti, spese } = dati;
   return (
     <>
-      {/* Tutta la card apre Spese; il pulsante in fondo resta un tocco a parte. */}
+      {/* Tutta la card apre Spese. */}
       <Link prefetch={false} href="/spese" className={s.tutta} aria-label="Apri le Spese" />
       <div className={s.cardTesta}>
         <span className={s.icona}>
@@ -479,9 +478,6 @@ function UltimeSpese({ dati }: { dati: DatiHome }) {
           ))}
         </ul>
       )}
-      <Link prefetch={false} href="/spese/nuovo" className={`${s.pulsante} ${s.sopra}`}>
-        <Plus size={18} aria-hidden="true" /> Aggiungi una spesa
-      </Link>
     </>
   );
 }
