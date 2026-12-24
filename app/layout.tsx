@@ -30,15 +30,9 @@ export const metadata: Metadata = {
   title: "Radar",
   description: "Radar — spese, investimenti, collezione e agenda personali.",
   manifest: "/manifest.webmanifest",
-  appleWebApp: {
-    capable: true,
-    // "default" (23/12/2026): ora e batteria scure sul panna e chiare di notte, con lo
-    // sfondo della pagina. Vale solo per chi aggiunge Radar alla Home da qui in poi:
-    // iOS fissa lo stile all'installazione (WebKit 260508).
-    statusBarStyle: "default",
-    title: "Radar",
-    startupImage: SPLASH_IPHONE.map((s) => ({ url: percorsoSplash(s), media: mediaSplash(s) })),
-  },
+  // Niente `appleWebApp`: Next aggiungerebbe sempre apple-mobile-web-app-status-bar-style,
+  // che Apple chiede di togliere (WebKit 317153): senza, la striscia di ora e batteria prende
+  // il colore della pagina (vedi CimaSchermo). Titolo e immagini d'avvio sono qui sotto.
   // Next genera solo il meta "mobile-web-app-capable" (lo standard più
   // recente): alcune versioni di iOS riconoscono la modalità standalone
   // in modo più affidabile (safe-area comprese) solo col tag storico
@@ -46,6 +40,8 @@ export const metadata: Metadata = {
   // accanto a quello generato automaticamente.
   other: {
     "apple-mobile-web-app-capable": "yes",
+    "mobile-web-app-capable": "yes",
+    "apple-mobile-web-app-title": "Radar",
   },
 };
 
@@ -86,6 +82,9 @@ export default function RootLayout({
       className={`${spaceGrotesk.variable} ${fraunces.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
       <head>
+        {SPLASH_IPHONE.map((s) => (
+          <link key={percorsoSplash(s)} rel="apple-touch-startup-image" href={percorsoSplash(s)} media={mediaSplash(s)} />
+        ))}
         <InlineScript
           html={`(function(){try{${SCRIPT_TEMA}if(localStorage.getItem("privacy")==="on")document.documentElement.setAttribute("data-privacy","on");${SCRIPT_CENTRO_AVVIO}}catch(e){}})()`}
         />

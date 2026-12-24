@@ -65,8 +65,8 @@ export function Acqua({ oggi, mlIniziali }: { oggi: string; mlIniziali: number }
       <div>
         <div className={s.valore} style={{ fontSize: 40 }}>
           {(ml / 1000).toLocaleString("it-IT", { maximumFractionDigits: 2 })}
-          {/* Per esteso: nel serif di sistema la "l" da sola sembra un 1. */}
-          <small style={{ fontSize: 20, marginLeft: 6 }}>{ml === 1000 ? "litro" : "litri"}</small>
+          {/* Per esteso e con la maiuscola: la "l" del serif di sistema sembra un 1. */}
+          <small style={{ fontSize: 20, marginLeft: 6 }}>{ml === 1000 ? "Litro" : "Litri"}</small>
         </div>
         <p className={s.sotto}>
           di {OBIETTIVO_ACQUA_ML / 1000} litri oggi · {mancanti ? `${mancanti} ${mancanti === 1 ? "bicchiere" : "bicchieri"} al traguardo` : "traguardo raggiunto"}

@@ -1,4 +1,5 @@
 import "server-only";
+import { chiaveAcquisti } from "@/lib/investimenti/andamento";
 import { cache } from "react";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { calcolaFifo } from "./fifo";
@@ -289,10 +290,11 @@ export async function getPortfolioHistoryByAsset(
   // Stato incrementale per asset, avanzato giorno per giorno: indice della
   // prossima transazione/prezzo da applicare, quantità corrente, ultimo
   // prezzo noto.
-  const stato = new Map<string, { txIdx: number; prezzoIdx: number; quantita: number; prezzo: number | null }>();
-  for (const asset of assets) stato.set(asset.id, { txIdx: 0, prezzoIdx: 0, quantita: 0, prezzo: null });
+  const stato = new Map<string, { txIdx: number; prezzoIdx: number; quantita: number; contata: number; prezzo: number | null }>();
+  for (const asset of assets) stato.set(asset.id, { txIdx: 0, prezzoIdx: 0, quantita: 0, contata: 0, prezzo: null });
 
   const punti: PuntoPortafoglio[] = [];
+  const acquisti = new Map<string, number>(); // per gruppo, accumulati
   const giornoMs = 24 * 60 * 60 * 1000;
   const inizio = new Date(`${primaData}T00:00:00Z`).getTime();
   const fine = new Date(`${dataFine}T00:00:00Z`).getTime();
@@ -316,6 +318,12 @@ export async function getPortfolioHistoryByAsset(
         s.prezzoIdx++;
       }
 
+      // Acquisti e vendite al prezzo del giorno (o del primo giorno in cui c'è un prezzo).
+      if (s.prezzo !== null && s.quantita !== s.contata) {
+        const chiave = gruppoPerAsset.get(asset.id)!.chiave;
+        acquisti.set(chiave, (acquisti.get(chiave) ?? 0) + (s.quantita - s.contata) * s.prezzo);
+        s.contata = s.quantita;
+      }
       if (s.quantita <= 1e-9 || s.prezzo === null) continue;
       const valore = s.quantita * s.prezzo;
       const g = gruppoPerAsset.get(asset.id)!;
@@ -329,6 +337,12 @@ export async function getPortfolioHistoryByAsset(
       totale += valore;
     }
     punto.totale = totale;
+    let acquistiTotali = 0;
+    for (const [chiave, valore] of acquisti) {
+      punto[chiaveAcquisti(chiave)] = Math.round(valore * 100) / 100;
+      acquistiTotali += valore;
+    }
+    punto[chiaveAcquisti("totale")] = Math.round(acquistiTotali * 100) / 100;
     punti.push(punto);
   }
 

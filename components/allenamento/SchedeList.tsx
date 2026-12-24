@@ -1,5 +1,6 @@
 "use client";
 
+import { PiedeFoglio, TestataFoglio } from "@/components/ui/Comandi";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -174,7 +175,7 @@ export function SchedeList({ schede }: { schede: SchedaConMeta[] }) {
       {nuovaAperta && (
         <ModalDialog onClose={() => setNuovaAperta(false)}>
           <form data-fb-area="allenamenti.nuova-scheda" onSubmit={handleCrea} className="modal-panel flex w-full max-w-sm flex-col gap-4 p-5">
-            <h2 className="font-display text-base font-semibold">Nuova scheda</h2>
+            <TestataFoglio titolo="Nuova scheda" onIndietro={() => setNuovaAperta(false)} />
             <label className="flex flex-col gap-1.5">
               <span className="text-sm font-medium text-muted">Nome</span>
               <input
@@ -199,14 +200,11 @@ export function SchedeList({ schede }: { schede: SchedaConMeta[] }) {
                 {error}
               </p>
             )}
-            <div className="flex justify-end gap-3">
-              <button type="button" onClick={() => setNuovaAperta(false)} className="btn-secondary">
-                Annulla
-              </button>
+            <PiedeFoglio>
               <button type="submit" disabled={pending} className="btn-primary">
                 {pending ? "Creazione..." : "Crea e apri editor"}
               </button>
-            </div>
+            </PiedeFoglio>
           </form>
         </ModalDialog>
       )}

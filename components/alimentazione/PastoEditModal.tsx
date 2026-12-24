@@ -1,5 +1,6 @@
 "use client";
 
+import { PiedeFoglio, TestataFoglio } from "@/components/ui/Comandi";
 import { useState } from "react";
 import { MOMENTI, momentoDi, type Momento } from "@/lib/alimentazione/momenti";
 import { oraItalia } from "@/lib/oggi/giornata";
@@ -60,7 +61,7 @@ export function PastoEditModal({
   return (
     <Sheet onClose={onCancel} className="max-w-md p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]" area="alimentazione.modifica-pasto" entita={`pasto:${pasto.id}`} chiudiSuSfondo={false}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <h2 className="font-display text-base font-semibold">Modifica pasto</h2>
+        <TestataFoglio titolo="Modifica pasto" onIndietro={onCancel} />
         <div className="flex flex-wrap gap-2" role="group" aria-label="Quale pasto">
           {MOMENTI.map((m) => (
             <button
@@ -119,19 +120,16 @@ export function PastoEditModal({
           </p>
         )}
 
-        <div className="flex items-center justify-end gap-3">
+        <PiedeFoglio>
           {onDelete && (
             <button type="button" onClick={onDelete} className="btn-secondary mr-auto text-spesa">
               Elimina
             </button>
           )}
-          <button type="button" onClick={onCancel} className="btn-secondary">
-            Annulla
-          </button>
           <button type="submit" disabled={pending} className="btn-primary">
             {pending ? "Salvataggio..." : "Salva"}
           </button>
-        </div>
+        </PiedeFoglio>
       </form>
     </Sheet>
   );

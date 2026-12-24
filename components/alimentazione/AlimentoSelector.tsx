@@ -320,10 +320,7 @@ export function AlimentoSelector({
               {formError}
             </p>
           )}
-          <div className="flex gap-2">
-            <button type="button" onClick={handleCrea} disabled={pending} className="btn-primary">
-              {pending ? "Salvataggio..." : "Salva alimento"}
-            </button>
+          <div className="flex justify-end gap-2">
             <button
               type="button"
               onClick={() => {
@@ -333,6 +330,9 @@ export function AlimentoSelector({
               className="btn-secondary"
             >
               Annulla
+            </button>
+            <button type="button" onClick={handleCrea} disabled={pending} className="btn-primary">
+              {pending ? "Salvataggio..." : "Salva alimento"}
             </button>
           </div>
         </div>

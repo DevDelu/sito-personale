@@ -1,5 +1,6 @@
 "use client";
 
+import { PiedeFoglio, TestataFoglio } from "@/components/ui/Comandi";
 import { useState } from "react";
 import { campoSvuotabile } from "@/lib/agenda/campo-svuotabile";
 import type { EventoPatch } from "@/app/(private)/agenda/actions";
@@ -93,7 +94,7 @@ export function EventoFormModal({
   return (
     <ModalDialog onClose={onCancel}>
       <form data-fb-area="agenda.evento-form" data-fb-entita={evento ? `evento:${evento.id}` : undefined} onSubmit={handleSubmit} className="modal-panel flex w-full max-w-md flex-col gap-4 p-5">
-        <h2 className="font-display text-base font-semibold">{evento ? "Modifica evento" : "Nuovo evento"}</h2>
+        <TestataFoglio titolo={evento ? "Modifica evento" : "Nuovo evento"} onIndietro={onCancel} />
 
         <Field label="Titolo">
           <input
@@ -193,14 +194,11 @@ export function EventoFormModal({
           </p>
         )}
 
-        <div className="flex justify-end gap-3">
-          <button type="button" onClick={onCancel} className="btn-secondary">
-            Annulla
-          </button>
+        <PiedeFoglio>
           <button type="submit" disabled={pending} className="btn-primary">
             {pending ? "Salvataggio..." : "Salva"}
           </button>
-        </div>
+        </PiedeFoglio>
       </form>
     </ModalDialog>
   );

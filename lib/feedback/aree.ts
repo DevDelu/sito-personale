@@ -46,6 +46,7 @@ export const AREE_FEEDBACK = {
   // Investimenti
   "investimenti.overview.aggiorna-prezzi": "Investimenti › Overview › Aggiornamento prezzi",
   "investimenti.overview.riepilogo": "Investimenti › Overview › Riepilogo",
+  "investimenti.periodo": "Investimenti › Overview › Scegli le date",
   "investimenti.overview.grafici": "Investimenti › Overview › Grafici",
   "investimenti.posizioni": "Investimenti › Overview › Posizioni",
   "investimenti.gestione.riconciliazione": "Investimenti › Gestione › Riconciliazione",

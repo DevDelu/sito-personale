@@ -1,5 +1,6 @@
 "use client";
 
+import { PiedeFoglio, TestataFoglio } from "@/components/ui/Comandi";
 import { riduciImmagine } from "@/lib/carte/riduci-immagine";
 import { useMemo, useState } from "react";
 import { CardPlaceholder } from "./CardPlaceholder";
@@ -115,7 +116,7 @@ export function CardEditModal({
   return (
     <Sheet onClose={onCancel} className="max-w-md p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]" area="collezione.modifica-carta" entita={`carta:${carta.id}`} chiudiSuSfondo={false}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        <h2 className="font-display text-base font-semibold max-md:text-[22px]">Modifica {carta.name}</h2>
+        <TestataFoglio titolo={<>Modifica {carta.name}</>} onIndietro={onCancel} />
 
         <div className="flex items-center gap-4">
           <CardPlaceholder
@@ -234,14 +235,11 @@ export function CardEditModal({
           </p>
         )}
 
-        <div className="flex justify-end gap-3">
-          <button type="button" onClick={onCancel} className="btn-secondary">
-            Annulla
-          </button>
+        <PiedeFoglio>
           <button type="submit" disabled={pending || imagePending} className="btn-primary">
             {imagePending ? "Caricamento immagine..." : pending ? "Salvataggio..." : "Salva"}
           </button>
-        </div>
+        </PiedeFoglio>
       </form>
     </Sheet>
   );

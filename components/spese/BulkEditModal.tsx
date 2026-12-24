@@ -1,9 +1,10 @@
 "use client";
 
+import { PiedeFoglio, TestataFoglio } from "@/components/ui/Comandi";
 import { useMemo, useState } from "react";
 import { formatCurrency } from "@/lib/spese-utils";
 import { categoriaDelTipo } from "@/lib/spese/categoria-per-tipo";
-import { CategoriaSelector } from "./CategoriaSelector";
+import { CategoriaPickerSheet } from "./CategoriaPickerSheet";
 import { Sheet } from "@/components/ui/Sheet";
 import type { BulkMovimentoPatch } from "@/hooks/useBulkMovimentoMutations";
 import type { Categoria, Movimento, TipoCategoria } from "@/lib/types";
@@ -133,7 +134,7 @@ export function BulkEditModal({
       {fase === "campi" ? (
           <form onSubmit={handleContinua} className="flex flex-col gap-4">
             <div>
-              <h2 className="font-display text-base font-semibold">Modifica in blocco</h2>
+              <TestataFoglio titolo="Modifica in blocco" onIndietro={onCancel} />
               <p className="mt-1 text-sm text-muted">
                 {count} {count === 1 ? "movimento selezionato" : "movimenti selezionati"}. Attiva i
                 campi da sovrascrivere con lo stesso valore su tutte le righe.
@@ -147,7 +148,8 @@ export function BulkEditModal({
               disabled={!categoriaDisponibile}
               hint={!categoriaDisponibile ? "Selezione con tipi misti: attiva anche Tipo per poter cambiare categoria." : undefined}
             >
-              <CategoriaSelector
+              <CategoriaPickerSheet
+                obbligatoria
                 categorie={categorie}
                 tipo={categoriaTipoFiltro ?? "spesa"}
                 // Dopo un cambio di tipo la scelta di prima non vale più: si torna al segnaposto.
@@ -224,18 +226,15 @@ export function BulkEditModal({
               </p>
             )}
 
-            <div className="flex justify-end gap-3">
-              <button type="button" onClick={onCancel} className="btn-secondary">
-                Annulla
-              </button>
+            <PiedeFoglio>
               <button type="submit" className="btn-primary">
                 Continua
               </button>
-            </div>
+            </PiedeFoglio>
           </form>
         ) : (
           <div className="flex animate-fade-in flex-col gap-4">
-            <h2 className="font-display text-base font-semibold">Confermi la modifica in blocco?</h2>
+            <TestataFoglio titolo="Confermi la modifica in blocco?" onIndietro={() => setFase("campi")} />
             <p className="text-sm text-muted">
               Stai per modificare <strong className="text-foreground">{count}</strong>{" "}
               {count === 1 ? "movimento" : "movimenti"}:
@@ -259,10 +258,7 @@ export function BulkEditModal({
               </p>
             )}
 
-            <div className="flex justify-end gap-3">
-              <button type="button" onClick={() => setFase("campi")} className="btn-secondary">
-                Indietro
-              </button>
+            <PiedeFoglio>
               <button
                 type="button"
                 disabled={pending}
@@ -271,7 +267,7 @@ export function BulkEditModal({
               >
                 {pending ? "Applicazione..." : "Conferma"}
               </button>
-            </div>
+            </PiedeFoglio>
           </div>
         )}
     </Sheet>

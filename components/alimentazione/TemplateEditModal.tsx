@@ -1,5 +1,6 @@
 "use client";
 
+import { PiedeFoglio, TestataFoglio } from "@/components/ui/Comandi";
 import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { AlimentoSelector } from "./AlimentoSelector";
@@ -120,9 +121,7 @@ export function TemplateEditModal({
     <Sheet onClose={onCancel} className="max-w-lg p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]" area="alimentazione.modifica-template" entita={template ? `template-pasto:${template.id}` : undefined} chiudiSuSfondo={false}>
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className="flex flex-col gap-0.5">
-          <h2 className="font-display text-base font-semibold">
-            {isJolly ? "Jolly" : `${LABEL_GIORNO[giornoSettimana] ?? giornoSettimana} · ${LABEL_TIPO[tipoPasto]}`}
-          </h2>
+          <TestataFoglio titolo={isJolly ? "Jolly" : `${LABEL_GIORNO[giornoSettimana] ?? giornoSettimana} · ${LABEL_TIPO[tipoPasto]}`} onIndietro={onCancel} />
           <p className="text-sm text-muted">
             {isJolly
               ? "Alternativa veloce non legata a un giorno fisso, selezionabile manualmente dal quick-add."
@@ -198,23 +197,16 @@ export function TemplateEditModal({
           </p>
         )}
 
-        <div className="flex items-center justify-between gap-3">
-          {onDelete ? (
-            <button type="button" onClick={onDelete} disabled={pending} className="btn-secondary !text-spesa">
+        <PiedeFoglio>
+          {onDelete && (
+            <button type="button" onClick={onDelete} disabled={pending} className="btn-secondary mr-auto !text-spesa">
               Elimina
             </button>
-          ) : (
-            <span />
           )}
-          <div className="flex gap-3">
-            <button type="button" onClick={onCancel} className="btn-secondary">
-              Annulla
-            </button>
-            <button type="submit" disabled={pending} className="btn-primary">
-              {pending ? "Salvataggio..." : "Salva"}
-            </button>
-          </div>
-        </div>
+          <button type="submit" disabled={pending} className="btn-primary">
+            {pending ? "Salvataggio..." : "Salva"}
+          </button>
+        </PiedeFoglio>
       </form>
     </Sheet>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { PiedeFoglio, TestataFoglio } from "@/components/ui/Comandi";
 import { useState } from "react";
 import type { BulkSessionePatch } from "@/app/(private)/allenamenti/actions";
 import { ModalDialog } from "@/components/ui/ModalDialog";
@@ -62,7 +63,7 @@ export function BulkEditSessioniModal({
     <ModalDialog onClose={onCancel}>
       <form data-fb-area="allenamenti.modifica-sessioni-multipla" onSubmit={handleSubmit} className="modal-panel flex w-full max-w-sm flex-col gap-4 p-5">
         <div>
-          <h2 className="font-display text-base font-semibold">Modifica in blocco</h2>
+          <TestataFoglio titolo="Modifica in blocco" onIndietro={onCancel} />
           <p className="mt-1 text-sm text-muted">
             {count} {count === 1 ? "sessione selezionata" : "sessioni selezionate"}. Attiva i campi da
             sovrascrivere con lo stesso valore su tutte.
@@ -114,14 +115,11 @@ export function BulkEditSessioniModal({
           L&apos;operazione sovrascrive questi campi su tutte le sessioni selezionate e non è reversibile.
         </p>
 
-        <div className="flex justify-end gap-3">
-          <button type="button" onClick={onCancel} className="btn-secondary">
-            Annulla
-          </button>
+        <PiedeFoglio>
           <button type="submit" disabled={pending} className="btn-primary">
             {pending ? "Applicazione..." : "Conferma"}
           </button>
-        </div>
+        </PiedeFoglio>
       </form>
     </ModalDialog>
   );

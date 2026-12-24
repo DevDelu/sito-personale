@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { AlignLeft, MapPin, Pencil, Trash2, X } from "lucide-react";
+import { AlignLeft, MapPin, Pencil, Trash2, ChevronLeft } from "lucide-react";
 import { coloreEvento } from "@/lib/agenda/colori";
 import { eCompleanno } from "@/lib/agenda/compleanni-calendario";
 import { ultimoGiorno } from "@/lib/agenda/giorni-interi";
@@ -44,14 +44,14 @@ export function DettaglioEvento({
   return (
     <Riquadro punto={punto} area="agenda.dettaglio" etichetta={evento.titolo} onChiudi={onChiudi}>
       <div className="flex items-start gap-3">
+        <button type="button" onClick={onChiudi} aria-label="Indietro" className="foglio-indietro -mt-1.5">
+          <ChevronLeft className="h-6 w-6" strokeWidth={2.25} aria-hidden="true" />
+        </button>
         <span className="mt-2 h-3.5 w-3.5 shrink-0 rounded" style={{ backgroundColor: coloreEvento(evento) }} />
         <div className="min-w-0 flex-1">
           <p className="text-[19px] leading-snug break-words">{evento.titolo}</p>
           <p className="text-sm text-muted first-letter:uppercase">{quando(evento)}</p>
         </div>
-        <button type="button" onClick={onChiudi} aria-label="Chiudi" className="btn-icon shrink-0">
-          <X className="h-4 w-4" />
-        </button>
       </div>
       {evento.luogo && (
         <p className="flex gap-3 text-sm">
@@ -71,7 +71,7 @@ export function DettaglioEvento({
           </Link>
         ) : (
           <>
-            <button type="button" onClick={onElimina} className="btn-secondary flex items-center gap-1.5 hover:!text-spesa">
+            <button type="button" onClick={onElimina} className="btn-secondary mr-auto flex items-center gap-1.5 hover:!text-spesa">
               <Trash2 className="h-3.5 w-3.5" /> Elimina
             </button>
             <button type="button" onClick={onModifica} className="btn-primary flex items-center gap-1.5">

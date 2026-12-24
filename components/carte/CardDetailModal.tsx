@@ -1,8 +1,9 @@
 "use client";
 
+import { PiedeFoglio, TestataFoglio } from "@/components/ui/Comandi";
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { Pencil, Trash2, X } from "lucide-react";
+import { Pencil, Trash2 } from "lucide-react";
 import { CardPlaceholder } from "./CardPlaceholder";
 import {
   formatCurrency,
@@ -65,12 +66,7 @@ export function CardDetailModal({
   return (
     <Sheet onClose={onClose} className="max-w-md p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]" area="collezione.dettaglio-carta" entita={`carta:${carta.id}`}>
       <div className="flex flex-col gap-4">
-        <div className="flex items-start justify-between gap-2">
-          <h2 className="font-display text-base font-semibold max-md:text-[22px]">{carta.name}</h2>
-          <button type="button" onClick={onClose} aria-label="Chiudi" className="btn-icon">
-            <X className="h-4 w-4" />
-          </button>
-        </div>
+        <TestataFoglio titolo={carta.name} onIndietro={onClose} />
 
         <CardPlaceholder
           name={carta.name}
@@ -127,16 +123,16 @@ export function CardDetailModal({
           {carta.notes && <Row label="Note" value={carta.notes} />}
         </dl>
 
-        <div className="flex flex-col-reverse gap-3 md:flex-row md:justify-end">
-          <button type="button" onClick={onDelete} className="btn-secondary justify-center hover:!text-spesa">
+        <PiedeFoglio>
+          <button type="button" onClick={onDelete} className="btn-secondary mr-auto hover:!text-spesa">
             <Trash2 className="h-4 w-4" />
             Elimina
           </button>
-          <button type="button" onClick={onEdit} className="btn-primary justify-center">
+          <button type="button" onClick={onEdit} className="btn-primary">
             <Pencil className="h-4 w-4" />
             Modifica
           </button>
-        </div>
+        </PiedeFoglio>
       </div>
     </Sheet>
   );

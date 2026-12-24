@@ -1,5 +1,6 @@
 "use client";
 
+import { PiedeFoglio, TestataFoglio } from "@/components/ui/Comandi";
 import { useId, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -431,19 +432,16 @@ export function SchedaEditor({
       {chiedeNome && (
         <ModalDialog onClose={() => setChiedeNome(false)}>
           <form data-fb-area="allenamenti.nuovo-blocco" onSubmit={confermaNuovoBlocco} className="modal-panel flex w-full max-w-sm flex-col gap-4 p-5">
-            <h2 className="font-display text-base font-semibold">Nuovo blocco</h2>
+            <TestataFoglio titolo="Nuovo blocco" onIndietro={() => setChiedeNome(false)} />
             <label className="flex flex-col gap-1.5">
               <span className="text-sm font-medium text-muted">Nome</span>
               <input autoFocus value={nomeBozza} onChange={(e) => setNomeBozza(e.target.value)} placeholder="es. Trazioni e dip" className="field-input" />
             </label>
-            <div className="flex justify-end gap-3">
-              <button type="button" onClick={() => setChiedeNome(false)} className="btn-secondary">
-                Annulla
-              </button>
+            <PiedeFoglio>
               <button type="submit" disabled={!nomeBozza.trim()} className="btn-primary">
                 Continua
               </button>
-            </div>
+            </PiedeFoglio>
           </form>
         </ModalDialog>
       )}
@@ -507,7 +505,7 @@ export function SchedaEditor({
       {rinominandoBlocco && (
         <ModalDialog onClose={chiudiRinomina}>
           <div data-fb-area="allenamenti.rinomina-blocco" className="modal-panel flex w-full max-w-sm flex-col gap-4 p-5">
-            <h2 className="font-display text-base font-semibold">Rinomina blocco</h2>
+            <TestataFoglio titolo="Rinomina blocco" onIndietro={chiudiRinomina} />
             <label className="flex flex-col gap-1.5">
               <span className="text-sm font-medium text-muted">Nome blocco</span>
               <input
@@ -522,14 +520,11 @@ export function SchedaEditor({
                 {error}
               </p>
             )}
-            <div className="flex justify-end gap-3">
-              <button type="button" onClick={chiudiRinomina} className="btn-secondary">
-                Annulla
-              </button>
+            <PiedeFoglio>
               <button type="button" onClick={handleRinominaBlocco} disabled={pending} className="btn-primary">
                 {pending ? "Salvataggio..." : "Salva"}
               </button>
-            </div>
+            </PiedeFoglio>
           </div>
         </ModalDialog>
       )}
