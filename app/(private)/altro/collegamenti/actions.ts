@@ -13,6 +13,11 @@ function messaggio(e: unknown): string {
   return m;
 }
 
+function rinfresca() {
+  revalidatePath("/altro/collegamenti");
+  revalidatePath("/oggi/salute");
+}
+
 // La chiave arriva una volta sola, si prova con Garmin e si salva cifrata.
 export async function collega(chiave: string, prova: boolean): Promise<EsitoGarmin> {
   await requireWriter();
@@ -21,10 +26,10 @@ export async function collega(chiave: string, prova: boolean): Promise<EsitoGarm
   try {
     await collegaGarmin(k, prova === true);
     const giorni = await sincronizzaGarmin();
-    revalidatePath("/oggi/salute");
+    rinfresca();
     return { giorni };
   } catch (e) {
-    revalidatePath("/oggi/salute");
+    rinfresca();
     return { error: messaggio(e) };
   }
 }
@@ -33,10 +38,10 @@ export async function aggiornaGarmin(): Promise<EsitoGarmin> {
   await requireWriter();
   try {
     const giorni = await sincronizzaGarmin();
-    revalidatePath("/oggi/salute");
+    rinfresca();
     return { giorni };
   } catch (e) {
-    revalidatePath("/oggi/salute");
+    rinfresca();
     return { error: messaggio(e) };
   }
 }
@@ -45,7 +50,7 @@ export async function scollega(): Promise<EsitoGarmin> {
   await requireWriter();
   try {
     await scollegaGarmin();
-    revalidatePath("/oggi/salute");
+    rinfresca();
     return {};
   } catch (e) {
     return { error: messaggio(e) };

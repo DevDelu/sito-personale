@@ -106,6 +106,7 @@ export function GiornataPasti({
             </div>
           </div>
         </div>
+        {/* Solo desktop: su telefono c'è già il pulsante Parla. */}
         {eOggi && (
         <button type="button" className={a.voce} onClick={() => apriAssistente({ pagina: pathname })}>
           <AudioLines size={20} aria-hidden="true" />

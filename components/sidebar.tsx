@@ -7,7 +7,11 @@ import { interceptSessionNav } from "@/lib/allenamento/session-guard";
 import { PrivacyToggle } from "@/components/privacy-toggle";
 import { ThemeToggle } from "@/components/theme-toggle";
 
+// Pagine che si aprono da Altro.
+const DA_ALTRO = ["/impostazioni", "/prompt", "/feedback"];
+
 function isSectionActive(sectionHref: string, pathname: string): boolean {
+  if (sectionHref === "/altro" && DA_ALTRO.some((x) => pathname.startsWith(x))) return true;
   if (sectionHref === "#") return false;
   return pathname === sectionHref || pathname.startsWith(`${sectionHref}/`);
 }

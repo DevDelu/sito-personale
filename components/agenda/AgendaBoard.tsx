@@ -10,7 +10,6 @@ import { DayPanel } from "./DayPanel";
 import { DettaglioEvento } from "./DettaglioEvento";
 import { EventoFormModal } from "./EventoFormModal";
 import { NuovoEventoRapido, type BozzaEvento, type Punto } from "./NuovoEventoRapido";
-import { QuickAddBar } from "./QuickAddBar";
 import { eventoNelGiorno, giornoInizio } from "@/lib/agenda/prossimi";
 import type { EventoPatch } from "@/app/(private)/agenda/actions";
 import type { Evento } from "@/lib/agenda/types";
@@ -124,8 +123,6 @@ export function AgendaBoard({ eventi, periodo }: { eventi: Evento[]; periodo: Pe
   return (
     // Su schermi larghi il calendario è al centro e "Da fare" gli sta a fianco.
     <div className="flex flex-col gap-4 xl:grid xl:grid-cols-[minmax(0,1fr)_300px] xl:items-start">
-      <QuickAddBar onCreato={ricarica} />
-
       <CalendarView
         eventi={tutti}
         selezionata={giornoSelezionato}
@@ -164,8 +161,8 @@ export function AgendaBoard({ eventi, periodo }: { eventi: Evento[]; periodo: Pe
       )}
 
       {/* Dopo il calendario (23/12/2026); su schermi larghi gli sta a fianco. */}
-      <div className="xl:col-start-2 xl:row-span-4 xl:row-start-1">
-        <ProssimiImpegni eventi={eventi} onSelectEvent={(evento) => setDettaglio({ evento, punto: null })} />
+      <div className="xl:col-start-2 xl:row-span-3 xl:row-start-1">
+        <ProssimiImpegni eventi={eventi} giornoAperto={giornoSelezionato} onSelectEvent={(evento) => setDettaglio({ evento, punto: null })} />
       </div>
 
       {bozza && (

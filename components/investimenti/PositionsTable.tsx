@@ -24,7 +24,7 @@ export function PositionsTable({
   if (posizioni.length === 0) {
     return (
       <div className="card flex items-center justify-center p-8">
-        <p className="text-sm text-muted">Nessuna posizione aperta. Aggiungine una da Gestione.</p>
+        <p className="text-sm text-muted">Nessuna posizione aperta. Aggiungine una da Gestisci.</p>
       </div>
     );
   }

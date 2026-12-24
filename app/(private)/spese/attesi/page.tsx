@@ -1,17 +1,13 @@
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { ComandiTesta } from "@/components/shell/ComandiTesta";
 import { PagamentiAttesi } from "@/components/spese/PagamentiAttesi";
-import { SIDEBAR_SECTIONS } from "@/lib/sidebar-config";
 import { oggiItaliaISO } from "@/lib/cron/data-italia";
 import { getCorrezioniRicorrenti, getPagamentiAttesi, getSpesePerRicorrenti, getUscitePerAttesi } from "@/lib/spese/queries";
 import { elencoRicorrenti } from "@/lib/spese/ricorrenti";
 import { costoMensile, statoAttesa, suggerimenti } from "@/lib/spese/attesi";
 
 export const metadata: Metadata = { title: "Spese · Attesi" };
-
-const SPESE_SEGMENTI = SIDEBAR_SECTIONS.find((s) => s.id === "spese")!.subsections!.filter((s) => !s.label.startsWith("+"));
 
 export default async function AttesiPage() {
   const oggi = oggiItaliaISO();
@@ -25,8 +21,7 @@ export default async function AttesiPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Attesi" parent={{ href: "/spese", label: "Spese" }} action={<ComandiTesta />} />
-      <SegmentedControl items={SPESE_SEGMENTI} />
+      <PageHeader title="Attesi" parent={{ href: "/altro", label: "Altro" }} action={<ComandiTesta />} />
       <div className="hidden flex-col gap-1 md:flex">
         <h1 className="font-display text-xl font-semibold tracking-tight">Bollette e abbonamenti attesi</h1>
         <p className="text-sm text-muted">Cosa ti aspetti di pagare e se è già passato tra i movimenti caricati.</p>

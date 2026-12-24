@@ -201,7 +201,7 @@ export function RegoleCategorie({ regole, categorie }: { regole: RegolaConCatego
                     <>
                       <p>
                         {storico.trovati === 1 ? "1 movimento passato" : `${storico.trovati} movimenti passati`} con «{r.contiene}» nel titolo o nella
-                        descrizione passeranno a <b>{r.categoria}</b>. Si può correggere a mano da Gestione.
+                        descrizione passeranno a <b>{r.categoria}</b>. Si può correggere a mano da Spese, Vedi tutti.
                       </p>
                       <div className="mt-2 flex flex-wrap gap-2">
                         <button

@@ -14,12 +14,6 @@ import { ScegliGiorno } from "@/components/alimentazione/ScegliGiorno";
 import s from "@/components/oggi/giornata.module.css";
 import { Toast } from "@/components/toast";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { SIDEBAR_SECTIONS } from "@/lib/sidebar-config";
-
-const ALIMENTAZIONE_SEGMENTI = SIDEBAR_SECTIONS.find((s) => s.id === "alimentazione")!.subsections!.filter(
-  (s) => !s.label.startsWith("+")
-);
 
 export const metadata: Metadata = { title: "Alimentazione" };
 
@@ -48,7 +42,6 @@ export default async function AlimentazionePage({
     <div data-fb-area="alimentazione.overview.pagina" className="flex flex-col gap-6">
       {added && <Toast message="Pasto aggiunto" />}
       <PageHeader title="Alimentazione" />
-      <SegmentedControl items={ALIMENTAZIONE_SEGMENTI} />
 
       <div className="hidden flex-col gap-1 md:flex">
         <h1 className="font-display text-2xl font-semibold tracking-tight">Alimentazione</h1>

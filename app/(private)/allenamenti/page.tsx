@@ -4,10 +4,6 @@ import { getImpegniFissi, getSchedeConMeta, getSessioniFatte } from "@/lib/allen
 import { impegnoDiOggi, numeriMese, serieSettimane, settimana } from "@/lib/allenamento/panoramica";
 import { PanoramicaAllenamento } from "@/components/allenamento/PanoramicaAllenamento";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { SIDEBAR_SECTIONS } from "@/lib/sidebar-config";
-
-const ALLENAMENTI_SEGMENTI = SIDEBAR_SECTIONS.find((s) => s.id === "allenamenti")!.subsections!;
 
 export const metadata: Metadata = { title: "Allenamento" };
 
@@ -25,9 +21,7 @@ export default async function AllenamentoPage() {
   return (
     <div data-fb-area="allenamenti.overview.pagina" className="flex flex-1 flex-col gap-4 md:mx-auto md:w-full md:max-w-3xl">
       <PageHeader title="Allenamento" />
-      <SegmentedControl items={ALLENAMENTI_SEGMENTI} />
       <PanoramicaAllenamento
-        oggi={oggi}
         settimana={settimana(oggi, sessioni, impegni)}
         serie={serieSettimane(sessioni, oggi)}
         mese={numeriMese(sessioni, oggi)}

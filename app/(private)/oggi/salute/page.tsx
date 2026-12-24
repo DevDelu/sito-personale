@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
-import { Droplet, Dumbbell, Footprints, HeartPulse, Moon, Scale, Watch } from "lucide-react";
+import { Droplet, Footprints, HeartPulse, Moon, Scale } from "lucide-react";
 import { BarraGiornata } from "@/components/oggi/BarraGiornata";
 import { Acqua } from "@/components/oggi/Acqua";
-import { Garmin } from "@/components/oggi/Garmin";
+import { AggiornaGarmin } from "@/components/oggi/AggiornaGarmin";
 import { media, oreSonno, type GiornoSalute } from "@/lib/garmin/dati";
 import { getSaluteGarmin } from "@/lib/garmin/queries";
 import { oggiItaliaISO } from "@/lib/cron/data-italia";
 import { getAcquaTraDate } from "@/lib/oggi/queries";
-import { getSchede, getSessioniFatte } from "@/lib/allenamento/queries";
 import { getPesoCorporeoTraDate } from "@/lib/alimentazione/queries";
 import { OBIETTIVO_ACQUA_ML } from "@/lib/oggi/vita";
 import s from "@/components/oggi/giornata.module.css";
@@ -23,33 +22,19 @@ const piu = (iso: string, n: number) => {
   return d.toISOString().slice(0, 10);
 };
 const LETTERE = ["L", "M", "M", "G", "V", "S", "D"];
-const COLORI = ["var(--lp-orange)", "var(--lp-sky)", "var(--lp-green)", "var(--lp-violet)", "var(--lp-red)", "var(--lp-blue)"];
 
 export default async function SalutePage() {
   const oggi = oggiItaliaISO();
-  const lunedi = piu(oggi, -((new Date(`${oggi}T12:00:00Z`).getUTCDay() + 6) % 7));
-  const settimana = Array.from({ length: 7 }, (_, i) => piu(lunedi, i));
   const ultimi7 = Array.from({ length: 7 }, (_, i) => piu(oggi, i - 6));
 
-  const [acquaRes, sessioniRes, schedeRes, pesoRes, garminRes] = await Promise.allSettled([
+  const [acquaRes, pesoRes, garminRes] = await Promise.allSettled([
     getAcquaTraDate(ultimi7[0], oggi),
-    getSessioniFatte(),
-    getSchede({ includeArchiviate: true }),
     getPesoCorporeoTraDate(piu(oggi, -90), oggi),
     getSaluteGarmin(ultimi7[0], oggi),
   ]);
 
   const acqua = acquaRes.status === "fulfilled" ? acquaRes.value : null;
   const mlPer = new Map((acqua?.giorni ?? []).map((g) => [g.data, g.ml]));
-
-  const nomi = new Map(schedeRes.status === "fulfilled" ? schedeRes.value.map((x) => [x.id, x.nome]) : []);
-  const sessioni = sessioniRes.status === "fulfilled" ? sessioniRes.value.filter((x) => x.data >= lunedi && x.data <= settimana[6]) : null;
-  const righe = new Map<string, Set<string>>();
-  for (const x of sessioni ?? []) {
-    const nome = (x.scheda_id && nomi.get(x.scheda_id)) || "Allenamento";
-    if (!righe.has(nome)) righe.set(nome, new Set());
-    righe.get(nome)!.add(x.data);
-  }
 
   const garmin = garminRes.status === "fulfilled" ? garminRes.value : null;
   const perGiorno = new Map((garmin?.giorni ?? []).map((g) => [g.data, g]));
@@ -59,7 +44,15 @@ export default async function SalutePage() {
   const obiettivoPassi = ultimoCon("passi_obiettivo")?.passi_obiettivo ?? 10_000;
   const notte = ultimoCon("sonno_min");
   const cuore = ultimoCon("battito_riposo");
-  const attesa = !garmin ? "Non disponibile, riprova tra poco." : garmin.garmin ? "Ancora nessun dato dall'orologio." : "Arriva appena colleghi l'orologio, qui sotto.";
+  const attesa: ReactNode = !garmin ? (
+    "Non disponibile, riprova tra poco."
+  ) : garmin.garmin ? (
+    "Ancora nessun dato dall'orologio."
+  ) : (
+    <>
+      Arriva appena colleghi l&apos;orologio in <LinkCollegamenti />.
+    </>
+  );
 
   const pesate = pesoRes.status === "fulfilled" ? [...pesoRes.value].sort((a, b) => a.data.localeCompare(b.data)) : null;
   const ultimo = pesate?.at(-1) ?? null;
@@ -71,7 +64,13 @@ export default async function SalutePage() {
       <div data-anima className={s.home}>
         <header data-fb-area="oggi.salute.titolo">
           <h1 className={v.titolo}>Corpo e riposo</h1>
-          <p className={v.sottotitolo}>Acqua, movimento, sonno e battito in un posto solo.</p>
+          <p className={v.sottotitolo}>Acqua, passi, sonno, battito e peso in un posto solo.</p>
+          {garmin?.garmin?.stato === "scaduto" && (
+            <p role="status" className={v.sottotitolo}>
+              La chiave di Garmin non vale più, i dati sono fermi: rinnovala in <LinkCollegamenti />.
+            </p>
+          )}
+          {garmin?.garmin?.stato === "connesso" && <AggiornaGarmin ultimo={garmin.garmin.ultimo_sync} />}
         </header>
 
         <section data-fb-area="oggi.salute.acqua" className={s.card} style={{ "--c": "var(--lp-sky)" } as CSSProperties}>
@@ -103,43 +102,6 @@ export default async function SalutePage() {
                 })}
               </div>
             </>
-          )}
-        </section>
-
-        <section data-fb-area="oggi.salute.allenamento" className={s.card} style={{ "--c": "var(--lp-orange)" } as CSSProperties}>
-          <div className={s.cardTesta}>
-            <span className={s.icona}>
-              <Dumbbell size={22} aria-hidden="true" />
-            </span>
-            <div>
-              <h2 className={s.cardTitolo}>Settimana di allenamento</h2>
-              <p className={s.cardSotto}>
-                {sessioni === null
-                  ? "Non disponibile."
-                  : sessioni.length
-                    ? [...righe].map(([n, d]) => `${n} ${d.size} ${d.size === 1 ? "volta" : "volte"}`).join(", ")
-                    : "Nessuna sessione questa settimana."}
-              </p>
-            </div>
-            <Link prefetch={false} href="/allenamenti" className={s.cardAzione} style={{ color: "var(--lp-orange)" }}>
-              Apri
-            </Link>
-          </div>
-          {righe.size > 0 && (
-            <div className={v.settimana}>
-              <span />
-              {LETTERE.map((l, i) => (
-                <b key={i}>{l}</b>
-              ))}
-              {[...righe].map(([nome, giorni], r) => (
-                <div key={nome} className="contents">
-                  <span className="nome">{nome}</span>
-                  {settimana.map((g) => (
-                    <i key={g} style={giorni.has(g) ? { background: COLORI[r % COLORI.length] } : undefined} />
-                  ))}
-                </div>
-              ))}
-            </div>
           )}
         </section>
 
@@ -231,19 +193,16 @@ export default async function SalutePage() {
             </>
           )}
         </section>
-
-        <section data-fb-area="oggi.salute.garmin" className={s.card} style={{ "--c": "var(--lp-sky)" } as CSSProperties}>
-          <Testa icona={<Watch size={22} aria-hidden="true" />} titolo="Orologio Garmin" sotto="Passi, sonno e battito, in sola lettura" />
-          {!garmin ? (
-            <p className={s.vuoto}>Non disponibile, riprova tra poco.</p>
-          ) : garmin.mancaTabella ? (
-            <p className={s.vuoto}>Manca la migration 048 su Supabase (supabase/048_salute_ricorrenti.sql).</p>
-          ) : (
-            <Garmin garmin={garmin.garmin} />
-          )}
-        </section>
       </div>
     </div>
+  );
+}
+
+function LinkCollegamenti() {
+  return (
+    <Link prefetch={false} href="/altro/collegamenti#garmin" className="font-semibold underline">
+      Chiavi e collegamenti
+    </Link>
   );
 }
 

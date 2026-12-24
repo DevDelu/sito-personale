@@ -37,8 +37,6 @@ export function AllocationChart({ posizioni }: { posizioni: Posizione[] }) {
     );
   }
 
-  const totaleValore = data.reduce((s, d) => s + d.totale, 0);
-
   return (
     <div className="card flex w-full flex-1 flex-col justify-center gap-6 p-5">
       <div
@@ -81,10 +79,11 @@ export function AllocationChart({ posizioni }: { posizioni: Posizione[] }) {
           </PieChart>
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-          <span className="importo text-[26px] leading-none" style={{ fontFamily: "var(--app-serif)" }}>
-            {formatCurrency(totaleValore)}
+          {/* Il valore totale sta già in cima alla pagina: qui la quota più grande. */}
+          <span className="text-[26px] leading-none" style={{ fontFamily: "var(--app-serif)" }}>
+            {data[0].percentuale.toFixed(0)}%
           </span>
-          <span className="mt-1 text-[12px] text-muted">Valore attuale</span>
+          <span className="mt-1 text-[12px] text-muted">{data[0].nome}</span>
         </div>
       </div>
       {/* Nome, quota e valore per ogni tipo, con la barra per confrontarli a colpo d'occhio. */}

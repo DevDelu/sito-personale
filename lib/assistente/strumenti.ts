@@ -18,7 +18,7 @@ import { categoriaPerNome } from "./categorie";
 import { routeModello } from "./pagina";
 import { chiudiBozza } from "./bozze";
 import { leggiEvento, riepilogoEvento } from "./evento";
-import { bozzeDaChiudere, esitoSenzaBozze } from "./bozze-visibili";
+import { bozzaDaSostituire, bozzeDaChiudere, esitoSenzaBozze, NOTA_SOLO_PULSANTE } from "./bozze-visibili";
 import { dataValida, formattaEuro } from "./date";
 import type { DefinizioneStrumento } from "./groq";
 import { opzionaliNullabili } from "./schema-strumenti";
@@ -47,8 +47,8 @@ export type Contesto = {
   attrito?: AttritoEvento;
 };
 
-// Finestra in cui "conferma" a voce vale per le bozze ancora aperte: oltre,
-// una bozza dimenticata non si conferma per sbaglio giorni dopo.
+// Finestra delle bozze ancora aperte che il modello può annullare o che una
+// correzione può sostituire: oltre, una bozza dimenticata non si tocca.
 const FINESTRA_CONFERMA_MIN = 30;
 
 type Args = Record<string, unknown>;
@@ -61,7 +61,7 @@ export const DEFINIZIONI: DefinizioneStrumento[] = opzionaliNullabili([
     function: {
       name: "proponi_movimento",
       description:
-        "Prepara una spesa o un'entrata da registrare. Non la salva: Lorenzo la conferma con un bottone. Chiamala una volta per ogni movimento citato.",
+        "Prepara una spesa o un'entrata da registrare. Non la salva: si salva solo quando Lorenzo tocca Conferma. Chiamala una volta per ogni movimento citato; se Lorenzo corregge una proposta ancora in attesa, richiamala con correzione: true.",
       parameters: {
         type: "object",
         properties: {
@@ -71,6 +71,7 @@ export const DEFINIZIONI: DefinizioneStrumento[] = opzionaliNullabili([
           data: { type: "string", description: "YYYY-MM-DD. Ometti se è oggi" },
           categoria: { type: "string", description: "Una delle categorie esistenti del tipo giusto" },
           descrizione: { type: "string" },
+          correzione: { type: "boolean", description: "true se Lorenzo sta correggendo una proposta precedente non ancora confermata: la nuova la sostituisce" },
         },
         required: ["tipo", "titolo", "importo"],
       },
@@ -81,10 +82,10 @@ export const DEFINIZIONI: DefinizioneStrumento[] = opzionaliNullabili([
     function: {
       name: "gestisci_bozze_in_attesa",
       description:
-        "Conferma o annulla spese, pasti ed eventi proposti negli ultimi minuti e non ancora confermati. Usala SOLO se Lorenzo lo chiede esplicitamente (\"sì, conferma\", \"salvale\", \"annulla\").",
+        "Annulla spese, pasti ed eventi proposti negli ultimi minuti e non ancora confermati, SOLO se Lorenzo chiede di annullarli. Non può confermare né salvare: quello lo fa solo Lorenzo toccando Conferma.",
       parameters: {
         type: "object",
-        properties: { azione: { type: "string", enum: ["conferma", "annulla"] } },
+        properties: { azione: { type: "string", enum: ["annulla"] } },
         required: ["azione"],
       },
     },
@@ -140,7 +141,7 @@ export const DEFINIZIONI: DefinizioneStrumento[] = opzionaliNullabili([
     function: {
       name: "proponi_pasto",
       description:
-        "Prepara un pasto da registrare quando Lorenzo dice cosa ha mangiato. Non lo salva: Lorenzo lo conferma con un bottone o dicendo \"conferma\". Una chiamata per pasto, con tutti gli alimenti. Stima i grammi se non li dice (porzione normale) e dai SEMPRE anche kcal e macro stimati per la porzione: valgono i valori del catalogo o delle tabelle nutrizionali se l'alimento si trova lì, la stima serve da controllo. Compila sempre `inglese`.",
+        "Prepara un pasto da registrare quando Lorenzo dice cosa ha mangiato. Non lo salva: si salva solo quando Lorenzo tocca Conferma. Se corregge un pasto ancora in attesa, richiamala con correzione: true. Una chiamata per pasto, con tutti gli alimenti. Stima i grammi se non li dice (porzione normale) e dai SEMPRE anche kcal e macro stimati per la porzione: valgono i valori del catalogo o delle tabelle nutrizionali se l'alimento si trova lì, la stima serve da controllo. Compila sempre `inglese`.",
       parameters: {
         type: "object",
         properties: {
@@ -164,6 +165,7 @@ export const DEFINIZIONI: DefinizioneStrumento[] = opzionaliNullabili([
               required: ["alimento", "grammi", "kcal"],
             },
           },
+          correzione: { type: "boolean", description: "true se Lorenzo sta correggendo una proposta precedente non ancora confermata: la nuova la sostituisce" },
         },
         required: ["voci"],
       },
@@ -174,7 +176,7 @@ export const DEFINIZIONI: DefinizioneStrumento[] = opzionaliNullabili([
     function: {
       name: "proponi_evento",
       description:
-        "Prepara un evento o appuntamento da mettere in agenda (e su Google Calendar). Non lo salva: Lorenzo lo conferma con un bottone o dicendo \"conferma\". Una chiamata per evento. Se manca il giorno chiedilo prima.",
+        "Prepara un evento o appuntamento da mettere in agenda (e su Google Calendar). Non lo salva: si salva solo quando Lorenzo tocca Conferma. Se corregge un evento ancora in attesa, richiamala con correzione: true. Una chiamata per evento. Se manca il giorno chiedilo prima.",
       parameters: {
         type: "object",
         properties: {
@@ -184,6 +186,7 @@ export const DEFINIZIONI: DefinizioneStrumento[] = opzionaliNullabili([
           ora_fine: { type: "string", description: "HH:MM. Ometti se non la dice: vale un'ora" },
           data_fine: { type: "string", description: "YYYY-MM-DD, solo se finisce in un altro giorno" },
           luogo: { type: "string" },
+          correzione: { type: "boolean", description: "true se Lorenzo sta correggendo una proposta precedente non ancora confermata: la nuova la sostituisce" },
         },
         required: ["titolo", "data"],
       },
@@ -216,6 +219,24 @@ export const DEFINIZIONI: DefinizioneStrumento[] = opzionaliNullabili([
   },
 ]);
 
+// Correzione: la proposta nuova prende il posto della precedente dello stesso
+// genere ancora in attesa, che si annulla (resta una sola card da confermare).
+async function sostituisciPrecedente(args: Args, ctx: Contesto, tipoNuovo: string, idNuovo: string) {
+  if (args.correzione !== true) return;
+  const da = new Date(Date.now() - FINESTRA_CONFERMA_MIN * 60_000).toISOString();
+  const { data, error } = await createAdminClient()
+    .from("assistente_bozze")
+    .select("id, tipo, created_at")
+    .eq("stato", "in_attesa")
+    .gte("created_at", da);
+  if (error) throw new Error(error.message);
+  const viste = [...(ctx.bozzeViste ?? []), ...ctx.bozze.map((b) => b.id)];
+  const vecchia = bozzaDaSostituire(data ?? [], tipoNuovo, ctx.canale, viste, idNuovo);
+  if (!vecchia) return;
+  const esito = await chiudiBozza(vecchia.id, "annulla");
+  if (esito.ok) ctx.bozzeChiuse.push({ id: vecchia.id, stato: "annullata", messaggio: "Sostituita dalla correzione" });
+}
+
 async function proponiMovimento(args: Args, ctx: Contesto) {
   const tipo = args.tipo === "entrata" ? "entrata" : "spesa";
   const titolo = testo(args.titolo);
@@ -240,6 +261,7 @@ async function proponiMovimento(args: Args, ctx: Contesto) {
     .select("id")
     .single();
   if (error) throw new Error(error.message);
+  await sostituisciPrecedente(args, ctx, tipo, riga.id);
 
   const riepilogo =
     `${tipo === "spesa" ? "💸 Spesa" : "💰 Entrata"}: ${titolo} — ${formattaEuro(importo)}\n` +
@@ -278,6 +300,7 @@ async function proponiPasto(args: Args, ctx: Contesto) {
     .select("id")
     .single();
   if (error) throw new Error(/importo|pasto|check/i.test(error.message) ? "Manca la migration 043 su Supabase per registrare i pasti a voce." : error.message);
+  await sostituisciPrecedente(args, ctx, "pasto", riga.id);
   const riepilogo = riepilogoPasto(momento, data as string, voci);
   ctx.bozze.push({ id: riga.id, riepilogo, momento });
   return { bozza_creata: true, kcal_totali: kcal, riepilogo, nota: "Lorenzo vedrà Conferma/Annulla e può cambiare il pasto dalla card: non chiedere altra conferma." };
@@ -294,6 +317,7 @@ async function proponiEvento(args: Args, ctx: Contesto) {
     .select("id")
     .single();
   if (error) throw new Error(error.message);
+  await sostituisciPrecedente(args, ctx, "evento", riga.id);
   const riepilogo = riepilogoEvento(titolo, evento);
   ctx.bozze.push({ id: riga.id, riepilogo });
   return { bozza_creata: true, riepilogo, nota: "Lorenzo vedrà Conferma/Annulla: non chiedere altra conferma." };
@@ -303,7 +327,9 @@ const etichettaBozza = (b: { titolo: string; importo: number | null; tipo?: stri
   b.importo === null ? b.titolo : `${b.titolo} ${formattaEuro(Number(b.importo))}`;
 
 async function gestisciBozze(args: Args, ctx: Contesto) {
-  const azione = args.azione === "annulla" ? "annulla" : args.azione === "conferma" ? "conferma" : null;
+  // Confermare non è mai del modello: si salva solo col tocco su Conferma.
+  if (args.azione === "conferma") return { nessun_movimento_salvato: true, nota: NOTA_SOLO_PULSANTE };
+  const azione = args.azione === "annulla" ? "annulla" : null;
   if (!azione) return { errore: "Azione non valida." };
   const admin = createAdminClient();
   const da = new Date(Date.now() - FINESTRA_CONFERMA_MIN * 60_000).toISOString();
@@ -331,7 +357,7 @@ async function gestisciBozze(args: Args, ctx: Contesto) {
       ctx.bozzeChiuse.push({ id: b.id, stato: b.stato });
     }
   }
-  // Valgono anche le bozze nate in questo stesso messaggio ("segna e conferma").
+  // Valgono anche le bozze nate in questo stesso messaggio ("segna e annulla").
   const viste = [...(ctx.bozzeViste ?? []), ...ctx.bozze.map((b) => b.id)];
   const scelte = bozzeDaChiudere(data ?? [], azione, ctx.canale, viste);
   if (!scelte.length) return esitoSenzaBozze(giaGestite, aperte.size > 0);

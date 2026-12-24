@@ -8,7 +8,6 @@ import {
   Dumbbell,
   Footprints,
   Moon,
-  Plus,
   Sun,
   TrendingUp,
   Wallet,
@@ -107,7 +106,7 @@ export function HomeGiornata({ dati }: { dati: DatiHome }) {
             <h1 className={s.saluto}>
               {saluto(ora)},<em>{dati.nome}</em>
             </h1>
-            <Riassunto dati={dati} adesso={ora_} />
+            <Riassunto dati={dati} />
             <RigaCuriosa righe={dati.curiosita} inizio={Math.floor(dati.oraIniziale)} />
           </div>
           <Anello blocchi={blocchi} ora={ora} adesso={ora_} disponibile={dati.blocchi !== null} />
@@ -130,7 +129,8 @@ export function HomeGiornata({ dati }: { dati: DatiHome }) {
   );
 }
 
-function Riassunto({ dati, adesso }: { dati: DatiHome; adesso: ReturnType<typeof calcolaAdesso> }) {
+// L'impegno di adesso sta già nell'orologio: qui solo le spese.
+function Riassunto({ dati }: { dati: DatiHome }) {
   const { spese } = dati;
   return (
     <>
@@ -154,13 +154,6 @@ function Riassunto({ dati, adesso }: { dati: DatiHome; adesso: ReturnType<typeof
           <>Spese non disponibili.</>
         )}
       </p>
-      {adesso.tipo !== "libero" && (
-        <p className={s.riassuntoNota}>
-          {adesso.tipo === "in-corso" ? "Adesso: " : "Dopo: "}
-          <b>{adesso.blocco.titolo}</b>
-          {adesso.tipo === "in-corso" ? `, finisce alle ${hm(adesso.blocco.fine)}` : ` alle ${hm(adesso.blocco.inizio)}`}.
-        </p>
-      )}
     </>
   );
 }
@@ -174,7 +167,7 @@ function RigaCuriosa({ righe, inizio }: { righe: Curiosita[]; inizio: number }) 
     <button type="button" className={s.curiosita} onClick={() => setSalto((n) => n + 1)} aria-live="polite">
       <span key={salto}>
         {c.prima}
-        <b>{c.importo ? <Importo>{c.valore}</Importo> : c.valore}</b>
+        <b>{c.valore}</b>
         {c.dopo}
       </span>
     </button>
@@ -336,7 +329,7 @@ function Lineetta({ valori }: { valori: number[] }) {
 
 function Tessere({ dati }: { dati: DatiHome }) {
   const { spese, portafoglio, salute, kcal, allenamento } = dati;
-  const attesaOrologio = !salute ? "non disponibile" : salute.collegato ? "in arrivo dall'orologio" : "collega il Garmin";
+  const attesaOrologio = !salute ? "non disponibile" : salute.collegato ? "in arrivo dall'orologio" : "orologio da collegare";
   const confronto = spese && spese.mesePrima !== null && spese.mesePrima > 0 ? spese.mese / spese.mesePrima : null;
   return (
     <>
@@ -434,10 +427,10 @@ function Tessere({ dati }: { dati: DatiHome }) {
 const giornoCorto = new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "short", timeZone: "UTC" });
 
 function UltimeSpese({ dati }: { dati: DatiHome }) {
-  const { movimenti, spese } = dati;
+  const { movimenti } = dati;
   return (
     <>
-      {/* Tutta la card apre Spese; il pulsante in fondo resta un tocco a parte. */}
+      {/* Tutta la card apre Spese. */}
       <Link prefetch={false} href="/spese" className={s.tutta} aria-label="Apri le Spese" />
       <div className={s.cardTesta}>
         <span className={s.icona}>
@@ -445,11 +438,6 @@ function UltimeSpese({ dati }: { dati: DatiHome }) {
         </span>
         <div>
           <h2 className={s.cardTitolo}>Ultimi movimenti</h2>
-          {spese && (
-            <p className={s.cardSotto}>
-              Oggi <Importo>{euro.format(spese.oggi)}</Importo> · ieri <Importo>{euro.format(spese.ieri)}</Importo>
-            </p>
-          )}
         </div>
       </div>
       {movimenti === null ? (
@@ -479,9 +467,6 @@ function UltimeSpese({ dati }: { dati: DatiHome }) {
           ))}
         </ul>
       )}
-      <Link prefetch={false} href="/spese/nuovo" className={`${s.pulsante} ${s.sopra}`}>
-        <Plus size={18} aria-hidden="true" /> Aggiungi una spesa
-      </Link>
     </>
   );
 }

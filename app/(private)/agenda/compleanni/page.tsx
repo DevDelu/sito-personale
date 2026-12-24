@@ -12,7 +12,7 @@ export default async function CompleanniPage() {
   const { compleanni, mancaTabella } = await getCompleanni();
   return (
     <div data-fb-area="agenda.compleanni.pagina" className="flex flex-col gap-6">
-      <PageHeader title="Compleanni" parent={{ href: "/agenda", label: "Agenda" }} />
+      <PageHeader title="Compleanni" parent={{ href: "/altro", label: "Altro" }} />
       <div className="hidden flex-col gap-1 md:flex">
         <h1 className="font-display text-2xl font-semibold tracking-tight">Compleanni</h1>
         <p className="text-sm text-muted">Ti avviso un mese prima, due settimane prima per il regalo e il giorno stesso, alle 9. Si vedono in agenda e su Google Calendar.</p>

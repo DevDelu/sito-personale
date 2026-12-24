@@ -153,27 +153,30 @@ Supabase vivono in `lib/<dominio>/queries.ts`, mai inline nei componenti.
   regole in `lib/shell/avvio.ts`: a ogni lancio e al ritorno dopo 30 minuti in background, tranne notifiche, che il service
   worker segna con `#da-notifica`, e sessioni di allenamento). Login, reset password, `/login` da loggato e `start_url` della PWA
   portano qui; prima pillola della navigazione) in stile life planner, dal prototipo "Radar home giornata" (20/12/2026):
-  cielo che cambia da solo col sole vero (`altezzaSole()`, nessuna scelta manuale) e segue il tema (panna o nero, colori `--hero-*` in `giornata.module.css`); riquadri in quest'ordine: spese di oggi, mese, portafoglio, kcal, passi, sonno, allenamento
-  (sotto il saluto una curiosità che cambia ogni ora o toccandola, `lib/oggi/curiosita.ts`, testata: solo dati già letti; l'orologio sta al centro dello spazio che resta;
+  cielo che cambia da solo col sole vero (`altezzaSole()`, nessuna scelta manuale) e segue il tema (panna o nero, colori `--hero-*` in `giornata.module.css`); nel saluto solo le spese di oggi e la curiosità (mai un numero già nei riquadri); riquadri in quest'ordine: spese di oggi, mese, portafoglio, kcal, passi, sonno, allenamento
+  (sotto il saluto una curiosità che cambia ogni ora o toccandola, `lib/oggi/curiosita.ts`, testata: solo dati già letti; l'orologio sta al centro dello spazio che resta: su telefono la card ha altezza fissa e, se il testo cresce, si stringe l'orologio;
   Sonno e Passi aprono la loro scheda in Salute, `/oggi/salute#sonno`; il portafoglio ha solo una lineetta), ultimi movimenti (tutta la card apre
   Spese) e "La tua giornata" (tutta la card apre l'Agenda: impegno di adesso o il prossimo, linea delle ore, cosa arriva nei prossimi 7 giorni). Niente
   statistiche, "ore piene" né grafico del portafoglio (tolti il 23/12/2026). Solo dati veri, logica pura in `lib/oggi/giornata.ts`
   (testata), ogni lettura in `Promise.allSettled` con "non disponibile"; nessuna chiamata esterna (prezzi già
   salvati). Numeri grandi in serif di sistema (`ui-serif`/New York), nessun font scaricato. Questa direzione
   sostituisce le scelte del 16/12 sulla home (solo tema chiaro, niente illustrazioni).
-- Sezioni della home (pillole in alto, `NavGiornata`): Oggi, Spese, Investimenti, `/oggi/salute` (bicchiere d'acqua che si riempie, settimana di
-  allenamento dalle sessioni, passi, sonno, battito, peso), `/oggi/collezione` (vetrina delle carte più care, immagini senza ottimizzazione Vercel) e
+- Sezioni della home (pillole in alto, `NavGiornata`): Oggi, Spese, Investimenti, `/oggi/salute` (bicchiere d'acqua che si riempie,
+  passi, sonno, battito, peso; la settimana di allenamento è stata tolta il 24/12/2026: sta in Allenamenti), `/oggi/collezione` (vetrina delle carte più care, immagini senza ottimizzazione Vercel) e
   `/oggi/diario` (prima "Com'è andata oggi?" con cinque faccine animate, `Faccia.tsx`, che si salvano al tocco, e la nota; poi l'anno in pixel; in fondo quante giornate per umore e le serie). Obiettivi tolti il 23/12/2026 (le tabelle `obiettivi` e
   `obiettivi_tappe` restano, solo nel backup). Tabelle `diario`, `acqua_giorni` (`042_vita.sql`); logica pura in `lib/oggi/vita.ts`. La card "Chiudi la giornata" in home è stata tolta il 23/12/2026.
-- **Agenda** (22/12/2026) sul modello di Google Calendar: clic su un riquadro = `NuovoEventoRapido`, trascinando si sceglie la
+- **Agenda** (22/12/2026) sul modello di Google Calendar: la barra "Aggiungi al volo" è stata tolta il 24/12/2026 e "Oggi" compare solo se si guarda un altro periodo; clic su un riquadro = `NuovoEventoRapido`, trascinando si sceglie la
   durata, clic su un evento = `DettaglioEvento`; anche su telefono il primo tocco su un giorno crea. **Gotcha iOS**: dopo il tocco arrivano i clic di compatibilità nello stesso punto, `Riquadro` li ignora (altrimenti si richiude subito). Calendario prima, "Da fare" sotto. In vista Mese i titoli stanno nelle celle, tenui (`--ev` = colore dell'evento), anche su telefono (11px, eccezione voluta). Creando o modificando, l'evento parte **subito** per Google (`inviaSubitoAGoogle()`, id Google = uuid senza trattini, quindi mai doppio); aprendo l'Agenda si scaricano le novità se l'ultima sync ha più di 15 minuti (`SyncAllApertura`). I mesi fuori da
   quello corrente arrivano da `GET /api/agenda/eventi`. I compleanni sono eventi calcolati (`lib/agenda/compleanni-calendario.ts`,
   id `compleanno:…`) e la sync li copia su Google come eventi annuali con id deciso da Radar (`compleanni-google.ts`, colonna
   `google_il`); al ritorno si riconoscono da `extendedProperties.private.radarCompleanno` e si saltano.
-- **Garmin** (`lib/garmin/`, migration `048_salute_ricorrenti.sql`): Personal API ufficiale, sola lettura. La chiave si incolla in Salute, si prova
+- **Garmin** (`lib/garmin/`, migration `048_salute_ricorrenti.sql`): Personal API ufficiale, sola lettura. La chiave si incolla in `/altro/collegamenti`, si prova
   con Garmin e si salva cifrata in `garmin_collegamento`; ogni volta si scambia con un token di 24 ore. Tre letture (passi, sonno, riepilogo) finiscono
   in `salute_giorni`: di notte alle 3:30 (`avvisi_tick()`) e aprendo Salute se è passata un'ora (il sonno arriva al mattino). `prova` = orologio
   prestato: scollegando si cancellano i dati. Campo mancante = null, mai zero (`dati.ts`, testato).
+- **Chiavi e collegamenti** (`/altro/collegamenti`, 24/12/2026, scelta di Lorenzo): chiavi e accessi si inseriscono, rinnovano e tolgono **solo** lì (Garmin,
+  Google; in futuro Strava), mai nelle sezioni, che al massimo hanno un link quando qualcosa è da collegare o scaduto. Una chiave nuova si prova col servizio e si
+  salva cifrata (`encryptToken()`); alla pagina va solo lo stato. Le chiavi del sito (Groq, Telegram, CoinGecko) restano su Vercel: lì si vede solo se ci sono.
 - **Prezzi sempre in euro**: `fetchYahooPrice()`/`fetchYahooHistory()` leggono la valuta da Yahoo e convertono (`lib/investimenti/cambio.ts`,
   cambio `EURUSD=X`); `price_symbol` può quindi essere un simbolo americano (NVDA). Un titolo nuovo scarica da solo lo storico dal
   primo acquisto al primo aggiornamento prezzi. Gruppi e colori dei grafici in `lib/investimenti/gruppi.ts` (azioni separate dagli ETF).
@@ -354,13 +357,15 @@ layout desktop dell'area privata non cambiano.
   feeling nativo, non estenderla al sito pubblico o al desktop.
 - **Niente tab bar** (dic 2026, scelta di Lorenzo): su telefono la navigazione sono le **pillole in alto**
   (`components/oggi/NavGiornata.tsx`: Oggi, Spese, Investimenti, Agenda, Alimentazione, Allenamenti, Salute, Diario, Collezione, Altro),
-  che `PageHeader` mostra sotto il titolo in **ogni** pagina, sottopagine comprese (23/12/2026), e la home Oggi nella sua barra; le
+  che `PageHeader` mostra **sopra** il titolo in ogni pagina, sempre alla stessa altezza (24/12/2026: sotto il titolo si spostavano cambiando sezione), e la home Oggi nella sua barra; le
   sottopagine hanno in più il chevron indietro. Niente resta fermo in alto scorrendo (23/12/2026): la testata scorre via e in cima gli aloni sfumano nella tinta piena, uguale
   alla striscia di ora e batteria. **Gotcha iOS 26**: `theme-color` non conta più nell'app installata; senza un elemento fisso, largo e opaco in cima iOS ci mette un velo scuro.
   Lo è `CimaSchermo` (`.app-cima`, invisibile: `background-clip: text`). Niente `apple-mobile-web-app-status-bar-style` (deprecato, WebKit 317153). L'assistente si apre dal pulsante rotondo **Parla** in basso a destra
   (`components/shell/ParlaFlottante.tsx`, nascosto in `/allenamenti/sessione/*`). `--app-tabbar-height` (64px) resta lo
-  spazio riservato al pulsante: FAB, toast e avvisi stanno sopra. Carte, Allenamenti, Alimentazione, Impostazioni e gli
-  strumenti di Spese (Importa, Regole, Attesi) vivono in `/altro`.
+  spazio riservato al pulsante: FAB, toast e avvisi stanno sopra. **Niente pulsanti secondari** sotto le pillole
+  (24/12/2026, scelta di Lorenzo): niente Overview/Gestione/Importa, né sottovoci nella barra laterale. L'elenco completo si apre dalla card giusta (`Vedi tutti` nei movimenti di
+  Spese e in "Giorni prima", `Gestisci` nelle Posizioni); importazioni, schede, storico, compleanni, profilo, impostazioni e chiavi vivono in `/altro`, anche su desktop.
+  Nella stessa pagina un numero o un comando compare **una volta sola**, a meno che sia una rappresentazione diversa (grafico, elenco).
 - **Gotcha `/altro`**: come ogni rotta nuova dell'area privata, va aggiunta **sia** a
   `UNLOCALIZED_PREFIXES` in `proxy.ts` **sia** a `PROTECTED_PREFIXES` in
   `lib/supabase/proxy.ts` (vedi "Routing" sopra), altrimenti `next-intl` la intercetta (404) o
@@ -550,8 +555,9 @@ Due ingressi sullo stesso cervello (`lib/assistente/`): il bot Telegram privato 
   `canale` telegram/voce): le letture riusano le query dei moduli (`lib/<dominio>/queries.ts`);
   uno strumento nuovo = una definizione in `DEFINIZIONI` + un `case` in `eseguiStrumento()`.
 - **Nessuna scrittura senza conferma**: `proponi_movimento` crea solo una riga in
-  `assistente_bozze`; spese/depositi si scrivono in `chiudiBozza()` (bottone, card o "conferma"
-  detto a voce → `gestisci_bozze_in_attesa`, solo bozze degli ultimi 30 minuti), con UPDATE
+  `assistente_bozze`; spese/depositi si scrivono in `chiudiBozza()` **solo dal tocco su Conferma** (card o bottone
+  Telegram, 23/12/2026: il modello non conferma mai, `gestisci_bozze_in_attesa` può solo annullare; una correzione
+  con `correzione: true` sostituisce la proposta precedente invece di aggiungerne una), con UPDATE
   condizionato su `stato = 'in_attesa'` (doppio tap = una sola riga) e `fonte = 'assistente'`.
   La categoria deve esistere (`categoriaPerNome()`), altrimenti "Altro": niente categorie nuove.
 - **Pasti a voce**: `proponi_pasto` crea una bozza `tipo = 'pasto'` (voci in `pasto` jsonb, importo vuoto, migration 043);

@@ -1,16 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { aggiornaGarmin, collega, scollega, type EsitoGarmin } from "@/app/(private)/oggi/salute/actions";
+import { aggiornaGarmin, collega, scollega, type EsitoGarmin } from "@/app/(private)/altro/collegamenti/actions";
 import type { StatoGarmin } from "@/lib/garmin/queries";
 import { ERRORE_RETE } from "@/lib/messaggio-errore";
-import s from "./giornata.module.css";
-import v from "./vita.module.css";
+import s from "@/components/oggi/giornata.module.css";
+import v from "@/components/oggi/vita.module.css";
 
-// Aprendo Salute si aggiorna da solo se l'ultima lettura ha più di un'ora: il sonno
-// della notte arriva quando l'orologio si sincronizza al mattino.
-const SOGLIA_MS = 60 * 60 * 1000;
+// La chiave di Garmin si inserisce, si cambia e si toglie solo qui. L'aggiornamento
+// all'apertura di Salute è in components/oggi/AggiornaGarmin.tsx.
 
 export function Garmin({ garmin }: { garmin: StatoGarmin | null }) {
   const router = useRouter();
@@ -19,7 +18,7 @@ export function Garmin({ garmin }: { garmin: StatoGarmin | null }) {
   const [inCorso, setInCorso] = useState(false);
   const [msg, setMsg] = useState("");
   const [conferma, setConferma] = useState(false);
-  const partito = useRef(false);
+  const [cambia, setCambia] = useState(false);
 
   async function esegui(fn: () => Promise<EsitoGarmin>, ok: (r: EsitoGarmin) => string) {
     setInCorso(true);
@@ -39,15 +38,8 @@ export function Garmin({ garmin }: { garmin: StatoGarmin | null }) {
 
   const connesso = garmin?.stato === "connesso";
   const ultimo = garmin?.ultimo_sync ?? null;
-  useEffect(() => {
-    if (partito.current || !connesso || (ultimo && Date.now() - Date.parse(ultimo) < SOGLIA_MS)) return;
-    partito.current = true;
-    aggiornaGarmin()
-      .then((r) => (r.error ? setMsg(r.error) : router.refresh()))
-      .catch(() => {});
-  }, [connesso, ultimo, router]);
 
-  if (connesso) {
+  if (connesso && !cambia) {
     return (
       <div className="flex flex-col gap-3">
         {garmin.prova && <p className={s.sotto}>Stai guardando i dati di una prova, non i tuoi. Scollegando si cancellano.</p>}
@@ -60,6 +52,18 @@ export function Garmin({ garmin }: { garmin: StatoGarmin | null }) {
         <div className="flex flex-wrap gap-2">
           <button type="button" className={v.secondario} disabled={inCorso} onClick={() => void esegui(aggiornaGarmin, (r) => (r.giorni ? "Aggiornato." : "Garmin non ha ancora dati nuovi."))}>
             {inCorso ? "Un attimo…" : "Aggiorna ora"}
+          </button>
+          <button
+            type="button"
+            className={v.secondario}
+            disabled={inCorso}
+            onClick={() => {
+              setMsg("");
+              setConferma(false);
+              setCambia(true);
+            }}
+          >
+            Cambia chiave
           </button>
           <button
             type="button"
@@ -89,7 +93,10 @@ export function Garmin({ garmin }: { garmin: StatoGarmin | null }) {
       autoComplete="off"
       onSubmit={async (e) => {
         e.preventDefault();
-        if (await esegui(() => collega(chiave, prova), (r) => (r.giorni ? `Collegato: ${r.giorni} giorni caricati.` : "Collegato, ma Garmin non ha ancora dati."))) setChiave("");
+        if (await esegui(() => collega(chiave, prova), (r) => (r.giorni ? `Collegato: ${r.giorni} giorni caricati.` : "Collegato, ma Garmin non ha ancora dati."))) {
+          setChiave("");
+          setCambia(false);
+        }
       }}
     >
       {garmin?.stato === "scaduto" && <p className={s.sotto}>La chiave è scaduta o è stata cancellata: creane una nuova e incollala qui.</p>}
@@ -121,6 +128,20 @@ export function Garmin({ garmin }: { garmin: StatoGarmin | null }) {
       <button type="submit" className={`${s.pulsante} justify-center`} style={{ marginTop: 0 }} disabled={inCorso || !chiave.trim()}>
         {inCorso ? "Controllo la chiave…" : "Collega"}
       </button>
+      {cambia && (
+        <button
+          type="button"
+          className={v.secondario}
+          disabled={inCorso}
+          onClick={() => {
+            setChiave("");
+            setMsg("");
+            setCambia(false);
+          }}
+        >
+          Annulla, tieni quella di adesso
+        </button>
+      )}
       {msg && (
         <p role="status" className={s.sotto}>
           {msg}

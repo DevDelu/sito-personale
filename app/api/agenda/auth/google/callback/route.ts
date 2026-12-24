@@ -15,10 +15,10 @@ export async function GET(request: NextRequest) {
   const googleError = searchParams.get("error");
 
   if (googleError) {
-    return NextResponse.redirect(new URL(`/agenda?google_error=${encodeURIComponent(googleError)}`, request.url));
+    return NextResponse.redirect(new URL(`/altro/collegamenti?google_error=${encodeURIComponent(googleError)}`, request.url));
   }
   if (!code || !state || !cookieState || state !== cookieState) {
-    return NextResponse.redirect(new URL("/agenda?google_error=state_non_valido", request.url));
+    return NextResponse.redirect(new URL("/altro/collegamenti?google_error=state_non_valido", request.url));
   }
 
   try {
@@ -27,7 +27,7 @@ export async function GET(request: NextRequest) {
       // Non dovrebbe succedere con prompt=consent, ma se manca non c'è nulla
       // da salvare per la sync: meglio segnalarlo che scrivere uno stato
       // "connesso" senza refresh token, che romperebbe la sync al primo giro.
-      return NextResponse.redirect(new URL("/agenda?google_error=refresh_token_mancante", request.url));
+      return NextResponse.redirect(new URL("/altro/collegamenti?google_error=refresh_token_mancante", request.url));
     }
 
     const admin = createAdminClient();
@@ -46,11 +46,11 @@ export async function GET(request: NextRequest) {
       await admin.from("integrazione_google").insert(riga);
     }
 
-    const res = NextResponse.redirect(new URL("/agenda", request.url));
+    const res = NextResponse.redirect(new URL("/altro/collegamenti#google", request.url));
     res.cookies.delete("google_oauth_state");
     return res;
   } catch {
     // Mai includere il code/token nel redirect o nei log.
-    return NextResponse.redirect(new URL("/agenda?google_error=scambio_codice_fallito", request.url));
+    return NextResponse.redirect(new URL("/altro/collegamenti?google_error=scambio_codice_fallito", request.url));
   }
 }

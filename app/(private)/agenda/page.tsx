@@ -19,12 +19,7 @@ function periodoIniziale() {
   return { da: spostaGiorno(primo(mese - 1), -7), a: spostaGiorno(primo(mese), 15) };
 }
 
-export default async function AgendaPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ google_error?: string }>;
-}) {
-  const { google_error } = await searchParams;
+export default async function AgendaPage() {
   const periodo = periodoIniziale();
 
   const [eventi, integrazione, impostazioni] = await Promise.all([
@@ -48,12 +43,6 @@ export default async function AgendaPage({
           <SyncStatusBadge integrazione={integrazione} />
         </div>
       </div>
-
-      {google_error && (
-        <p className="rounded-xl border border-spesa/30 bg-spesa/10 px-3 py-2 text-sm text-spesa" role="alert">
-          Collegamento Google non riuscito ({google_error}). Riprova con &ldquo;Connetti Google&rdquo;.
-        </p>
-      )}
 
       <div data-fb-area="agenda.board" className="contents">
         <AgendaBoard eventi={eventi} periodo={periodo} />

@@ -1,20 +1,17 @@
-import { oreSonno } from "../garmin/dati.ts";
 import { eBuio, prossimoCambio } from "../shell/tema.ts";
 
 // Una riga personale sotto il saluto: cambia ogni ora e toccandola si passa alla
 // prossima. Solo cose vere già lette dalla home (nessuna query in più): un dato che
-// manca non produce la sua riga. Puro, testato in curiosita.test.ts.
+// manca non produce la sua riga. Mai un numero già scritto nei riquadri sotto (sonno, mese). Puro, testato in curiosita.test.ts.
 
-export type Curiosita = { prima: string; valore: string; dopo: string; importo?: boolean };
+export type Curiosita = { prima: string; valore: string; dopo: string };
 
 export type DatiCuriosita = {
   oggi: string;
   istante: number;
   passi: number | null;
   obiettivoPassi: number;
-  sonnoMin: number | null;
   kcal: { mangiate: number; target: number | null } | null;
-  mese: { speso: number; prima: number | null; nomePrima: string } | null;
   ultimoAllenamento: string | null;
 };
 
@@ -26,17 +23,12 @@ export function curiosita(d: DatiCuriosita): Curiosita[] {
   const righe: Curiosita[] = [];
   if (d.passi !== null) {
     const mancano = d.obiettivoPassi - d.passi;
-    righe.push({ prima: "Hai fatto ", valore: `${intero(d.passi)} passi`, dopo: mancano > 0 ? `, ne mancano ${intero(mancano)}.` : ": obiettivo raggiunto." });
+    righe.push(mancano > 0 ? { prima: "Ti mancano ", valore: `${intero(mancano)} passi`, dopo: " all'obiettivo di oggi." } : { prima: "Passi: ", valore: "obiettivo raggiunto", dopo: "." });
   }
-  if (d.sonnoMin !== null) righe.push({ prima: "Stanotte hai dormito ", valore: oreSonno(d.sonnoMin), dopo: "." });
 
   const cambio = prossimoCambio(d.istante);
   righe.push(eBuio(d.istante) ? { prima: "Il sole torna alle ", valore: oraItalia(cambio), dopo: "." } : { prima: "Oggi il sole tramonta alle ", valore: oraItalia(cambio), dopo: "." });
 
-  if (d.mese?.prima) {
-    const scarto = Math.round(d.mese.speso - d.mese.prima);
-    if (scarto !== 0) righe.push({ prima: "Questo mese hai speso ", valore: `${intero(Math.abs(scarto))} € in ${scarto > 0 ? "più" : "meno"}`, dopo: ` di ${d.mese.nomePrima} a oggi.`, importo: true });
-  }
   if (d.kcal?.target && d.kcal.mangiate > 0 && d.kcal.target > d.kcal.mangiate) {
     righe.push({ prima: "Per oggi ti restano ", valore: `${intero(d.kcal.target - d.kcal.mangiate)} kcal`, dopo: "." });
   }

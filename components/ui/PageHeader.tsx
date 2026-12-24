@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ComandiTesta } from "@/components/shell/ComandiTesta";
 import { NavGiornata } from "@/components/oggi/NavGiornata";
 import { ChevronLeft } from "lucide-react";
 
@@ -40,21 +41,25 @@ export function PageHeader({
           ) : (
             <span className="app-static app-nome">Radar</span>
           )}
-          <div className="flex items-center gap-2">{action}</div>
+          <div className="flex items-center gap-2">
+            {action}
+            {/* Occhio e sole/luna uguali in tutte le sezioni. */}
+            {!parent && <ComandiTesta />}
+          </div>
         </div>
+      </div>
+      {/* Le pillole stanno sempre alla stessa altezza, in ogni pagina: prima il titolo, sopra,
+          le spostava cambiando sezione (24/12/2026, scelta di Lorenzo). */}
+      <div className="px-4 pt-4">
+        <NavGiornata />
       </div>
       {/* Titolo grande in serif, come la home Oggi. */}
       <h1
-        className="app-static px-4 pt-1 text-[34px] leading-[1.05] tracking-[-0.01em]"
+        className="app-static px-4 pt-5 text-[34px] leading-[1.05] tracking-[-0.01em]"
         style={{ fontFamily: "var(--app-serif)", fontWeight: 400 }}
       >
         {title}
       </h1>
-      {/* Le pillole di navigazione ci sono sempre, anche nelle sottopagine (Gestione,
-          Importa...): la tab bar non c'è più e Lorenzo cambia sezione da qui. */}
-      <div className="px-4 pt-3">
-        <NavGiornata />
-      </div>
     </div>
   );
 }

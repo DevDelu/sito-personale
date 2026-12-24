@@ -14,13 +14,16 @@ function formatOrario(e: Evento): string {
 // pannello sotto il calendario.
 export function ProssimiImpegni({
   eventi,
+  giornoAperto,
   onSelectEvent,
 }: {
   eventi: Evento[];
+  // Il giorno già elencato nel pannello sotto il calendario: qui non si ripete.
+  giornoAperto: string | null;
   onSelectEvent: (evento: Evento) => void;
 }) {
   // Calcolato al render: dopo mezzanotte basta riaprire la pagina.
-  const gruppi = useMemo(() => prossimiImpegni(eventi, new Date()), [eventi]);
+  const gruppi = useMemo(() => prossimiImpegni(eventi, new Date()).filter((g) => g.data !== giornoAperto), [eventi, giornoAperto]);
 
   return (
     <section className="card flex flex-col gap-3 p-4" aria-labelledby="agenda-da-fare">
@@ -29,7 +32,7 @@ export function ProssimiImpegni({
       </h2>
 
       {gruppi.length === 0 ? (
-        <p className="text-sm text-muted">Niente in programma nei prossimi 7 giorni.</p>
+        <p className="text-sm text-muted">{giornoAperto ? "Nient'altro" : "Niente"} in programma nei prossimi 7 giorni.</p>
       ) : (
         <div className="flex flex-col gap-4">
           {gruppi.map((g) => (

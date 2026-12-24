@@ -1,5 +1,4 @@
-import { TEMPLATE_ATTIVO } from "@/lib/alimentazione/template-attivo";
-import { Apple, Sun, AudioLines, UserRound, WandSparkles, Bell, Calendar, ChartCandlestick, Dumbbell, Layers, TrendingUp, Wallet, type LucideIcon } from "lucide-react";
+import { Apple, Sun, AudioLines, Ellipsis, Calendar, ChartCandlestick, Dumbbell, Layers, TrendingUp, Wallet, type LucideIcon } from "lucide-react";
 
 export type SidebarSubsection = { href: string; label: string };
 
@@ -33,11 +32,6 @@ export const SIDEBAR_SECTIONS: SidebarSection[] = [
     icon: Wallet,
     href: "/spese",
     mobileTab: true,
-    subsections: [
-      { href: "/spese", label: "Overview" },
-      { href: "/spese/gestione", label: "Gestione" },
-      { href: "/spese/nuovo", label: "+ Aggiungi" },
-    ],
   },
   {
     id: "investimenti",
@@ -45,44 +39,24 @@ export const SIDEBAR_SECTIONS: SidebarSection[] = [
     icon: TrendingUp,
     href: "/investimenti",
     mobileTab: true,
-    subsections: [
-      { href: "/investimenti", label: "Overview" },
-      { href: "/investimenti/gestione", label: "Gestione" },
-      { href: "/investimenti/importa", label: "Importa" },
-    ],
   },
   {
     id: "carte",
     label: "Carte",
     icon: Layers,
     href: "/carte",
-    subsections: [
-      { href: "/carte", label: "Overview" },
-      { href: "/carte/nuova", label: "+ Aggiungi" },
-    ],
   },
   {
     id: "allenamenti",
     label: "Allenamento",
     icon: Dumbbell,
     href: "/allenamenti",
-    subsections: [
-      { href: "/allenamenti", label: "Overview" },
-      { href: "/allenamenti/schede", label: "Le mie schede" },
-      { href: "/allenamenti/storico", label: "Storico" },
-    ],
   },
   {
     id: "alimentazione",
     label: "Alimentazione",
     icon: Apple,
     href: "/alimentazione",
-    subsections: [
-      { href: "/alimentazione", label: "Overview" },
-      { href: "/alimentazione/gestione", label: "Gestione" },
-      ...(TEMPLATE_ATTIVO ? [{ href: "/alimentazione/template", label: "Template settimanale" }] : []),
-      { href: "/alimentazione/aggiungi", label: "+ Aggiungi" },
-    ],
   },
   {
     id: "agenda",
@@ -90,10 +64,6 @@ export const SIDEBAR_SECTIONS: SidebarSection[] = [
     icon: Calendar,
     href: "/agenda",
     mobileTab: true,
-    subsections: [
-      { href: "/agenda", label: "Calendario" },
-      { href: "/agenda/compleanni", label: "Compleanni" },
-    ],
   },
   // Tolta dai menu il 22/12/2026 su richiesta di Lorenzo: pagine e progressi
   // restano, per rimetterla basta levare `nascosta` (e la riga in /altro).
@@ -111,27 +81,16 @@ export const SIDEBAR_SECTIONS: SidebarSection[] = [
     ],
   },
   {
-    id: "prompt",
-    label: "Prompt Builder",
-    icon: WandSparkles,
-    href: "/prompt",
-  },
-  {
     id: "assistente",
     label: "Assistente",
     icon: AudioLines,
     href: "/assistente",
   },
+  // Importa, schede, compleanni, profilo, impostazioni, chiavi: tutto da qui, come su telefono.
   {
-    id: "profilo",
-    label: "Profilo",
-    icon: UserRound,
-    href: "/altro/profilo",
-  },
-  {
-    id: "impostazioni",
-    label: "Impostazioni",
-    icon: Bell,
-    href: "/impostazioni",
+    id: "altro",
+    label: "Altro",
+    icon: Ellipsis,
+    href: "/altro",
   },
 ];

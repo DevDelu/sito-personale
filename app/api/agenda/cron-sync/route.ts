@@ -27,7 +27,7 @@ async function inviaAvvisoRiconnessione(): Promise<void> {
   }
 
   const resend = new Resend(apiKey);
-  const reconnectUrl = `${siteUrl()}/agenda`;
+  const reconnectUrl = `${siteUrl()}/altro/collegamenti`;
   const esito = await esitoInvio(() =>
     resend.emails.send({
       from: process.env.RESEND_FROM_EMAIL || "Radar <onboarding@resend.dev>",
@@ -35,7 +35,7 @@ async function inviaAvvisoRiconnessione(): Promise<void> {
       subject: "Radar: riconnessione Google richiesta",
       html: `
       <p>La sincronizzazione notturna dell'Agenda non è riuscita a rinnovare il collegamento con Google: il refresh token è scaduto (modalità Testing del consent screen, scadenza a 7 giorni).</p>
-      <p><a href="${reconnectUrl}">Vai alla pagina Agenda per riconnettere Google</a></p>
+      <p><a href="${reconnectUrl}">Riconnetti Google da Chiavi e collegamenti</a></p>
     `,
     })
   );
