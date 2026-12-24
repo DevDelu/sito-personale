@@ -1,6 +1,8 @@
 import { formatCurrency, formatPercent } from "@/lib/investimenti/format";
 import { VariazioneOggi } from "./VariazioneOggi";
 
+// Una card sola (24/12/2026): il valore di adesso in grande, sotto quanto è stato
+// messo e quanto ha reso.
 export function SummaryCards({
   totaleInvestito,
   valoreAttuale,
@@ -14,51 +16,35 @@ export function SummaryCards({
   plusvalenzaPercentuale: number | null;
   oggi?: { importo: number; percentuale: number | null } | null;
 }) {
-  const gainColorVar = plusvalenzaAssoluta === null ? "--muted" : plusvalenzaAssoluta >= 0 ? "--entrata" : "--spesa";
+  const coloreGuadagno = plusvalenzaAssoluta === null ? "text-muted" : plusvalenzaAssoluta >= 0 ? "text-entrata" : "text-spesa";
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-      <Card label="Totale investito" value={formatCurrency(totaleInvestito)} colorVar="--invest-stock" />
-      <Card
-        label="Valore attuale"
-        value={formatCurrency(valoreAttuale)}
-        colorVar="--accent"
-        extra={oggi ? <VariazioneOggi importo={oggi.importo} percentuale={oggi.percentuale} className="text-sm" /> : null}
-      />
-      <Card
-        label="Plus/minusvalenza"
-        value={
-          plusvalenzaAssoluta === null
-            ? "n/d"
-            : `${formatCurrency(plusvalenzaAssoluta)} (${formatPercent(plusvalenzaPercentuale ?? 0)})`
-        }
-        colorVar={gainColorVar}
-      />
-    </div>
-  );
-}
-
-function Card({
-  label,
-  value,
-  colorVar,
-  extra = null,
-}: {
-  label: string;
-  value: string;
-  colorVar: string;
-  extra?: React.ReactNode;
-}) {
-  return (
-    <div
-      className="card card-hover animate-slide-up flex flex-col gap-1 border-l-4 px-4 py-3"
-      style={{ borderLeftColor: `var(${colorVar})` }}
-    >
-      <span className="text-xs text-muted">{label}</span>
-      <span className="importo font-figures text-2xl font-semibold" style={{ color: `var(${colorVar})` }}>
-        {value}
-      </span>
-      {extra}
+    <div className="card animate-slide-up flex flex-col gap-4 p-5 md:flex-row md:items-end md:justify-between">
+      <div className="flex flex-col gap-1">
+        <span className="text-[13px] text-muted">Valore attuale</span>
+        <span className="importo text-[40px] leading-none" style={{ fontFamily: "var(--app-serif)" }}>
+          {formatCurrency(valoreAttuale)}
+        </span>
+        {oggi && <VariazioneOggi importo={oggi.importo} percentuale={oggi.percentuale} className="text-sm" />}
+      </div>
+      <dl className="grid grid-cols-2 gap-4 md:flex md:gap-10">
+        <div className="flex flex-col gap-1">
+          <dt className="text-[13px] text-muted">Investito</dt>
+          <dd className="importo font-figures text-lg font-semibold">{formatCurrency(totaleInvestito)}</dd>
+        </div>
+        <div className="flex flex-col gap-1">
+          <dt className="text-[13px] text-muted">Guadagno in tutto</dt>
+          <dd className={`font-figures text-lg font-semibold ${coloreGuadagno}`}>
+            {plusvalenzaAssoluta === null ? (
+              "n/d"
+            ) : (
+              <>
+                <span className="importo">{formatCurrency(plusvalenzaAssoluta)}</span> <span className="text-sm">({formatPercent(plusvalenzaPercentuale ?? 0)})</span>
+              </>
+            )}
+          </dd>
+        </div>
+      </dl>
     </div>
   );
 }

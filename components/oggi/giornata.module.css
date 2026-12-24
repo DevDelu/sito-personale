@@ -304,7 +304,6 @@
   .heroIn .curiosita {
     min-height: 64px;
   }
-  .heroIn .riassuntoNota,
   .heroIn .curiosita > span {
     display: -webkit-box;
     -webkit-box-orient: vertical;
@@ -344,11 +343,6 @@
 }
 .riassunto b {
   font-weight: 700;
-}
-.riassuntoNota {
-  margin: 4px 0 0;
-  font-size: 15px;
-  opacity: 0.92;
 }
 .curiosita {
   display: block;

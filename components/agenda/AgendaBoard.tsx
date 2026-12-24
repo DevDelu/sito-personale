@@ -162,7 +162,7 @@ export function AgendaBoard({ eventi, periodo }: { eventi: Evento[]; periodo: Pe
 
       {/* Dopo il calendario (23/12/2026); su schermi larghi gli sta a fianco. */}
       <div className="xl:col-start-2 xl:row-span-3 xl:row-start-1">
-        <ProssimiImpegni eventi={eventi} onSelectEvent={(evento) => setDettaglio({ evento, punto: null })} />
+        <ProssimiImpegni eventi={eventi} giornoAperto={giornoSelezionato} onSelectEvent={(evento) => setDettaglio({ evento, punto: null })} />
       </div>
 
       {bozza && (

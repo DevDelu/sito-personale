@@ -13,7 +13,6 @@ const dataCorta = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("
 // Prima pagina degli allenamenti nello stile della home: oggi, la settimana,
 // la serie e le schede da avviare (stesse funzioni di prima, solo più chiare).
 export function PanoramicaAllenamento({
-  oggi,
   settimana,
   serie,
   mese,
@@ -21,7 +20,6 @@ export function PanoramicaAllenamento({
   schede,
   suggerita,
 }: {
-  oggi: string;
   settimana: Giorno[];
   serie: number;
   mese: { sessioni: number; minuti: number; sensazioneMedia: number | null };
@@ -30,6 +28,8 @@ export function PanoramicaAllenamento({
   suggerita: Scheda | null;
 }) {
   const fattaOggi = settimana.find((g) => g.oggi)?.fatto ?? false;
+  // Quella proposta qui sopra non si ripete nell'elenco.
+  const altre = suggerita && !fattaOggi ? schede.filter((x) => x.id !== suggerita.id) : schede;
   const fatte = settimana.filter((g) => g.fatto).length;
   const programmate = settimana.filter((g) => g.programmato).length;
   return (
@@ -87,9 +87,10 @@ export function PanoramicaAllenamento({
         </div>
       </section>
 
+      {(altre.length > 0 || schede.length === 0) && (
       <section data-fb-area="allenamenti.overview.schede" className="flex flex-col gap-3">
         <h2 className={s.cardTitolo} style={{ fontSize: 24 }}>
-          Le tue schede
+          {altre.length < schede.length ? "Altre schede" : "Le tue schede"}
         </h2>
         {schede.length === 0 ? (
           <div className={s.card}>
@@ -100,7 +101,7 @@ export function PanoramicaAllenamento({
           </div>
         ) : (
           <div className={a.schede}>
-            {schede.map((x, i) => (
+            {altre.map((x, i) => (
               <div key={x.id} data-fb-entita={`scheda:${x.id}`} className={`${s.card} ${s.entra} ${a.scheda}`} style={{ "--c": COLORI[i % COLORI.length], animationDelay: `${i * 40}ms` } as CSSProperties}>
                 <span className={a.striscia} aria-hidden="true" />
                 <b className="block text-[18px]">{x.nome}</b>
@@ -121,8 +122,8 @@ export function PanoramicaAllenamento({
             ))}
           </div>
         )}
-        <p className={s.sotto}>Oggi è {dataCorta(oggi)}. Storico e progressi sono nelle pillole qui sopra.</p>
       </section>
+      )}
     </div>
   );
 }

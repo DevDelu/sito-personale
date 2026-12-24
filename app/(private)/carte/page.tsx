@@ -14,7 +14,7 @@ export default async function CartePage() {
 
   return (
     <div className="flex flex-col gap-8 max-md:pb-16">
-      <PageHeader title="Carte" />
+      <PageHeader title="Carte" parent={{ href: "/oggi/collezione", label: "Collezione" }} />
 
       <div className="hidden flex-col gap-1 md:flex">
         <h1 className="font-display text-2xl font-semibold tracking-tight">Collezione carte</h1>

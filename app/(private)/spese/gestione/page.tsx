@@ -4,14 +4,8 @@ import { ExpenseTable } from "@/components/spese/ExpenseTable";
 import { GestioneFilters } from "./gestione-filters";
 import { Pagination } from "./pagination";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { SIDEBAR_SECTIONS } from "@/lib/sidebar-config";
 
-const SPESE_SEGMENTI = SIDEBAR_SECTIONS.find((s) => s.id === "spese")!.subsections!.filter(
-  (s) => !s.label.startsWith("+")
-);
-
-export const metadata: Metadata = { title: "Spese · Gestione" };
+export const metadata: Metadata = { title: "Spese · Tutti i movimenti" };
 
 const DEFAULT_PAGE_SIZE = 50;
 const ALLOWED_PAGE_SIZES = [25, 50, 100, 250, 500];
@@ -55,13 +49,12 @@ export default async function GestionePage({
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Gestione" parent={{ href: "/spese", label: "Spese" }} />
-      <SegmentedControl items={SPESE_SEGMENTI} />
+      <PageHeader title="Tutti i movimenti" parent={{ href: "/spese", label: "Spese" }} />
 
       <div className="hidden flex-col gap-1 md:flex">
-        <h1 className="font-display text-2xl font-semibold tracking-tight">Gestione movimenti</h1>
+        <h1 className="font-display text-2xl font-semibold tracking-tight">Tutti i movimenti</h1>
         <p className="text-sm text-muted">
-          {total} movimenti totali. Cerca, filtra, modifica o elimina.
+          {total} in tutto. Cerca, filtra, modifica o elimina.
         </p>
       </div>
 

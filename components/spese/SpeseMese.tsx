@@ -51,7 +51,7 @@ export function SpeseMese({
   const risparmiato = entrate > 0 ? Math.round(((entrate - speso) / entrate) * 100) : null;
 
   // Senza filtri si vede solo l'ultimo giorno con movimenti (oggi, se ce ne sono):
-  // l'elenco completo sta in Gestione.
+  // l'elenco completo, da cercare e modificare, sta in Vedi tutti (/spese/gestione).
   const ultimoGiorno = useMemo(() => movimenti.reduce((u, x) => (x.data > u ? x.data : u), ""), [movimenti]);
   const giornoScelto = filtro?.tipo === "giorno" ? filtro.valore : filtro ? null : ultimoGiorno;
   const elenco = useMemo(
@@ -133,6 +133,9 @@ export function SpeseMese({
                 <span className={s.sotto}>Risparmiato</span>
                 <div className={s.valore} style={{ fontSize: 30, marginTop: 2 }}>{risparmiato === null ? "—" : `${risparmiato}%`}</div>
               </div>
+              <Link prefetch={false} href="/spese/nuovo" className={s.pulsante} style={{ marginTop: 0 }}>
+                <Plus size={18} aria-hidden="true" /> Aggiungi spesa
+              </Link>
             </div>
           </section>
 
@@ -223,12 +226,9 @@ export function SpeseMese({
             )}
             {elenco.length > 40 && (
               <Link prefetch={false} href="/spese/gestione" className={s.sotto} style={{ display: "block", marginTop: 8 }}>
-                Altri {elenco.length - 40} in Gestione
+                Altri {elenco.length - 40}: vedi tutti
               </Link>
             )}
-            <Link prefetch={false} href="/spese/nuovo" className={s.pulsante}>
-              <Plus size={18} aria-hidden="true" /> Aggiungi una spesa
-            </Link>
           </section>
 
           <section data-fb-area="spese.overview.calendario" className={`${s.card} ${s.entra}`} style={{ "--c": "var(--lp-blue)", animationDelay: "140ms" } as CSSProperties}>

@@ -8,7 +8,13 @@ import a from "./giornata-pasti.module.css";
 export function GiorniScorsi({ giornate, oggi }: { giornate: GiornataPassata[]; oggi: string }) {
   return (
     <section data-fb-area="alimentazione.overview.giorni-scorsi" className={`${s.card} ${s.entra}`}>
-      <h2 className={s.cardTitolo}>Giorni prima</h2>
+      <div className="flex items-start gap-3">
+        <h2 className={s.cardTitolo}>Giorni prima</h2>
+        {/* L'elenco completo, con i filtri: prima era il pulsante Gestione in alto. */}
+        <Link prefetch={false} href="/alimentazione/gestione" className={`${s.cardAzione} inline-flex min-h-11 items-center text-accent`}>
+          Vedi tutti
+        </Link>
+      </div>
       {giornate.length === 0 ? (
         <p className={s.cardSotto}>Nessun pasto registrato nei 30 giorni prima.</p>
       ) : (

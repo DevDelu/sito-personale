@@ -7,14 +7,9 @@ import { infoMese, meseValido } from "@/lib/spese/mese";
 import { SpeseMese } from "@/components/spese/SpeseMese";
 import { Toast } from "@/components/toast";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { ComandiTesta } from "@/components/shell/ComandiTesta";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { SIDEBAR_SECTIONS } from "@/lib/sidebar-config";
 
 // Spese in stile life planner (dic 2026): un mese alla volta, "Dove vanno i soldi".
-// Importa, Regole e Attesi stanno in Altro; qui restano Overview e Gestione.
-const SPESE_SEGMENTI = SIDEBAR_SECTIONS.find((s) => s.id === "spese")!.subsections!.filter((s) => !s.label.startsWith("+"));
-
+// Importa, Regole e Attesi stanno in Altro; a tutti i movimenti (Gestione) si arriva dalla card dei movimenti.
 export const metadata: Metadata = { title: "Spese" };
 
 export default async function SpesePage({ searchParams }: { searchParams: Promise<{ added?: string; mese?: string }> }) {
@@ -38,8 +33,7 @@ export default async function SpesePage({ searchParams }: { searchParams: Promis
   return (
     <div data-fb-area="spese.overview.pagina" className="flex flex-col gap-4 md:mx-auto md:w-full md:max-w-6xl">
       {added && <Toast message="Movimento aggiunto" />}
-      <PageHeader title="Dove vanno i soldi" action={<ComandiTesta />} />
-      <SegmentedControl items={SPESE_SEGMENTI} />
+      <PageHeader title="Dove vanno i soldi" />
       <SpeseMese
         mese={mese}
         oggi={oggi}

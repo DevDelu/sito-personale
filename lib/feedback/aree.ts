@@ -128,7 +128,6 @@ export const AREE_FEEDBACK = {
   "altro.collegamenti.garmin": "Altro › Chiavi e collegamenti › Garmin",
   "altro.collegamenti.google": "Altro › Chiavi e collegamenti › Google",
   "altro.collegamenti.servizi": "Altro › Chiavi e collegamenti › Altri servizi",
-  "impostazioni.collegamenti": "Impostazioni › Chiavi e collegamenti",
   "oggi.giornata.barra": "Oggi › Barra in alto",
   "oggi.giornata.hero": "Oggi › Saluto e orologio",
   "oggi.giornata.tessere": "Oggi › Riquadri",

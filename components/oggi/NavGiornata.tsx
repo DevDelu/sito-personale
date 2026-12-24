@@ -23,12 +23,14 @@ const VOCI = [
 
 function attiva(href: string, path: string): boolean {
   if (href === "/oggi") return path === "/oggi";
+  // Il dettaglio delle carte si apre dalla Collezione.
+  if (href === "/oggi/collezione" && (path === "/carte" || path.startsWith("/carte/"))) return true;
   return path === href || path.startsWith(`${href}/`);
 }
 
 export function NavGiornata() {
   const path = usePathname();
-  // Carte, Impostazioni, Prompt...: si raggiungono da Altro, quindi si accende quella.
+  // Impostazioni, Prompt...: si raggiungono da Altro, quindi si accende quella.
   const attuale = VOCI.find((x) => attiva(x.href, path))?.href ?? "/altro";
   const nav = useRef<HTMLElement>(null);
   // La pillola attiva resta in vista anche quando è in fondo alla fila.

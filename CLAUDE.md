@@ -153,7 +153,7 @@ Supabase vivono in `lib/<dominio>/queries.ts`, mai inline nei componenti.
   regole in `lib/shell/avvio.ts`: a ogni lancio e al ritorno dopo 30 minuti in background, tranne notifiche, che il service
   worker segna con `#da-notifica`, e sessioni di allenamento). Login, reset password, `/login` da loggato e `start_url` della PWA
   portano qui; prima pillola della navigazione) in stile life planner, dal prototipo "Radar home giornata" (20/12/2026):
-  cielo che cambia da solo col sole vero (`altezzaSole()`, nessuna scelta manuale) e segue il tema (panna o nero, colori `--hero-*` in `giornata.module.css`); riquadri in quest'ordine: spese di oggi, mese, portafoglio, kcal, passi, sonno, allenamento
+  cielo che cambia da solo col sole vero (`altezzaSole()`, nessuna scelta manuale) e segue il tema (panna o nero, colori `--hero-*` in `giornata.module.css`); nel saluto solo le spese di oggi e la curiosità (mai un numero già nei riquadri); riquadri in quest'ordine: spese di oggi, mese, portafoglio, kcal, passi, sonno, allenamento
   (sotto il saluto una curiosità che cambia ogni ora o toccandola, `lib/oggi/curiosita.ts`, testata: solo dati già letti; l'orologio sta al centro dello spazio che resta: su telefono la card ha altezza fissa e, se il testo cresce, si stringe l'orologio;
   Sonno e Passi aprono la loro scheda in Salute, `/oggi/salute#sonno`; il portafoglio ha solo una lineetta), ultimi movimenti (tutta la card apre
   Spese) e "La tua giornata" (tutta la card apre l'Agenda: impegno di adesso o il prossimo, linea delle ore, cosa arriva nei prossimi 7 giorni). Niente
@@ -357,13 +357,15 @@ layout desktop dell'area privata non cambiano.
   feeling nativo, non estenderla al sito pubblico o al desktop.
 - **Niente tab bar** (dic 2026, scelta di Lorenzo): su telefono la navigazione sono le **pillole in alto**
   (`components/oggi/NavGiornata.tsx`: Oggi, Spese, Investimenti, Agenda, Alimentazione, Allenamenti, Salute, Diario, Collezione, Altro),
-  che `PageHeader` mostra sotto il titolo in **ogni** pagina, sottopagine comprese (23/12/2026), e la home Oggi nella sua barra; le
+  che `PageHeader` mostra **sopra** il titolo in ogni pagina, sempre alla stessa altezza (24/12/2026: sotto il titolo si spostavano cambiando sezione), e la home Oggi nella sua barra; le
   sottopagine hanno in più il chevron indietro. Niente resta fermo in alto scorrendo (23/12/2026): la testata scorre via e in cima gli aloni sfumano nella tinta piena, uguale
   alla striscia di ora e batteria. **Gotcha iOS 26**: `theme-color` non conta più nell'app installata; senza un elemento fisso, largo e opaco in cima iOS ci mette un velo scuro.
   Lo è `CimaSchermo` (`.app-cima`, invisibile: `background-clip: text`). Niente `apple-mobile-web-app-status-bar-style` (deprecato, WebKit 317153). L'assistente si apre dal pulsante rotondo **Parla** in basso a destra
   (`components/shell/ParlaFlottante.tsx`, nascosto in `/allenamenti/sessione/*`). `--app-tabbar-height` (64px) resta lo
-  spazio riservato al pulsante: FAB, toast e avvisi stanno sopra. Carte, Allenamenti, Alimentazione, Impostazioni e gli
-  strumenti di Spese (Importa, Regole, Attesi) vivono in `/altro`.
+  spazio riservato al pulsante: FAB, toast e avvisi stanno sopra. **Niente pulsanti secondari** sotto le pillole
+  (24/12/2026, scelta di Lorenzo): niente Overview/Gestione/Importa, né sottovoci nella barra laterale. L'elenco completo si apre dalla card giusta (`Vedi tutti` nei movimenti di
+  Spese e in "Giorni prima", `Gestisci` nelle Posizioni); importazioni, schede, storico, compleanni, profilo, impostazioni e chiavi vivono in `/altro`, anche su desktop.
+  Nella stessa pagina un numero o un comando compare **una volta sola**, a meno che sia una rappresentazione diversa (grafico, elenco).
 - **Gotcha `/altro`**: come ogni rotta nuova dell'area privata, va aggiunta **sia** a
   `UNLOCALIZED_PREFIXES` in `proxy.ts` **sia** a `PROTECTED_PREFIXES` in
   `lib/supabase/proxy.ts` (vedi "Routing" sopra), altrimenti `next-intl` la intercetta (404) o

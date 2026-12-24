@@ -106,7 +106,7 @@ export function HomeGiornata({ dati }: { dati: DatiHome }) {
             <h1 className={s.saluto}>
               {saluto(ora)},<em>{dati.nome}</em>
             </h1>
-            <Riassunto dati={dati} adesso={ora_} />
+            <Riassunto dati={dati} />
             <RigaCuriosa righe={dati.curiosita} inizio={Math.floor(dati.oraIniziale)} />
           </div>
           <Anello blocchi={blocchi} ora={ora} adesso={ora_} disponibile={dati.blocchi !== null} />
@@ -129,7 +129,8 @@ export function HomeGiornata({ dati }: { dati: DatiHome }) {
   );
 }
 
-function Riassunto({ dati, adesso }: { dati: DatiHome; adesso: ReturnType<typeof calcolaAdesso> }) {
+// L'impegno di adesso sta già nell'orologio: qui solo le spese.
+function Riassunto({ dati }: { dati: DatiHome }) {
   const { spese } = dati;
   return (
     <>
@@ -153,13 +154,6 @@ function Riassunto({ dati, adesso }: { dati: DatiHome; adesso: ReturnType<typeof
           <>Spese non disponibili.</>
         )}
       </p>
-      {adesso.tipo !== "libero" && (
-        <p className={s.riassuntoNota}>
-          {adesso.tipo === "in-corso" ? "Adesso: " : "Dopo: "}
-          <b>{adesso.blocco.titolo}</b>
-          {adesso.tipo === "in-corso" ? `, finisce alle ${hm(adesso.blocco.fine)}` : ` alle ${hm(adesso.blocco.inizio)}`}.
-        </p>
-      )}
     </>
   );
 }
@@ -173,7 +167,7 @@ function RigaCuriosa({ righe, inizio }: { righe: Curiosita[]; inizio: number }) 
     <button type="button" className={s.curiosita} onClick={() => setSalto((n) => n + 1)} aria-live="polite">
       <span key={salto}>
         {c.prima}
-        <b>{c.importo ? <Importo>{c.valore}</Importo> : c.valore}</b>
+        <b>{c.valore}</b>
         {c.dopo}
       </span>
     </button>
@@ -433,7 +427,7 @@ function Tessere({ dati }: { dati: DatiHome }) {
 const giornoCorto = new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "short", timeZone: "UTC" });
 
 function UltimeSpese({ dati }: { dati: DatiHome }) {
-  const { movimenti, spese } = dati;
+  const { movimenti } = dati;
   return (
     <>
       {/* Tutta la card apre Spese. */}
@@ -444,11 +438,6 @@ function UltimeSpese({ dati }: { dati: DatiHome }) {
         </span>
         <div>
           <h2 className={s.cardTitolo}>Ultimi movimenti</h2>
-          {spese && (
-            <p className={s.cardSotto}>
-              Oggi <Importo>{euro.format(spese.oggi)}</Importo> · ieri <Importo>{euro.format(spese.ieri)}</Importo>
-            </p>
-          )}
         </div>
       </div>
       {movimenti === null ? (

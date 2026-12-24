@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { getPortfolioHistoryByAsset, getPosizioniCorrenti, getTransazioni } from "@/lib/investimenti/queries";
 import { variazioneTotale } from "@/lib/investimenti/variazione-giorno";
 import { SummaryCards } from "@/components/investimenti/SummaryCards";
@@ -6,13 +7,8 @@ import { PositionsTable } from "@/components/investimenti/PositionsTable";
 import { AggiornaPrezzi } from "@/components/investimenti/AggiornaPrezzi";
 import { GraficiInvestimenti } from "@/components/investimenti/GraficiInvestimenti";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { ComandiTesta } from "@/components/shell/ComandiTesta";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { SIDEBAR_SECTIONS } from "@/lib/sidebar-config";
 
 export const metadata: Metadata = { title: "Investimenti" };
-
-const INVESTIMENTI_SEGMENTI = SIDEBAR_SECTIONS.find((s) => s.id === "investimenti")!.subsections!;
 
 export default async function InvestimentiPage() {
   const [posizioni, storico, transazioni] = await Promise.all([
@@ -35,8 +31,7 @@ export default async function InvestimentiPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Investimenti" action={<ComandiTesta />} />
-      <SegmentedControl items={INVESTIMENTI_SEGMENTI} />
+      <PageHeader title="Investimenti" />
 
       <div className="hidden flex-col gap-1 md:flex">
         <h1 className="font-display text-2xl font-semibold tracking-tight">Investimenti</h1>
@@ -60,7 +55,12 @@ export default async function InvestimentiPage() {
       <GraficiInvestimenti posizioni={posizioni} punti={storico.punti} gruppi={storico.gruppi} />
 
       <section data-fb-area="investimenti.posizioni" className="flex flex-col gap-3">
-        <h2 className="font-display text-sm font-medium text-muted">Posizioni</h2>
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="font-display text-sm font-medium text-muted">Posizioni</h2>
+          <Link prefetch={false} href="/investimenti/gestione" className="inline-flex min-h-11 items-center text-[15px] font-semibold text-accent">
+            Gestisci
+          </Link>
+        </div>
         <PositionsTable posizioni={posizioni} transazioni={transazioni} />
       </section>
     </div>

@@ -197,3 +197,10 @@
   font-size: 13px;
   color: var(--lp-mute);
 }
+
+/* Su telefono la stessa cosa la fa il pulsante Parla (24/12/2026). */
+@media (max-width: 767px) {
+  .voce {
+    display: none;
+  }
+}
