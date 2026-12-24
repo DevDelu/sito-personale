@@ -1,5 +1,6 @@
 "use client";
 
+import { scriviDecimale } from "@/lib/numeri/decimale";
 import { useState } from "react";
 import { campiExtra } from "@/lib/spese/campi-extra";
 import type { Categoria, TipoCategoria } from "@/lib/types";
@@ -20,7 +21,7 @@ export type MovimentoModificabile = {
 // (Overview): stessa logica di campi/validazione, contenitori distinti.
 export function useMovimentoForm(movimento: MovimentoModificabile, categorie: Categoria[]) {
   const [titolo, setTitolo] = useState(movimento.titolo ?? "");
-  const [importo, setImporto] = useState(String(movimento.importo));
+  const [importo, setImporto] = useState(scriviDecimale(movimento.importo));
   const [data, setData] = useState(movimento.data);
   const [categoriaId, setCategoriaId] = useState(movimento.categoria_id ?? "");
   const [descrizione, setDescrizione] = useState(movimento.descrizione ?? "");

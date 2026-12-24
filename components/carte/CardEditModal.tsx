@@ -1,5 +1,6 @@
 "use client";
 
+import { PATTERN_EURO_O_ZERO } from "@/lib/numeri/decimale";
 import { PiedeFoglio, TestataFoglio } from "@/components/ui/Comandi";
 import { riduciImmagine } from "@/lib/carte/riduci-immagine";
 import { useMemo, useState } from "react";
@@ -201,9 +202,7 @@ export function CardEditModal({
           </Field>
           <Field label="Prezzo di acquisto (€)">
             <input
-              type="number" inputMode="decimal"
-              min="0"
-              step="0.01"
+              type="text" inputMode="decimal" autoComplete="off" pattern={PATTERN_EURO_O_ZERO} title="Solo numeri, con la virgola per i centesimi: 12,50"
               value={purchasePrice}
               onChange={(e) => setPurchasePrice(e.target.value)}
               className="field-input"
@@ -216,9 +215,7 @@ export function CardEditModal({
           hint="Registrato come prezzo di oggi: modificandolo più volte nei giorni successivi costruisci l'andamento nel grafico."
         >
           <input
-            type="number" inputMode="decimal"
-            min="0"
-            step="0.01"
+            type="text" inputMode="decimal" autoComplete="off" pattern={PATTERN_EURO_O_ZERO} title="Solo numeri, con la virgola per i centesimi: 12,50"
             value={manualPrice}
             onChange={(e) => setManualPrice(e.target.value)}
             className="field-input"

@@ -199,6 +199,9 @@ Supabase vivono in `lib/<dominio>/queries.ts`, mai inline nei componenti.
 - Allenamenti: il countdown di preparazione è configurabile e c'è un indicatore wake lock; gli elenchi
   non scaricano `scheda_snapshot`. Alimentazione: scanner barcode dentro uno `Sheet`.
 
+- **Numeri con decimali** (importi, prezzi, pesi, grammi): mai `type="number"`, che su telefono può rifiutare la virgola italiana. Campo di testo con
+  `inputMode="decimal"` e un pattern di `lib/numeri/decimale.ts` (testato, con un controllo che ferma i ritorni indietro); si legge con `leggiDecimale()`.
+
 ### Cron job (Vercel)
 
 Tre cron definiti in `vercel.json`, protetti da `CRON_SECRET` (header
