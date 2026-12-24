@@ -336,7 +336,7 @@ function Lineetta({ valori }: { valori: number[] }) {
 
 function Tessere({ dati }: { dati: DatiHome }) {
   const { spese, portafoglio, salute, kcal, allenamento } = dati;
-  const attesaOrologio = !salute ? "non disponibile" : salute.collegato ? "in arrivo dall'orologio" : "collega il Garmin";
+  const attesaOrologio = !salute ? "non disponibile" : salute.collegato ? "in arrivo dall'orologio" : "orologio da collegare";
   const confronto = spese && spese.mesePrima !== null && spese.mesePrima > 0 ? spese.mese / spese.mesePrima : null;
   return (
     <>

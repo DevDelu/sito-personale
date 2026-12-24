@@ -426,28 +426,6 @@ textarea.campo {
     transform: translateY(90px) rotate(45deg);
   }
 }
-.settimana {
-  display: grid;
-  grid-template-columns: minmax(90px, 1.4fr) repeat(7, minmax(0, 1fr));
-  gap: 6px;
-  align-items: center;
-  font-size: 13px;
-}
-.settimana b {
-  font-weight: 600;
-  text-align: center;
-  color: var(--lp-mute);
-}
-.settimana span.nome {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.settimana i {
-  aspect-ratio: 1;
-  border-radius: 8px;
-  background: var(--lp-card2);
-}
 
 /* collezione */
 .vetrina {

@@ -29,6 +29,16 @@ export async function getSaluteGarmin(da: string, a: string): Promise<{ giorni: 
   return { giorni: (g.data ?? []) as GiornoSalute[], garmin: (c.data as StatoGarmin | null) ?? null, mancaTabella: false };
 }
 
+// Solo lo stato del collegamento, per Chiavi e collegamenti.
+export async function getStatoGarmin(): Promise<{ garmin: StatoGarmin | null; mancaTabella: boolean }> {
+  const { data, error } = await createAdminClient().from("garmin_collegamento").select("stato, prova, ultimo_sync").eq("id", 1).maybeSingle();
+  if (error) {
+    if (manca(error.message)) return { garmin: null, mancaTabella: true };
+    throw new Error(error.message);
+  }
+  return { garmin: (data as StatoGarmin | null) ?? null, mancaTabella: false };
+}
+
 // Prova la chiave con Garmin e solo se funziona la salva, cifrata.
 export async function collegaGarmin(chiave: string, prova: boolean): Promise<void> {
   await tokenGarmin(chiave);

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Upload, ListFilter, ReceiptText, ExternalLink, Layers, LogOut, Dumbbell, Apple, AudioLines, Bell, Cake, UserRound, WandSparkles } from "lucide-react";
+import { Upload, ListFilter, ReceiptText, ExternalLink, Layers, LogOut, Dumbbell, Apple, Bell, Cake, KeyRound, UserRound, WandSparkles } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { PrivacyToggle } from "@/components/privacy-toggle";
 import { ListGroup, ListRow, ListRowLink } from "@/components/ui/ListGroup";
@@ -16,17 +16,6 @@ export default function AltroPage() {
       <PageHeader title="Altro" />
 
       <div data-fb-area="altro.menu" className="flex flex-1 flex-col justify-center gap-6 px-4 py-6">
-        <ListGroup>
-          <ListRowLink
-            prefetch={false}
-            href="/assistente"
-            icon={<AudioLines className="h-5 w-5" strokeWidth={1.75} />}
-            title="Assistente"
-            subtitle="Parla con Radar"
-            chevron
-          />
-        </ListGroup>
-
         <ListGroup title="Spese">
           <ListRowLink prefetch={false} href="/spese/importa" icon={<Upload className="h-5 w-5" strokeWidth={1.75} />} title="Importa" subtitle="Carica gli estratti" chevron />
           <ListRowLink prefetch={false} href="/spese/regole" icon={<ListFilter className="h-5 w-5" strokeWidth={1.75} />} title="Regole" subtitle="Categorie automatiche" chevron />
@@ -82,6 +71,14 @@ export default function AltroPage() {
             icon={<Bell className="h-5 w-5" strokeWidth={1.75} />}
             title="Impostazioni"
             subtitle="Notifiche e avvisi"
+            chevron
+          />
+          <ListRowLink
+            prefetch={false}
+            href="/altro/collegamenti"
+            icon={<KeyRound className="h-5 w-5" strokeWidth={1.75} />}
+            title="Chiavi e collegamenti"
+            subtitle="Garmin, Google e altri servizi"
             chevron
           />
           <ListRow title="Aspetto" subtitle="Scuro da solo la sera" trailing={<ThemeToggle app />} />

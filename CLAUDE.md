@@ -161,8 +161,8 @@ Supabase vivono in `lib/<dominio>/queries.ts`, mai inline nei componenti.
   (testata), ogni lettura in `Promise.allSettled` con "non disponibile"; nessuna chiamata esterna (prezzi già
   salvati). Numeri grandi in serif di sistema (`ui-serif`/New York), nessun font scaricato. Questa direzione
   sostituisce le scelte del 16/12 sulla home (solo tema chiaro, niente illustrazioni).
-- Sezioni della home (pillole in alto, `NavGiornata`): Oggi, Spese, Investimenti, `/oggi/salute` (bicchiere d'acqua che si riempie, settimana di
-  allenamento dalle sessioni, passi, sonno, battito, peso), `/oggi/collezione` (vetrina delle carte più care, immagini senza ottimizzazione Vercel) e
+- Sezioni della home (pillole in alto, `NavGiornata`): Oggi, Spese, Investimenti, `/oggi/salute` (bicchiere d'acqua che si riempie,
+  passi, sonno, battito, peso; la settimana di allenamento è stata tolta il 24/12/2026: sta in Allenamenti), `/oggi/collezione` (vetrina delle carte più care, immagini senza ottimizzazione Vercel) e
   `/oggi/diario` (prima "Com'è andata oggi?" con cinque faccine animate, `Faccia.tsx`, che si salvano al tocco, e la nota; poi l'anno in pixel; in fondo quante giornate per umore e le serie). Obiettivi tolti il 23/12/2026 (le tabelle `obiettivi` e
   `obiettivi_tappe` restano, solo nel backup). Tabelle `diario`, `acqua_giorni` (`042_vita.sql`); logica pura in `lib/oggi/vita.ts`. La card "Chiudi la giornata" in home è stata tolta il 23/12/2026.
 - **Agenda** (22/12/2026) sul modello di Google Calendar: clic su un riquadro = `NuovoEventoRapido`, trascinando si sceglie la
@@ -170,10 +170,13 @@ Supabase vivono in `lib/<dominio>/queries.ts`, mai inline nei componenti.
   quello corrente arrivano da `GET /api/agenda/eventi`. I compleanni sono eventi calcolati (`lib/agenda/compleanni-calendario.ts`,
   id `compleanno:…`) e la sync li copia su Google come eventi annuali con id deciso da Radar (`compleanni-google.ts`, colonna
   `google_il`); al ritorno si riconoscono da `extendedProperties.private.radarCompleanno` e si saltano.
-- **Garmin** (`lib/garmin/`, migration `048_salute_ricorrenti.sql`): Personal API ufficiale, sola lettura. La chiave si incolla in Salute, si prova
+- **Garmin** (`lib/garmin/`, migration `048_salute_ricorrenti.sql`): Personal API ufficiale, sola lettura. La chiave si incolla in `/altro/collegamenti`, si prova
   con Garmin e si salva cifrata in `garmin_collegamento`; ogni volta si scambia con un token di 24 ore. Tre letture (passi, sonno, riepilogo) finiscono
   in `salute_giorni`: di notte alle 3:30 (`avvisi_tick()`) e aprendo Salute se è passata un'ora (il sonno arriva al mattino). `prova` = orologio
   prestato: scollegando si cancellano i dati. Campo mancante = null, mai zero (`dati.ts`, testato).
+- **Chiavi e collegamenti** (`/altro/collegamenti`, 24/12/2026, scelta di Lorenzo): chiavi e accessi si inseriscono, rinnovano e tolgono **solo** lì (Garmin,
+  Google; in futuro Strava), mai nelle sezioni, che al massimo hanno un link quando qualcosa è da collegare o scaduto. Una chiave nuova si prova col servizio e si
+  salva cifrata (`encryptToken()`); alla pagina va solo lo stato. Le chiavi del sito (Groq, Telegram, CoinGecko) restano su Vercel: lì si vede solo se ci sono.
 - **Prezzi sempre in euro**: `fetchYahooPrice()`/`fetchYahooHistory()` leggono la valuta da Yahoo e convertono (`lib/investimenti/cambio.ts`,
   cambio `EURUSD=X`); `price_symbol` può quindi essere un simbolo americano (NVDA). Un titolo nuovo scarica da solo lo storico dal
   primo acquisto al primo aggiornamento prezzi. Gruppi e colori dei grafici in `lib/investimenti/gruppi.ts` (azioni separate dagli ETF).

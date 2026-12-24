@@ -6,7 +6,8 @@ import { PromemoriaPasti } from "@/components/impostazioni/PromemoriaPasti";
 import { AvvisiSettings } from "@/components/avvisi/AvvisiSettings";
 import { getImpostazioniAvvisi } from "@/lib/avvisi/queries";
 import { promemoriaAttivi } from "@/lib/alimentazione/promemoria";
-import { ListGroup } from "@/components/ui/ListGroup";
+import { KeyRound } from "lucide-react";
+import { ListGroup, ListRowLink } from "@/components/ui/ListGroup";
 import { PageHeader } from "@/components/ui/PageHeader";
 
 export const metadata: Metadata = { title: "Impostazioni" };
@@ -65,6 +66,20 @@ export default async function ImpostazioniPage() {
         <p className="-mt-4 px-1 text-[13px] text-muted md:text-sm">
           Un tocco leggero quando completi una serie o registri un pasto.
         </p>
+      </div>
+
+      {/* Su telefono sta in Altro, che su desktop non c'è. */}
+      <div data-fb-area="impostazioni.collegamenti" className="hidden md:block">
+        <ListGroup>
+          <ListRowLink
+            prefetch={false}
+            href="/altro/collegamenti"
+            icon={<KeyRound className="h-5 w-5" strokeWidth={1.75} />}
+            title="Chiavi e collegamenti"
+            subtitle="Garmin, Google e altri servizi"
+            chevron
+          />
+        </ListGroup>
       </div>
 
       <div data-fb-area="impostazioni.backup" className="contents">
