@@ -1,5 +1,6 @@
 "use client";
 
+import { PATTERN_EURO } from "@/lib/numeri/decimale";
 import type { ReactNode } from "react";
 import type { Categoria, TipoCategoria } from "@/lib/types";
 import type { useMovimentoForm } from "@/hooks/useMovimentoForm";
@@ -31,9 +32,7 @@ export function MovimentoFormFields({
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <Field label="Importo (€)">
           <input
-            type="number" inputMode="decimal"
-            step="0.01"
-            min="0.01"
+            type="text" inputMode="decimal" autoComplete="off" pattern={PATTERN_EURO} title="Solo numeri, con la virgola per i centesimi: 12,50"
             value={form.importo}
             onChange={(e) => form.setImporto(e.target.value)}
             required

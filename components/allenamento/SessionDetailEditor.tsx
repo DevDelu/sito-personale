@@ -1,5 +1,6 @@
 "use client";
 
+import { decimaleSalvabile, leggiDecimale, scriviDecimale } from "@/lib/numeri/decimale";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, Save, Trash2 } from "lucide-react";
@@ -30,7 +31,7 @@ function statoRiga(l: SessioneLogConNome): RigaForm {
   return {
     serie: l.serie_effettive != null ? String(l.serie_effettive) : "",
     rip: l.rip_effettive != null ? String(l.rip_effettive) : "",
-    peso: l.peso_effettivo != null ? String(l.peso_effettivo) : "",
+    peso: l.peso_effettivo != null ? scriviDecimale(l.peso_effettivo) : "",
     tempo: l.tempo_effettivo_sec != null ? String(l.tempo_effettivo_sec) : "",
   };
 }
@@ -83,7 +84,7 @@ export function SessionDetailEditor({ sessione, log }: { sessione: Sessione; log
     await aggiornaLog(id, {
       serie_effettive: numOrNull(f.serie),
       rip_effettive: numOrNull(f.rip),
-      peso_effettivo: numOrNull(f.peso),
+      peso_effettivo: leggiDecimale(f.peso),
       tempo_effettivo_sec: numOrNull(f.tempo),
     });
     setSalvato((prev) => ({
@@ -92,7 +93,7 @@ export function SessionDetailEditor({ sessione, log }: { sessione: Sessione; log
         ...prev[id],
         serie_effettive: numOrNull(f.serie),
         rip_effettive: numOrNull(f.rip),
-        peso_effettivo: numOrNull(f.peso),
+        peso_effettivo: leggiDecimale(f.peso),
         tempo_effettivo_sec: numOrNull(f.tempo),
       },
     }));
@@ -253,8 +254,7 @@ export function SessionDetailEditor({ sessione, log }: { sessione: Sessione; log
                       <td className="py-2 pr-3 max-md:p-0">
                         <span aria-hidden className="mb-1 block text-[13px] text-muted md:hidden">Peso (kg)</span>
                         <input
-                          type="number" inputMode="decimal"
-                          step="0.5"
+                          type="text" inputMode="decimal" autoComplete="off"
                           value={form[r.id].peso}
                           onChange={(e) => setForm((f) => ({ ...f, [r.id]: { ...f[r.id], peso: e.target.value } }))}
                           aria-label={`Peso (kg), ${r.esercizio_nome}`}
@@ -276,7 +276,7 @@ export function SessionDetailEditor({ sessione, log }: { sessione: Sessione; log
                           <button
                             type="button"
                             onClick={() => salvaRiga(r.id)}
-                            disabled={pending || !isDirty(r.id)}
+                            disabled={pending || !isDirty(r.id) || !decimaleSalvabile(form[r.id].peso)}
                             aria-label="Salva riga"
                             className="btn-icon disabled:opacity-30"
                           >

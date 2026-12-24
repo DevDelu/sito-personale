@@ -1,5 +1,6 @@
 "use client";
 
+import { PATTERN_EURO, leggiDecimale } from "@/lib/numeri/decimale";
 import { PiedeFoglio, TestataFoglio } from "@/components/ui/Comandi";
 import { useMemo, useState } from "react";
 import { formatCurrency } from "@/lib/spese-utils";
@@ -90,8 +91,8 @@ export function BulkEditModal({
       return;
     }
     if (campiAttivi.importo) {
-      const importoNum = Number(importo.replace(",", "."));
-      if (!Number.isFinite(importoNum) || importoNum <= 0) {
+      const importoNum = leggiDecimale(importo);
+      if (importoNum === null || importoNum <= 0) {
         setErroreCampi("Inserisci un importo valido.");
         return;
       }
@@ -211,9 +212,7 @@ export function BulkEditModal({
 
             <CampoRiga attivo={campiAttivi.importo} onToggle={() => toggleCampo("importo")} label="Importo (€)">
               <input
-                type="number" inputMode="decimal"
-                step="0.01"
-                min="0.01"
+                type="text" inputMode="decimal" autoComplete="off" pattern={PATTERN_EURO} title="Solo numeri, con la virgola per i centesimi: 12,50"
                 value={importo}
                 onChange={(e) => setImporto(e.target.value)}
                 className="field-input w-full"

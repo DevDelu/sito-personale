@@ -1,5 +1,6 @@
 "use client";
 
+import { decimaleSalvabile, leggiDecimale } from "@/lib/numeri/decimale";
 import { useEffect, useState } from "react";
 import { useCountdown } from "@/hooks/useCountdown";
 import { tocca } from "@/lib/haptics";
@@ -95,7 +96,7 @@ export function SessionRowNormale({
   function completaSerieManuale() {
     const nuova = {
       rip_effettive: rip.trim() ? Number(rip) : null,
-      peso_effettivo: peso.trim() ? Number(peso) : null,
+      peso_effettivo: leggiDecimale(peso),
       tempo_effettivo_sec: null,
     };
     onSetComplete({ rip_effettive: nuova.rip_effettive, peso_effettivo: nuova.peso_effettivo });
@@ -161,8 +162,7 @@ export function SessionRowNormale({
               <label className="flex flex-col gap-1.5">
                 <span className="text-xs font-medium text-muted">Peso (kg)</span>
                 <input
-                  type="number" inputMode="decimal"
-                  step="0.5"
+                  type="text" inputMode="decimal" autoComplete="off"
                   value={peso}
                   onChange={(e) => setPeso(e.target.value)}
                   onFocus={(e) => e.currentTarget.select()}
@@ -170,7 +170,7 @@ export function SessionRowNormale({
                 />
               </label>
             )}
-            <button type="button" onClick={completaSerieManuale} className="btn-primary">
+            <button type="button" onClick={completaSerieManuale} disabled={!decimaleSalvabile(peso)} className="btn-primary disabled:opacity-40">
               Completa serie
             </button>
           </div>
