@@ -181,7 +181,45 @@ export function SpeseMese({
           </section>
         </div>
         <div className={m.colonna}>
-          <section data-fb-area="spese.overview.movimenti" className={`${s.card} ${s.entra}`} style={{ "--c": "var(--lp-amber)", animationDelay: "100ms" } as CSSProperties}>
+          <section data-fb-area="spese.overview.calendario" className={`${s.card} ${s.entra}`} style={{ "--c": "var(--lp-blue)", animationDelay: "100ms" } as CSSProperties}>
+            <div className={s.cardTesta}>
+              <span className={s.icona}>
+                <CalendarDays size={22} aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className={s.cardTitolo}>Giorno per giorno</h2>
+                <p className={s.cardSotto}>Più rosso = più speso. Verde = zero spese.</p>
+              </div>
+            </div>
+            <div className={m.calendario}>
+              {LETTERE.map((l, i) => (
+                <b key={i}>{l}</b>
+              ))}
+              {Array.from({ length: cal.vuote }, (_, i) => (
+                <span key={`v${i}`} />
+              ))}
+              {cal.celle.map((c) => (
+                <button
+                  key={c.data}
+                  type="button"
+                  disabled={c.futuro}
+                  aria-pressed={filtro?.tipo === "giorno" && filtro.valore === c.data}
+                  data-zero={!c.futuro && c.totale === 0}
+                  data-oggi={c.data === oggi}
+                  style={c.totale > 0 ? { background: `color-mix(in srgb, var(--lp-red) ${Math.round(18 + c.intensita * 72)}%, var(--lp-card))` } : undefined}
+                  aria-label={`${c.giorno}: ${c.totale > 0 ? "spese" : "nessuna spesa"}`}
+                  onClick={() => scegli("giorno", c.data)}
+                >
+                  {c.giorno}
+                </button>
+              ))}
+            </div>
+            <p className={s.sotto} style={{ marginTop: 10 }}>
+              {cal.senzaSpese === 0 ? "Nessun giorno senza spese, per ora." : `${cal.senzaSpese} ${cal.senzaSpese === 1 ? "giorno" : "giorni"} senza spese${corrente ? " finora" : ""}.`}
+            </p>
+          </section>
+
+          <section data-fb-area="spese.overview.movimenti" className={`${s.card} ${s.entra}`} style={{ "--c": "var(--lp-amber)", animationDelay: "140ms" } as CSSProperties}>
             <div className={s.cardTesta}>
               <span className={s.icona}>
                 <ReceiptText size={22} aria-hidden="true" />
@@ -229,44 +267,6 @@ export function SpeseMese({
                 Altri {elenco.length - 40}: vedi tutti
               </Link>
             )}
-          </section>
-
-          <section data-fb-area="spese.overview.calendario" className={`${s.card} ${s.entra}`} style={{ "--c": "var(--lp-blue)", animationDelay: "140ms" } as CSSProperties}>
-            <div className={s.cardTesta}>
-              <span className={s.icona}>
-                <CalendarDays size={22} aria-hidden="true" />
-              </span>
-              <div>
-                <h2 className={s.cardTitolo}>Giorno per giorno</h2>
-                <p className={s.cardSotto}>Più rosso = più speso. Verde = zero spese.</p>
-              </div>
-            </div>
-            <div className={m.calendario}>
-              {LETTERE.map((l, i) => (
-                <b key={i}>{l}</b>
-              ))}
-              {Array.from({ length: cal.vuote }, (_, i) => (
-                <span key={`v${i}`} />
-              ))}
-              {cal.celle.map((c) => (
-                <button
-                  key={c.data}
-                  type="button"
-                  disabled={c.futuro}
-                  aria-pressed={filtro?.tipo === "giorno" && filtro.valore === c.data}
-                  data-zero={!c.futuro && c.totale === 0}
-                  data-oggi={c.data === oggi}
-                  style={c.totale > 0 ? { background: `color-mix(in srgb, var(--lp-red) ${Math.round(18 + c.intensita * 72)}%, var(--lp-card))` } : undefined}
-                  aria-label={`${c.giorno}: ${c.totale > 0 ? "spese" : "nessuna spesa"}`}
-                  onClick={() => scegli("giorno", c.data)}
-                >
-                  {c.giorno}
-                </button>
-              ))}
-            </div>
-            <p className={s.sotto} style={{ marginTop: 10 }}>
-              {cal.senzaSpese === 0 ? "Nessun giorno senza spese, per ora." : `${cal.senzaSpese} ${cal.senzaSpese === 1 ? "giorno" : "giorni"} senza spese${corrente ? " finora" : ""}.`}
-            </p>
           </section>
 
           <div data-fb-area="spese.overview.ricorrenti" className="contents">
