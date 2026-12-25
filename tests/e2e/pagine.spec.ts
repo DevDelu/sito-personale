@@ -31,6 +31,7 @@ const PAGINE = [
   "/impostazioni",
   "/altro",
   "/altro/profilo",
+  "/altro/buste-paga",
   "/altro/collegamenti",
   "/feedback",
   "/trading",

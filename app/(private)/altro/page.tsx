@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Apple, Bell, Cake, Dumbbell, ExternalLink, History, KeyRound, ListFilter, LogOut, ReceiptText, Upload, UserRound, WandSparkles, type LucideIcon } from "lucide-react";
+import { Apple, Banknote, Bell, Cake, Dumbbell, ExternalLink, History, KeyRound, ListFilter, LogOut, ReceiptText, Upload, UserRound, WandSparkles, type LucideIcon } from "lucide-react";
 import { ListGroup, ListRowLink } from "@/components/ui/ListGroup";
 import { PageHeader } from "@/components/ui/PageHeader";
 
@@ -17,6 +17,7 @@ const GRUPPI: { titolo: string; voci: Voce[] }[] = [
       { href: "/spese/importa", icona: Upload, titolo: "Importa", sotto: "Carica gli estratti" },
       { href: "/spese/regole", icona: ListFilter, titolo: "Regole", sotto: "Categorie automatiche" },
       { href: "/spese/attesi", icona: ReceiptText, titolo: "Attesi", sotto: "Bollette e abbonamenti" },
+      { href: "/altro/buste-paga", icona: Banknote, titolo: "Buste paga", sotto: "Netto, RAL, ferie e note" },
     ],
   },
   {

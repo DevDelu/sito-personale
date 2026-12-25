@@ -1,5 +1,6 @@
 "use client";
 
+import { PATTERN_EURO_O_ZERO } from "@/lib/numeri/decimale";
 import { BarraConferma } from "@/components/ui/Comandi";
 import { useRouter } from "next/navigation";
 import { useModulo } from "@/hooks/useModulo";
@@ -93,7 +94,7 @@ export function AddCardForm() {
           </select>
         </Field>
         <Field label="Prezzo di acquisto (€)">
-          <input name="purchase_price" type="number" inputMode="decimal" min="0" step="0.01" className="field-input bg-surface" />
+          <input name="purchase_price" type="text" inputMode="decimal" autoComplete="off" pattern={PATTERN_EURO_O_ZERO} title="Solo numeri, con la virgola per i centesimi: 12,50" className="field-input bg-surface" />
         </Field>
       </div>
 
@@ -101,7 +102,7 @@ export function AddCardForm() {
         label="Prezzo attuale manuale (€)"
         hint="Se compilato, sovrascrive il prezzo automatico da Cardmarket e viene registrato come prezzo di oggi — utile per Energy Marker o carte senza storico prezzo."
       >
-        <input name="manual_price" type="number" inputMode="decimal" min="0" step="0.01" className="field-input bg-surface" />
+        <input name="manual_price" type="text" inputMode="decimal" autoComplete="off" pattern={PATTERN_EURO_O_ZERO} title="Solo numeri, con la virgola per i centesimi: 12,50" className="field-input bg-surface" />
       </Field>
 
       <Field label="Note (opzionale)">

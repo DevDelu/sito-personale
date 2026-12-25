@@ -1,5 +1,6 @@
 "use client";
 
+import { PATTERN_POSITIVO, scriviDecimale } from "@/lib/numeri/decimale";
 import { PiedeFoglio, TestataFoglio } from "@/components/ui/Comandi";
 import { useState } from "react";
 import { MOMENTI, momentoDi, type Momento } from "@/lib/alimentazione/momenti";
@@ -34,7 +35,7 @@ export function PastoEditModal({
   const [nuovi, setNuovi] = useState<Alimento[]>([]);
   const elenco = nuovi.length ? [...nuovi, ...alimenti] : alimenti;
   const scelto = elenco.find((a) => a.id === alimentoId) ?? null;
-  const [quantita, setQuantita] = useState(String(pasto.quantita_g));
+  const [quantita, setQuantita] = useState(scriviDecimale(pasto.quantita_g));
   const [note, setNote] = useState(pasto.note ?? "");
 
   const grammi = Number(quantita.replace(",", "."));
@@ -99,9 +100,7 @@ export function PastoEditModal({
           <label className="flex flex-col gap-1.5">
             <span className="text-sm font-medium text-muted">Quantità (g)</span>
             <input
-              type="number" inputMode="decimal"
-              min="0.01"
-              step="any"
+              type="text" inputMode="decimal" autoComplete="off" required pattern={PATTERN_POSITIVO} title="Solo numeri, per esempio 80 o 12,5"
               value={quantita}
               onChange={(e) => setQuantita(e.target.value)}
               className="field-input"

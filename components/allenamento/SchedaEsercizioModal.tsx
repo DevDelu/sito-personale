@@ -1,5 +1,6 @@
 "use client";
 
+import { PATTERN_DECIMALE, leggiDecimale, scriviDecimale } from "@/lib/numeri/decimale";
 import { PiedeFoglio, TestataFoglio } from "@/components/ui/Comandi";
 import { useState } from "react";
 import type {
@@ -61,7 +62,7 @@ function statoIniziale(riga: SchedaEsercizioConNome | null, bloccoPreselezionato
     targetSerie: riga?.target_serie != null ? String(riga.target_serie) : "",
     targetRipMin: riga?.target_rip_min != null ? String(riga.target_rip_min) : "",
     targetRipMax: riga?.target_rip_max != null ? String(riga.target_rip_max) : "",
-    targetPeso: riga?.target_peso != null ? String(riga.target_peso) : "",
+    targetPeso: riga?.target_peso != null ? scriviDecimale(riga.target_peso) : "",
     targetTempoSec: riga?.target_tempo_sec != null ? String(riga.target_tempo_sec) : "",
     riposoSec: riga?.riposo_sec != null ? String(riga.riposo_sec) : "",
     rounds: riga?.rounds != null ? String(riga.rounds) : "",
@@ -130,7 +131,7 @@ export function SchedaEsercizioModal({
       target_serie: numOrNull(form.targetSerie),
       target_rip_min: numOrNull(form.targetRipMin),
       target_rip_max: numOrNull(form.targetRipMax),
-      target_peso: numOrNull(form.targetPeso),
+      target_peso: leggiDecimale(form.targetPeso),
       target_tempo_sec: numOrNull(form.targetTempoSec),
       riposo_sec: numOrNull(form.riposoSec),
       rounds: numOrNull(form.rounds),
@@ -298,9 +299,7 @@ export function SchedaEsercizioModal({
               {metrica !== "tempo" && (
                 <Field label="Peso (kg)" hint="anche zavorra">
                   <input
-                    type="number" inputMode="decimal"
-                    min="0"
-                    step="0.5"
+                    type="text" inputMode="decimal" autoComplete="off" pattern={PATTERN_DECIMALE} title="Solo numeri, per esempio 22,5"
                     value={form.targetPeso}
                     onChange={(e) => setForm((f) => ({ ...f, targetPeso: e.target.value }))}
                     className="field-input"

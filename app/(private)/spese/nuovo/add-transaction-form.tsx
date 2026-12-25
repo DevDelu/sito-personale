@@ -1,5 +1,6 @@
 "use client";
 
+import { PATTERN_EURO } from "@/lib/numeri/decimale";
 import { BarraConferma } from "@/components/ui/Comandi";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -63,10 +64,7 @@ export function AddTransactionForm({
       <Field label="Importo (€)">
         <input
           name="importo"
-          type="number"
-          inputMode="decimal"
-          step="0.01"
-          min="0.01"
+          type="text" inputMode="decimal" autoComplete="off" pattern={PATTERN_EURO} title="Solo numeri, con la virgola per i centesimi: 12,50"
           required
           autoFocus
           className="field-input bg-surface text-center text-[24px] font-semibold max-md:py-3 md:text-left md:text-base md:font-normal"
