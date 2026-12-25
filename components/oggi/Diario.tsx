@@ -19,13 +19,11 @@ export function Diario({
   oggi,
   voci,
   sceltoIniziale,
-  statistiche,
 }: {
   anno: number;
   oggi: string;
   voci: VoceDiario[];
   sceltoIniziale: string;
-  statistiche: { serie: number; serieMassima: number; senzaSpese: number | null };
 }) {
   const router = useRouter();
   const [scelto, setScelto] = useState(sceltoIniziale);
@@ -182,21 +180,6 @@ export function Diario({
             </li>
           ))}
         </ul>
-      </section>
-
-      <section data-fb-area="oggi.diario.serie" className={s.statistiche} style={{ marginTop: 0 }}>
-        <div className={s.statistica} style={{ "--c": "var(--lp-orange)" } as CSSProperties}>
-          <span>Serie di oggi</span>
-          <b>{statistiche.serie} {statistiche.serie === 1 ? "giorno" : "giorni"}</b>
-        </div>
-        <div className={s.statistica} style={{ "--c": "var(--lp-violet)" } as CSSProperties}>
-          <span>Serie più lunga</span>
-          <b>{statistiche.serieMassima} {statistiche.serieMassima === 1 ? "giorno" : "giorni"}</b>
-        </div>
-        <div className={s.statistica} style={{ "--c": "var(--lp-green)", gridColumn: "1 / -1" } as CSSProperties}>
-          <span>Giorni senza spese, questo mese</span>
-          <b>{statistiche.senzaSpese ?? "—"}</b>
-        </div>
       </section>
     </>
   );

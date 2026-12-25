@@ -162,8 +162,8 @@ Supabase vivono in `lib/<dominio>/queries.ts`, mai inline nei componenti.
   salvati). Numeri grandi in serif di sistema (`ui-serif`/New York), nessun font scaricato. Questa direzione
   sostituisce le scelte del 16/12 sulla home (solo tema chiaro, niente illustrazioni).
 - Sezioni della home (pillole in alto, `NavGiornata`): Oggi, Spese, Investimenti, `/oggi/salute` (bicchiere d'acqua che si riempie,
-  passi, sonno, battito, peso; la settimana di allenamento è stata tolta il 24/12/2026: sta in Allenamenti), `/oggi/collezione` (vetrina delle carte più care, immagini senza ottimizzazione Vercel) e
-  `/oggi/diario` (prima "Com'è andata oggi?" con cinque faccine animate, `Faccia.tsx`, che si salvano al tocco, e la nota; poi l'anno in pixel; in fondo quante giornate per umore e le serie). Obiettivi tolti il 23/12/2026 (le tabelle `obiettivi` e
+  passi, sonno, battito; settimana di allenamento e peso tolti il 24/12/2026: stanno in Allenamenti e Alimentazione), `/oggi/collezione` (unica pagina delle carte dal 24/12/2026: podio delle tre più care, senza titolo, poi tutte le carte; `/carte` porta qui, `/carte/nuova` resta) e
+  `/oggi/diario` (prima "Com'è andata oggi?" con cinque faccine animate, `Faccia.tsx`, che si salvano al tocco, e la nota; poi l'anno in pixel; in fondo quante giornate per umore; serie e giorni senza spese tolti il 24/12/2026). Obiettivi tolti il 23/12/2026 (le tabelle `obiettivi` e
   `obiettivi_tappe` restano, solo nel backup). Tabelle `diario`, `acqua_giorni` (`042_vita.sql`); logica pura in `lib/oggi/vita.ts`. La card "Chiudi la giornata" in home è stata tolta il 23/12/2026.
 - **Agenda** (22/12/2026) sul modello di Google Calendar: la barra "Aggiungi al volo" è stata tolta il 24/12/2026 e "Oggi" compare solo se si guarda un altro periodo; clic su un riquadro = `NuovoEventoRapido`, trascinando si sceglie la
   durata, clic su un evento = `DettaglioEvento`; anche su telefono il primo tocco su un giorno crea. **Gotcha iOS**: dopo il tocco arrivano i clic di compatibilità nello stesso punto, `Riquadro` li ignora (altrimenti si richiude subito). Calendario prima, "Da fare" sotto. In vista Mese i titoli stanno nelle celle, tenui (`--ev` = colore dell'evento), anche su telefono (11px, eccezione voluta). Creando o modificando, l'evento parte **subito** per Google (`inviaSubitoAGoogle()`, id Google = uuid senza trattini, quindi mai doppio); aprendo l'Agenda si scaricano le novità se l'ultima sync ha più di 15 minuti (`SyncAllApertura`). I mesi fuori da
@@ -188,7 +188,7 @@ Supabase vivono in `lib/<dominio>/queries.ts`, mai inline nei componenti.
   i gruppi si accendono dai riquadri con valore e guadagno; trascinando si legge un giorno. Il guadagno esclude gli acquisti (chiavi `acq_*` dei punti, al prezzo del giorno).
 - **Allenamento fatto** = almeno una serie, la durata, la sensazione o una nota (`sessioneFatta()`, `getSessioniFatte()`): la sessione nasce aprendo la pagina, quindi
   `getSessioni()` serve solo allo Storico.
-- **Alimentazione giorno per giorno** (24/12/2026): `/alimentazione?giorno=AAAA-MM-GG` mostra qualunque giornata (frecce, calendario, elenco "Giorni prima"); da un giorno
+- **Alimentazione giorno per giorno** (24/12/2026): `/alimentazione?giorno=AAAA-MM-GG` mostra qualunque giornata (frecce e calendario; la card "Giorni prima" è stata tolta lo stesso giorno); da un giorno
   passato si aggiunge e si modifica in quel giorno. `GraficoMacro` (senza librerie) divide le kcal fra i tre macro su 7 o 30 giorni; le medie contano solo i giorni con pasti
   (`lib/alimentazione/giornate.ts`, testato). BMR e TDEE tolti dalla pagina, il calcolo resta per l'obiettivo. Il peso sta tutto in `CardPeso` (campo di testo
   con `leggiPeso()`: un `type="number"` rifiuta la virgola italiana). Altezza ed età stanno in `/altro/profilo`
@@ -371,7 +371,7 @@ layout desktop dell'area privata non cambiano.
   (`components/shell/ParlaFlottante.tsx`, nascosto in `/allenamenti/sessione/*`). `--app-tabbar-height` (64px) resta lo
   spazio riservato al pulsante: FAB, toast e avvisi stanno sopra. **Niente pulsanti secondari** sotto le pillole
   (24/12/2026, scelta di Lorenzo): niente Overview/Gestione/Importa, né sottovoci nella barra laterale. L'elenco completo si apre dalla card giusta (`Vedi tutti` nei movimenti di
-  Spese e in "Giorni prima", `Gestisci` nelle Posizioni); importazioni, schede, storico, compleanni, profilo, impostazioni e chiavi vivono in `/altro`, anche su desktop.
+  Spese, `Gestisci` nelle Posizioni); tutti i pasti, importazioni, schede, storico, compleanni, profilo, impostazioni e chiavi vivono in `/altro`, anche su desktop.
   Nella stessa pagina un numero o un comando compare **una volta sola**, a meno che sia una rappresentazione diversa (grafico, elenco).
 - **Gotcha `/altro`**: come ogni rotta nuova dell'area privata, va aggiunta **sia** a
   `UNLOCALIZED_PREFIXES` in `proxy.ts` **sia** a `PROTECTED_PREFIXES` in

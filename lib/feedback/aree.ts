@@ -55,8 +55,6 @@ export const AREE_FEEDBACK = {
   "investimenti.modifica-costo-multipla": "Investimenti › Qualità del costo in blocco",
 
   // Carte
-  "collezione.metriche": "Carte › Valore e numero carte",
-  "collezione.griglia": "Carte › Collezione",
   "collezione.nuova.form": "Carte › Aggiungi carta",
   "collezione.dettaglio-carta": "Carte › Dettaglio carta",
   "collezione.modifica-carta": "Carte › Modifica carta",
@@ -88,7 +86,6 @@ export const AREE_FEEDBACK = {
 
   // Alimentazione
   "alimentazione.overview.giorno": "Alimentazione › Overview › Scelta del giorno",
-  "alimentazione.overview.giorni-scorsi": "Alimentazione › Overview › Giorni prima",
   "alimentazione.overview.macro-trend": "Alimentazione › Overview › Macro e trend",
   "alimentazione.overview.aderenza": "Alimentazione › Overview › Aderenza",
   "alimentazione.overview.pagina": "Alimentazione",
@@ -146,15 +143,13 @@ export const AREE_FEEDBACK = {
   "oggi.giornata.pagina": "Oggi",
   "oggi.salute.titolo": "Salute › Titolo",
   "oggi.salute.acqua": "Salute › Acqua",
-  "oggi.salute.peso": "Salute › Peso",
   "oggi.collezione.titolo": "Collezione › Titolo",
-  "oggi.collezione.vetrina": "Collezione › Vetrina",
-  "oggi.collezione.numeri": "Collezione › Numeri",
+  "oggi.collezione.podio": "Collezione › Podio",
+  "oggi.collezione.elenco": "Collezione › Tutte le carte",
   "oggi.diario.titolo": "Diario › Titolo",
   "oggi.diario.anno": "Diario › Anno in pixel",
   "oggi.diario.giorno": "Diario › Giorno scelto",
   "oggi.diario.conteggi": "Diario › Le tue giornate",
-  "oggi.diario.serie": "Diario › Serie e giorni senza spese",
 
   // Assistente
   "assistente.pagina": "Assistente",

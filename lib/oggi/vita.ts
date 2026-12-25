@@ -41,39 +41,5 @@ export function conteggiUmori(voci: VoceDiario[], anno: number): Record<number, 
   return out;
 }
 
-// Giorni consecutivi con una voce, fino a oggi (o fino a ieri se oggi manca ancora).
-export function serie(date: Iterable<string>, oggi: string): number {
-  const s = new Set(date);
-  let g = giorni(oggi);
-  if (!s.has(oggi)) g--;
-  let n = 0;
-  while (s.has(iso(g))) {
-    n++;
-    g--;
-  }
-  return n;
-}
-
-// Serie più lunga di sempre.
-export function serieMassima(date: Iterable<string>): number {
-  const ord = [...new Set(date)].map(giorni).sort((a, b) => a - b);
-  let max = 0;
-  let cur = 0;
-  for (let i = 0; i < ord.length; i++) {
-    cur = i > 0 && ord[i] === ord[i - 1] + 1 ? cur + 1 : 1;
-    max = Math.max(max, cur);
-  }
-  return max;
-}
-
-// Giornate del mese fino a oggi senza nessuna uscita.
-export function giorniSenzaSpese(dateConSpese: Iterable<string>, oggi: string): number {
-  const s = new Set(dateConSpese);
-  const inizio = giorni(`${oggi.slice(0, 8)}01`);
-  let n = 0;
-  for (let g = inizio; g <= giorni(oggi); g++) if (!s.has(iso(g))) n++;
-  return n;
-}
-
 export const BICCHIERE_ML = 250;
 export const OBIETTIVO_ACQUA_ML = 2000;

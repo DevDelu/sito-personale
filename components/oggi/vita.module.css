@@ -427,51 +427,7 @@ textarea.campo {
   }
 }
 
-/* collezione */
-.vetrina {
-  position: relative;
-  height: 230px;
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  padding-bottom: 24px;
-}
-.vetrina::after {
-  content: "";
-  position: absolute;
-  left: 4%;
-  right: 4%;
-  bottom: 14px;
-  height: 14px;
-  border-radius: 8px;
-  background: var(--lp-card2);
-}
-.carta {
-  position: relative;
-  z-index: 1;
-  width: 86px;
-  aspect-ratio: 63 / 88;
-  margin: 0 -14px;
-  border-radius: 9px;
-  overflow: hidden;
-  background: linear-gradient(160deg, var(--c), color-mix(in srgb, var(--c) 60%, #000));
-  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.5);
-  transform: rotate(var(--r)) translateY(var(--y));
-  transition: transform 0.25s;
-}
-.carta:hover,
-.carta:focus-visible {
-  transform: rotate(0) translateY(-24px) scale(1.06);
-  z-index: 2;
-}
-.carta img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .carta,
   .pixel,
   .oggi::before,
   .facciaPosto,

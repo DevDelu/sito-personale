@@ -23,8 +23,7 @@ export type CollectionCard = {
 };
 
 export type CollectionOverview = {
-  hero: CollectionCard[];
-  resto: CollectionCard[];
+  // Dalla più cara; in fondo quelle senza prezzo.
+  carte: CollectionCard[];
   valoreTotale: number;
-  numeroCarte: number;
 };

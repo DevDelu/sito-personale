@@ -32,9 +32,11 @@ export function mediaSplash(s: { w: number; h: number; dpr: number }): string {
 // pagina assestata, si ricorda sul telefono e vale dall'avvio dopo.
 const CHIAVE_SOPRA = "radar-avvio-sopra";
 
+// --pagina-altezza è l'altezza vera della pagina (schermo meno quello spazio): la usa la
+// card della home, che con lo schermo intero usciva di 59pt dal fondo (24/12/2026).
 // Va nello script in testa: serve dal primo fotogramma.
 export const SCRIPT_CENTRO_AVVIO =
-  `if(navigator.standalone===true&&matchMedia("(orientation: portrait)").matches){var s=document.documentElement.style;s.setProperty("--avvio-centro",screen.height/2+"px");s.setProperty("--avvio-altezza",screen.height+"px");s.setProperty("--avvio-sopra",(parseInt(localStorage.getItem("${CHIAVE_SOPRA}"),10)||0)+"px")}`;
+  `if(navigator.standalone===true&&matchMedia("(orientation: portrait)").matches){var s=document.documentElement.style;s.setProperty("--avvio-centro",screen.height/2+"px");s.setProperty("--avvio-altezza",screen.height+"px");var p=parseInt(localStorage.getItem("${CHIAVE_SOPRA}"),10)||0;s.setProperty("--avvio-sopra",p+"px");s.setProperty("--pagina-altezza",screen.height-p+"px")}`;
 
 // Spazio tra il bordo alto dello schermo e la pagina. Se la pagina passa sotto l'ora
 // (safe-area in alto diversa da zero) comincia già dal bordo.
@@ -47,11 +49,16 @@ export function ricordaCentroAvvio() {
   try {
     if ((navigator as Navigator & { standalone?: boolean }).standalone !== true || !matchMedia("(orientation: portrait)").matches) return;
     const sonda = document.createElement("div");
-    sonda.style.cssText = "position:fixed;top:0;height:env(safe-area-inset-top);visibility:hidden";
+    sonda.style.cssText = "position:fixed;top:0;bottom:0;padding-top:env(safe-area-inset-top);visibility:hidden;pointer-events:none";
     document.body.append(sonda);
-    const safe = sonda.offsetHeight;
+    // Un elemento fisso da bordo a bordo: più affidabile di innerHeight.
+    const pagina = sonda.offsetHeight;
+    const safe = parseFloat(getComputedStyle(sonda).paddingTop) || 0;
     sonda.remove();
-    localStorage.setItem(CHIAVE_SOPRA, String(spazioSopra(screen.height, innerHeight, safe)));
+    const sopra = spazioSopra(screen.height, pagina, safe);
+    // Subito, non solo dall'avvio dopo: la prima volta il valore ricordato non c'è.
+    document.documentElement.style.setProperty("--pagina-altezza", `${screen.height - sopra}px`);
+    localStorage.setItem(CHIAVE_SOPRA, String(sopra));
   } catch {
     // Senza localStorage si resta al centro dello schermo.
   }

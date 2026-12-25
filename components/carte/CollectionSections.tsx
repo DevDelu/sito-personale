@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { HeroCards } from "./HeroCards";
-import { AltreCarteList } from "./AltreCarteList";
+import { ElencoCarte } from "./ElencoCarte";
 import { CardEditModal } from "./CardEditModal";
 import { CardDetailModal } from "./CardDetailModal";
 import { DeleteConfirmDialog } from "@/components/ui/DeleteConfirmDialog";
@@ -12,15 +12,7 @@ import type { ModificaCartaPatch } from "@/app/(private)/carte/actions";
 import type { CollectionCard } from "@/lib/carte/types";
 import { mostraToast } from "@/lib/toast/bus";
 
-export function CollectionSections({
-  hero,
-  resto,
-  metricsSlot,
-}: {
-  hero: CollectionCard[];
-  resto: CollectionCard[];
-  metricsSlot: React.ReactNode;
-}) {
+export function CollectionSections({ carte }: { carte: CollectionCard[] }) {
   const router = useRouter();
   const { updateCarta, deleteCarta, pending, error } = useCarteMutations();
   const [viewing, setViewing] = useState<CollectionCard | null>(null);
@@ -52,17 +44,16 @@ export function CollectionSections({
 
   return (
     <>
-      <section className="flex flex-col gap-3">
-        <h2 className="font-display text-sm font-medium text-muted max-md:text-[22px] max-md:font-semibold max-md:text-foreground">Il podio</h2>
-        <HeroCards carte={hero} onView={setViewing} />
+      {/* Le tre più care, solo la figura; sotto tutte le carte, dalla più cara (24/12/2026). */}
+      <section data-fb-area="oggi.collezione.podio" aria-label="Le tre carte più care">
+        <HeroCards carte={carte.slice(0, 3)} onView={setViewing} />
       </section>
 
-      {metricsSlot}
-
-      <section className="flex flex-col gap-3">
-        <h2 className="font-display text-sm font-medium text-muted max-md:text-[22px] max-md:font-semibold max-md:text-foreground">Altre carte</h2>
-        <AltreCarteList carte={resto} onView={setViewing} onEdit={setEditing} onDelete={setDeleting} />
-      </section>
+      {carte.length > 0 && (
+        <section data-fb-area="oggi.collezione.elenco" aria-label="Tutte le carte">
+          <ElencoCarte carte={carte} onView={setViewing} onEdit={setEditing} onDelete={setDeleting} />
+        </section>
+      )}
 
       {viewing && (
         <CardDetailModal

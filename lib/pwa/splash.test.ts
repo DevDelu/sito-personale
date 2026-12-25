@@ -26,8 +26,10 @@ test("l'avvio animato si centra sullo schermo, mai su misure provvisorie della p
     new Function("navigator", "matchMedia", "document", "screen", "innerHeight", "localStorage", SCRIPT_CENTRO_AVVIO)({ standalone }, () => ({ matches: verticale }), doc, { height: 852 }, 793, { getItem: () => salvato });
     return { ...variabili };
   };
-  assert.deepEqual(prova(true, true, null), { "--avvio-centro": "426px", "--avvio-altezza": "852px", "--avvio-sopra": "0px" });
+  assert.deepEqual(prova(true, true, null), { "--avvio-centro": "426px", "--avvio-altezza": "852px", "--avvio-sopra": "0px", "--pagina-altezza": "852px" });
   assert.equal(prova(true, true, "59")["--avvio-sopra"], "59px");
+  // La card della home si misura sulla pagina, non sullo schermo intero.
+  assert.equal(prova(true, true, "59")["--pagina-altezza"], "793px");
   assert.deepEqual(prova(false, true, "59"), {});
   assert.deepEqual(prova(true, false, "59"), {});
 });

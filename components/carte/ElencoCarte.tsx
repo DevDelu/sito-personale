@@ -9,7 +9,7 @@ import type { CollectionCard } from "@/lib/carte/types";
 const TOOLTIP_OFFSET = 16;
 const TOOLTIP_WIDTH = 168;
 
-export function AltreCarteList({
+export function ElencoCarte({
   carte,
   onView,
   onEdit,
@@ -21,14 +21,6 @@ export function AltreCarteList({
   onDelete: (carta: CollectionCard) => void;
 }) {
   const [hover, setHover] = useState<{ carta: CollectionCard; x: number; y: number } | null>(null);
-
-  if (carte.length === 0) {
-    return (
-      <div className="card flex items-center justify-center p-6">
-        <p className="text-sm text-muted">Nient&apos;altro in collezione, per ora.</p>
-      </div>
-    );
-  }
 
   function handleMove(e: React.MouseEvent, carta: CollectionCard) {
     setHover({ carta, x: e.clientX, y: e.clientY });

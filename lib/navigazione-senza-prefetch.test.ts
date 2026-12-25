@@ -20,7 +20,6 @@ const FILE = [
   "components/spese/SpeseMese.tsx",
   "app/(private)/spese/importa/import-form.tsx",
   "components/allenamento/PanoramicaAllenamento.tsx",
-  "components/ui/FAB.tsx",
   "components/allenamento/SchedeList.tsx",
   "components/allenamento/SessionDetailEditor.tsx",
   "components/allenamento/SessionsHistoryTable.tsx",

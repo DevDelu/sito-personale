@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Banknote, Bell, Cake, Dumbbell, ExternalLink, History, KeyRound, ListFilter, LogOut, ReceiptText, Upload, UserRound, WandSparkles, type LucideIcon } from "lucide-react";
+import { Apple, Banknote, Bell, Cake, Dumbbell, ExternalLink, History, KeyRound, ListFilter, LogOut, ReceiptText, Upload, UserRound, WandSparkles, type LucideIcon } from "lucide-react";
 import { ListGroup, ListRowLink } from "@/components/ui/ListGroup";
 import { PageHeader } from "@/components/ui/PageHeader";
 
@@ -30,6 +30,10 @@ const GRUPPI: { titolo: string; voci: Voce[] }[] = [
       { href: "/allenamenti/schede", icona: Dumbbell, titolo: "Le mie schede", sotto: "Crea e modifica" },
       { href: "/allenamenti/storico", icona: History, titolo: "Storico", sotto: "Sessioni e progressi" },
     ],
+  },
+  {
+    titolo: "Alimentazione",
+    voci: [{ href: "/alimentazione/gestione", icona: Apple, titolo: "Tutti i pasti", sotto: "Cerca, modifica o elimina" }],
   },
   {
     titolo: "Agenda",

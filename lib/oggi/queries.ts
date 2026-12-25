@@ -23,10 +23,3 @@ export async function getAcquaTraDate(da: string, a: string): Promise<{ giorni: 
   }
   return { giorni: data ?? [], mancaTabella: false };
 }
-
-// Date con almeno un'uscita, per le giornate senza spese.
-export async function dateConUscite(da: string, a: string): Promise<string[]> {
-  const { data, error } = await createAdminClient().from("spese").select("data").gte("data", da).lte("data", a).limit(5000);
-  if (error) throw new Error(error.message);
-  return [...new Set((data ?? []).map((r) => r.data as string))];
-}

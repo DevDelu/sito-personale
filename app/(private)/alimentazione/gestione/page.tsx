@@ -38,7 +38,7 @@ export default async function GestioneAlimentazionePage({
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Tutti i pasti" parent={{ href: "/alimentazione", label: "Alimentazione" }} />
+      <PageHeader title="Tutti i pasti" parent={{ href: "/altro", label: "Altro" }} />
 
       <div className="hidden flex-col gap-1 md:flex">
         <h1 className="font-display text-2xl font-semibold tracking-tight">Tutti i pasti</h1>

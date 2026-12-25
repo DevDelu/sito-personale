@@ -42,9 +42,9 @@ export const SIDEBAR_SECTIONS: SidebarSection[] = [
   },
   {
     id: "carte",
-    label: "Carte",
+    label: "Collezione",
     icon: Layers,
-    href: "/carte",
+    href: "/oggi/collezione",
   },
   {
     id: "allenamenti",
