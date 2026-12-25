@@ -678,7 +678,7 @@ modello Gemini a sezioni in grassetto, Claude a tag XML), ripresa dall'artefatto
 - **Budget mensile tolto** (23/12/2026, scelta di Lorenzo, forse torna): via da Spese, home, Impostazioni, "Buongiorno" e recap della
   settimana. Restano la tabella `budget_spese` (041) e la sua voce nel backup; il codice è nella storia di git (PR 570 e prima).
 - **Spese in stile life planner** (dic 2026): `/spese` mostra un mese alla volta (frecce, `?mese=AAAA-MM`): speso, entrate,
-  risparmiato, bolle per categoria, calendario giorno per giorno, movimenti filtrabili toccando bolla o
+  risparmiato, bolle per categoria, calendario giorno per giorno e sotto (25/12/2026) i movimenti, filtrabili toccando bolla o
   giorno, ricorrenti dentro la loro card e `MovimentiPerCategoria` (ciambella SVG da toccare o scorrere, elenco delle categorie che si apre sulle spese,
   `lib/spese/torta.ts` testata). I grafici a linea sono stati tolti il 23/12/2026: niente recharts in Spese. Logica in `lib/spese/mese.ts`.
 - **Overview/Gestione separate in Spese**: Overview è sola lettura (aggregati, grafici);
