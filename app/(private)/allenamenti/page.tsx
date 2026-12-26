@@ -5,7 +5,7 @@ import { impegnoDiOggi, numeriMese, serieSettimane, settimana } from "@/lib/alle
 import { PanoramicaAllenamento } from "@/components/allenamento/PanoramicaAllenamento";
 import { PageHeader } from "@/components/ui/PageHeader";
 
-export const metadata: Metadata = { title: "Allenamento" };
+export const metadata: Metadata = { title: "Allenamenti" };
 
 // Panoramica nello stile della home (dic 2026): oggi, settimana, serie, numeri
 // del mese e schede da avviare. Le funzioni sono quelle di prima.
@@ -20,7 +20,7 @@ export default async function AllenamentoPage() {
 
   return (
     <div data-fb-area="allenamenti.overview.pagina" className="flex flex-1 flex-col gap-4 md:mx-auto md:w-full md:max-w-3xl">
-      <PageHeader title="Allenamento" />
+      <PageHeader title="Allenamenti" />
       <PanoramicaAllenamento
         settimana={settimana(oggi, sessioni, impegni)}
         serie={serieSettimane(sessioni, oggi)}

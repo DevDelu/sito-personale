@@ -12,6 +12,10 @@ type Voce = { href: string; icona: LucideIcon; titolo: string; sotto: string };
 // di ciò che sta già nelle pillole, nella testata o nel pulsante Parla.
 const GRUPPI: { titolo: string; voci: Voce[] }[] = [
   {
+    titolo: "Agenda",
+    voci: [{ href: "/agenda/compleanni", icona: Cake, titolo: "Compleanni", sotto: "Con avvisi per il regalo" }],
+  },
+  {
     titolo: "Spese",
     voci: [
       { href: "/spese/importa", icona: Upload, titolo: "Importa", sotto: "Carica gli estratti" },
@@ -25,23 +29,15 @@ const GRUPPI: { titolo: string; voci: Voce[] }[] = [
     voci: [{ href: "/investimenti/importa", icona: Upload, titolo: "Importa", sotto: "Carica le operazioni" }],
   },
   {
-    titolo: "Allenamento",
-    voci: [
-      { href: "/allenamenti/schede", icona: Dumbbell, titolo: "Le mie schede", sotto: "Crea e modifica" },
-      { href: "/allenamenti/storico", icona: History, titolo: "Storico", sotto: "Sessioni e progressi" },
-    ],
-  },
-  {
     titolo: "Alimentazione",
     voci: [{ href: "/alimentazione/gestione", icona: Apple, titolo: "Tutti i pasti", sotto: "Cerca, modifica o elimina" }],
   },
   {
-    titolo: "Agenda",
-    voci: [{ href: "/agenda/compleanni", icona: Cake, titolo: "Compleanni", sotto: "Con avvisi per il regalo" }],
-  },
-  {
-    titolo: "Strumenti",
-    voci: [{ href: "/prompt", icona: WandSparkles, titolo: "Prompt Builder", sotto: "Prompt per Gemini e Claude" }],
+    titolo: "Allenamenti",
+    voci: [
+      { href: "/allenamenti/schede", icona: Dumbbell, titolo: "Le mie schede", sotto: "Crea e modifica" },
+      { href: "/allenamenti/storico", icona: History, titolo: "Storico", sotto: "Sessioni e progressi" },
+    ],
   },
   {
     titolo: "Radar",
@@ -50,6 +46,10 @@ const GRUPPI: { titolo: string; voci: Voce[] }[] = [
       { href: "/impostazioni", icona: Bell, titolo: "Impostazioni", sotto: "Notifiche e avvisi" },
       { href: "/altro/collegamenti", icona: KeyRound, titolo: "Chiavi e collegamenti", sotto: "Garmin, Google e altri servizi" },
     ],
+  },
+  {
+    titolo: "Strumenti",
+    voci: [{ href: "/prompt", icona: WandSparkles, titolo: "Prompt Builder", sotto: "Prompt per Gemini e Claude" }],
   },
 ];
 

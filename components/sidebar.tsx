@@ -13,8 +13,8 @@ const DA_ALTRO = ["/impostazioni", "/prompt", "/feedback"];
 function isSectionActive(sectionHref: string, pathname: string): boolean {
   if (sectionHref === "/altro" && DA_ALTRO.some((x) => pathname.startsWith(x))) return true;
   if (sectionHref === "#") return false;
-  // La Collezione ha la sua voce: Oggi resta accesa per le altre pagine sotto /oggi.
-  if (sectionHref === "/oggi" && pathname.startsWith("/oggi/collezione")) return false;
+  // Salute, Diario e Collezione stanno sotto /oggi ma hanno la loro voce.
+  if (sectionHref === "/oggi") return pathname === "/oggi";
   if (sectionHref === "/oggi/collezione" && pathname.startsWith("/carte")) return true;
   return pathname === sectionHref || pathname.startsWith(`${sectionHref}/`);
 }

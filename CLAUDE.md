@@ -363,7 +363,7 @@ layout desktop dell'area privata non cambiano.
   Fraunces/Space Grotesk/JetBrains Mono solo dentro `.app-shell`: scelta voluta per il
   feeling nativo, non estenderla al sito pubblico o al desktop.
 - **Niente tab bar** (dic 2026, scelta di Lorenzo): su telefono la navigazione sono le **pillole in alto**
-  (`components/oggi/NavGiornata.tsx`: Oggi, Spese, Investimenti, Agenda, Alimentazione, Allenamenti, Salute, Diario, Collezione, Altro),
+  (`components/oggi/NavGiornata.tsx`: Oggi, Agenda, Spese, Investimenti, Alimentazione, Allenamenti, Salute, Diario, Collezione, Altro; ordine del 26/12/2026: giornata, soldi, corpo, resto, uguale nella barra laterale e in `/altro`),
   che `PageHeader` mostra **sopra** il titolo in ogni pagina, sempre alla stessa altezza (24/12/2026: sotto il titolo si spostavano cambiando sezione), e la home Oggi nella sua barra; le
   sottopagine hanno in più il chevron indietro. Niente resta fermo in alto scorrendo (23/12/2026): la testata scorre via e in cima gli aloni sfumano nella tinta piena, uguale
   alla striscia di ora e batteria. **Gotcha iOS 26**: `theme-color` non conta più nell'app installata; senza un elemento fisso, largo e opaco in cima iOS ci mette un velo scuro.
