@@ -191,8 +191,8 @@ Supabase vivono in `lib/<dominio>/queries.ts`, mai inline nei componenti.
 - **Alimentazione giorno per giorno** (24/12/2026): `/alimentazione?giorno=AAAA-MM-GG` mostra qualunque giornata (frecce e calendario; la card "Giorni prima" è stata tolta lo stesso giorno); da un giorno
   passato si aggiunge e si modifica in quel giorno. `GraficoMacro` (senza librerie) divide le kcal fra i tre macro su 7 o 30 giorni; le medie contano solo i giorni con pasti
   (`lib/alimentazione/giornate.ts`, testato). BMR e TDEE tolti dalla pagina, il calcolo resta per l'obiettivo. Il peso sta tutto in `CardPeso` (campo di testo
-  con `leggiPeso()`: un `type="number"` rifiuta la virgola italiana). Altezza ed età stanno in `/altro/profilo`
-  (`salvaProfilo()` non tocca sesso, attività e fase già salvati). Template settimanale spento con `TEMPLATE_ATTIVO`: dati, API e pagina restano.
+  con `leggiPeso()`: un `type="number"` rifiuta la virgola italiana). Altezza, età, attività e fase (26/12/2026) stanno in `/altro/profilo`,
+  con l'anteprima delle kcal: conto unico in `lib/alimentazione/obiettivo.ts` (testato); `salvaProfilo()` non tocca il sesso. Template settimanale spento con `TEMPLATE_ATTIVO`: dati, API e pagina restano.
 - **Scheda di allenamento**: serie, ripetizioni e riposo si cambiano nella riga (`CampiEsercizio`), gli esercizi si aggiungono
   cercandoli (`CercaEsercizio`); quali campi mostrare lo decide `lib/allenamento/campi-scheda.ts` (testato).
 - Una sezione tolta dai menu si segna `nascosta` in `lib/sidebar-config.ts` (Scuola mercati): le sue pagine leggono ancora da lì.

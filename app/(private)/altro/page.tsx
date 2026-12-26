@@ -46,7 +46,7 @@ const GRUPPI: { titolo: string; voci: Voce[] }[] = [
   {
     titolo: "Radar",
     voci: [
-      { href: "/altro/profilo", icona: UserRound, titolo: "Profilo", sotto: "Altezza ed età" },
+      { href: "/altro/profilo", icona: UserRound, titolo: "Profilo", sotto: "Altezza, età, attività e obiettivo" },
       { href: "/impostazioni", icona: Bell, titolo: "Impostazioni", sotto: "Notifiche e avvisi" },
       { href: "/altro/collegamenti", icona: KeyRound, titolo: "Chiavi e collegamenti", sotto: "Garmin, Google e altri servizi" },
     ],

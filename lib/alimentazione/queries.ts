@@ -4,6 +4,7 @@ import { colonneMomento, type Momento } from "./momenti";
 import { conStessoNome, modelloLetterale } from "./stesso-nome";
 import type {
   Alimento,
+  FaseObiettivo,
   LivelloAttivita,
   MacroTotali,
   Pasto,
@@ -12,6 +13,7 @@ import type {
   RiepilogoTdee,
   TipoPasto,
 } from "./types";
+import { calcolaObiettivo } from "./obiettivo";
 import { rigaPasto, round1 } from "./righe-pasto";
 
 function toNumber(v: unknown): number {
@@ -21,15 +23,6 @@ function toNumber(v: unknown): number {
 function toNumberOrNull(v: unknown): number | null {
   return v === null || v === undefined ? null : Number(v);
 }
-
-// Fattore di attività per il calcolo del TDEE (Mifflin-St Jeor × fattore).
-const FATTORE_ATTIVITA: Record<LivelloAttivita, number> = {
-  sedentario: 1.2,
-  leggero: 1.375,
-  moderato: 1.55,
-  attivo: 1.725,
-  molto_attivo: 1.9,
-};
 
 export async function getAlimenti(): Promise<Alimento[]> {
   const admin = createAdminClient();
@@ -285,7 +278,7 @@ export async function getPesoCorporeoTraDate(from: string, to: string): Promise<
   return (data ?? []).map((p) => ({ ...p, peso_kg: toNumber(p.peso_kg) }));
 }
 
-async function getUltimoPeso(): Promise<PesoCorporeo | null> {
+export async function getUltimoPeso(): Promise<PesoCorporeo | null> {
   const admin = createAdminClient();
   const { data, error } = await admin
     .from("peso_corporeo")
@@ -335,11 +328,24 @@ export async function getProfilo(): Promise<ProfiloNutrizionale | null> {
 // Singleton: aggiorna la riga esistente se c'è già un profilo, altrimenti ne
 // crea la prima (mai più di una riga, vedi commento in
 // supabase/026_alimentazione.sql).
-// Scrive solo altezza ed età: sesso, attività e fase già salvati restano com'erano.
-export async function salvaProfilo(input: { altezzaCm: number; eta: number }): Promise<void> {
+// Il sesso già salvato resta com'era.
+export async function salvaProfilo(input: {
+  altezzaCm: number;
+  eta: number;
+  attivita: LivelloAttivita;
+  fase: FaseObiettivo;
+  percentuale: number;
+}): Promise<void> {
   const admin = createAdminClient();
   const esistente = await getProfilo();
-  const payload = { altezza_cm: input.altezzaCm, eta: input.eta, updated_at: new Date().toISOString() };
+  const payload = {
+    altezza_cm: input.altezzaCm,
+    eta: input.eta,
+    livello_attivita: input.attivita,
+    fase_obiettivo: input.fase,
+    percentuale_fase: input.percentuale,
+    updated_at: new Date().toISOString(),
+  };
 
   if (esistente) {
     const { error } = await admin.from("profilo_nutrizionale").update(payload).eq("id", esistente.id);
@@ -366,19 +372,17 @@ export async function getRiepilogoTdee(): Promise<RiepilogoTdee> {
     return { ok: false, motivo: "peso_mancante" };
   }
 
-  const base = 10 * peso.peso_kg + 6.25 * profilo.altezza_cm - 5 * profilo.eta;
-  const bmr = profilo.sesso === "M" ? base + 5 : base - 161;
-  const tdee = bmr * FATTORE_ATTIVITA[profilo.livello_attivita];
-
-  let targetKcal = tdee;
-  if (profilo.fase_obiettivo === "surplus") targetKcal = tdee * (1 + profilo.percentuale_fase / 100);
-  if (profilo.fase_obiettivo === "deficit") targetKcal = tdee * (1 - profilo.percentuale_fase / 100);
-
   return {
     ok: true,
-    bmr: Math.round(bmr),
-    tdee: Math.round(tdee),
-    targetKcal: Math.round(targetKcal),
+    ...calcolaObiettivo({
+      pesoKg: peso.peso_kg,
+      altezzaCm: profilo.altezza_cm,
+      eta: profilo.eta,
+      sesso: profilo.sesso,
+      attivita: profilo.livello_attivita,
+      fase: profilo.fase_obiettivo,
+      percentuale: profilo.percentuale_fase,
+    }),
     pesoKg: peso.peso_kg,
     pesoData: peso.data,
   };
