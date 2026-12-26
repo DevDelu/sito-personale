@@ -8,11 +8,13 @@ import v from "./vita.module.css";
 
 // Navigazione principale su telefono (la tab bar non c'è più): sta sotto il
 // titolo di ogni pagina (PageHeader, sottopagine comprese) e nella home Oggi.
+// Ordine (26/12/2026, scelta di Lorenzo): giornata, soldi, corpo, resto. Lo stesso in
+// SIDEBAR_SECTIONS (desktop) e nei gruppi di /altro.
 const VOCI = [
   { href: "/oggi", etichetta: "Oggi" },
+  { href: "/agenda", etichetta: "Agenda" },
   { href: "/spese", etichetta: "Spese" },
   { href: "/investimenti", etichetta: "Investimenti" },
-  { href: "/agenda", etichetta: "Agenda" },
   { href: "/alimentazione", etichetta: "Alimentazione" },
   { href: "/allenamenti", etichetta: "Allenamenti" },
   { href: "/oggi/salute", etichetta: "Salute" },

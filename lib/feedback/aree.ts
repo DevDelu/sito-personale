@@ -60,7 +60,7 @@ export const AREE_FEEDBACK = {
   "collezione.modifica-carta": "Carte › Modifica carta",
 
   // Allenamenti
-  "allenamenti.overview.pagina": "Allenamento",
+  "allenamenti.overview.pagina": "Allenamenti",
   "allenamenti.overview.oggi": "Allenamento › Oggi e settimana",
   "allenamenti.overview.metriche": "Allenamento › Overview › Riepilogo",
   "allenamenti.overview.schede": "Allenamento › Overview › Avvia allenamento",

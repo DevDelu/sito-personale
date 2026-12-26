@@ -1,4 +1,4 @@
-import { Apple, Sun, AudioLines, Ellipsis, Calendar, ChartCandlestick, Dumbbell, Layers, TrendingUp, Wallet, type LucideIcon } from "lucide-react";
+import { Apple, Sun, AudioLines, Ellipsis, Calendar, ChartCandlestick, Dumbbell, HeartPulse, Layers, NotebookPen, TrendingUp, Wallet, type LucideIcon } from "lucide-react";
 
 export type SidebarSubsection = { href: string; label: string };
 
@@ -18,12 +18,20 @@ export type SidebarSection = {
   mobileTab?: boolean;
 };
 
+// Stesso ordine delle pillole su telefono (NavGiornata): giornata, soldi, corpo, resto.
 export const SIDEBAR_SECTIONS: SidebarSection[] = [
   {
     id: "oggi",
     label: "Oggi",
     icon: Sun,
     href: "/oggi",
+    mobileTab: true,
+  },
+  {
+    id: "agenda",
+    label: "Agenda",
+    icon: Calendar,
+    href: "/agenda",
     mobileTab: true,
   },
   {
@@ -41,29 +49,34 @@ export const SIDEBAR_SECTIONS: SidebarSection[] = [
     mobileTab: true,
   },
   {
-    id: "carte",
-    label: "Collezione",
-    icon: Layers,
-    href: "/oggi/collezione",
-  },
-  {
-    id: "allenamenti",
-    label: "Allenamento",
-    icon: Dumbbell,
-    href: "/allenamenti",
-  },
-  {
     id: "alimentazione",
     label: "Alimentazione",
     icon: Apple,
     href: "/alimentazione",
   },
   {
-    id: "agenda",
-    label: "Agenda",
-    icon: Calendar,
-    href: "/agenda",
-    mobileTab: true,
+    id: "allenamenti",
+    label: "Allenamenti",
+    icon: Dumbbell,
+    href: "/allenamenti",
+  },
+  {
+    id: "salute",
+    label: "Salute",
+    icon: HeartPulse,
+    href: "/oggi/salute",
+  },
+  {
+    id: "diario",
+    label: "Diario",
+    icon: NotebookPen,
+    href: "/oggi/diario",
+  },
+  {
+    id: "carte",
+    label: "Collezione",
+    icon: Layers,
+    href: "/oggi/collezione",
   },
   // Tolta dai menu il 22/12/2026 su richiesta di Lorenzo: pagine e progressi
   // restano, per rimetterla basta levare `nascosta` (e la riga in /altro).
