@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireWriter } from "@/lib/supabase/dal";
 
-// Azioni delle sezioni della home Oggi (diario, acqua). Solo il proprietario.
+// Azioni delle sezioni della home Oggi (diario, acqua, creatina). Solo il proprietario.
 
 export type Esito = { error?: string };
 
@@ -38,5 +38,13 @@ export async function impostaAcqua(data: string, ml: number): Promise<Esito> {
   await requireWriter();
   if (!dataValida(data) || !Number.isInteger(ml) || ml < 0 || ml > 10000) return { error: "Richiesta non valida." };
   const { error } = await createAdminClient().from("acqua_giorni").upsert({ data, ml, aggiornato_il: new Date().toISOString() }, { onConflict: "data" });
+  return fine(error, "/oggi/salute");
+}
+
+export async function impostaCreatina(data: string, grammi: number): Promise<Esito> {
+  await requireWriter();
+  if (!dataValida(data) || !Number.isInteger(grammi) || grammi < 0 || grammi > 20) return { error: "Richiesta non valida." };
+  const { error } = await createAdminClient().from("creatina_giorni").upsert({ data, grammi, aggiornato_il: new Date().toISOString() }, { onConflict: "data" });
+  if (error && /creatina_giorni|does not exist|relation/i.test(error.message)) return { error: "Manca la migration 051 su Supabase." };
   return fine(error, "/oggi/salute");
 }

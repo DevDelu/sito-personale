@@ -43,3 +43,12 @@ export function conteggiUmori(voci: VoceDiario[], anno: number): Record<number, 
 
 export const BICCHIERE_ML = 250;
 export const OBIETTIVO_ACQUA_ML = 2000;
+
+// Dose di mantenimento, tutti i giorni (anche senza allenamento).
+export const DOSE_CREATINA_G = 5;
+
+// Giorni con la dose intera fra quelli indicati.
+export function giorniConCreatina(date: string[], voci: { data: string; grammi: number }[]): number {
+  const presi = new Set(voci.filter((v) => v.grammi >= DOSE_CREATINA_G).map((v) => v.data));
+  return date.filter((d) => presi.has(d)).length;
+}

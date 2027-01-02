@@ -306,6 +306,9 @@ textarea.campo {
   stroke-width: 3;
   stroke-linejoin: round;
 }
+.tappo {
+  fill: color-mix(in srgb, var(--lp-accent) 70%, transparent);
+}
 .riflesso {
   fill: none;
   stroke: rgba(255, 255, 255, 0.65);

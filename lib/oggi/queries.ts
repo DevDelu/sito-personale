@@ -23,3 +23,13 @@ export async function getAcquaTraDate(da: string, a: string): Promise<{ giorni: 
   }
   return { giorni: data ?? [], mancaTabella: false };
 }
+
+// Migration 051.
+export async function getCreatinaTraDate(da: string, a: string): Promise<{ giorni: { data: string; grammi: number }[]; mancaTabella: boolean }> {
+  const { data, error } = await createAdminClient().from("creatina_giorni").select("data, grammi").gte("data", da).lte("data", a).order("data");
+  if (error) {
+    if (manca(error.message, "creatina_giorni")) return { giorni: [], mancaTabella: true };
+    throw new Error(error.message);
+  }
+  return { giorni: data ?? [], mancaTabella: false };
+}
