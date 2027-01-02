@@ -76,6 +76,7 @@ export const AREE_FEEDBACK = {
   "allenamenti.esercizio-scheda": "Allenamento › Esercizio della scheda",
   "allenamenti.impegno-fisso": "Allenamento › Nuovo impegno fisso",
   "allenamenti.modifica-sessioni-multipla": "Allenamento › Modifica sessioni in blocco",
+  "allenamenti.sessione.consigli": "Allenamento › Sessione › Come si fa",
   "allenamenti.sessione.conferma": "Allenamento › Sessione › Conferma",
 
   // Agenda

@@ -17,6 +17,9 @@ export function useSessionAudio() {
       window.AudioContext ??
       (window as unknown as { webkitAudioContext?: AudioContextCtor }).webkitAudioContext;
     if (!Ctor) return;
+    // "ambient": i suoni si sommano alla musica di Lorenzo invece di fermarla (iOS 17+).
+    const nav = navigator as Navigator & { audioSession?: { type: string } };
+    if (nav.audioSession) nav.audioSession.type = "ambient";
     ctxRef.current = new Ctor();
   }, []);
 
@@ -49,5 +52,22 @@ export function useSessionAudio() {
     }
   }, [beep]);
 
-  return { unlock, tick, finish };
+  // Suono morbido per la meditazione: entra piano, nessuna vibrazione.
+  const tono = useCallback((frequency: number, duration: number, volume: number) => {
+    const ctx = ctxRef.current;
+    if (!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.frequency.value = frequency;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    const ora = ctx.currentTime;
+    gain.gain.setValueAtTime(0.0001, ora);
+    gain.gain.linearRampToValueAtTime(volume, ora + 0.25);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ora + duration);
+    osc.start(ora);
+    osc.stop(ora + duration);
+  }, []);
+
+  return { unlock, tick, finish, tono };
 }

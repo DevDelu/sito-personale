@@ -3,6 +3,7 @@ import { sessioneFatta } from "./sessione-vuota";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { migliorSerie } from "./record";
 import { leggiAPagine } from "./a-pagine";
+import { durataMinuti } from "./passi";
 import type {
   Esercizio,
   ImpegnoFisso,
@@ -11,6 +12,7 @@ import type {
   Sessione,
   SessioneElenco,
   SessioneLog,
+  TipoScheda,
   TipoMetrica,
 } from "./types";
 
@@ -41,6 +43,7 @@ export type SchedaConMeta = Scheda & {
   numBlocchi: number;
   numEsercizi: number;
   ultimoUtilizzo: string | null;
+  minuti: number;
 };
 
 // Elenco per la pagina "Le mie schede" e per la selezione all'avvio
@@ -54,7 +57,7 @@ export async function getSchedeConMeta(opts?: { includeArchiviate?: boolean }): 
 
   const schedaIds = schede.map((s) => s.id);
   const [righeRes, sessioniRes] = await Promise.all([
-    admin.from("scheda_esercizi").select("scheda_id, blocco").in("scheda_id", schedaIds),
+    admin.from("scheda_esercizi").select("*").in("scheda_id", schedaIds),
     admin.from("sessioni").select("scheda_id, data").in("scheda_id", schedaIds),
   ]);
   if (righeRes.error) throw new Error(righeRes.error.message);
@@ -83,6 +86,7 @@ export async function getSchedeConMeta(opts?: { includeArchiviate?: boolean }): 
     numBlocchi: blocchiPerScheda.get(scheda.id)?.size ?? 0,
     numEsercizi: eserciziPerScheda.get(scheda.id) ?? 0,
     ultimoUtilizzo: ultimoUtilizzoPerScheda.get(scheda.id) ?? null,
+    minuti: durataMinuti(((righeRes.data ?? []) as SchedaEsercizioConNome[]).filter((r) => r.scheda_id === scheda.id)),
   }));
 }
 
@@ -129,56 +133,56 @@ export async function getSchedaEsercizi(schedaId: string): Promise<SchedaEserciz
   });
 }
 
-// Niente `.order()` su una colonna della risorsa annidata (supporto
-// PostgREST incerto lato client JS): il volume per esercizio è piccolo,
-// si ordina in JS come altrove nel progetto (pivot lato TypeScript, non SQL).
-export async function getUltimoLogPerSchedaEsercizio(
-  schedaEsercizioId: string,
-  sessioneEsclusa?: string
-): Promise<SessioneLog | null> {
+export type StoricoEsercizio = { data: string; serie: SessioneLog[]; massimo: SessioneLog | null };
+
+// Ultima volta e serie migliore per esercizio (non per riga di scheda): una scheda
+// nuova parte già con i numeri fatti nelle altre. Ordinamento in JS, sola lettura.
+export async function getStoricoEsercizi(
+  righe: SchedaEsercizioConNome[],
+  sessioneEsclusa: string
+): Promise<Record<string, StoricoEsercizio>> {
+  const tipi = new Map(righe.map((r) => [r.esercizio_id, r.tipo_metrica]));
+  if (tipi.size === 0) return {};
   const admin = createAdminClient();
-  let query = admin
-    .from("sessioni_log")
-    .select("*, sessioni!inner(data)")
-    .eq("scheda_esercizio_id", schedaEsercizioId);
-  if (sessioneEsclusa) query = query.neq("sessione_id", sessioneEsclusa);
-
-  const { data, error } = await query;
+  const { data, error } = await leggiAPagine((da, a) =>
+    admin
+      .from("sessioni_log")
+      .select("*, sessioni!inner(data), scheda_esercizi!inner(esercizio_id)")
+      .in("scheda_esercizi.esercizio_id", [...tipi.keys()])
+      .neq("sessione_id", sessioneEsclusa)
+      .order("id")
+      .range(da, a)
+  );
   if (error) throw new Error(error.message);
-  if (!data || data.length === 0) return null;
 
-  const righe = data as unknown as (SessioneLog & { sessioni: { data: string } })[];
-  righe.sort((a, b) => (a.sessioni.data < b.sessioni.data ? 1 : -1));
-  const ultimo = righe[0];
-  return {
-    id: ultimo.id,
-    sessione_id: ultimo.sessione_id,
-    scheda_esercizio_id: ultimo.scheda_esercizio_id,
-    serie_effettive: ultimo.serie_effettive,
-    rip_effettive: ultimo.rip_effettive,
-    peso_effettivo: toNumber(ultimo.peso_effettivo),
-    tempo_effettivo_sec: ultimo.tempo_effettivo_sec,
-  };
+  type Riga = SessioneLog & { sessioni: { data: string }; scheda_esercizi: { esercizio_id: string } };
+  const perEsercizio = new Map<string, (SessioneLog & { data: string })[]>();
+  for (const { sessioni, scheda_esercizi, ...log } of (data ?? []) as unknown as Riga[]) {
+    const voce = { ...log, peso_effettivo: toNumber(log.peso_effettivo), data: sessioni.data };
+    perEsercizio.set(scheda_esercizi.esercizio_id, [...(perEsercizio.get(scheda_esercizi.esercizio_id) ?? []), voce]);
+  }
+  return Object.fromEntries(
+    [...perEsercizio].map(([id, log]) => {
+      const ultima = log.reduce((m, l) => (l.data > m ? l.data : m), "");
+      return [id, { data: ultima, serie: log.filter((l) => l.data === ultima), massimo: migliorSerie(tipi.get(id)!, log) }];
+    })
+  );
 }
 
-// Serie migliore di sempre per una riga di scheda (sessione corrente esclusa):
-// serve all'avviso "Nuovo record" durante la sessione. Sola lettura.
-export async function getMigliorLogPerSchedaEsercizio(
-  schedaEsercizioId: string,
-  tipo: TipoMetrica,
-  sessioneEsclusa?: string
-): Promise<SessioneLog | null> {
-  const admin = createAdminClient();
-  let query = admin
-    .from("sessioni_log")
-    .select("id, sessione_id, scheda_esercizio_id, serie_effettive, rip_effettive, peso_effettivo, tempo_effettivo_sec")
-    .eq("scheda_esercizio_id", schedaEsercizioId);
-  if (sessioneEsclusa) query = query.neq("sessione_id", sessioneEsclusa);
-
-  const { data, error } = await query;
-  if (error) throw new Error(error.message);
-  const righe = ((data ?? []) as unknown as SessioneLog[]).map((r) => ({ ...r, peso_effettivo: toNumber(r.peso_effettivo) }));
-  return migliorSerie(tipo, righe);
+// Un allenamento di oggi iniziato e non finito ("Riprendo più tardi"): almeno una
+// serie, ma né durata né sensazione.
+export async function getSessioneDaRiprendere(oggi: string): Promise<{ id: string; nome: string } | null> {
+  const { data, error } = await createAdminClient()
+    .from("sessioni")
+    .select("id, schede!inner(nome), sessioni_log!inner(id)")
+    .eq("data", oggi)
+    .is("durata_min", null)
+    .is("sensazione", null)
+    .limit(1, { referencedTable: "sessioni_log" })
+    .limit(1)
+    .maybeSingle();
+  if (error || !data) return null;
+  return { id: data.id as string, nome: (data.schede as unknown as { nome: string }).nome };
 }
 
 const COLONNE_SESSIONE_ELENCO = "id, data, scheda_id, durata_min, sensazione, note";
@@ -200,11 +204,13 @@ export async function getSessioni(): Promise<SessioneElenco[]> {
 export async function getSessioniFatte(): Promise<SessioneElenco[]> {
   const { data, error } = await createAdminClient()
     .from("sessioni")
-    .select(`${COLONNE_SESSIONE_ELENCO}, sessioni_log(count)`)
+    .select(`${COLONNE_SESSIONE_ELENCO}, sessioni_log(count), schede(tipo)`)
     .order("data", { ascending: false });
   if (error) throw new Error(error.message);
-  const righe = (data ?? []) as unknown as (SessioneElenco & { sessioni_log: { count: number }[] })[];
-  return righe.flatMap(({ sessioni_log, ...x }) => (sessioneFatta({ ...x, serie: sessioni_log[0]?.count ?? 0 }) ? [x] : []));
+  const righe = (data ?? []) as unknown as (SessioneElenco & { sessioni_log: { count: number }[]; schede: { tipo: TipoScheda } | null })[];
+  // Viso e meditazione non sono allenamenti: non contano per settimana, serie e riepiloghi.
+  const fuori = (t?: TipoScheda) => t === "viso" || t === "meditazione";
+  return righe.flatMap(({ sessioni_log, schede, ...x }) => (!fuori(schede?.tipo) && sessioneFatta({ ...x, serie: sessioni_log[0]?.count ?? 0 }) ? [x] : []));
 }
 
 export async function getSessione(id: string): Promise<Sessione | null> {

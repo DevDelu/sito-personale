@@ -150,7 +150,7 @@ serve solo internamente a distinguere l'origine del dato (`crypto`, `intesa`, `m
   usava di default gli stessi token/utility del resto del sito (`--accent`, `.card`,
   `.btn-*`, `.field-input`, font Fraunces/Space Grotesk/JetBrains Mono, sidebar responsive a
   drawer su mobile); l'audit ha trovato solo poche macchie di colore hardcoded fuori palette
-  (badge "da verificare" in `/spese/importa` e avvisi "Prepara" in `SessionRunner`, entrambi in
+  (badge "da verificare" in `/spese/importa` e avvisi "Prepara", poi tolti con `SessioneGuidata`, entrambi in
   giallo/ambra Tailwind di default) e le ha allineate al token `--accent` esistente, senza
   introdurre nuovi colori. Il testo bianco con contorno scuro nell'etichetta della ciambella
   investimenti (`AllocationChart`) resta invariato di proposito: deve restare leggibile sopra

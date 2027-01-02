@@ -24,10 +24,13 @@ import { useSchedaMutations } from "@/hooks/useSchedaMutations";
 import { DeleteConfirmDialog } from "@/components/ui/DeleteConfirmDialog";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { CampiEsercizio } from "./CampiEsercizio";
+import { Figura } from "./Figura";
+import { GiriBlocco } from "./GiriBlocco";
 import { CercaEsercizio, type SceltaEsercizio } from "./CercaEsercizio";
 import { SchedaEsercizioModal } from "./SchedaEsercizioModal";
 import { mostraToast } from "@/lib/toast/bus";
 import { valoriIniziali } from "@/lib/allenamento/campi-scheda";
+import { giriDi, pausaGiroDi } from "@/lib/allenamento/passi";
 import type { SchedaEsercizioFields, NuovoSchedaEsercizioInput } from "@/app/(private)/allenamenti/actions";
 import type { Esercizio, Scheda, SchedaEsercizioConNome } from "@/lib/allenamento/types";
 import { ModalDialog } from "@/components/ui/ModalDialog";
@@ -65,6 +68,9 @@ function campiDi(r: SchedaEsercizioConNome): SchedaEsercizioFields {
     pausa_sec: r.pausa_sec,
     zona_corporea: r.zona_corporea,
     note: r.note,
+    giri: r.giri ?? null,
+    pausa_giro_sec: r.pausa_giro_sec ?? null,
+    per_lato: r.per_lato ?? false,
   };
 }
 
@@ -78,7 +84,7 @@ export function SchedaEditor({
   catalogo: Esercizio[];
 }) {
   const router = useRouter();
-  const { aggiornaEsercizio, eliminaEsercizio, verificaEliminabile, aggiungiEsercizio, riordina, rinominaBlocco, eliminaBlocco, pending, error, azzeraErrore } =
+  const { aggiornaEsercizio, eliminaEsercizio, verificaEliminabile, aggiungiEsercizio, aggiornaGiri, riordina, rinominaBlocco, eliminaBlocco, pending, error, azzeraErrore } =
     useSchedaMutations();
 
   const blocchi = useMemo(() => raggruppaPerBlocco(righe), [righe]);
@@ -153,8 +159,12 @@ export function SchedaEditor({
   async function aggiungi(blocco: string, scelta: SceltaEsercizio) {
     azzeraErrore();
     const metrica = "esercizio" in scelta ? scelta.esercizio.tipo_metrica : scelta.metrica;
+    // In un circuito il nuovo esercizio prende giri e pausa del blocco.
+    const delBlocco = blocchi.find((b) => b.nome === blocco)?.esercizi ?? [];
+    const giri = giriDi(delBlocco);
     await aggiungiEsercizio({
       ...valoriIniziali(metrica, righe),
+      ...(giri ? { giri, pausa_giro_sec: pausaGiroDi(delBlocco), target_serie: null, riposo_sec: null } : {}),
       blocco,
       scheda_id: scheda.id,
       ...("esercizio" in scelta
@@ -349,6 +359,20 @@ export function SchedaEditor({
                   </button>
                 </div>
 
+                {giriDi(blocco.esercizi) !== null && (
+                  <GiriBlocco
+                    key={`${giriDi(blocco.esercizi)}-${pausaGiroDi(blocco.esercizi)}`}
+                    nome={blocco.nome}
+                    giri={giriDi(blocco.esercizi)!}
+                    pausa={pausaGiroDi(blocco.esercizi)}
+                    onSalva={async (giri, pausa) => {
+                      azzeraErrore();
+                      await aggiornaGiri(scheda.id, blocco.nome, { giri, pausa_giro_sec: pausa });
+                      router.refresh();
+                    }}
+                  />
+                )}
+
                 <DndContext id={`${dndId}-esercizi-${bloccoIndex}`} sensors={sensors} onDragEnd={(e) => handleEsercizioDragEnd(bloccoIndex, e)}>
                   <SortableContext
                     items={blocco.esercizi.map((e) => e.id)}
@@ -359,6 +383,7 @@ export function SchedaEditor({
                         <SortableEsercizioRow key={r.id} id={r.id}>
                           <div className="flex min-w-0 flex-1 flex-col gap-2 lg:flex-row lg:flex-wrap lg:items-end lg:gap-x-6">
                             <div className="flex min-w-0 items-start gap-1 lg:w-56 lg:self-center">
+                              <span className="w-12 shrink-0"><Figura nome={r.esercizio_nome} /></span>
                               <span className="min-w-0 flex-1 pt-1.5 text-[15px] font-medium break-words">{r.esercizio_nome}</span>
                               <button type="button" onClick={() => spostaEsercizio(bloccoIndex, esIndex, -1)} disabled={esIndex === 0} aria-label={`Sposta in su ${r.esercizio_nome}`} className="btn-icon disabled:opacity-30">
                                 <ChevronUp className="h-3.5 w-3.5" />

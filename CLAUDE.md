@@ -195,8 +195,14 @@ Supabase vivono in `lib/<dominio>/queries.ts`, mai inline nei componenti.
   con l'anteprima delle kcal: conto unico in `lib/alimentazione/obiettivo.ts` (testato); `salvaProfilo()` non tocca il sesso. Template settimanale spento con `TEMPLATE_ATTIVO`: dati, API e pagina restano.
 - **Scheda di allenamento**: serie, ripetizioni e riposo si cambiano nella riga (`CampiEsercizio`), gli esercizi si aggiungono
   cercandoli (`CercaEsercizio`); quali campi mostrare lo decide `lib/allenamento/campi-scheda.ts` (testato).
+- **Allenamenti guidati** (2/1/2027, migration `052_allenamenti_guidati.sql`): `schede.tipo` divide allenamento, mobilità, viso e meditazione (gli ultimi due non contano
+  in settimana, serie e riepiloghi); un blocco con `giri` è un circuito (giri e pausa stanno su ogni sua riga, si cambiano da `GiriBlocco`), senza `giri` valgono le regole di prima.
+  `SessioneGuidata` segue i passi di `creaPassi()` (`lib/allenamento/passi.ts`, testato); ogni serie passa da `useSerieDaSalvare` (coda sul telefono, upsert sull'id: tornando indietro si corregge).
+  Le figure animate sono SVG calcolati in `figure.ts` (ossa di lunghezza fissa, appoggi fermi: un movimento nuovo deve passare `figure.test.ts`), i testi del trainer in `consigli.ts`, collegati
+  al catalogo **per nome** (`figuraDi()`: un esercizio rinominato va messo in `ALIAS`). Voce del trainer spenta all'inizio (`voce-trainer.ts`). Il ritmo della corda scelto prima di partire non cambia la scheda.
+  "Ultima volta" e record sono per esercizio, non per riga di scheda (`getStoricoEsercizi()`).
 - Una sezione tolta dai menu si segna `nascosta` in `lib/sidebar-config.ts` (Scuola mercati): le sue pagine leggono ancora da lì.
-- Allenamenti: il countdown di preparazione è configurabile e c'è un indicatore wake lock; gli elenchi
+- Allenamenti: il countdown di preparazione è configurabile (10 secondi se non scelto); gli elenchi
   non scaricano `scheda_snapshot`. Alimentazione: scanner barcode dentro uno `Sheet`.
 
 - **Numeri con decimali** (importi, prezzi, pesi, grammi): mai `type="number"`, che su telefono può rifiutare la virgola italiana. Campo di testo con

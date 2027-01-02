@@ -1,0 +1,238 @@
+/* Allenamento guidato: figure animate, schermata dell'esercizio e consigli del trainer.
+   I colori sono token di .app-shell (--fig*, --tipo-*) in app/globals.css. */
+.figura {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.mini {
+  width: 60px;
+  flex: none;
+}
+.live {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: max(10px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom));
+}
+.sfondo {
+  position: fixed;
+  inset: 0;
+  z-index: 39;
+  background: var(--app-aloni), var(--background);
+}
+.testa {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) 84px;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+}
+.testa > :last-child {
+  justify-self: end;
+}
+.avanzamento {
+  display: flex;
+  gap: 4px;
+}
+.avanzamento i,
+.barra {
+  display: block;
+  height: 5px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--app-velo-forte);
+}
+.barra {
+  height: 8px;
+}
+.avanzamento u,
+.barra u {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  transition: transform 0.2s linear;
+}
+.scena {
+  position: relative;
+  flex: 1;
+  min-height: 70px;
+}
+.scena svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  height: 100%;
+  max-height: 360px;
+}
+.nome {
+  font-family: var(--app-serif);
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 1.06;
+  text-align: center;
+}
+.lato {
+  display: block;
+  text-align: center;
+  font-weight: 600;
+  color: var(--accent);
+}
+.consiglio {
+  display: block;
+  width: 100%;
+  min-height: 86px;
+  padding: 10px 14px;
+  border-radius: 18px;
+  text-align: left;
+  font-size: 16px;
+  line-height: 1.35;
+  background: var(--app-velo);
+}
+.consiglio b {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 14px;
+  color: var(--accent);
+}
+.tempo {
+  font-size: clamp(60px, 21vw, 104px);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.conta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+.conta button {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  font-size: 28px;
+  line-height: 1;
+  background: var(--app-velo);
+}
+.conta b {
+  min-width: 84px;
+  font-size: 52px;
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.peso {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.piede {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.piede > button {
+  min-width: 56px;
+  min-height: 56px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.secondario {
+  background: var(--app-velo);
+}
+.primario {
+  font-size: 18px;
+  color: #fff;
+  background: var(--tipo-pulsante, linear-gradient(135deg, #7e2537, #b93a56));
+}
+.riga {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 0;
+  text-align: left;
+  border-top: 1px solid var(--app-hairline);
+}
+.faccine {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.faccine button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-height: 56px;
+  padding: 10px 2px;
+  border-radius: 16px;
+  font-size: 13px;
+  background: var(--app-velo);
+}
+.faccine b {
+  font-size: 22px;
+  line-height: 1;
+}
+.faccine [aria-pressed="true"] {
+  color: #fff;
+  background: var(--tipo-pulsante, linear-gradient(135deg, #7e2537, #b93a56));
+}
+.scelta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 4px;
+  border-radius: 18px;
+  background: var(--app-velo);
+}
+.scelta button {
+  min-height: 52px;
+  padding: 6px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--muted);
+}
+.scelta span {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+}
+.scelta [aria-pressed="true"] {
+  color: var(--foreground);
+  background: var(--surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+@media (max-height: 700px) {
+  .live {
+    gap: 6px;
+  }
+  .nome {
+    font-size: 25px;
+  }
+  .consiglio {
+    min-height: 76px;
+    padding: 8px 12px;
+    font-size: 15px;
+  }
+  .tempo {
+    font-size: 58px;
+  }
+  .conta b {
+    font-size: 42px;
+  }
+}

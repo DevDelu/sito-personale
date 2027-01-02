@@ -58,6 +58,32 @@
 .giorno[data-futuro="true"] i {
   opacity: 0.6;
 }
+.tipi {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 4px;
+  border-radius: 18px;
+  background: var(--lp-card2);
+}
+.tipi button {
+  min-height: 52px;
+  padding: 6px;
+  border-radius: 14px;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--lp-mute);
+}
+.tipi span {
+  display: block;
+  font-size: 13px;
+  font-weight: 400;
+}
+.tipi [aria-pressed="true"] {
+  color: var(--lp-ink);
+  background: var(--surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
 .schede {
   display: grid;
   gap: 12px;
@@ -68,27 +94,22 @@
   }
 }
 .scheda {
-  padding: 16px 16px 16px 22px;
-}
-.striscia {
-  position: absolute;
-  left: 0;
-  top: 14px;
-  bottom: 14px;
-  width: 5px;
-  border-radius: 0 4px 4px 0;
-  background: var(--c);
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
 }
 .avvia {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  margin-top: 12px;
+  margin-top: 10px;
   padding: 0 18px;
   border-radius: 999px;
   font-size: 15px;
   font-weight: 600;
   color: #fff;
-  background: color-mix(in srgb, var(--c) 75%, #000);
+  background: var(--tipo-pulsante, linear-gradient(135deg, #7e2537, #b93a56));
 }

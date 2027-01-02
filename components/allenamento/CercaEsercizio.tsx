@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Plus, Search } from "lucide-react";
 import { cercaEsercizi, stessoNome } from "@/lib/allenamento/campi-scheda";
+import { Figura } from "./Figura";
 import type { Esercizio, TipoMetrica } from "@/lib/allenamento/types";
 
 const METRICHE: { value: TipoMetrica; label: string }[] = [
@@ -86,6 +87,7 @@ export function CercaEsercizio({
               className="flex min-h-11 items-center gap-2 border-b border-border px-3 text-left text-sm last:border-b-0 hover:bg-surface-hover"
             >
               <Plus className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
+              <span className="w-11 shrink-0"><Figura nome={e.nome} /></span>
               <span className="min-w-0 flex-1 truncate">{e.nome}</span>
               <span className="text-[12px] text-muted">{METRICHE.find((m) => m.value === e.tipo_metrica)?.label}</span>
             </button>

@@ -1,6 +1,6 @@
-// Ponte fuori da React tra la Sidebar (layout privato) e SessionRunner
+// Ponte fuori da React tra la Sidebar (layout privato) e SessioneGuidata
 // (route separata /allenamenti/sessione/[id]): la sidebar non conosce lo
-// stato della sessione in corso, quindi SessionRunner registra qui un
+// stato della sessione in corso, quindi SessioneGuidata registra qui un
 // handler mentre è attiva; la sidebar lo interroga ad ogni click su un link
 // di navigazione per decidere se intercettare e chiedere conferma.
 "use client";

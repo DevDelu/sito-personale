@@ -1169,6 +1169,14 @@ html:has(.avvio-radar:not(.avvio-radar--uscita)) body {
     radial-gradient(60% 45% at 15% -5%, rgba(194, 64, 92, 0.13), transparent 70%),
     radial-gradient(50% 40% at 105% 35%, rgba(214, 150, 90, 0.16), transparent 70%),
     radial-gradient(55% 40% at 30% 105%, rgba(194, 64, 92, 0.08), transparent 70%);
+  /* Figura animata degli allenamenti (lib/allenamento/figure.ts). */
+  --fig: #8a2a3e;
+  --fig-2: #c98d98;
+  --fig-oggetto: #3b302a;
+  --fig-capelli: #3d2b24;
+  --fig-volto: #fff6ee;
+  --fig-muscolo: #ffd27a;
+  --fig-bordo: #fbf6ec;
   --app-serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
   position: relative;
   isolation: isolate;
@@ -1187,6 +1195,13 @@ html:has(.avvio-radar:not(.avvio-radar--uscita)) body {
   --spesa: #ff7686;
   --entrata: #45c99a;
   --app-hairline: rgba(255, 255, 255, 0.08);
+  --fig: #e0677f;
+  --fig-2: #7c3343;
+  --fig-oggetto: #d8cfcf;
+  --fig-capelli: #5f473d;
+  --fig-volto: #1a0c10;
+  --fig-muscolo: #fff0b8;
+  --fig-bordo: #141113;
   --app-card-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 24px 48px -28px rgba(126, 37, 55, 0.75);
   --app-glass: rgba(255, 255, 255, 0.055);
   --app-pannello: rgba(22, 22, 22, 0.94);
@@ -1197,6 +1212,37 @@ html:has(.avvio-radar:not(.avvio-radar--uscita)) body {
     radial-gradient(60% 45% at 15% -5%, rgba(126, 37, 55, 0.55), transparent 70%),
     radial-gradient(50% 40% at 105% 35%, rgba(126, 37, 55, 0.32), transparent 70%),
     radial-gradient(55% 40% at 30% 105%, rgba(90, 22, 40, 0.4), transparent 70%);
+}
+/* Tipo di scheda: l'allenamento resta bordeaux, la mobilità è oro, il viso verde, la
+   meditazione sabbia, per distinguerle a colpo d'occhio. */
+.app-shell [data-tipo="mobilita"] {
+  --accent: #85591a;
+  --fig: #9a6a22;
+  --fig-2: #d3b98d;
+  --tipo-pulsante: linear-gradient(135deg, #6f4a14, #96691f);
+}
+.app-shell [data-tipo="viso"] {
+  --accent: #1f6b57;
+  --tipo-pulsante: linear-gradient(135deg, #17503f, #2a7560);
+}
+.app-shell [data-tipo="meditazione"] {
+  --accent: #5f5248;
+  --fig: #6d5f54;
+  --fig-2: #b9aca0;
+  --tipo-pulsante: linear-gradient(135deg, #4a4038, #6e6156);
+}
+[data-theme="dark"] .app-shell [data-tipo="mobilita"] {
+  --accent: #e3b168;
+  --fig: #e3b168;
+  --fig-2: #7a5c30;
+}
+[data-theme="dark"] .app-shell [data-tipo="viso"] {
+  --accent: #6cc9ae;
+}
+[data-theme="dark"] .app-shell [data-tipo="meditazione"] {
+  --accent: #d2c5b8;
+  --fig: #cdbfb2;
+  --fig-2: #6b5f56;
 }
 /* Aloni fermi dietro il contenuto (background-attachment: fixed non va su iOS). */
 .app-shell::before {

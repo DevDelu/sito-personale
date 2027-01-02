@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import {
+  aggiornaGiriBlocco,
   aggiornaSchedaEsercizio,
   aggiungiSchedaEsercizio,
   eliminaBlocco,
@@ -43,6 +44,8 @@ export function useSchedaMutations() {
     verificaEliminabile: (id: string) => run(() => verificaRigaEliminabile(id)),
     eliminaEsercizio: (id: string) => run(() => eliminaSchedaEsercizio(id)),
     aggiungiEsercizio: (input: NuovoSchedaEsercizioInput) => run(() => aggiungiSchedaEsercizio(input)),
+    aggiornaGiri: (schedaId: string, nome: string, patch: { giri: number; pausa_giro_sec: number }) =>
+      run(() => aggiornaGiriBlocco(schedaId, nome, patch)),
     riordina: (idsInOrdine: string[]) => run(() => riordinaSchedaEsercizi(idsInOrdine)),
     rinominaBlocco: (schedaId: string, vecchioNome: string, nuovoNome: string) =>
       run(() => rinominaBlocco(schedaId, vecchioNome, nuovoNome)),

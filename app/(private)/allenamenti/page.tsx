@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { oggiItaliaISO } from "@/lib/cron/data-italia";
-import { getImpegniFissi, getSchedeConMeta, getSessioniFatte } from "@/lib/allenamento/queries";
+import { getImpegniFissi, getSchedeConMeta, getSessioneDaRiprendere, getSessioniFatte } from "@/lib/allenamento/queries";
 import { impegnoDiOggi, numeriMese, serieSettimane, settimana } from "@/lib/allenamento/panoramica";
 import { PanoramicaAllenamento } from "@/components/allenamento/PanoramicaAllenamento";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -11,10 +11,15 @@ export const metadata: Metadata = { title: "Allenamenti" };
 // del mese e schede da avviare. Le funzioni sono quelle di prima.
 export default async function AllenamentoPage() {
   const oggi = oggiItaliaISO();
-  const [schede, sessioni, impegni] = await Promise.all([getSchedeConMeta(), getSessioniFatte(), getImpegniFissi().catch(() => [])]);
+  const [schede, sessioni, impegni, daRiprendere] = await Promise.all([
+    getSchedeConMeta(),
+    getSessioniFatte(),
+    getImpegniFissi().catch(() => []),
+    getSessioneDaRiprendere(oggi),
+  ]);
   // Scheda proposta per oggi: quella con l'impegno di oggi nel nome, altrimenti la meno recente avviabile.
   const impegno = impegnoDiOggi(oggi, impegni);
-  const avviabili = schede.filter((x) => x.numEsercizi > 0);
+  const avviabili = schede.filter((x) => x.numEsercizi > 0 && (x.tipo ?? "allenamento") === "allenamento");
   const perNome = impegno ? avviabili.find((x) => x.nome.toLowerCase().includes(impegno.titolo.toLowerCase().split(/\s|-/)[0])) : undefined;
   const meno = [...avviabili].sort((a, b) => (a.ultimoUtilizzo ?? "").localeCompare(b.ultimoUtilizzo ?? ""))[0];
 
@@ -28,6 +33,7 @@ export default async function AllenamentoPage() {
         impegno={impegno ? { titolo: impegno.titolo, orario: impegno.orario } : null}
         schede={schede}
         suggerita={perNome ?? meno ?? null}
+        daRiprendere={daRiprendere}
       />
     </div>
   );

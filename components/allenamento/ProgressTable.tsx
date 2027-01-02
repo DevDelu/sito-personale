@@ -14,6 +14,10 @@ const ProgressChart = dynamic(() => import("./ProgressChart").then((m) => m.Prog
 
 const COLONNE_DEFAULT = ["Trazioni", "Dip", "Push up", "Dead hang", "Goblet squat", "Shoulder press"];
 
+// Nelle schede guidate anche un esercizio a ripetizioni può essere a tempo (mobilità).
+const fattoATempo = (l: Pick<LogConNome, "tipo_metrica" | "rip_effettive" | "tempo_effettivo_sec">) =>
+  l.tipo_metrica === "tempo" || (l.rip_effettive == null && l.tempo_effettivo_sec != null);
+
 function formatTempo(sec: number): string {
   const m = Math.floor(sec / 60);
   const s = sec % 60;
@@ -21,7 +25,7 @@ function formatTempo(sec: number): string {
 }
 
 function valoreComparabile(l: LogConNome): number {
-  if (l.tipo_metrica === "tempo") return l.tempo_effettivo_sec ?? 0;
+  if (fattoATempo(l)) return l.tempo_effettivo_sec ?? 0;
   return l.rip_effettive ?? 0;
 }
 
@@ -32,7 +36,7 @@ function meglio(a: LogConNome, b: LogConNome): boolean {
 }
 
 function testoCella(l: LogConNome): string {
-  if (l.tipo_metrica === "tempo") return l.tempo_effettivo_sec != null ? formatTempo(l.tempo_effettivo_sec) : "—";
+  if (fattoATempo(l)) return l.tempo_effettivo_sec != null ? formatTempo(l.tempo_effettivo_sec) : "—";
   const rip = l.rip_effettive != null ? `${l.rip_effettive}` : "—";
   return l.peso_effettivo != null ? `${rip} @ ${l.peso_effettivo}kg` : rip;
 }

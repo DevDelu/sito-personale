@@ -88,7 +88,9 @@ export async function salvaLogSerie(
   await requireWriter();
 
   const admin = createAdminClient();
-  const { error } = await admin.from("sessioni_log").insert({
+  // Upsert sull'id nato sul telefono: reinviare non crea doppioni, e tornando
+  // indietro di un esercizio la serie si corregge invece di raddoppiare.
+  const { error } = await admin.from("sessioni_log").upsert({
     ...(patch.id ? { id: patch.id } : {}),
     sessione_id: sessioneId,
     scheda_esercizio_id: patch.scheda_esercizio_id,
@@ -97,8 +99,7 @@ export async function salvaLogSerie(
     peso_effettivo: patch.peso_effettivo ?? null,
     tempo_effettivo_sec: patch.tempo_effettivo_sec ?? null,
   });
-  // 23505 = chiave già presente: la serie era arrivata e si è persa la risposta.
-  if (error && !(patch.id && error.code === "23505")) return { error: error.message };
+  if (error) return { error: error.message };
 
   return {};
 }
@@ -272,6 +273,9 @@ export type SchedaEsercizioFields = {
   pausa_sec: number | null;
   zona_corporea: string | null;
   note: string | null;
+  giri: number | null;
+  pausa_giro_sec: number | null;
+  per_lato: boolean;
 };
 
 export type SchedaEsercizioPatch = SchedaEsercizioFields & { esercizio_id: string };
@@ -299,6 +303,9 @@ function schedaEsercizioColumns(fields: SchedaEsercizioFields) {
     pausa_sec: fields.pausa_sec,
     zona_corporea: fields.zona_corporea?.trim() || null,
     note: fields.note?.trim() || null,
+    giri: fields.giri,
+    pausa_giro_sec: fields.pausa_giro_sec,
+    per_lato: fields.per_lato,
   };
 }
 
@@ -455,6 +462,33 @@ export async function rinominaBlocco(
   return {};
 }
 
+// Giri e pausa valgono per tutto il blocco: stanno su ogni sua riga.
+export async function aggiornaGiriBlocco(
+  schedaId: string,
+  nome: string,
+  patch: { giri: number; pausa_giro_sec: number }
+): Promise<AllenamentoActionResult> {
+  await requireWriter();
+  const { giri, pausa_giro_sec } = patch;
+  if (!Number.isInteger(giri) || giri < 1 || giri > 30) return { error: "I giri vanno da 1 a 30." };
+  if (!Number.isInteger(pausa_giro_sec) || pausa_giro_sec < 0 || pausa_giro_sec > 600) {
+    return { error: "La pausa va da 0 a 600 secondi." };
+  }
+
+  const admin = createAdminClient();
+  const { error } = await admin
+    .from("scheda_esercizi")
+    .update({ giri, pausa_giro_sec })
+    .eq("scheda_id", schedaId)
+    .eq("blocco", nome);
+  if (error) return { error: error.message };
+
+  revalidatePath("/allenamenti/scheda/[id]", "page");
+  revalidatePath("/allenamenti/schede");
+  revalidatePath("/allenamenti");
+  return {};
+}
+
 export async function eliminaBlocco(schedaId: string, nome: string): Promise<AllenamentoActionResult> {
   await requireWriter();
 
@@ -548,7 +582,7 @@ export async function duplicaScheda(id: string): Promise<{ id: string } | { erro
   const admin = createAdminClient();
   const { data: originale, error: schedaErr } = await admin
     .from("schede")
-    .select("nome, descrizione")
+    .select("nome, descrizione, tipo, momento")
     .eq("id", id)
     .maybeSingle();
   if (schedaErr) return { error: schedaErr.message };
@@ -556,7 +590,7 @@ export async function duplicaScheda(id: string): Promise<{ id: string } | { erro
 
   const { data: nuova, error: insErr } = await admin
     .from("schede")
-    .insert({ nome: `${originale.nome} (copia)`, descrizione: originale.descrizione })
+    .insert({ nome: `${originale.nome} (copia)`, descrizione: originale.descrizione, tipo: originale.tipo, momento: originale.momento })
     .select("id")
     .single();
   if (insErr) return { error: insErr.message };
@@ -586,6 +620,9 @@ export async function duplicaScheda(id: string): Promise<{ id: string } | { erro
       pausa_sec: r.pausa_sec,
       zona_corporea: r.zona_corporea,
       note: r.note,
+      giri: r.giri,
+      pausa_giro_sec: r.pausa_giro_sec,
+      per_lato: r.per_lato,
     }));
     const { error: copiaErr } = await admin.from("scheda_esercizi").insert(copie);
     if (copiaErr) return { error: copiaErr.message };

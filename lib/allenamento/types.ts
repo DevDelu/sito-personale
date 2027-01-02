@@ -1,4 +1,5 @@
 export type TipoMetrica = "serie_rip" | "serie_rip_peso" | "tempo";
+export type TipoScheda = "allenamento" | "mobilita" | "viso" | "meditazione";
 export type TipoRiga = "normale" | "circuito" | "stretching";
 
 export type ImpegnoFisso = {
@@ -25,6 +26,8 @@ export type Scheda = {
   created_at: string;
   updated_at: string;
   is_archiviata: boolean;
+  tipo: TipoScheda;
+  momento: "mattina" | "sera" | null;
 };
 
 export type SchedaEsercizio = {
@@ -45,6 +48,11 @@ export type SchedaEsercizio = {
   pausa_sec: number | null;
   zona_corporea: string | null;
   note: string | null;
+  // Circuito: quante volte si ripete il blocco e la pausa a fine giro (uguali su
+  // tutte le righe del blocco). null = scheda a serie, come prima della 052.
+  giri: number | null;
+  pausa_giro_sec: number | null;
+  per_lato: boolean;
 };
 
 export type SchedaEsercizioConNome = SchedaEsercizio & {
