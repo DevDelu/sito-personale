@@ -44,6 +44,7 @@ export const TABELLE_BACKUP = [
   "obiettivi_tappe",
   "diario",
   "acqua_giorni",
+  "creatina_giorni",
   "salute_giorni",
   "promemoria_pasti",
   "compleanni",

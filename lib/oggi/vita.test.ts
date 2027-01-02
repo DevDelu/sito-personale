@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { conteggiUmori, grigliaAnno } from "./vita.ts";
+import { conteggiUmori, giorniConCreatina, grigliaAnno } from "./vita.ts";
 
 test("griglia dell'anno: 12 mesi, giorni giusti, futuro e oggi", () => {
   const g = grigliaAnno(2028, [{ data: "2028-02-29", umore: 5, nota: null }], "2028-03-01");
@@ -21,4 +21,15 @@ test("conteggi per umore solo dell'anno chiesto", () => {
     2026
   );
   assert.deepEqual(c, { 1: 0, 2: 0, 3: 0, 4: 2, 5: 0 });
+});
+
+test("creatina: conta solo i giorni richiesti con la dose intera", () => {
+  const voci = [
+    { data: "2026-12-31", grammi: 5 },
+    { data: "2027-01-01", grammi: 0 },
+    { data: "2027-01-02", grammi: 5 },
+    { data: "2027-01-03", grammi: 3 },
+  ];
+  assert.equal(giorniConCreatina(["2027-01-01", "2027-01-02", "2027-01-03"], voci), 1);
+  assert.equal(giorniConCreatina(["2027-01-01"], []), 0);
 });

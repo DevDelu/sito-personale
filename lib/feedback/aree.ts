@@ -143,6 +143,7 @@ export const AREE_FEEDBACK = {
   "oggi.giornata.pagina": "Oggi",
   "oggi.salute.titolo": "Salute › Titolo",
   "oggi.salute.acqua": "Salute › Acqua",
+  "oggi.salute.creatina": "Salute › Creatina",
   "oggi.collezione.titolo": "Collezione › Titolo",
   "oggi.collezione.podio": "Collezione › Podio",
   "oggi.collezione.elenco": "Collezione › Tutte le carte",

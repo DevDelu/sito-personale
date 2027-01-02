@@ -161,7 +161,7 @@ Supabase vivono in `lib/<dominio>/queries.ts`, mai inline nei componenti.
   (testata), ogni lettura in `Promise.allSettled` con "non disponibile"; nessuna chiamata esterna (prezzi già
   salvati). Numeri grandi in serif di sistema (`ui-serif`/New York), nessun font scaricato. Questa direzione
   sostituisce le scelte del 16/12 sulla home (solo tema chiaro, niente illustrazioni).
-- Sezioni della home (pillole in alto, `NavGiornata`): Oggi, Spese, Investimenti, `/oggi/salute` (bicchiere d'acqua che si riempie,
+- Sezioni della home (pillole in alto, `NavGiornata`): Oggi, Spese, Investimenti, `/oggi/salute` (bicchiere d'acqua che si riempie, creatina: una dose al giorno, `DOSE_CREATINA_G`, tabella `creatina_giorni`, migration `051_creatina.sql`,
   passi, sonno, battito; settimana di allenamento e peso tolti il 24/12/2026: stanno in Allenamenti e Alimentazione), `/oggi/collezione` (unica pagina delle carte dal 24/12/2026: podio delle tre più care, senza titolo, poi tutte le carte; `/carte` porta qui, `/carte/nuova` resta) e
   `/oggi/diario` (prima "Com'è andata oggi?" con cinque faccine animate, `Faccia.tsx`, che si salvano al tocco, e la nota; poi l'anno in pixel; in fondo quante giornate per umore; serie e giorni senza spese tolti il 24/12/2026). Obiettivi tolti il 23/12/2026 (le tabelle `obiettivi` e
   `obiettivi_tappe` restano, solo nel backup). Tabelle `diario`, `acqua_giorni` (`042_vita.sql`); logica pura in `lib/oggi/vita.ts`. La card "Chiudi la giornata" in home è stata tolta il 23/12/2026.
