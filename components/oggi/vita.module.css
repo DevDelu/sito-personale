@@ -306,6 +306,104 @@ textarea.campo {
   stroke-width: 3;
   stroke-linejoin: round;
 }
+.integratori {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.integratori > button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.integratori b {
+  font-size: 15px;
+  font-weight: 600;
+}
+.integratori > button > small {
+  min-height: 36px;
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--lp-mute);
+}
+.flacone {
+  position: relative;
+  display: block;
+  width: 90px;
+  height: 117px;
+  margin-bottom: 8px;
+}
+.flacone svg {
+  width: 100%;
+  height: 100%;
+}
+.flaconeTappo {
+  stroke: color-mix(in srgb, var(--lp-ink) 38%, transparent);
+  stroke-width: 2;
+}
+.flaconeTesto {
+  position: absolute;
+  inset: 52px 0 auto;
+  font-family: var(--lp-serif);
+  font-size: 24px;
+  line-height: 1.05;
+}
+.flaconeTesto small {
+  display: block;
+  font-size: 13px;
+}
+.integratoriStato {
+  min-height: 46px;
+  margin-top: 14px;
+}
+.integratoriSettimana {
+  display: grid;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--lp-line);
+}
+.integratoriSettimana > div {
+  display: grid;
+  grid-template-columns: 84px repeat(7, minmax(0, 1fr));
+  align-items: center;
+  justify-items: center;
+  font-size: 13px;
+}
+.integratoriSettimana > div:first-child {
+  font-size: 12px;
+  color: var(--lp-mute);
+}
+.integratoriSettimana span:first-child {
+  justify-self: start;
+}
+.integratoriSettimana span[data-oggi="true"] {
+  font-weight: 700;
+  color: var(--lp-ink);
+}
+.integratoriSettimana i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, var(--lp-ink) 38%, transparent);
+}
+.integratoriSettimana i[data-stato="preso"] {
+  border: 0;
+  background: var(--c);
+}
+.integratoriSettimana i[data-stato="preso"][data-oggi="true"] {
+  outline: 2px solid var(--lp-ink);
+  outline-offset: 2px;
+}
+.integratoriSettimana i[data-stato="no"] {
+  width: 8px;
+  height: 2px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--lp-mute);
+}
 .tappo {
   fill: color-mix(in srgb, var(--lp-accent) 70%, transparent);
 }

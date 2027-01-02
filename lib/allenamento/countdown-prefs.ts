@@ -8,9 +8,9 @@
 // leggere localStorage durante il render darebbe un valore diverso tra SSR
 // (sempre il default) e la prima idratazione client, e impostarlo dentro un
 // effetto è lo stesso setState-in-effect che il progetto evita altrove.
-export const COUNTDOWN_SECONDS_OPTIONS = [30, 45, 60] as const;
+export const COUNTDOWN_SECONDS_OPTIONS = [10, 30, 45, 60] as const;
 export type CountdownSeconds = (typeof COUNTDOWN_SECONDS_OPTIONS)[number];
-export const DEFAULT_COUNTDOWN_SECONDS: CountdownSeconds = 30;
+export const DEFAULT_COUNTDOWN_SECONDS: CountdownSeconds = 10;
 
 const STORAGE_KEY = "radar.workout.countdownSeconds";
 

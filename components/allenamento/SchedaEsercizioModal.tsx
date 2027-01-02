@@ -48,6 +48,7 @@ type FormState = {
   pausaSec: string;
   zonaCorporea: string;
   note: string;
+  perLato: boolean;
 };
 
 function statoIniziale(riga: SchedaEsercizioConNome | null, bloccoPreselezionato?: string): FormState {
@@ -70,6 +71,7 @@ function statoIniziale(riga: SchedaEsercizioConNome | null, bloccoPreselezionato
     pausaSec: riga?.pausa_sec != null ? String(riga.pausa_sec) : "",
     zonaCorporea: riga?.zona_corporea ?? "",
     note: riga?.note ?? "",
+    perLato: riga?.per_lato ?? false,
   };
 }
 
@@ -139,6 +141,10 @@ export function SchedaEsercizioModal({
       pausa_sec: numOrNull(form.pausaSec),
       zona_corporea: form.zonaCorporea.trim() || null,
       note: form.note.trim() || null,
+      // Giri e pausa si cambiano sul blocco, non qui.
+      giri: riga?.giri ?? null,
+      pausa_giro_sec: riga?.pausa_giro_sec ?? null,
+      per_lato: form.perLato,
     };
 
     onSave(
@@ -383,6 +389,11 @@ export function SchedaEsercizioModal({
             </Field>
           </div>
         )}
+
+        <label className="flex min-h-11 items-center gap-3">
+          <input type="checkbox" checked={form.perLato} onChange={(e) => setForm((f) => ({ ...f, perLato: e.target.checked }))} className="h-5 w-5 accent-[var(--accent)]" />
+          <span>Da fare per lato, destro e sinistro</span>
+        </label>
 
         <Field label="Note (opzionale)">
           <textarea

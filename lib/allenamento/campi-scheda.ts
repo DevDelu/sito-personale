@@ -1,3 +1,4 @@
+import { aTempo } from "./passi.ts";
 import type { SchedaEsercizioConNome, TipoMetrica, TipoRiga } from "./types.ts";
 
 // Quali valori ha senso mostrare per un esercizio della scheda. Un campo fuori
@@ -27,7 +28,12 @@ export function campiUtili(tipo: TipoRiga, metrica: TipoMetrica): CampoNumerico[
   return metrica === "serie_rip_peso" ? [...base, "target_peso"] : base;
 }
 
+// In un circuito serie e riposo li decide il blocco (giri e pausa), non la riga.
 export function campiVisibili(r: SchedaEsercizioConNome): Campo[] {
+  if (r.giri) {
+    const campi: CampoNumerico[] = aTempo(r) ? ["target_tempo_sec"] : ["target_rip_min", "target_rip_max"];
+    return TUTTI.filter((c) => campi.includes(c.campo) || (c.campo === "target_peso" && r.tipo_metrica === "serie_rip_peso"));
+  }
   const utili = campiUtili(r.tipo_riga, r.tipo_metrica);
   return TUTTI.filter((c) => utili.includes(c.campo) || r[c.campo] !== null);
 }
@@ -60,6 +66,9 @@ export function valoriIniziali(metrica: TipoMetrica, righe: SchedaEsercizioConNo
     pausa_sec: null,
     zona_corporea: null,
     note: null,
+    giri: null,
+    pausa_giro_sec: null,
+    per_lato: false,
   };
 }
 

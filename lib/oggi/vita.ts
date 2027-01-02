@@ -52,3 +52,31 @@ export function giorniConCreatina(date: string[], voci: { data: string; grammi: 
   const presi = new Set(voci.filter((v) => v.grammi >= DOSE_CREATINA_G).map((v) => v.data));
   return date.filter((d) => presi.has(d)).length;
 }
+
+// Integratori oltre alla creatina (scelti da Lorenzo il 2/1/2027). `aBisogno` = solo per
+// allenamenti lunghi o molto sudati: un giorno senza non è una mancanza.
+export const INTEGRATORI = [
+  { id: "vitamine", nome: "Vitamine", dose: "compressa", quando: "A colazione", aBisogno: false },
+  { id: "magnesio", nome: "Magnesio", dose: "capsula", quando: "La sera", aBisogno: false },
+  { id: "massigen", nome: "Massigen", dose: "bustina", quando: "Allenamenti lunghi", aBisogno: true },
+] as const;
+export type IntegratoreId = (typeof INTEGRATORI)[number]["id"];
+export type Presi = Record<IntegratoreId, boolean>;
+export const integratoreValido = (x: string): x is IntegratoreId => INTEGRATORI.some((i) => i.id === x);
+
+export function presiIl(data: string, voci: { data: string; integratore: string; quantita: number }[]): Presi {
+  const preso = (id: IntegratoreId) => voci.some((v) => v.data === data && v.integratore === id && v.quantita > 0);
+  return { vitamine: preso("vitamine"), magnesio: preso("magnesio"), massigen: preso("massigen") };
+}
+
+// Cosa manca oggi. Il Massigen contiene già magnesio: quella sera la capsula si salta.
+export function statoIntegratori(p: Presi): { titolo: string; testo: string; saltaMagnesio: boolean } {
+  const sera = p.magnesio || p.massigen;
+  const saltaMagnesio = p.massigen && !p.magnesio;
+  if (!p.vitamine && !sera) return { titolo: "Ancora da prendere", testo: "Vitamine a colazione, magnesio la sera.", saltaMagnesio };
+  if (!p.vitamine) return { titolo: "Mancano le vitamine", testo: saltaMagnesio ? "Stasera salta il magnesio: nel Massigen c'è già." : "Prendile a stomaco pieno.", saltaMagnesio };
+  if (!sera) return { titolo: "Stasera il magnesio", testo: "Le vitamine di oggi sono prese.", saltaMagnesio };
+  if (saltaMagnesio) return { titolo: "Fatto per oggi", testo: "Nel Massigen il magnesio c'è già: stasera salta la capsula.", saltaMagnesio };
+  if (p.massigen) return { titolo: "Fatto per oggi", testo: "Oggi magnesio e Massigen insieme: di solito ne basta uno.", saltaMagnesio };
+  return { titolo: "Fatto per oggi", testo: "Vitamine e magnesio presi.", saltaMagnesio };
+}

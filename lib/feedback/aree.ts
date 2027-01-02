@@ -76,6 +76,7 @@ export const AREE_FEEDBACK = {
   "allenamenti.esercizio-scheda": "Allenamento › Esercizio della scheda",
   "allenamenti.impegno-fisso": "Allenamento › Nuovo impegno fisso",
   "allenamenti.modifica-sessioni-multipla": "Allenamento › Modifica sessioni in blocco",
+  "allenamenti.sessione.consigli": "Allenamento › Sessione › Come si fa",
   "allenamenti.sessione.conferma": "Allenamento › Sessione › Conferma",
 
   // Agenda
@@ -144,6 +145,7 @@ export const AREE_FEEDBACK = {
   "oggi.salute.titolo": "Salute › Titolo",
   "oggi.salute.acqua": "Salute › Acqua",
   "oggi.salute.creatina": "Salute › Creatina",
+  "oggi.salute.integratori": "Salute › Integratori",
   "oggi.collezione.titolo": "Collezione › Titolo",
   "oggi.collezione.podio": "Collezione › Podio",
   "oggi.collezione.elenco": "Collezione › Tutte le carte",

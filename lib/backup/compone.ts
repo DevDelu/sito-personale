@@ -45,6 +45,7 @@ export const TABELLE_BACKUP = [
   "diario",
   "acqua_giorni",
   "creatina_giorni",
+  "integratori_giorni",
   "salute_giorni",
   "promemoria_pasti",
   "compleanni",

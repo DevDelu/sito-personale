@@ -6,7 +6,8 @@ import type { SchedaEsercizioConNome } from "./types.ts";
 const riga = (r: Partial<SchedaEsercizioConNome>): SchedaEsercizioConNome => ({
   id: "1", scheda_id: "s", esercizio_id: "e", blocco: "A", ordine: 1, tipo_riga: "normale", target_serie: null, target_rip_min: null,
   target_rip_max: null, target_peso: null, target_tempo_sec: null, riposo_sec: null, rounds: null, lavoro_sec: null, pausa_sec: null,
-  zona_corporea: null, note: null, esercizio_nome: "Trazioni", tipo_metrica: "serie_rip", attrezzatura: null, ...r,
+  zona_corporea: null, note: null, esercizio_nome: "Trazioni", tipo_metrica: "serie_rip", attrezzatura: null,
+  giri: null, pausa_giro_sec: null, per_lato: false, ...r,
 });
 const nomi = (r: Partial<SchedaEsercizioConNome>) => campiVisibili(riga(r)).map((c) => c.campo);
 

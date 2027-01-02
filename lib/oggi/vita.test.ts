@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { conteggiUmori, giorniConCreatina, grigliaAnno } from "./vita.ts";
+import { conteggiUmori, giorniConCreatina, grigliaAnno, presiIl, statoIntegratori } from "./vita.ts";
 
 test("griglia dell'anno: 12 mesi, giorni giusti, futuro e oggi", () => {
   const g = grigliaAnno(2028, [{ data: "2028-02-29", umore: 5, nota: null }], "2028-03-01");
@@ -32,4 +32,23 @@ test("creatina: conta solo i giorni richiesti con la dose intera", () => {
   ];
   assert.equal(giorniConCreatina(["2027-01-01", "2027-01-02", "2027-01-03"], voci), 1);
   assert.equal(giorniConCreatina(["2027-01-01"], []), 0);
+});
+
+test("integratori: cosa manca oggi, e col Massigen si salta il magnesio", () => {
+  const p = (...ids: string[]) => presiIl("2027-01-02", ids.map((integratore) => ({ data: "2027-01-02", integratore, quantita: 1 })));
+  assert.equal(statoIntegratori(p()).titolo, "Ancora da prendere");
+  assert.equal(statoIntegratori(p("vitamine")).titolo, "Stasera il magnesio");
+  assert.equal(statoIntegratori(p("magnesio")).titolo, "Mancano le vitamine");
+  assert.equal(statoIntegratori(p("vitamine", "magnesio")).titolo, "Fatto per oggi");
+  assert.equal(statoIntegratori(p("vitamine", "massigen")).saltaMagnesio, true);
+  assert.match(statoIntegratori(p("massigen")).testo, /salta il magnesio/);
+  assert.match(statoIntegratori(p("vitamine", "magnesio", "massigen")).testo, /ne basta uno/);
+});
+
+test("integratori: annullato (0) e altri giorni non contano", () => {
+  const voci = [
+    { data: "2027-01-02", integratore: "vitamine", quantita: 0 },
+    { data: "2027-01-01", integratore: "magnesio", quantita: 1 },
+  ];
+  assert.deepEqual(presiIl("2027-01-02", voci), { vitamine: false, magnesio: false, massigen: false });
 });

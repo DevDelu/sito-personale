@@ -3,8 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { requireWriter } from "@/lib/supabase/dal";
+import { integratoreValido } from "@/lib/oggi/vita";
 
-// Azioni delle sezioni della home Oggi (diario, acqua, creatina). Solo il proprietario.
+// Azioni delle sezioni della home Oggi (diario, acqua, creatina, integratori). Solo il proprietario.
 
 export type Esito = { error?: string };
 
@@ -46,5 +47,15 @@ export async function impostaCreatina(data: string, grammi: number): Promise<Esi
   if (!dataValida(data) || !Number.isInteger(grammi) || grammi < 0 || grammi > 20) return { error: "Richiesta non valida." };
   const { error } = await createAdminClient().from("creatina_giorni").upsert({ data, grammi, aggiornato_il: new Date().toISOString() }, { onConflict: "data" });
   if (error && /creatina_giorni|does not exist|relation/i.test(error.message)) return { error: "Manca la migration 051 su Supabase." };
+  return fine(error, "/oggi/salute");
+}
+
+export async function impostaIntegratore(data: string, integratore: string, preso: boolean): Promise<Esito> {
+  await requireWriter();
+  if (!dataValida(data) || !integratoreValido(integratore)) return { error: "Richiesta non valida." };
+  const { error } = await createAdminClient()
+    .from("integratori_giorni")
+    .upsert({ data, integratore, quantita: preso ? 1 : 0, aggiornato_il: new Date().toISOString() }, { onConflict: "data,integratore" });
+  if (error && /integratori_giorni|does not exist|relation/i.test(error.message)) return { error: "Manca la migration 053 su Supabase." };
   return fine(error, "/oggi/salute");
 }
