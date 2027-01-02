@@ -1,16 +1,17 @@
 import type { Metadata } from "next";
 import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
-import { Dumbbell, Droplet, Footprints, HeartPulse, Moon } from "lucide-react";
+import { Dumbbell, Droplet, Footprints, HeartPulse, Moon, Pill } from "lucide-react";
 import { BarraGiornata } from "@/components/oggi/BarraGiornata";
 import { Acqua } from "@/components/oggi/Acqua";
 import { Creatina } from "@/components/oggi/Creatina";
+import { Integratori } from "@/components/oggi/Integratori";
 import { AggiornaGarmin } from "@/components/oggi/AggiornaGarmin";
 import { media, oreSonno, type GiornoSalute } from "@/lib/garmin/dati";
 import { getSaluteGarmin } from "@/lib/garmin/queries";
 import { oggiItaliaISO } from "@/lib/cron/data-italia";
-import { getAcquaTraDate, getCreatinaTraDate } from "@/lib/oggi/queries";
-import { DOSE_CREATINA_G, giorniConCreatina, OBIETTIVO_ACQUA_ML } from "@/lib/oggi/vita";
+import { getAcquaTraDate, getCreatinaTraDate, getIntegratoriTraDate } from "@/lib/oggi/queries";
+import { DOSE_CREATINA_G, giorniConCreatina, OBIETTIVO_ACQUA_ML, presiIl } from "@/lib/oggi/vita";
 import s from "@/components/oggi/giornata.module.css";
 import v from "@/components/oggi/vita.module.css";
 
@@ -27,9 +28,10 @@ export default async function SalutePage() {
   const oggi = oggiItaliaISO();
   const ultimi7 = Array.from({ length: 7 }, (_, i) => piu(oggi, i - 6));
 
-  const [acquaRes, creatinaRes, garminRes] = await Promise.allSettled([
+  const [acquaRes, creatinaRes, integratoriRes, garminRes] = await Promise.allSettled([
     getAcquaTraDate(ultimi7[0], oggi),
     getCreatinaTraDate(ultimi7[0], oggi),
+    getIntegratoriTraDate(ultimi7[0], oggi),
     getSaluteGarmin(ultimi7[0], oggi),
   ]);
 
@@ -38,6 +40,8 @@ export default async function SalutePage() {
 
   const creatina = creatinaRes.status === "fulfilled" ? creatinaRes.value : null;
   const grammiPer = new Map((creatina?.giorni ?? []).map((g) => [g.data, g.grammi]));
+
+  const integratori = integratoriRes.status === "fulfilled" ? integratoriRes.value : null;
 
   const garmin = garminRes.status === "fulfilled" ? garminRes.value : null;
   const perGiorno = new Map((garmin?.giorni ?? []).map((g) => [g.data, g]));
@@ -63,7 +67,7 @@ export default async function SalutePage() {
       <div data-anima className={s.home}>
         <header data-fb-area="oggi.salute.titolo">
           <h1 className={v.titolo}>Corpo e riposo</h1>
-          <p className={v.sottotitolo}>Acqua, creatina, passi, sonno e battito in un posto solo.</p>
+          <p className={v.sottotitolo}>Acqua, creatina, integratori, passi, sonno e battito in un posto solo.</p>
           {garmin?.garmin?.stato === "scaduto" && (
             <p role="status" className={v.sottotitolo}>
               La chiave di Garmin non vale più, i dati sono fermi: rinnovala in <LinkCollegamenti />.
@@ -115,6 +119,20 @@ export default async function SalutePage() {
               <Creatina oggi={oggi} grammiIniziali={grammiPer.get(oggi) ?? 0} giorniPresi={giorniConCreatina(ultimi7, creatina.giorni)} />
               <Barre etichetta="Creatina degli ultimi 7 giorni" giorni={ultimi7} valori={ultimi7.map((g) => grammiPer.get(g) ?? null)} massimo={DOSE_CREATINA_G} colore="var(--lp-accent)" />
             </>
+          )}
+        </section>
+
+        <section data-fb-area="oggi.salute.integratori" className={s.card} style={{ "--c": "var(--lp-accent)" } as CSSProperties}>
+          <Testa icona={<Pill size={22} aria-hidden="true" />} titolo="Integratori" sotto="Un tocco quando lo prendi, un altro per annullare." />
+          {integratori === null ? (
+            <p className={s.vuoto}>Non disponibile, riprova tra poco.</p>
+          ) : integratori.mancaTabella ? (
+            <p className={s.vuoto}>Manca la migration 053 su Supabase (supabase/053_integratori.sql).</p>
+          ) : (
+            <Integratori
+              oggi={oggi}
+              settimana={ultimi7.map((g) => ({ lettera: LETTERE[(new Date(`${g}T12:00:00Z`).getUTCDay() + 6) % 7], presi: presiIl(g, integratori.giorni) }))}
+            />
           )}
         </section>
 

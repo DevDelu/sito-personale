@@ -33,3 +33,22 @@ export async function getCreatinaTraDate(da: string, a: string): Promise<{ giorn
   }
   return { giorni: data ?? [], mancaTabella: false };
 }
+
+// Migration 053. Le righe annullate (quantita 0) restano fuori.
+export async function getIntegratoriTraDate(
+  da: string,
+  a: string
+): Promise<{ giorni: { data: string; integratore: string; quantita: number }[]; mancaTabella: boolean }> {
+  const { data, error } = await createAdminClient()
+    .from("integratori_giorni")
+    .select("data, integratore, quantita")
+    .gt("quantita", 0)
+    .gte("data", da)
+    .lte("data", a)
+    .order("data");
+  if (error) {
+    if (manca(error.message, "integratori_giorni")) return { giorni: [], mancaTabella: true };
+    throw new Error(error.message);
+  }
+  return { giorni: data ?? [], mancaTabella: false };
+}
